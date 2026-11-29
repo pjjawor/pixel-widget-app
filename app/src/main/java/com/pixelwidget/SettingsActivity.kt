@@ -1,0 +1,1065 @@
+package com.pixelwidget
+
+import android.Manifest
+import android.app.Activity
+import android.app.AlertDialog
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.PowerManager
+import android.provider.OpenableColumns
+import android.provider.Settings
+import android.text.Editable
+import android.text.InputType
+import android.text.TextWatcher
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.SeekBar
+import android.widget.Spinner
+import android.widget.Switch
+import android.widget.TextView
+import android.widget.Toast
+import java.io.File
+
+@Suppress("DEPRECATION")
+class SettingsActivity : Activity() {
+
+    private lateinit var cfg: Config
+    private lateinit var scroll: ScrollView
+    private var preview: ImageView? = null
+    private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
+    /** edytowany widget (0 = wygląd domyślny dla nowych widgetów) */
+    private var editId = 0
+    private var kind: WidgetKind? = null
+    private var frameIdx = 0
+    private var resumedOnce = false
+    private var lastDrawn: PreviewOut? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val animate = object : Runnable {
+        override fun run() {
+            val d = lastDrawn
+            if (d != null && d.frames.isNotEmpty()) {
+                frameIdx = (frameIdx + 1) % d.frames.size
+                preview?.setImageBitmap(d.compose(frameIdx))
+                handler.postDelayed(this, d.intervalMs.toLong().coerceAtLeast(250L))
+            }
+        }
+    }
+    private val widgetUpdate = Runnable { Updater.updateAll(this) }
+
+    private val pink = Color.parseColor("#FF8FD0")
+    private val dim = Color.parseColor("#B8A9CC")
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        appWidgetId = intent?.extras?.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+            ?: AppWidgetManager.INVALID_APPWIDGET_ID
+        if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
+            // otwarto jako konfigurację nowego widgetu: dodaj go od razu (ustawienia zapisują się na bieżąco)
+            setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
+            editId = appWidgetId
+        } else {
+            editId = intent?.getIntExtra(EXTRA_EDIT_ID, 0) ?: 0
+        }
+        if (editId > 0) kind = WidgetKinds.kindOf(this, editId)
+        // nowy widget przejmuje zapamiętane ustawienia swojego rodzaju (zanim je wczytamy)
+        if (editId > 0) WidgetMemory.adopt(this, editId, kind)
+        cfg = Config.load(this, editId)
+        // pierwsze otwarcie po aktualizacji aplikacji: przeładuj wszystkie widgety
+        try {
+            if (Updater.reloadIfUpdated(this)) android.widget.Toast.makeText(this, "Aplikacja zaktualizowana — widgety przeładowane", android.widget.Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {}
+        if (intent?.getStringExtra(EXTRA_ASK) == "calendar") requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQ_CAL)
+        if (intent?.getStringExtra(EXTRA_ASK) == "bluetooth" && Build.VERSION.SDK_INT >= 31) requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
+        if (cfg.autoLocation && Locator.allowed(this)) detectLocation(false, null)
+        scroll = ScrollView(this).apply { setBackgroundColor(Ui.BG) }
+        window.statusBarColor = Ui.BG
+        window.navigationBarColor = Ui.BG
+        if (intent?.getStringExtra("open") == "guard") page = "guard"
+        setContentView(scroll)
+        build()
+        fetchWeather(false)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (resumedOnce) build()
+        resumedOnce = true
+        handler.removeCallbacks(animate)
+        handler.postDelayed(animate, 600)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(animate)
+        cfg.save(this, editId)
+        handler.removeCallbacks(widgetUpdate)
+        Updater.ensureRunning(this)
+        super.onPause()
+    }
+
+    // ---------- budowanie interfejsu ----------
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    /** Zwinięte/rozwinięte sekcje (zapamiętane między przebudowami ekranu). */
+    private val openSections = HashSet<String>()
+    private var sectionsInit = false
+
+    /** Zwijana sekcja: nagłówek z ▸/▾, treść rysowana od razu (szybkie przełączanie). */
+    private fun section(parent: LinearLayout, title: String, open: Boolean, fill: (LinearLayout) -> Unit) {
+        if (!sectionsInit && open) openSections.add(title)
+        val body = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), 0, dp(4), dp(8)) }
+        val head = TextView(this).apply {
+            textSize = 17f
+            setTextColor(Ui.FG); typeface = Typeface.DEFAULT_BOLD
+            minHeight = dp(56); gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            background = ui.touchBg(Ui.CARD, 16)
+        }
+        fun upd() {
+            val o = title in openSections
+            head.text = (if (o) "▾  " else "▸  ") + title
+            body.visibility = if (o) View.VISIBLE else View.GONE
+        }
+        head.setOnClickListener { if (!openSections.remove(title)) openSections.add(title); upd() }
+        parent.addView(head, lp(top = 10))
+        parent.addView(body)
+        fill(body)
+        upd()
+    }
+
+    private fun build() {
+        val keepScroll = scroll.scrollY
+        val top = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(20), dp(16), dp(32))
+        }
+        scroll.removeAllViews()
+        scroll.addView(top, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        val k = kind
+        if (k == null) {
+            // ===== ekran główny: przegląd ustawień z bieżącymi wartościami → podstrony =====
+            val pg = page
+            val e = entries().firstOrNull { it.id == pg }
+            if (e == null) { page = null; buildHub(top) } else buildPage(top, e)
+        } else {
+            // ===== edycja jednego widgetu =====
+            top.addView(title("Pixel Widget"))
+            val sz = getSharedPreferences(Config.PREFS, MODE_PRIVATE).getString("size_$editId", null)
+            top.addView(note("${k.title}: zmiany dotyczą tylko tego widgetu i zapisują się od razu." + (if (sz != null) "\nRozmiar na ekranie: $sz" else "")))
+            previewPart(top)
+            section(top, "Wygląd", true) { themePart(it); fontPart(it); colorsPart(it) }
+            if (k == WidgetKind.CLOCK) {
+                section(top, "Układ i dotyk", false) { kindSections(it) }
+                section(top, "Co pokazywać", false) { showPart(it) }
+            } else if (k == WidgetKind.CLOCK_MOCHI) {
+                section(top, "Mochi i dymek: położenie, wielkość, dotyk", true) { clockMochiPart(it) }
+                section(top, "Zegar i pogoda: układ i dotyk", false) { kindSections(it) }
+                section(top, "Co pokazywać", false) { showPart(it) }
+                val ed = Editors(this, editId) { changed(); build() }.also { it.headers = false }
+                section(top, "Mochi mówi (o czym, jak często, internet)", false) { ed.talkSection(it) }
+                section(top, "Szafa Mochi i karmienie", false) { mochiStyleRow(it); ed.mochiSection(it) }
+            } else {
+                section(top, if (k.blocks) "Układ i zawartość" else "Zawartość i dotyk", k.blocks) { kindSections(it) }
+                section(top, "Co pokazywać", false) { showPart(it) }
+            }
+            top.addView(button("Ustawienia ogólne (lokalizacja, Mochi, kalendarze, zadania, uprawnienia)") {
+                startActivity(Intent(this, SettingsActivity::class.java))
+            }, lp(top = 16))
+        }
+        sectionsInit = true
+        if (k != null || page == null) top.addView(button("Gotowe") { finish() }, lp(top = 12))
+        scroll.post { scroll.scrollTo(0, keepScroll) }
+    }
+
+    // ---------- przegląd ustawień (wzorzec Androida: grupy, bieżąca wartość pod nazwą, podstrony) ----------
+
+    private val ui by lazy { Ui(this) }
+    /** Otwarta podstrona ustawień ogólnych (null = przegląd). */
+    private var page: String? = null
+    private var query = ""
+
+    private class Entry(val id: String, val group: String, val icon: String, val title: String, val keywords: String,
+                        val value: () -> String?, val fill: (LinearLayout) -> Unit)
+
+    private fun ed() = Editors(this, 0) { changed(); build() }.also { it.headers = false }
+
+    private fun granted(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+
+    private fun missingPermissions(): Int {
+        var n = 0
+        if (!granted(Manifest.permission.READ_CALENDAR)) n++
+        if (!Locator.allowed(this)) n++
+        if (MediaListener.declared(this) && !MediaListener.allowed(this)) n++
+        if (!Extras.usageAllowed(this)) n++
+        if (Build.VERSION.SDK_INT >= 33 && !granted(Manifest.permission.POST_NOTIFICATIONS)) n++
+        return n
+    }
+
+    private fun appLabel(pkg: String): String? = try {
+        packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+    } catch (_: Throwable) { null }
+
+    private fun entries(): List<Entry> = listOf(
+        Entry("widgets", "Widgety", "📱", "Twoje widgety", "edytuj dodaj ekran główny panel zegar",
+            { val n = Updater.all(this).size; if (n == 0) "brak na ekranie głównym" else "$n na ekranie głównym" }) { homeSection(it) },
+        Entry("look", "Widgety", "🎨", "Wygląd nowych widgetów", "motyw kolory czcionka font styl",
+            { Themes.byId(cfg.themeId).name }) {
+            it.addView(note("Tak będą wyglądać nowo dodane widgety. Każdy widget ustawisz potem osobno (trybik w rogu widgetu albo „Twoje widgety”)."))
+            previewPart(it); themePart(it); fontPart(it); colorsPart(it)
+        },
+        Entry("location", "Dane", "🌤", "Lokalizacja i pogoda", "miasto gps pogoda wschód zachód",
+            { if (cfg.autoLocation) "Automatycznie · ${cfg.city}" else cfg.city }) { locationPart(it) },
+        Entry("transit", "Dane", "🚏", "Komunikacja ZTM i wiadomości z Poznania", "odjazdy przystanki tramwaj autobus trasa połączenia rss",
+            { val g = Ztm.groups(this).size; (if (g > 0) "$g przyst. · " else "") + (if (Ztm.hasNet(this)) "wyszukiwarka gotowa" else if (Ztm.hasStatic(this)) "rozkład pobrany" else "rozkład niepobrany") }) { ed().poznanSection(it) },
+        Entry("calendar", "Dane", "📅", "Kalendarze", "google microsoft outlook wydarzenia plan dnia",
+            { if (granted(Manifest.permission.READ_CALENDAR)) "dostęp włączony" else "brak dostępu" }) { ed().calendarSection(it) },
+        Entry("tasks", "Dane", "✅", "Zadania i notatki", "google tasks keep lista",
+            { null }) { ed().tasksSection(it) },
+        Entry("bt", "Dane", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
+            { null }) { ed().bluetoothSection(it) },
+        Entry("news", "Dane", "📰", "Widget wiadomości", "rss nagłówki źródło tematy ukryj",
+            { (NetFacts.NEWS_SOURCES.firstOrNull { it.first == NetFacts.newsSource(this) }?.second ?: "Google News") + " · " + arrayOf("1 linia", "2 linie", "3 linie")[NetFacts.wLines(this) - 1] }) { ed().newsSection(it) },
+        Entry("mochi", "Mochi", "🐱", "Mochi", "szafa karmienie maskotka",
+            { null }) { ed().mochiSection(it) },
+        Entry("talk", "Mochi", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",
+            { "wiadomości, ciekawostki, internet" }) { ed().talkSection(it) },
+        Entry("clock", "System", "⏰", "Aplikacja zegara", "budzik alarm dotknięcie zegara",
+            { if (cfg.clockApp.isEmpty()) "systemowa" else appLabel(cfg.clockApp) ?: cfg.clockApp }) { clockAppPart(it) },
+        Entry("guard", "System", "🛡", "Strażnik aplikacji", "sync zegarek uruchamianie aplikacji w tle",
+            { if (AppGuard.enabled(this)) "włączony" else "wyłączony" }) { ed().guardSection(it) },
+        Entry("background", "System", "🔋", "Działanie w tle", "xiaomi autostart bateria usługa niezawodny",
+            { if (cfg.keepAlive) "tryb niezawodny" else "standardowe" }) { backgroundPart(it) },
+        Entry("perms", "System", "🔐", "Uprawnienia", "zgody lokalizacja kalendarz powiadomienia kroki",
+            { val m = missingPermissions(); if (m == 0) "wszystkie przyznane" else "brakuje: $m" }) { permissionsPart(it) },
+    )
+
+    private fun norm(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").replace('ł', 'l')
+
+    private fun buildHub(top: LinearLayout) {
+        top.addView(ui.title("Pixel Widget"))
+        top.addView(ui.hint("Ustawienia ogólne. Wygląd pojedynczego widgetu zmienisz trybikiem w jego rogu."))
+        // szybkie akcje
+        val qa = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        qa.addView(ui.button("⟳ Odśwież\nwidgety") {
+            val n = Updater.reloadAll(this)
+            val errs = Updater.all(this).count { (id, _) -> getSharedPreferences(Config.PREFS, MODE_PRIVATE).contains("render_err_$id") }
+            Toaster.show(this, if (n == 0) "Nie ma jeszcze widgetów na ekranie głównym" else "Odświeżono widgety: $n" + if (errs > 0) " (błędy: $errs — raport w „Strażnik aplikacji”)" else "")
+        }.apply { textSize = 14f }, ui.weight())
+        qa.addView(ui.button("🧭 Trasa\ni odjazdy") { startActivity(Intent(this, TransitActivity::class.java)) }.apply { textSize = 14f }, ui.weight(1f, 8))
+        qa.addView(ui.button("☁ Pogoda\nszczegóły") { startActivity(Intent(this, WeatherActivity::class.java)) }.apply { textSize = 14f }, ui.weight(1f, 8))
+        top.addView(qa, ui.lp(14))
+        // wyszukiwanie w ustawieniach
+        val list = ui.vbox()
+        val et = EditText(this).apply {
+            hint = "🔍 Szukaj w ustawieniach"
+            setText(query); setSelection(query.length)
+            setTextColor(Ui.FG); setHintTextColor(Ui.DIM); textSize = 16f; isSingleLine = true
+            background = ui.rounded(Ui.CARD, 14, Ui.LINE)
+            setPadding(dp(14), dp(12), dp(14), dp(12))
+        }
+        fun render() {
+            list.removeAllViews()
+            val q = norm(query.trim())
+            val all = entries()
+            val shown = if (q.isEmpty()) all else all.filter { e -> norm(e.title + " " + e.keywords + " " + e.group).split(' ').any { w -> w.startsWith(q) } || norm(e.title).contains(q) }
+            if (shown.isEmpty()) { list.addView(ui.hint("Nic nie pasuje do „$query”.")); return }
+            var group = ""
+            var card: LinearLayout? = null
+            for (e in shown) {
+                if (e.group != group || card == null) {
+                    group = e.group
+                    list.addView(ui.header(when (group) { "Dane" -> "Dane i usługi"; else -> group }))
+                    card = ui.card(6).also { list.addView(it) }
+                } else card.addView(ui.divider())
+                val v = try { e.value() } catch (_: Throwable) { null }
+                card.addView(ui.row(e.icon, e.title, v, "›", { page = e.id; query = ""; build(); scroll.post { scroll.scrollTo(0, 0) } }))
+            }
+        }
+        et.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { query = s?.toString() ?: ""; render() }
+        })
+        top.addView(et, ui.lp(14))
+        top.addView(list)
+        render()
+    }
+
+    private fun buildPage(top: LinearLayout, e: Entry) {
+        top.addView(ui.link("‹ Ustawienia") { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        top.addView(ui.title("${e.icon} ${e.title}"))
+        val body = ui.vbox()
+        e.fill(body)
+        top.addView(body, ui.lp(4))
+    }
+
+    @Deprecated("Android 13+ też wywołuje")
+    override fun onBackPressed() {
+        if (kind == null && page != null) { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }
+        else super.onBackPressed()
+    }
+
+    private fun previewPart(root: LinearLayout) {
+        val frame = FrameLayout(this)
+        frame.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#2F4B7C"), Color.parseColor("#A0587A"))).apply {
+            cornerRadius = dp(12).toFloat()
+        }
+        val iv = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY }
+        preview = iv
+        val (pw, ph) = previewSizeDp()
+        frame.addView(iv, FrameLayout.LayoutParams(dp(pw), dp(ph)).apply {
+            setMargins(dp(10), dp(10), dp(10), dp(10))
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        root.addView(frame, lp(top = 12))
+        refreshPreview()
+    }
+
+    private fun themePart(root: LinearLayout) {
+        // motyw
+        val themeSpinner = Spinner(this)
+        themeSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, Themes.all.map { it.name }).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        val curTheme = Themes.all.indexOfFirst { it.id == cfg.themeId }.coerceAtLeast(0)
+        themeSpinner.setSelection(curTheme)
+        themeSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position == curTheme) return
+                cfg.applyTheme(Themes.all[position])
+                changed()
+                handler.post { build() }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        root.addView(themeSpinner)
+        root.addView(note("Wybór motywu ustawia jego kolory, czcionkę i przezroczystość. Potem możesz wszystko zmienić poniżej."))
+
+    }
+
+    private fun clockAppPart(root: LinearLayout) {
+        // aplikacja zegara otwierana po kliknięciu godziny
+        val apps = ClockApps.installed(this)
+        val appNames = ArrayList<String>().apply {
+            add("Domyślna systemowa")
+            apps.forEach { add("${it.second} (${it.first})") }
+        }
+        val appSpinner = Spinner(this)
+        appSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, appNames).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        appSpinner.setSelection(apps.indexOfFirst { it.first == cfg.clockApp } + 1)
+        appSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                val pkg = if (pos == 0) "" else apps[pos - 1].first
+                if (pkg != cfg.clockApp) { cfg.clockApp = pkg; changed() }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        root.addView(appSpinner)
+        root.addView(note("Wybierz, którą aplikację zegara (budziki, stoper) ma otwierać dotknięcie godziny na widgecie."))
+
+    }
+
+    private fun fontPart(root: LinearLayout) {
+        // czcionka
+        val fontNames = ArrayList<String>()
+        fontNames.add("Czcionka motywu")
+        Fonts.all.forEach { fontNames.add(it.name) }
+        fontNames.add(if (cfg.customFontName.isNotEmpty()) "Własna: ${cfg.customFontName}" else "Własny plik (.ttf / .otf)…")
+        val fontSpinner = Spinner(this)
+        fontSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, fontNames).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        val curFont = when (cfg.fontId) {
+            "theme" -> 0
+            "custom" -> fontNames.size - 1
+            else -> Fonts.all.indexOfFirst { it.id == cfg.fontId } + 1
+        }.coerceIn(0, fontNames.size - 1)
+        fontSpinner.setSelection(curFont)
+        fontSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                if (position == curFont) return
+                when {
+                    position == 0 -> { cfg.fontId = "theme"; changed() }
+                    position == fontNames.size - 1 -> {
+                        if (cfg.customFontPath.isNotEmpty() && File(cfg.customFontPath).exists()) {
+                            cfg.fontId = "custom"; changed()
+                        } else {
+                            pickFont()
+                        }
+                    }
+                    else -> { cfg.fontId = Fonts.all[position - 1].id; changed() }
+                }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        root.addView(fontSpinner)
+        root.addView(button("Wczytaj własną czcionkę z telefonu…") { pickFont() })
+        root.addView(note("Czcionki wbudowane: godzina i data są natywnymi zegarami Androida i chodzą zawsze, nawet gdy system ubije aplikację. Własna czcionka .ttf rysuje godzinę w obrazku, więc może stanąć po ubiciu procesu."))
+
+    }
+
+    private fun colorsPart(root: LinearLayout) {
+        // kolory
+        root.addView(colorRow("Tekst (zegar)", cfg.textColor) { cfg.textColor = it })
+        root.addView(colorRow("Akcent (data, ramka)", cfg.accentColor) { cfg.accentColor = it })
+        root.addView(colorRow("Drugi akcent", cfg.accent2Color) { cfg.accent2Color = it })
+        root.addView(colorRow("Tło panelu", cfg.bgColor) { cfg.bgColor = it })
+        root.addView(seekRow("Przezroczystość tła", 0, 100, cfg.bgAlpha, { "tło ${it}% kryjące (0 = całkiem przezroczyste)" }) { cfg.bgAlpha = it })
+        root.addView(seekRow("Rozmiar zegara", 60, 130, cfg.clockScale, { "${it}%" }) { cfg.clockScale = it })
+        if (kind != WidgetKind.CLOCK && kind != WidgetKind.CLOCK_MOCHI) root.addView(seekRow("Wielkość tekstu i elementów", 80, 180, cfg.uiScale, { "${it}% (większe = czytelniej, mniej się mieści)" }) { cfg.uiScale = it })
+        root.addView(switchRow("Cień pod tekstem (czytelność na tapecie)", cfg.textShadow) { cfg.textShadow = it })
+
+    }
+
+    private fun showPart(root: LinearLayout) {
+        // elementy
+        if (kind == null || kind == WidgetKind.CLOCK || kind == WidgetKind.CLOCK_MOCHI) {
+        root.addView(switchRow("Zegar 24-godzinny", cfg.use24h) { cfg.use24h = it })
+        root.addView(switchRow("Data", cfg.showDate) { cfg.showDate = it })
+        root.addView(switchRow("Pełna data (dzień tygodnia i miesiąc)", cfg.dateFull) { cfg.dateFull = it })
+        root.addView(switchRow("Pogoda", cfg.showWeather) { cfg.showWeather = it })
+        root.addView(switchRow("Prognoza na kolejne godziny", cfg.showForecast) { cfg.showForecast = it })
+        root.addView(switchRow("Temperatura w °F", cfg.fahrenheit) { cfg.fahrenheit = it })
+        root.addView(switchRow("Bateria", cfg.showBattery) { cfg.showBattery = it })
+        root.addView(switchRow("Następny budzik", cfg.showAlarm) { cfg.showAlarm = it })
+        root.addView(switchRow("Następne wydarzenie z kalendarza", cfg.showEvent) { cfg.showEvent = it })
+        root.addView(switchRow("Faza księżyca i wschód/zachód słońca", cfg.showSun) { cfg.showSun = it })
+        root.addView(switchRow(if (kind == WidgetKind.CLOCK_MOCHI) "Mochi (animowana)" else "Maskotka (nastrój zależy od pory dnia i baterii)", cfg.showMascot) { cfg.showMascot = it })
+        root.addView(switchRow("Ozdoby w rogach (motywy pixel)", cfg.showDeco) { cfg.showDeco = it })
+        root.addView(switchRow("Trybik ustawień na widgecie", cfg.showGear) { cfg.showGear = it })
+        root.addView(switchRow("Ostrzeżenie „deszcz za … min”", cfg.showRain) { cfg.showRain = it })
+        root.addView(note("Maskotka i prognoza zmieszczą się razem tylko na większym widgecie. Rozciągnij widget, żeby zobaczyć wszystko."))
+        } else {
+            root.addView(header("Co pokazywać"))
+            root.addView(switchRow("Zegar 24-godzinny", cfg.use24h) { cfg.use24h = it })
+            root.addView(switchRow("Pełna data", cfg.dateFull) { cfg.dateFull = it })
+            root.addView(switchRow("Ostrzeżenie „deszcz za … min”", cfg.showRain) { cfg.showRain = it })
+            root.addView(switchRow("Jakość powietrza (AQI)", cfg.showAir) { cfg.showAir = it })
+            root.addView(switchRow("Temperatura w °F", cfg.fahrenheit) { cfg.fahrenheit = it })
+            if (kind == WidgetKind.PANEL) root.addView(switchRow("Mochi w panelu", cfg.showMascot) { cfg.showMascot = it })
+            root.addView(switchRow("Trybik ustawień na widgecie", cfg.showGear) { cfg.showGear = it })
+        }
+
+    }
+
+    private fun locationPart(root: LinearLayout) {
+        // pogoda
+        val cityLabel = TextView(this).apply {
+            text = "Teraz: ${cfg.city}"
+            setTextColor(Color.WHITE)
+            textSize = 15f
+        }
+        root.addView(cityLabel, lp(top = 4))
+        root.addView(switchRow("Wykrywaj lokalizację automatycznie", cfg.autoLocation) {
+            cfg.autoLocation = it
+            if (it) detectLocation(true, cityLabel)
+        })
+        root.addView(button("Wykryj lokalizację teraz") { cfg.autoLocation = true; detectLocation(true, cityLabel) })
+        root.addView(note("Przybliżona lokalizacja (sieć) wystarcza do pogody. Gdy wpiszesz miejscowość ręcznie, automatyczne wykrywanie się wyłączy."))
+        val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val cityInput = EditText(this).apply {
+            hint = "Wpisz miejscowość"
+            setSingleLine()
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            inputType = InputType.TYPE_CLASS_TEXT
+            setTextColor(Color.WHITE)
+            setHintTextColor(dim)
+        }
+        searchRow.addView(cityInput, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val search = Button(this).apply {
+            text = "Szukaj"
+            setOnClickListener { searchCity(cityInput.text.toString().trim(), cityLabel) }
+        }
+        searchRow.addView(search)
+        root.addView(searchRow)
+        root.addView(button("Odśwież pogodę teraz") { fetchWeather(true) })
+
+    }
+
+    private fun backgroundPart(root: LinearLayout) {
+        // działanie w tle
+        root.addView(switchRow("Tryb niezawodny (usługa z małym powiadomieniem)", cfg.keepAlive) {
+            cfg.keepAlive = it
+            if (it) Updater.startService(this)
+            else stopService(Intent(this, KeepAliveService::class.java))
+        })
+        root.addView(note(
+            "Widget jest wyświetlany przez launcher, więc „Wyczyść wszystko” go nie usuwa. " +
+                "Xiaomi potrafi jednak uśpić aplikację, i wtedy pogoda, bateria i Mochi odświeżają się rzadziej. " +
+                "Te dwa kroki temu zapobiegają:"
+        ))
+        root.addView(button("1. Autostart: włącz dla Pixel Widget") { openAutostart() })
+        root.addView(button("2. Bateria: wybierz „Bez ograniczeń”") { openBattery() })
+        root.addView(note("Godzina i data chodzą same (natywny zegar), bez kłódki. Kłódka w ostatnich aplikacjach jest opcjonalna: pomaga tylko pogodzie, Mochi i reszcie odświeżać się bez opóźnień."))
+        root.addView(button("Ustawienia aplikacji w systemie") { openAppInfo() })
+
+    }
+
+    private fun permissionsPart(root: LinearLayout) {
+        // uprawnienia
+        root.addView(button(check(DataSource.snapshot(this).calendarAllowed) + "Kalendarz (wydarzenia, plan dnia)") {
+            requestPermissions(arrayOf(Manifest.permission.READ_CALENDAR), REQ_CAL)
+        })
+        root.addView(button(check(Locator.allowed(this)) + "Lokalizacja (pogoda tam, gdzie jesteś)") {
+            requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOC)
+        })
+        if (MediaListener.declared(this)) {
+            root.addView(button(check(MediaListener.allowed(this)) + "Dostęp do powiadomień (muzyka, licznik powiadomień)") {
+                try { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } catch (_: Throwable) { openAppInfo() }
+            })
+            root.addView(note("Dzięki temu panel pokazuje tytuł i okładkę z każdego odtwarzacza, a Mochi rozpoznaje ponad 1000 kapel rock/metal. Na Xiaomi pomaga też w działaniu w tle. Na Androidzie 13+ najpierw: Informacje o aplikacji → ⋮ → „Zezwól na ustawienia z ograniczeniami”."))
+        } else {
+            root.addView(note("Muzyka: przyciski w panelu sterują każdym odtwarzaczem, a Mochi tańczy, gdy coś gra. Tytuł (i rozpoznawanie kapel metalowych) pokazuje się dla odtwarzaczy, które go rozgłaszają. W Spotify włącz: Ustawienia → „Stan transmisji urządzenia” (Device Broadcast Status)."))
+        }
+        if (Build.VERSION.SDK_INT >= 29 && Extras.hasStepSensor(this)) {
+            root.addView(button(check(Extras.stepsAllowed(this)) + "Aktywność fizyczna (kroki)") {
+                requestPermissions(arrayOf(Manifest.permission.ACTIVITY_RECOGNITION), REQ_STEPS)
+            })
+        }
+        root.addView(button(check(Extras.usageAllowed(this)) + "Dostęp do danych o użyciu (czas przed ekranem)") {
+            try { startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)) } catch (_: Throwable) { openAppInfo() }
+        })
+        if (Build.VERSION.SDK_INT >= 33) {
+            root.addView(button("Zezwól na powiadomienia (dla trybu niezawodnego)") {
+                requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
+            })
+        }
+
+    }
+
+    // ---------- pomocnicze widoki ----------
+
+    private fun lp(top: Int = 0, bottom: Int = 0) = LinearLayout.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+    ).apply { setMargins(0, dp(top), 0, dp(bottom)) }
+
+    private fun title(t: String) = TextView(this).apply {
+        text = t; textSize = 26f; setTextColor(Color.WHITE); typeface = Typeface.DEFAULT_BOLD
+    }
+
+    private fun header(t: String) = TextView(this).apply {
+        text = t; textSize = 16f; setTextColor(Ui.ACCENT); typeface = Typeface.DEFAULT_BOLD
+        layoutParams = lp(top = 22, bottom = 4)
+    }
+
+    private fun note(t: String) = TextView(this).apply {
+        text = t; textSize = 13f; setTextColor(dim)
+        layoutParams = lp(top = 4, bottom = 4)
+    }
+
+    private fun button(t: String, onClick: () -> Unit) = Button(this).apply {
+        text = t
+        isAllCaps = false
+        textSize = 15f; setTextColor(Ui.FG); minHeight = dp(48); stateListAnimator = null
+        setPadding(dp(14), dp(10), dp(14), dp(10))
+        background = ui.touchBg(Ui.CARD2, 14)
+        layoutParams = lp(top = 6)
+        setOnClickListener { onClick() }
+    }
+
+    private fun switchRow(t: String, value: Boolean, onChange: (Boolean) -> Unit): View {
+        val s = Switch(this)
+        s.text = t
+        s.setTextColor(Color.WHITE)
+        s.textSize = 15f
+        s.isChecked = value
+        s.minHeight = dp(48)
+        s.setPadding(0, dp(8), 0, dp(8))
+        s.setOnCheckedChangeListener { _, checked -> onChange(checked); changed() }
+        return s
+    }
+
+    private fun seekRow(t: String, min: Int, max: Int, value: Int, label: (Int) -> String, onChange: (Int) -> Unit): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, dp(8), 0, dp(4)) }
+        val tv = TextView(this).apply { setTextColor(Color.WHITE); textSize = 15f; text = "$t: ${label(value)}" }
+        val sb = SeekBar(this).apply {
+            this.max = max - min
+            progress = value - min
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                    val v = progress + min
+                    tv.text = "$t: ${label(v)}"
+                    if (fromUser) { onChange(v); changed() }
+                }
+                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+            })
+        }
+        box.addView(tv)
+        box.addView(sb)
+        return box
+    }
+
+    private fun colorRow(t: String, color: Int, onPick: (Int) -> Unit): View {
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(6), 0, dp(6))
+        }
+        val tv = TextView(this).apply { text = t; setTextColor(Color.WHITE); textSize = 15f }
+        row.addView(tv, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val sw = View(this)
+        fun paint(col: Int) {
+            sw.background = GradientDrawable().apply {
+                setColor(col or 0xFF000000.toInt())
+                setStroke(dp(2), Color.WHITE)
+                cornerRadius = dp(6).toFloat()
+            }
+        }
+        paint(color)
+        sw.setOnClickListener {
+            pickColor(t, color) { newColor ->
+                onPick(newColor)
+                paint(newColor)
+                changed()
+            }
+        }
+        row.addView(sw, LinearLayout.LayoutParams(dp(64), dp(36)))
+        return row
+    }
+
+    private fun pickColor(title: String, initial: Int, onPick: (Int) -> Unit) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        var cur = initial or 0xFF000000.toInt()
+        var updating = false
+        val swatch = View(this)
+        swatch.setBackgroundColor(cur)
+        box.addView(swatch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(40)))
+
+        val hex = EditText(this).apply {
+            setText(String.format("#%06X", cur and 0xFFFFFF))
+            setSingleLine()
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
+            setTextColor(Color.WHITE)
+        }
+        val sr = SeekBar(this).apply { max = 255; progress = Color.red(cur) }
+        val sg = SeekBar(this).apply { max = 255; progress = Color.green(cur) }
+        val sb = SeekBar(this).apply { max = 255; progress = Color.blue(cur) }
+
+        fun setColor(col: Int, fromHex: Boolean) {
+            cur = col or 0xFF000000.toInt()
+            updating = true
+            swatch.setBackgroundColor(cur)
+            if (!fromHex) hex.setText(String.format("#%06X", cur and 0xFFFFFF))
+            sr.progress = Color.red(cur); sg.progress = Color.green(cur); sb.progress = Color.blue(cur)
+            updating = false
+        }
+
+        val l = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (updating || !fromUser) return
+                setColor(Color.rgb(sr.progress, sg.progress, sb.progress), false)
+            }
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        }
+        sr.setOnSeekBarChangeListener(l); sg.setOnSeekBarChangeListener(l); sb.setOnSeekBarChangeListener(l)
+
+        hex.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, st: Int, c: Int, a: Int) {}
+            override fun onTextChanged(s: CharSequence?, st: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (updating) return
+                val t = s?.toString()?.trim() ?: return
+                if (t.length == 7 && t.startsWith("#")) {
+                    try { setColor(Color.parseColor(t), true) } catch (_: IllegalArgumentException) {}
+                }
+            }
+        })
+
+        box.addView(hex)
+        box.addView(smallLabel("R")); box.addView(sr)
+        box.addView(smallLabel("G")); box.addView(sg)
+        box.addView(smallLabel("B")); box.addView(sb)
+
+        val presets = listOf(
+            "#FFFFFF", "#FFE6F7", "#FF8FD0", "#FF3D8B", "#B79CFF", "#9B5CFF", "#59BDF0",
+            "#00F0D0", "#9BBC0F", "#FFD84D", "#FF8A3D", "#5A2A45", "#1B1426", "#000000",
+        )
+        val prow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (hx in presets) {
+            val v = View(this)
+            v.setBackgroundColor(Color.parseColor(hx))
+            v.setOnClickListener { setColor(Color.parseColor(hx), false) }
+            prow.addView(v, LinearLayout.LayoutParams(0, dp(28), 1f).apply { setMargins(dp(1), dp(8), dp(1), 0) })
+        }
+        box.addView(prow)
+
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(box)
+            .setPositiveButton("OK") { _, _ -> onPick(cur) }
+            .setNegativeButton("Anuluj", null)
+            .show()
+    }
+
+    private fun smallLabel(t: String) = TextView(this).apply { text = t; setTextColor(dim); textSize = 12f }
+
+    // ---------- logika ----------
+
+    private val previewWidthDp: Int
+        get() {
+            val m = resources.displayMetrics
+            return ((m.widthPixels / m.density) - 32f - 20f).toInt().coerceIn(200, 420)
+        }
+
+    private fun previewSizeDp(): Pair<Int, Int> {
+        val w = previewWidthDp
+        val k = kind ?: return w to PREVIEW_H
+        val (pw, ph) = Preview.sizeDp(this, k, editId, w)
+        // mały kafelek pokazujemy większy, ale z tymi samymi proporcjami
+        return if (pw < 160) (160 to ph * 160 / pw.coerceAtLeast(1)) else pw to ph
+    }
+
+    private fun refreshPreview() {
+        val iv = preview ?: return
+        val d = resources.displayMetrics.density
+        val (pw, ph) = previewSizeDp()
+        val out = Preview.render(this, cfg, kind, editId, (pw * d).toInt(), (ph * d).toInt(), d)
+        lastDrawn = out
+        iv.setImageBitmap(out.compose(frameIdx))
+        iv.contentDescription = "podgląd"
+    }
+
+    private fun check(ok: Boolean) = if (ok) "✓ " else ""
+
+    /** Ekran główny aplikacji: lista dodanych widgetów i jak dodać kolejne. */
+    private fun homeSection(root: LinearLayout) {
+        val list = Updater.all(this)
+        if (list.isEmpty()) root.addView(note("Nie dodano jeszcze żadnego widgetu."))
+        for ((id, k) in list) {
+            root.addView(button("Edytuj: ${k.title} (#$id) — ${Themes.byId(Config.load(this, id).themeId).name}") {
+                startActivity(Actions.settingsIntent(this, id))
+            })
+        }
+        root.addView(note(
+            "Dodawanie: przytrzymaj puste miejsce na ekranie głównym → Widżety → Pixel Widget. Do wyboru: Zegar, Panel z Mochi " +
+                "(duży, na cały ekran), Mochi (2×2) i Pogoda. Panel najlepiej wygląda na osobnym ekranie w rozmiarze 4×5 lub 4×6."
+        ))
+        root.addView(note(
+            "Ekran po lewej z wiadomościami i reklamami (Xiaomi) wyłączysz tak: przytrzymaj puste miejsce na ekranie głównym → " +
+                "Ustawienia (albo „Ustawienia ekranu głównego”) → wyłącz „Ekran po lewej” / „Kanał Google” / „App Vault”. " +
+                "Potem przesuń pierwszą stronę w prawo, dodaj nową stronę z lewej i połóż na niej Panel z Mochi."
+        ))
+
+    }
+
+    /** Ustawienia, które ma tylko dany rodzaj widgetu. */
+    private fun kindSections(root: LinearLayout) {
+        when (kind) {
+            WidgetKind.CLOCK, WidgetKind.CLOCK_MOCHI, null -> {
+                root.addView(header("Układ i dotyk"))
+                root.addView(switchRow("Zegar po prawej stronie (pogoda po lewej)", cfg.clockRight) { cfg.clockRight = it })
+                root.addView(actionRow("Dotknięcie strony z zegarem", cfg.tapClock) { cfg.tapClock = it })
+                root.addView(actionRow("Dotknięcie temperatury (prawa górna część)", cfg.tapWeather) { cfg.tapWeather = it })
+                root.addView(actionRow("Dotknięcie reszty strony z pogodą", cfg.tapOther) { cfg.tapOther = it })
+                root.addView(note("Wygodnie dla kciuka: ustaw na obu stronach „Aplikacja zegara”, wtedy budziki otworzysz z dowolnego miejsca widgetu."))
+            }
+            WidgetKind.MOCHI -> {
+                root.addView(header("Mochi"))
+                mochiStyleRow(root)
+                root.addView(actionRow("Dotknięcie Mochi", cfg.tapOther) { cfg.tapOther = it })
+                root.addView(note("Miska w prawym dolnym rogu = karmienie. Mochi reaguje na porę dnia, pogodę, baterię, muzykę, wydarzenia i święta."))
+                root.addView(button("Nakarm Mochi") { MochiState.feed(this); changed() })
+            }
+            WidgetKind.WEATHER -> {
+                root.addView(header("Dotyk"))
+                root.addView(actionRow("Dotknięcie widgetu", cfg.tapWeather) { cfg.tapWeather = it })
+            }
+            else -> blockSections(root)
+        }
+    }
+
+    /** Ustawienia widgetów z klocków: układ, styl kart, kafelki, Mochi, kalendarze, zadania. */
+    private fun blockSections(root: LinearLayout) {
+        val k = kind ?: return
+        val blocks = Layouts.load(this, editId, k)
+        val types = blocks.map { it.type }.toSet()
+        val ed = Editors(this, editId) { changed(); build() }
+        root.addView(header("Układ"))
+        root.addView(button("Edytuj układ (przeciągaj klocki)") {
+            startActivity(Intent(this, LayoutEditorActivity::class.java).putExtra(LayoutEditorActivity.EXTRA_ID, editId))
+        })
+        root.addView(button("Wczytaj gotowy układ…") { ed.pickPreset(k) })
+        root.addView(note("Klocki: " + blocks.joinToString(", ") { it.type.title }))
+        root.addView(header("Wygląd kart"))
+        ed.cardStyle(root, cfg)
+        root.addView(header("Dotyk"))
+        if (BlockType.CLOCK in types) root.addView(actionRow("Dotknięcie zegara", cfg.tapClock) { cfg.tapClock = it })
+        root.addView(actionRow("Dotknięcie pogody", cfg.tapWeather) { cfg.tapWeather = it })
+        if (BlockType.TILES in types) ed.tilesSection(root)
+        if (BlockType.MOCHI in types) { mochiStyleRow(root); ed.mochiSection(root) }
+        if (BlockType.AGENDA in types || BlockType.WEEK in types) ed.calendarSection(root)
+        if (BlockType.TASKS in types || BlockType.NOTES in types) ed.tasksSection(root)
+        if (BlockType.BATTERY in types) ed.bluetoothSection(root)
+    }
+
+    /** Zegar z Mochi: gdzie Mochi, ile miejsca, jaki dymek, co robi dotknięcie. */
+    private fun clockMochiPart(root: LinearLayout) {
+        fun pick(t: String, opts: List<Pair<String, String>>, cur: String, set: (String) -> Unit) =
+            button("$t: " + (opts.firstOrNull { it.first == cur }?.second ?: cur)) {
+                AlertDialog.Builder(this).setTitle(t).setItems(opts.map { it.second }.toTypedArray()) { _, i -> set(opts[i].first); changed(); build() }.show()
+            }
+        root.addView(pick("Położenie Mochi", ClockMochi.POSITIONS, cfg.mochiPos) { cfg.mochiPos = it })
+        root.addView(seekRow("Miejsce na Mochi i dymek", 18, 55, cfg.mochiSize, { "${it}% widgetu" }) { cfg.mochiSize = it })
+        root.addView(pick("Dymek", ClockMochi.BUBBLES, cfg.bubbleStyle) { cfg.bubbleStyle = it })
+        root.addView(seekRow("Wielkość tekstu w dymku", 70, 160, cfg.uiScale, { "${it}%" }) { cfg.uiScale = it })
+        root.addView(actionRow("Dotknięcie Mochi", cfg.tapMochi) { cfg.tapMochi = it })
+        root.addView(pick("Dotknięcie dymka", listOf("open" to "pełna treść, źródło i historia", "next" to "następny temat", "link" to "od razu oryginalny artykuł / wiadomość"), cfg.tapBubble) { cfg.tapBubble = it })
+        root.addView(switchRow("Mochi spaceruje po widgecie", MochiWalk.enabled(this)) { MochiWalk.setEnabled(this, it) })
+        root.addView(switchRow("Mochi reaguje na ruch telefonu (przechyl, potrząśnij, odwróć)", MochiPhysics.enabled(this)) { MochiPhysics.setEnabled(this, it) })
+        root.addView(note("Dotknij dymka, żeby przeczytać całość ze źródłem (znaczek › w rogu dymka). Na wyższym widgecie (np. 4×3) w dymku mieści się więcej tekstu."))
+    }
+
+    private fun mochiStyleRow(root: LinearLayout) {
+        val opts = listOf("theme" to "Wygląd Mochi: wg motywu", "sweet" to "Wygląd Mochi: słodki", "goth" to "Wygląd Mochi: gotycki (skrzydełka, kieł)")
+        val sp = Spinner(this)
+        sp.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, opts.map { it.second }).also {
+            it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        }
+        val cur = opts.indexOfFirst { it.first == cfg.mochiStyle }.coerceAtLeast(0)
+        sp.setSelection(cur)
+        sp.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, v: View?, pos: Int, id: Long) {
+                if (opts[pos].first != cfg.mochiStyle) { cfg.mochiStyle = opts[pos].first; changed() }
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        root.addView(sp)
+    }
+
+    /** Wiersz wyboru akcji dotknięcia (lista + dowolna aplikacja). */
+    private fun actionRow(t: String, value: String, onPick: (String) -> Unit): View =
+        button("$t: ${Actions.label(this, value)}") {
+            val labels = Actions.CHOICES.map { it.second } + "Inna aplikacja…"
+            AlertDialog.Builder(this).setTitle(t).setItems(labels.toTypedArray()) { _, i ->
+                if (i < Actions.CHOICES.size) { onPick(Actions.CHOICES[i].first); changed(); build() }
+                else pickApp(t) { pkg -> onPick("app:$pkg"); changed(); build() }
+            }.show()
+        }
+
+    /** Lista zainstalowanych aplikacji do wyboru. */
+    private fun pickApp(title: String, onPick: (String) -> Unit) {
+        val pm = packageManager
+        val apps = pm.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+            .map { it.activityInfo.packageName to it.loadLabel(pm).toString() }
+            .distinctBy { it.first }
+            .sortedBy { it.second.lowercase() }
+        AlertDialog.Builder(this).setTitle(title).setItems(apps.map { it.second }.toTypedArray()) { _, i -> onPick(apps[i].first) }.show()
+    }
+
+    private fun pickShortcut(i: Int) {
+        val fixed = listOf("torch", "default:camera", "default:dialer", "default:sms", "default:maps", "default:calc", "default:settings", "")
+        val labels = fixed.map { Shortcuts.label(this, it) } + "Inna aplikacja…"
+        AlertDialog.Builder(this).setTitle("Skrót ${i + 1}").setItems(labels.toTypedArray()) { _, which ->
+            fun set(spec: String) {
+                val l = Shortcuts.list(cfg).toMutableList()
+                l[i] = spec
+                cfg.shortcuts = l.joinToString("|")
+                changed()
+                build()
+            }
+            if (which < fixed.size) set(fixed[which]) else pickApp("Skrót ${i + 1}") { set("app:$it") }
+        }.show()
+    }
+
+    /** Wykrywa lokalizację (pyta o zgodę, jeśli trzeba), potem odświeża pogodę. */
+    private fun detectLocation(userAsked: Boolean, label: TextView?) {
+        if (!Locator.allowed(this)) {
+            if (userAsked) requestPermissions(arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION), REQ_LOC)
+            return
+        }
+        val c = cfg
+        Thread {
+            val changedLoc = Locator.update(applicationContext, c, userAsked)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                label?.text = "Teraz: ${c.city}"
+                if (changedLoc) {
+                    c.save(this, editId)
+                    fetchWeather(userAsked)
+                } else if (userAsked) {
+                    Toast.makeText(this, "Lokalizacja: ${c.city}", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }.start()
+    }
+
+    private fun changed() {
+        cfg.save(this, editId)
+        refreshPreview()
+        handler.removeCallbacks(widgetUpdate)
+        handler.postDelayed(widgetUpdate, 350)
+    }
+
+    private fun fetchWeather(toast: Boolean) {
+        val snapshotCfg = cfg
+        Thread {
+            val w = WeatherRepo.fetch(applicationContext, snapshotCfg)
+            runOnUiThread {
+                if (isFinishing) return@runOnUiThread
+                refreshPreview()
+                Updater.updateAll(this)
+                if (toast) Toast.makeText(this, if (w != null) "Pogoda odświeżona" else "Nie udało się pobrać pogody (sprawdź internet)", Toast.LENGTH_SHORT).show()
+            }
+        }.start()
+    }
+
+    private fun searchCity(q: String, label: TextView) {
+        if (q.length < 2) { Toast.makeText(this, "Wpisz co najmniej 2 litery", Toast.LENGTH_SHORT).show(); return }
+        Thread {
+            try {
+                val res = WeatherRepo.search(q)
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    if (res.isEmpty()) {
+                        Toast.makeText(this, "Nie znaleziono miejscowości", Toast.LENGTH_SHORT).show()
+                    } else {
+                        AlertDialog.Builder(this)
+                            .setTitle("Wybierz miejscowość")
+                            .setItems(res.map { it.label }.toTypedArray()) { _, i ->
+                                val pl = res[i]
+                                cfg.city = pl.name; cfg.lat = pl.lat; cfg.lon = pl.lon; cfg.autoLocation = false
+                                label.text = "Teraz: ${cfg.city}"
+                                changed()
+                                fetchWeather(true)
+                            }
+                            .show()
+                    }
+                }
+            } catch (_: Throwable) {
+                runOnUiThread { Toast.makeText(this, "Błąd wyszukiwania (sprawdź internet)", Toast.LENGTH_SHORT).show() }
+            }
+        }.start()
+    }
+
+    private fun pickFont() {
+        val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+        }
+        try {
+            startActivityForResult(i, REQ_FONT)
+        } catch (_: Throwable) {
+            Toast.makeText(this, "Nie można otworzyć wyboru plików", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == TaskRepo.REQ_AUTH) {
+            val ok = resultCode == RESULT_OK && TaskRepo.onAuthResult(this, data)
+            Toast.makeText(this, if (ok) "Połączono z Google" else "Nie udało się połączyć: ${TaskRepo.lastError(this)}", Toast.LENGTH_LONG).show()
+            handler.post { build() }
+            return
+        }
+        if (requestCode != REQ_FONT) { return }
+        val uri = data?.data
+        if (resultCode != RESULT_OK || uri == null) { handler.post { build() }; return }
+        try {
+            var name = "czcionka"
+            contentResolver.query(uri, null, null, null, null)?.use { c ->
+                val idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (idx >= 0 && c.moveToFirst()) name = c.getString(idx)
+            }
+            val out = File(filesDir, "font_${System.currentTimeMillis()}.ttf")
+            contentResolver.openInputStream(uri)!!.use { input -> out.outputStream().use { input.copyTo(it) } }
+            Typeface.createFromFile(out) // sprawdza, czy plik jest poprawną czcionką
+            if (cfg.customFontPath.isNotEmpty() && cfg.customFontPath != out.absolutePath) File(cfg.customFontPath).delete()
+            cfg.fontId = "custom"
+            cfg.customFontPath = out.absolutePath
+            cfg.customFontName = name
+            changed()
+            Toast.makeText(this, "Wczytano czcionkę: $name", Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {
+            Toast.makeText(this, "To nie wygląda na poprawny plik czcionki (.ttf / .otf)", Toast.LENGTH_LONG).show()
+        }
+        handler.post { build() }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        DataSource.resetEventCache()
+        val ok = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
+        if (requestCode == REQ_NOTIF && ok && cfg.keepAlive) Updater.startService(this)
+        if (requestCode == REQ_LOC && ok) { cfg.autoLocation = true; detectLocation(true, null) }
+        if (requestCode == REQ_STEPS && ok && cfg.keepAlive) { stopService(Intent(this, KeepAliveService::class.java)); Updater.startService(this) }
+        changed()
+        handler.post { build() }
+    }
+
+    private fun openAppInfo() {
+        startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")))
+    }
+
+    private fun openBattery() {
+        try {
+            val pm = getSystemService(POWER_SERVICE) as PowerManager
+            if (pm.isIgnoringBatteryOptimizations(packageName)) {
+                Toast.makeText(this, "Optymalizacja baterii jest już wyłączona. Na Xiaomi sprawdź jeszcze tryb „Bez ograniczeń”.", Toast.LENGTH_LONG).show()
+                openBatterySaverXiaomi()
+            } else {
+                startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName")))
+            }
+        } catch (_: Throwable) {
+            openAppInfo()
+        }
+    }
+
+    private fun openBatterySaverXiaomi() {
+        val tries = listOf(
+            Intent().setComponent(ComponentName("com.miui.powerkeeper", "com.miui.powerkeeper.ui.HiddenAppsConfigActivity"))
+                .putExtra("package_name", packageName).putExtra("package_label", getString(R.string.app_name)),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        )
+        for (i in tries) {
+            try { startActivity(i); return } catch (_: Throwable) {}
+        }
+    }
+
+    private fun openAutostart() {
+        val tries = listOf(
+            Intent().setComponent(ComponentName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")),
+            Intent().setComponent(ComponentName("com.letv.android.letvsafe", "com.letv.android.letvsafe.AutobootManageActivity")),
+            Intent().setComponent(ComponentName("com.huawei.systemmanager", "com.huawei.systemmanager.startupmgr.ui.StartupNormalAppListActivity")),
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName")),
+        )
+        for (i in tries) {
+            try { startActivity(i); return } catch (_: Throwable) {}
+        }
+    }
+
+    companion object {
+        private const val PREVIEW_H = 130
+        private const val REQ_FONT = 101
+        private const val REQ_CAL = 102
+        private const val REQ_NOTIF = 103
+        private const val REQ_LOC = 104
+        private const val REQ_STEPS = 105
+        const val REQ_BT = 106
+        const val EXTRA_EDIT_ID = "com.pixelwidget.EDIT_ID"
+        const val EXTRA_ASK = "com.pixelwidget.ASK"
+    }
+}

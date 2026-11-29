@@ -1,0 +1,28 @@
+package com.pixelwidget
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+
+/** Start telefonu, aktualizacja aplikacji, zmiana czasu/strefy: przywraca działanie widgetu. */
+class SystemReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        DataSource.resetEventCache()
+        Updater.ensureRunning(context)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) try { Updater.reloadIfUpdated(context) } catch (_: Throwable) {}
+        val a = intent.action
+        if (a == Intent.ACTION_BOOT_COMPLETED || a == Intent.ACTION_MY_PACKAGE_REPLACED || a == "android.intent.action.QUICKBOOT_POWERON") {
+            WeatherWorker.runNow(context)
+            // strażnik aplikacji: po starcie telefonu daj systemowi chwilę, potem uruchom pilnowane aplikacje
+            if (AppGuard.enabled(context) && a != Intent.ACTION_MY_PACKAGE_REPLACED) {
+                val app = context.applicationContext
+                val pr = goAsync()
+                android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                    try { AppGuard.check(app, "boot") } catch (_: Throwable) {}
+                    pr.finish()
+                }, 8_000L)
+                Updater.scheduleTick(app)
+            }
+        }
+    }
+}

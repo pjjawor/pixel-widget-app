@@ -1,0 +1,83 @@
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.pixelwidget"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.pixelwidget"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0"
+    }
+
+    // Stały klucz podpisu: kolejne wersje APK instalują się "na wierzch" bez odinstalowywania.
+    // Repozytorium jest publiczne, więc klucza nie ma w kodzie — CI odtwarza go z sekretu
+    // DEBUG_KEYSTORE_B64 do app/debug.keystore (plik jest w .gitignore).
+    signingConfigs {
+        getByName("debug") {
+            if (file("debug.keystore").exists()) {
+                storeFile = file("debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
+    // lite: instaluje się normalnie (bez dostępu do powiadomień, który blokuje Play Protect przy instalacji spoza sklepu)
+    // full: z dostępem do powiadomień (tytuł i okładka z każdego odtwarzacza); wymaga chwilowego wyłączenia skanowania Play Protect
+    flavorDimensions += "dist"
+    productFlavors {
+        create("lite") { dimension = "dist" }
+        create("full") { dimension = "dist" }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            // LIVE_API=1: test połączeń z prawdziwymi serwerami (pogoda, Wikipedia, NBP, RSS)
+            all {
+                it.systemProperty("liveApi", System.getenv("LIVE_API") ?: "0")
+                // pełna przyczyna błędu testu w logu CI (komunikat i wyjście testu)
+                it.testLogging {
+                    events("failed")
+                    exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+                    showStandardStreams = false
+                    showExceptions = true
+                    showCauses = true
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // logowanie Google (Google Tasks)
+    implementation("com.google.android.gms:play-services-auth:21.2.0")
+
+    // testy renderujące podglądy motywów do PNG (Robolectric z natywną grafiką)
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.13")
+}

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wygenerowane przez tools/gen_layouts.py. Widget zegara, czcionka natywnego zegara: vt323.
+     zones_a: zegar po lewej (29:21), zones_b: zegar po prawej (21:29); widoczny jest jeden z nich. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_description"
+        android:scaleType="fitXY" />
+
+    <TextClock
+        android:id="@+id/clock_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:format12Hour="HH:mm"
+        android:format24Hour="HH:mm"
+        android:fontFamily="@font/vt323"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2"
+        android:textColor="#FFFFFFFF"
+        android:textSize="20sp" />
+
+    <TextClock
+        android:id="@+id/clock_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|start"
+        android:format12Hour="EEE, d MMM"
+        android:format24Hour="EEE, d MMM"
+        android:fontFamily="@font/pixelify"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="#66000000"
+        android:shadowDx="0"
+        android:shadowDy="1"
+        android:shadowRadius="2"
+        android:textColor="#FFFFFFFF"
+        android:textSize="12sp" />
+
+    <LinearLayout
+        android:id="@+id/zones_a"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
+        <FrameLayout
+            android:id="@+id/zone_l_a"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="29" />
+        <FrameLayout
+            android:id="@+id/zone_r_a"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="21" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/zones_b"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <FrameLayout
+            android:id="@+id/zone_l_b"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="21" />
+        <FrameLayout
+            android:id="@+id/zone_r_b"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="29" />
+    </LinearLayout>
+
+    <!-- prawa górna ćwiartka (temperatura) → szczegóły pogody; puste FrameLayouty nie łapią dotyku -->
+    <LinearLayout
+        android:id="@+id/wx_a"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="29" />
+            <FrameLayout
+            android:id="@+id/zone_wx_a"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="21" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/wx_b"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:orientation="horizontal">
+            <FrameLayout
+            android:id="@+id/zone_wx_b"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="21" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="29" />
+        </LinearLayout>
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/zone_gear"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end" />
+</FrameLayout>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wersja „pełna”: dostęp do powiadomień (muzyka z każdego odtwarzacza, licznik powiadomień).
+     Play Protect blokuje instalację spoza sklepu aplikacji z tym uprawnieniem, dlatego jest osobno. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Dostęp do powiadomień: muzyka (tytuł, okładka, sterowanie) i licznik powiadomień -->
+        <service
+            android:name=".MediaListener"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>

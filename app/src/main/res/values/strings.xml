@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Pixel Widget</string>
+    <string name="widget_description">Zegar, data, pogoda i bateria z motywami pixel art</string>
+    <string name="channel_name">Działanie widgetu</string>
+    <string name="notif_title">Widget zegara działa</string>
+    <string name="notif_text">Dotknij, aby otworzyć ustawienia</string>
+    <string name="w_clock_mochi">Zegar z Mochi</string>
+    <string name="d_clock_mochi">Zegar z pogodą i Mochi, która mówi o pogodzie, planie dnia i ciekawostkach z internetu</string>
+    <string name="w_clock">Zegar</string>
+    <string name="w_panel">Panel z Mochi</string>
+    <string name="w_mochi">Mochi</string>
+    <string name="w_weather">Pogoda</string>
+    <string name="d_panel">Duży panel: zegar, Mochi, pogoda, plan dnia, muzyka, zadania i skróty</string>
+    <string name="d_mochi">Animowana maskotka Mochi, która reaguje na pogodę, porę dnia i muzykę</string>
+    <string name="d_weather">Pogoda: teraz, godziny, kolejne dni, jakość powietrza</string>
+    <string name="w_day">Plan dnia</string>
+    <string name="w_week">Tydzień</string>
+    <string name="w_tasks">Zadania i notatki</string>
+    <string name="w_battery">Baterie</string>
+    <string name="w_music">Muzyka</string>
+    <string name="w_tiles">Kafelki skrótów</string>
+    <string name="w_tile">Kafelek</string>
+    <string name="w_guard">Strażnik aplikacji</string>
+    <string name="d_day">Data, pogoda, wydarzenia (Google / Microsoft) i zadania</string>
+    <string name="d_week">Tydzień z kalendarza Google lub Microsoft, strzałkami zmieniasz tydzień</string>
+    <string name="d_tasks">Zadania (telefon lub Google Tasks) i notatki (Keep / Google Tasks)</string>
+    <string name="d_battery">Bateria telefonu, słuchawek i zegarka Bluetooth</string>
+    <string name="d_music">Sterowanie muzyką (Spotify i inne)</string>
+    <string name="d_tiles">Kafelki pixel art: aplikacje, strony, numery, ustawienia</string>
+    <string name="d_tile">Jeden kafelek skrótu z własną ikoną</string>
+    <string name="d_guard">Zielony: wszystko działa, żółty: część nie działa, czerwony: nic nie działa. Dotknij, by uruchomić.</string>
+</resources>

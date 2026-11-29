@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wygenerowane przez tools/gen_layouts.py. Widget Mochi: tło (pokój) + klatki animacji. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_description"
+        android:scaleType="fitXY" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ViewFlipper
+            android:id="@+id/mochi_flip"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoStart="true"
+            android:flipInterval="600">
+            <ImageView
+                android:id="@+id/mochi_f0"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY" />
+            <ImageView
+                android:id="@+id/mochi_f1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY" />
+            <ImageView
+                android:id="@+id/mochi_f2"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY" />
+            <ImageView
+                android:id="@+id/mochi_f3"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY" />
+        </ViewFlipper>
+    </FrameLayout>
+
+    <FrameLayout
+            android:id="@+id/zone_mochi"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+    <FrameLayout
+            android:id="@+id/zone_feed"
+            android:layout_width="56dp"
+            android:layout_height="44dp"
+        android:layout_gravity="bottom|end" />
+    <FrameLayout
+        android:id="@+id/zone_gear"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_gravity="top|end" />
+</FrameLayout>
