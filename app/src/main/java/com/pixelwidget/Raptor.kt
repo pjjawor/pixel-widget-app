@@ -329,9 +329,11 @@ object Raptor {
             prev = back
             if (got.count { it.rides.isNotEmpty() } >= count) break
         }
-        // najpóźniej wyjeżdżające; wariant zdominowany (wyjazd wcześniej i nie mniej przesiadek) odpada
+        // najpóźniej wyjeżdżające; odpada wariant zdominowany: inny wyjeżdża nie wcześniej, dojeżdża nie później,
+        // bez dodatkowych przesiadek i chodzenia (kilka kolejnych kursów tej samej linii zostaje)
         val sorted = got.sortedByDescending { it.firstRideDep }
-        val kept = sorted.filter { a -> sorted.none { b -> b !== a && b.firstRideDep >= a.firstRideDep && b.transfers <= a.transfers && b.walkSec <= a.walkSec + 120 && (b.firstRideDep > a.firstRideDep || b.transfers < a.transfers) } }
+        val kept = sorted.filter { a -> sorted.none { b -> b !== a && b.firstRideDep >= a.firstRideDep && b.arr <= a.arr && b.transfers <= a.transfers &&
+            b.walkSec <= a.walkSec + 120 && (b.firstRideDep > a.firstRideDep || b.arr < a.arr || b.transfers < a.transfers) } }
         return kept.take(count).sortedBy { it.firstRideDep }
     }
 }

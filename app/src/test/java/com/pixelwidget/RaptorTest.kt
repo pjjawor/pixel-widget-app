@@ -76,6 +76,11 @@ class RaptorTest {
         assertEquals(hm("07:20"), r.last().firstRideDep)
     }
 
+    @Test fun arriveByGivesSeveralLatestOptions() {
+        val r = Raptor.planArriveBy(n, PlanQuery(20261127, 0, listOf(a to 120), listOf(d to 0)), hm("08:00"), count = 3)
+        assertEquals(listOf(hm("07:30"), hm("07:40"), hm("07:50")), r.map { it.firstRideDep })
+    }
+
     @Test fun walkingIsOfferedWhenShort() {
         val r = Raptor.plan(n, PlanQuery(20261127, hm("07:00"), listOf(a to 120), listOf(f to 60), directWalkSec = 600))
         assertTrue(r.first().rides.isEmpty())
