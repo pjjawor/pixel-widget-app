@@ -178,6 +178,7 @@ class LiveApiTest {
                     app.getSharedPreferences("pixelwidget_geo", android.content.Context.MODE_PRIVATE).edit()
                         .putString("lat", "52.4085").putString("lon", "16.9135").putFloat("acc", 12f).putLong("t", System.currentTimeMillis()).commit()
                     GeoFix.saved(app, 60_000L)
+                    org.robolectric.Shadows.shadowOf(app).grantPermissions(android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION)
                     try {
                         val pa = Places.stops(app, "Rondo Kaponiera").first(); val pb = Places.stops(app, "Os. Sobieskiego").first()
                         val act = org.robolectric.Robolectric.buildActivity(TransitActivity::class.java,

@@ -31,9 +31,19 @@ class Ui(val a: Activity) {
         val ORANGE = Color.parseColor("#FFB45A")
         val RED = Color.parseColor("#FF6B6B")
         val LINE = Color.parseColor("#3A3049")
+
+        fun onColor(bg: Int): Int {
+            fun ch(c: Int): Double { val v = c / 255.0; return if (v <= 0.03928) v / 12.92 else Math.pow((v + 0.055) / 1.055, 2.4) }
+            val l = 0.2126 * ch(Color.red(bg)) + 0.7152 * ch(Color.green(bg)) + 0.0722 * ch(Color.blue(bg))
+            // kontrast z bielą: 1.05/(l+0.05); z prawie czarnym (#1A1A1A, l≈0.01): (l+0.05)/0.06
+            return if (1.05 / (l + 0.05) >= (l + 0.05) / 0.06) Color.WHITE else Color.parseColor("#1A1A1A")
+        }
     }
 
     fun dp(v: Int) = (v * a.resources.displayMetrics.density).toInt()
+
+    /** Biały albo ciemny tekst — ten z lepszym kontrastem do tła [bg] (np. żółte linie ZTM). */
+    fun onColor(bg: Int) = Ui.onColor(bg)
     fun dpf(v: Float) = v * a.resources.displayMetrics.density
 
     fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply {
@@ -92,8 +102,8 @@ class Ui(val a: Activity) {
     }
 
     /** Pigułka wyboru (filtr); [on] = zaznaczona. */
-    fun chip(label: String, on: Boolean, onClick: () -> Unit) = TextView(a).apply {
-        text = if (on && !label.startsWith("✓")) "✓ $label" else label
+    fun chip(label: String, on: Boolean, check: Boolean = true, onClick: () -> Unit) = TextView(a).apply {
+        text = if (on && check && !label.startsWith("✓")) "✓ $label" else label
         textSize = 14f; gravity = Gravity.CENTER; minHeight = dp(40); maxLines = 1
         setTextColor(if (on) ON_ACCENT else FG); if (on) typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(14), dp(8), dp(14), dp(8))
@@ -142,7 +152,7 @@ class Ui(val a: Activity) {
 
     /** Znaczek linii: tramwaj — prostokąt, autobus — zaokrąglony. */
     fun lineBadge(line: String, color: Int, tram: Boolean, size: Float = 15f) = TextView(a).apply {
-        text = line; textSize = size; typeface = Typeface.DEFAULT_BOLD; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+        text = line; textSize = size; typeface = Typeface.DEFAULT_BOLD; setTextColor(onColor(color)); gravity = Gravity.CENTER
         minWidth = dp(if (size >= 15f) 44 else 34); setPadding(dp(7), dp(3), dp(7), dp(3)); maxLines = 1
         background = rounded(color, if (tram) 6 else 14)
     }

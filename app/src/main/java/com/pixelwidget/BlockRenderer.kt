@@ -877,7 +877,7 @@ object BlockRenderer {
         val bw = max(g.width("000", bs, true), g.width(line, bs, true)) + g.dp(10f)
         val bh = min(rowH - g.dp(5f), g.cap(bs) + g.dp(10f))
         g.card(x, mid - bh / 2, bw, bh, color, null, if (g.pixel) 0f else g.dp(if (tram) 4f else 9f))
-        g.text(g.ellipsize(line, bs, bw - g.dp(4f), true), x + bw / 2, mid - g.cap(bs, true) / 2, bs, 0xFFFFFFFF.toInt(), Paint.Align.CENTER, big = true)
+        g.text(g.ellipsize(line, bs, bw - g.dp(4f), true), x + bw / 2, mid - g.cap(bs, true) / 2, bs, Ui.onColor(color), Paint.Align.CENTER, big = true)
         val ww = g.width(wait, s, true)
         val timeCol = if (canceled) g.withAlpha(cfg.textColor, 120) else if (live) okCol(g, cfg) else cfg.textColor
         g.text(wait, x + w, mid - g.cap(s, true) / 2, s, timeCol, Paint.Align.RIGHT, big = true)
@@ -905,7 +905,8 @@ object BlockRenderer {
         // najbliższy przystanek: sieć wczytana w pamięci + pozycja nie starsza niż 45 min
         val net = if (Ztm.widgetNearby(ctx)) (Ztm.netCached() ?: if (Ztm.hasNet(ctx)) Ztm.net(ctx) else null) else null
         val fix = if (net != null) (try { GeoFix.quick(ctx, 20 * 60_000L, 150f) } catch (_: Throwable) { null } ?: GeoFix.saved(ctx, 45 * 60_000L)) else null
-        val near = if (net != null && fix != null) Planner.nearbyStops(net, fix.lat, fix.lon, 700.0, 1).firstOrNull() else null
+        // najbliższy przystanek — chyba że to jeden z moich (wtedy i tak jest niżej)
+        val near = if (net != null && fix != null) Planner.nearbyStops(net, fix.lat, fix.lon, 700.0, 1).firstOrNull()?.takeIf { n -> groups.none { it.name == n.first } } else null
         // przyciski w nagłówku: 🧭 wyszukiwarka i 📍 w pobliżu (ikony, ok. 1,5 wysokości tekstu)
         val iconS = g.cap(ts) + g.dp(5f)
         val pinW = iconS * 2 + g.dp(14f)
@@ -946,7 +947,8 @@ object BlockRenderer {
         if (near != null && net != null) {
             val (name, ids, m) = near
             val walk = Math.ceil(Geo.walkSec(m, 1.3) / 60.0).toInt().coerceAtLeast(1)
-            headerLine("$name · 🚶$walk min")
+            val full = "$name · $walk min pieszo"
+            headerLine(if (g.width(full, ts) + g.width("● na żywo", ts) + pinW + g.dp(14f) <= w) full else name)
             val per = perFor(groups.isEmpty())
             val deps = Planner.departures(net, ids, now, per, 1)
             if (deps.isEmpty()) { g.text(g.ellipsize("Brak odjazdów do 90 min", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 160)); out += (cy + rowH / 2) to null; cy += rowH }

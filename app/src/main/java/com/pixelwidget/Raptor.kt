@@ -127,7 +127,8 @@ object Raptor {
         // przejścia piesze od przystanków startowych (np. start „przystanek X”, a obok inny przystanek)
         for ((s, _) in q.sources) {
             val base = tau[0][s]
-            if (pKind[0][s].toInt() != 1 || base >= INF) continue
+            // tylko start „na przystanku” (dojście 0); start z adresu/GPS ma już wszystkie przystanki w zasięgu
+            if (pKind[0][s].toInt() != 1 || base >= INF || pA[0][s] != 0) continue
             for (j in net.fpOff[s] until net.fpOff[s + 1]) {
                 val to = net.fpTo[j]
                 val t = base + (net.fpSec[j] * q.walkFactor).toInt()
@@ -316,11 +317,21 @@ object Raptor {
 
     /** „Przyjazd do”: najpóźniej wyjeżdżające połączenia, które zdążą na [arriveBy]. */
     fun planArriveBy(net: TransitNet, q: PlanQuery, arriveBy: Int, count: Int = 4, comfortPenaltySec: Int = 0): List<Journey> {
-        for (window in intArrayOf(5400, 3 * 3600)) {
-            val from = PlanQuery(q.date, arriveBy - window, q.sources, q.targets, q.modes, q.maxTransfers, q.minTransferSec, q.walkFactor, q.directWalkSec, q.maxTravelSec)
-            val all = planMany(net, from, count = 10, windowSec = window, comfortPenaltySec = comfortPenaltySec).filter { it.arr <= arriveBy }
-            if (all.isNotEmpty()) return all.sortedByDescending { it.firstRideDep }.take(count).sortedBy { it.firstRideDep }
+        // szukamy od końca: najpierw okno 30 min przed przyjazdem, potem coraz szersze, aż będzie dość wyników
+        val seen = HashSet<String>()
+        val got = ArrayList<Journey>()
+        var prev = 0
+        for (back in intArrayOf(1800, 3600, 5400, 3 * 3600)) {
+            val from = PlanQuery(q.date, arriveBy - back, q.sources, q.targets, q.modes, q.maxTransfers, q.minTransferSec, q.walkFactor, q.directWalkSec, q.maxTravelSec)
+            for (j in planMany(net, from, count = 12, windowSec = back - prev, comfortPenaltySec = comfortPenaltySec)) {
+                if (j.arr <= arriveBy && seen.add(j.key())) got += j
+            }
+            prev = back
+            if (got.count { it.rides.isNotEmpty() } >= count) break
         }
-        return emptyList()
+        // najpóźniej wyjeżdżające; wariant zdominowany (wyjazd wcześniej i nie mniej przesiadek) odpada
+        val sorted = got.sortedByDescending { it.firstRideDep }
+        val kept = sorted.filter { a -> sorted.none { b -> b !== a && b.firstRideDep >= a.firstRideDep && b.transfers <= a.transfers && b.walkSec <= a.walkSec + 120 && (b.firstRideDep > a.firstRideDep || b.transfers < a.transfers) } }
+        return kept.take(count).sortedBy { it.firstRideDep }
     }
 }

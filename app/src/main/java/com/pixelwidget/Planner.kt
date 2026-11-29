@@ -70,8 +70,10 @@ object Planner {
         val q = PlanQuery(date, sec, src, dst, modes, o.maxTransfers, o.minTransferSec, 1.3 / o.walkSpeed, direct)
         val js = if (o.arriveBy) Raptor.planArriveBy(net, PlanQuery(date, 0, src, dst, modes, o.maxTransfers, o.minTransferSec, 1.3 / o.walkSpeed, direct), sec, count.coerceAtMost(5), o.transferPenaltySec)
             else Raptor.planMany(net, q, count, comfortPenaltySec = o.transferPenaltySec)
-        // pieszo tylko gdy krótko (≤ 25 min) albo gdy nic innego nie ma
+        // pieszo tylko gdy krótko (≤ 25 min) albo gdy nic innego nie ma; bez połączeń, które już uciekły
+        val nowMs = System.currentTimeMillis() - 60_000L
         val filtered = js.filter { it.rides.isNotEmpty() || it.arr - it.dep <= 25 * 60 || js.all { j -> j.rides.isEmpty() } }
+            .filter { !o.arriveBy || Ztm.msOf(realDate, it.dep) >= nowMs }
         return Result(filtered, net, realDate, "", null, date != realDate)
     }
 

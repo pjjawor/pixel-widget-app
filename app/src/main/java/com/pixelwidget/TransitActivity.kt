@@ -404,12 +404,14 @@ class TransitActivity : Activity() {
 
         // kiedy + filtry
         root.addView(ui.chipRow(
-            ui.chip(timeLabel(), opts.timeMs > 0L) { pickTime() },
+            ui.chip(timeLabel(), opts.timeMs > 0L, check = false) { pickTime() },
             ui.chip("🚋 Tramwaje", opts.trams) { if (opts.trams && !opts.buses) Toaster.show(this, "Zostaw co najmniej jeden środek transportu") else { opts.trams = !opts.trams; optsChanged() } },
             ui.chip("🚌 Autobusy", opts.buses) { if (opts.buses && !opts.trams) Toaster.show(this, "Zostaw co najmniej jeden środek transportu") else { opts.buses = !opts.buses; optsChanged() } },
-            ui.chip(transfersLabel(), opts.maxTransfers != 2) { pickTransfers() },
-            ui.chip("🚶 do ${if (opts.maxWalkM >= 1000) "%.1f km".format(opts.maxWalkM / 1000.0).replace(".0", "").replace('.', ',') else "${opts.maxWalkM} m"}", opts.maxWalkM != 700) { pickWalk() },
         ), ui.lp(10))
+        root.addView(ui.chipRow(
+            ui.chip(transfersLabel(), opts.maxTransfers != 2, check = false) { pickTransfers() },
+            ui.chip("🚶 Dojście do ${if (opts.maxWalkM >= 1000) "%.1f km".format(opts.maxWalkM / 1000.0).replace(".0", "").replace('.', ',') else "${opts.maxWalkM} m"}", opts.maxWalkM != 700, check = false) { pickWalk() },
+        ))
         root.addView(ui.segmented(listOf("Najszybsze", "Optymalne", "Mało przesiadek"), opts.profile) { opts.profile = it; optsChanged() }, ui.lp(6))
         root.addView(ui.hint(when (opts.profile) {
             0 -> "Najkrótszy czas podróży, nawet z ciasną przesiadką (zapas 1 min) i szybszym marszem."
@@ -451,6 +453,7 @@ class TransitActivity : Activity() {
             pl == null -> label
             pl.isMy && fix != null -> "$label · GPS ±${fix!!.accuracy.roundToInt()} m"
             pl.isMy -> "$label · " + if (locating) "ustalam pozycję…" else "pozycja nieznana"
+            pl.kind == Places.STOP && pl.label.isEmpty() -> "$label · przystanek"
             pl.sub.isNotEmpty() && pl.label.isNotEmpty() -> "$label · ${pl.name}"
             pl.sub.isNotEmpty() -> "$label · ${pl.sub}"
             else -> label
@@ -705,7 +708,13 @@ class TransitActivity : Activity() {
                 is Leg.Ride -> c.addView(rideBlock(net, r, l, li))
             }
         }
-        c.addView(timeline(hm(r.ms(j.arr)), null, ui.text("🏁 Na miejscu: ${to?.title ?: "cel"}", 15f, Ui.ACCENT, true, 2)))
+        // przyjazd: z opóźnieniem ostatniego pojazdu, gdy znane
+        val lastRide = j.rides.lastOrNull()
+        val arrive = if (lastRide != null) {
+            val la = Ztm.livePrediction(net, lastRide.trip, lastRide.alight, r.ms(lastRide.arr))
+            if (la.second != null) la.first + (j.arr - lastRide.arr) * 1000L else r.ms(j.arr)
+        } else r.ms(j.arr)
+        c.addView(timeline(hm(arrive), null, ui.text("🏁 Na miejscu: ${to?.title ?: "cel"}", 15f, Ui.ACCENT, true, 2)))
         root.addView(c, ui.lp(12))
         to?.let { t -> root.addView(ui.button("Otwórz w Google Maps", false) { openGoogleMaps(t) }, ui.lp(12)) }
         root.addView(ui.hint("Odświeża się co 15 s. ${if (Ztm.vehiclesAge() >= 0) "Pozycje pojazdów sprzed ${Ztm.vehiclesAge() / 1000} s. " else ""}Dane: ${Ztm.SOURCE}.", Ui.DIM, 12f))
