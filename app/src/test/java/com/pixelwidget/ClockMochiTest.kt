@@ -137,6 +137,34 @@ class ClockMochiTest {
         MochiTalk.override = null
     }
 
+    /** Gotowe układy Zegara z Mochi w kwadratowym widgecie 4×4 (jak na Xiaomi) i w 4×2. */
+    @Test
+    fun renderLayoutPresets() {
+        val app = RuntimeEnvironment.getApplication()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"))
+        val now = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 1, 11, 37, 0) }.timeInMillis
+        val d = app.resources.displayMetrics.density
+        MochiTalk.override = Talk("Co dziś robimy?", "hour", "Mochi", pose = "wave")
+        for ((i, p) in ClockMochi.PRESETS.withIndex()) {
+            for ((w, h) in listOf(360 to 370, 360 to 180)) {
+                val cfg = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
+                Config.defaultsFor(cfg, WidgetKind.CLOCK_MOCHI)
+                p.apply(cfg)
+                val rv = Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), w, h)
+                save(drawViews(app, rv, (w * d).toInt(), (h * d).toInt()), "layout_${i}_${w}x$h.png")
+            }
+        }
+        // godzina w czcionce pixel (rysowana) i systemowy zegar dla porównania
+        for (mode in listOf("auto", "native")) {
+            val cfg = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
+            Config.defaultsFor(cfg, WidgetKind.CLOCK_MOCHI)
+            cfg.clockMode = mode
+            val rv = Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), 360, 370)
+            save(drawViews(app, rv, (360 * d).toInt(), (370 * d).toInt()), "clockmode_$mode.png")
+        }
+        MochiTalk.override = null
+    }
+
     /** Silnik wypowiedzi bez internetu: święta, pełne godziny, zmiany pogody. */
     @Test
     fun talkEngine() {
