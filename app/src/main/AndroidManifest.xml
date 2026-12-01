@@ -32,6 +32,8 @@
 
     <!-- strażnik aplikacji: uruchamianie pilnowanych aplikacji z tła -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- aktualizacja z GitHuba przyciskiem w ustawieniach (system i tak pyta o potwierdzenie) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
         <intent>
@@ -289,6 +291,11 @@
         <!-- Dotknięcia bez otwierania okna: Mochi, zadania, muzyka, latarka -->
         <receiver
             android:name=".ActionReceiver"
+            android:exported="false" />
+
+        <!-- wynik instalacji aktualizacji -->
+        <receiver
+            android:name=".UpdateReceiver"
             android:exported="false" />
 
         <activity

@@ -13,6 +13,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        // commit, z którego zbudowano APK: aplikacja porównuje go z najnowszym wydaniem na GitHubie
+        resValue("string", "build_sha", System.getenv("GITHUB_SHA") ?: "dev")
     }
 
     // Stały klucz podpisu: kolejne wersje APK instalują się "na wierzch" bez odinstalowywania.

@@ -266,13 +266,76 @@ class SettingsActivity : Activity() {
             { if (cfg.keepAlive) "tryb niezawodny" else "standardowe" }) { backgroundPart(it) },
         Entry("perms", "System", "🔐", "Uprawnienia", "zgody lokalizacja kalendarz powiadomienia kroki",
             { val m = missingPermissions(); if (m == 0) "wszystkie przyznane" else "brakuje: $m" }) { permissionsPart(it) },
+        Entry("update", "System", "⬆", "Aktualizacja aplikacji", "update wersja github nowa pobierz zainstaluj",
+            { if (AppUpdate.knownNewer(this)) "jest nowa wersja!" else "wersja " + AppUpdate.shortSha(AppUpdate.currentSha(this)) }) { updatePart(it) },
     )
+
+    // ---------- aktualizacja z GitHuba ----------
+
+    private var updating = false
+
+    private fun updatePart(root: LinearLayout) {
+        val cur = AppUpdate.currentSha(this)
+        root.addView(note("Zainstalowana wersja: " + AppUpdate.shortSha(cur) + (if (cur == "dev") " (zbudowana lokalnie)" else "")))
+        val status = note(if (AppUpdate.knownNewer(this)) "Na GitHubie jest nowsza wersja." else "")
+        root.addView(button("⬆ Sprawdź i zainstaluj aktualizację") { runUpdate(status) })
+        root.addView(status)
+        root.addView(note(
+            "Aplikacja pobiera najnowszą wersję z publicznego repozytorium ${AppUpdate.REPO} (to samo APK, które buduje GitHub po każdej zmianie) " +
+                "i otwiera systemowy instalator. Android zawsze pyta „Zainstalować?” — aplikacje spoza Sklepu Play nie mogą tego pominąć. " +
+                "Ustawienia i widgety zostają."
+        ))
+    }
+
+    private fun runUpdate(status: TextView) {
+        if (updating) return
+        if (!AppUpdate.canInstall(this)) {
+            AlertDialog.Builder(this).setTitle("Jedno pozwolenie")
+                .setMessage("Żeby aplikacja mogła sama się aktualizować, włącz na następnym ekranie „Zezwalaj z tego źródła”. Potem wróć i dotknij przycisku jeszcze raz.")
+                .setPositiveButton("Otwórz") { _, _ -> AppUpdate.askInstallPermission(this) }
+                .setNegativeButton("Anuluj", null).show()
+            return
+        }
+        updating = true
+        status.text = "Sprawdzam GitHuba…"
+        Thread {
+            try {
+                val r = AppUpdate.check(this)
+                if (!AppUpdate.isNewer(this, r)) {
+                    runOnUiThread { status.text = "Masz najnowszą wersję (${AppUpdate.shortSha(r.sha)} z ${r.date})."; updating = false }
+                    return@Thread
+                }
+                runOnUiThread { status.text = "Pobieram wersję ${AppUpdate.shortSha(r.sha)} z ${r.date}…" }
+                val apk = AppUpdate.download(this, r) { pct -> runOnUiThread { status.text = "Pobieram wersję ${AppUpdate.shortSha(r.sha)}: $pct%" } }
+                runOnUiThread { status.text = "Otwieram instalator — dotknij „Zainstaluj” / „Aktualizuj”." }
+                AppUpdate.install(this, apk)
+            } catch (t: Throwable) {
+                runOnUiThread { status.text = "Nie udało się: " + (t.message ?: t.javaClass.simpleName) }
+            } finally {
+                updating = false
+            }
+        }.start()
+    }
+
+    /** Raz na kilka godzin sprawdza w tle, czy jest nowa wersja (dla paska na ekranie ustawień). */
+    private fun checkUpdateQuietly() {
+        if (System.currentTimeMillis() - AppUpdate.lastCheckAt(this) < 3 * 3600_000L) return
+        Thread {
+            try {
+                AppUpdate.check(this)
+                runOnUiThread { if (!isFinishing && kind == null && page == null && AppUpdate.knownNewer(this)) build() }
+            } catch (_: Throwable) {}
+        }.start()
+    }
 
     private fun norm(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").replace('ł', 'l')
 
     private fun buildHub(top: LinearLayout) {
         top.addView(ui.title("Pixel Widget"))
         top.addView(ui.hint("Ustawienia ogólne. Wygląd pojedynczego widgetu zmienisz trybikiem w jego rogu."))
+        if (AppUpdate.knownNewer(this)) {
+            top.addView(ui.button("⬆ Jest nowa wersja aplikacji — zainstaluj", true) { page = "update"; build(); scroll.post { scroll.scrollTo(0, 0) } }, ui.lp(12))
+        } else checkUpdateQuietly()
         // szybkie akcje
         val qa = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         qa.addView(ui.button("⟳ Odśwież\nwidgety") {
