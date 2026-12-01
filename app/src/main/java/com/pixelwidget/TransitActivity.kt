@@ -109,6 +109,7 @@ class TransitActivity : Activity() {
         super.onResume()
         visible = true
         tick()
+        h.post(secTick)
     }
 
     override fun onPause() {
@@ -137,21 +138,109 @@ class TransitActivity : Activity() {
         }.start()
     }
 
-    /** Co 15 s dane na żywo (opóźnienia i pozycje pojazdów). */
+    /** Co 10 s dane na żywo (opóźnienia i pozycje pojazdów); ZTM odświeża je mniej więcej tak samo często. */
     private fun tick() {
         if (!visible) return
         if (mode != "pick" && mode != "add") {
             Thread {
-                Ztm.refreshLive(this, 12_000L)
-                runOnUiThread { if (visible && mode != "pick" && mode != "add") build() }
+                Ztm.refreshLive(this, 8_000L)
+                runOnUiThread {
+                    if (!visible) return@runOnUiThread
+                    // odjazdy: liczymy w tle i podmieniamy gotowy ekran (bez zacięć)
+                    if (mode == "dep") computeDep()
+                    else if (mode != "pick" && mode != "add" && mode != "plan") build()
+                }
             }.start()
         }
-        h.postDelayed({ tick() }, 15_000L)
+        h.postDelayed({ tick() }, 10_000L)
+    }
+
+    // ---------- odliczanie co sekundę ----------
+
+    /** Napisy „za ile” do odświeżania co sekundę: widok → chwila odjazdu. */
+    private val waits = ArrayList<Pair<TextView, Long>>()
+    private val secTick = object : Runnable {
+        override fun run() {
+            if (!visible) return
+            val now = System.currentTimeMillis()
+            for ((tv, t) in waits) {
+                val s = waitText(t, now)
+                if (tv.text.toString() != s) tv.text = s
+            }
+            h.postDelayed(this, 1000L)
+        }
+    }
+
+    // ---------- odjazdy: dane liczone w tle ----------
+
+    private class NearGroup(val name: String, val ids: List<Int>, val m: Double, val deps: List<Planner.NetDep>, val subs: List<String>)
+    private class DepModel(
+        val key: String,
+        val at: Long,
+        val groups: List<Pair<Ztm.Group, List<Ztm.Departure>>>,
+        val subs: Map<Ztm.Departure, String>,
+        val near: List<NearGroup>?,
+        val hasIndex: Boolean,
+    )
+
+    private var depModel: DepModel? = null
+    private var depComputing = false
+    private var depAgain = false
+
+    /** Co wpływa na listę odjazdów: przystanki, pozycja, wczytana sieć i świeżość danych na żywo. */
+    private fun depKey(): String =
+        Ztm.groups(this).joinToString("|") { it.toJson().toString() } + "#" + (fix?.time ?: 0L) + "#" + (Ztm.netCached() != null) + "#" + Ztm.rtStamp()
+
+    private fun computeDep() {
+        if (depComputing) { depAgain = true; return }
+        depComputing = true
+        val f = fix
+        val key = depKey()
+        Thread {
+            val m = try { makeDepModel(f, key) } catch (_: Throwable) { null }
+            runOnUiThread {
+                depComputing = false
+                if (m != null) depModel = m
+                if (visible && mode == "dep") build()
+                if (depAgain) { depAgain = false; computeDep() }
+            }
+        }.start()
+    }
+
+    private fun makeDepModel(f: GeoFix.Fix?, key: String): DepModel {
+        val now = System.currentTimeMillis()
+        val subs = HashMap<Ztm.Departure, String>()
+        val groups = Ztm.groups(this).map { g ->
+            val deps = Ztm.departures(this, g, now, 8)
+            for (d in deps) {
+                val sub = ArrayList<String>()
+                Ztm.approach(this, d)?.let { (n, m) -> sub += if (n == 0) "na przystanku" else "$n przyst. · ${km(m)}" }
+                if (d.canceled) sub += "kurs odwołany"
+                sub += hm(d.sched) + " wg rozkładu"
+                subs[d] = sub.joinToString(" · ")
+            }
+            g to deps
+        }
+        val net = Ztm.netCached()
+        val near = if (net != null && f != null) Planner.nearbyStops(net, f.lat, f.lon, 800.0, 4).map { (name, ids, m) ->
+            val deps = Planner.departures(net, ids, now, 4, 1)
+            NearGroup(name, ids, m, deps, deps.map { d -> netSub(net, d) })
+        } else null
+        return DepModel(key, now, groups, subs, near, Ztm.index(this) != null)
+    }
+
+    private fun netSub(net: TransitNet, d: Planner.NetDep): String {
+        val sub = ArrayList<String>()
+        if (d.canceled) sub += "kurs odwołany"
+        Planner.approach(net, d.trip, d.pos)?.let { (n, m) -> sub += if (n == 0) "pojazd na przystanku" else "pojazd $n przyst. stąd · ${km(m)}" }
+        net.stopCode[d.stop].takeIf { it.isNotEmpty() }?.let { sub += "słupek $it" }
+        return sub.joinToString(" · ")
     }
 
     private fun build() {
         val y = scroll.scrollY
         root.removeAllViews()
+        waits.clear()
         when (mode) {
             "track" -> buildTrack()
             "add" -> buildAdd()
@@ -171,6 +260,7 @@ class TransitActivity : Activity() {
     private fun header() {
         val top = ui.hbox()
         top.addView(ui.title("Komunikacja"), ui.weight())
+        top.addView(ui.link("🗺 Mapa", Ui.ACCENT) { startActivity(VehicleMapActivity.intent(this)) }.apply { setPadding(dp(8), dp(8), dp(12), dp(8)) })
         val age = Ztm.rtAge()
         top.addView(ui.text(if (age in 0..90_000L) "● na żywo" else "○ rozkład", 13f, if (age in 0..90_000L) Ui.GREEN else Ui.DIM, true))
         root.addView(top)
@@ -184,19 +274,26 @@ class TransitActivity : Activity() {
 
     private fun buildDep() {
         header()
-        nearbyCard()
+        val model = depModel
+        // przelicz w tle, gdy coś się zmieniło albo dane mają ponad 10 s; do tego czasu pokazujemy ostatnie
+        if (model == null || model.key != depKey() || System.currentTimeMillis() - model.at > 10_000L) computeDep()
+        nearbyCard(model)
         val now = System.currentTimeMillis()
-        val groups = Ztm.groups(this)
+        val groups = model?.groups ?: Ztm.groups(this).map { it to emptyList() }
         if (groups.isNotEmpty()) root.addView(ui.header("Moje przystanki"))
-        for ((gi, g) in groups.withIndex()) {
+        for ((gi, gd) in groups.withIndex()) {
+            val (g, deps) = gd
             val c = ui.card()
             val head = ui.hbox()
             head.addView(ui.text(g.name + if (g.lines.isNotEmpty()) "  ·  linie ${g.lines.joinToString(", ")}" else "", 17f, Ui.ACCENT, true, 2), ui.weight())
+            head.addView(ui.link("🗺 Mapa", Ui.ACCENT) { openMap(g) })
             head.addView(ui.link("Edytuj", Ui.DIM) { editGroup(gi) })
             c.addView(head)
-            val deps = Ztm.departures(this, g, now, 8)
-            if (deps.isEmpty()) c.addView(ui.hint(if (Ztm.index(this) == null) "Brak indeksu rozkładu — pobierz rozkład." else "Brak odjazdów w najbliższych 2 godzinach."))
-            for (d in deps) c.addView(depRow(d, now))
+            when {
+                model == null -> c.addView(ui.hint("Wczytuję odjazdy…"))
+                deps.isEmpty() -> c.addView(ui.hint(if (!model.hasIndex) "Brak indeksu rozkładu — pobierz rozkład." else "Brak odjazdów w najbliższych 2 godzinach."))
+            }
+            for (d in deps) c.addView(depRow(d, now, model?.subs?.get(d) ?: ""))
             root.addView(c, ui.lp(8))
         }
         root.addView(ui.button("+ Dodaj przystanek do moich", groups.isEmpty() && fix == null) { go("add") }, ui.lp(14))
@@ -209,7 +306,7 @@ class TransitActivity : Activity() {
         root.addView(ui.hint("Dane: ${Ztm.SOURCE}. Czasy „na żywo” uwzględniają aktualne opóźnienia.", Ui.DIM, 12f))
     }
 
-    private fun nearbyCard() {
+    private fun nearbyCard(model: DepModel?) {
         val c = ui.card()
         val head = ui.hbox()
         head.addView(ui.text("📍 W pobliżu", 18f, Ui.FG, true), ui.weight())
@@ -223,13 +320,14 @@ class TransitActivity : Activity() {
             }
             net == null -> c.addView(noNetHint())
             fix == null -> c.addView(ui.hint(if (locating) "Ustalam Twoją pozycję…" else locError ?: "Brak pozycji — dotknij „Odśwież”."))
+            model?.near == null -> c.addView(ui.hint("Szukam odjazdów w pobliżu…"))
             else -> {
                 val f = fix!!
                 val now = System.currentTimeMillis()
-                val groups = Planner.nearbyStops(net, f.lat, f.lon, 800.0, 4)
+                val groups = model?.near ?: emptyList()
                 if (groups.isEmpty()) c.addView(ui.hint("W promieniu 800 m nie ma przystanków ZTM."))
                 for ((gi, g) in groups.withIndex()) {
-                    val (name, ids, m) = g
+                    val name = g.name; val ids = g.ids; val m = g.m
                     if (gi > 0) c.addView(ui.divider(), ui.lp(6))
                     val r = ui.hbox().apply {
                         minimumHeight = dp(48); background = ui.touchBg(Color.TRANSPARENT, 10)
@@ -242,9 +340,8 @@ class TransitActivity : Activity() {
                     r.addView(tv, ui.weight())
                     r.addView(ui.text("⋯", 22f, Ui.DIM).apply { setPadding(dp(12), 0, dp(4), 0) })
                     c.addView(r)
-                    val deps = Planner.departures(net, ids, now, 4, 1)
-                    if (deps.isEmpty()) c.addView(ui.hint("Brak odjazdów w najbliższych 90 min."))
-                    for (d in deps) c.addView(netDepRow(net, d, now))
+                    if (g.deps.isEmpty()) c.addView(ui.hint("Brak odjazdów w najbliższych 90 min."))
+                    for ((di, d) in g.deps.withIndex()) c.addView(netDepRow(net, d, now, g.subs.getOrNull(di)))
                 }
                 val age = (now - f.time) / 60_000L
                 c.addView(ui.hint("Pozycja ±${f.accuracy.roundToInt()} m" + (if (age >= 1) ", sprzed $age min" else "") + ". Dotknij przystanku: trasa stąd/tutaj, dodanie do moich.", Ui.DIM, 12f))
@@ -283,9 +380,24 @@ class TransitActivity : Activity() {
         }.show()
     }
 
+    /** „za ile”: poniżej minuty co do sekundy, potem w minutach, a po godzinie — godzina odjazdu. */
+    /** Mapa na żywo z liniami i słupkami jednego z moich przystanków. */
+    private fun openMap(g: Ztm.Group) {
+        val lines = g.lines.ifEmpty {
+            val st = Ztm.stops(this)
+            g.stopIds.flatMap { id -> st[id]?.lines?.split(',', ' ')?.map { it.trim() } ?: emptyList() }.filter { it.isNotEmpty() }.distinct()
+        }
+        startActivity(VehicleMapActivity.intent(this, lines = lines, stops = g.stopIds))
+    }
+
     private fun waitText(time: Long, now: Long): String {
-        val m = ((time - now) / 60_000L).toInt()
-        return when { m <= 0 -> "teraz"; m < 60 -> "$m min"; else -> hm(time) }
+        val s = ((time - now) / 1000L).toInt()
+        return when {
+            s <= 15 -> "teraz"
+            s < 60 -> "$s s"
+            s < 3600 -> "${s / 60} min"
+            else -> hm(time)
+        }
     }
 
     private fun delayText(delay: Int?, live: Boolean): Pair<String, Int> {
@@ -298,7 +410,7 @@ class TransitActivity : Activity() {
         }
     }
 
-    private fun netDepRow(net: TransitNet, d: Planner.NetDep, now: Long): View {
+    private fun netDepRow(net: TransitNet, d: Planner.NetDep, now: Long, pre: String? = null): View {
         val row = ui.hbox().apply {
             setPadding(0, dp(7), 0, dp(7)); minimumHeight = dp(48); background = ui.touchBg(Color.TRANSPARENT, 10)
             setOnClickListener { rideTrip = d.trip; ridePos = d.pos; rideBase = d.sched - net.depAt(d.trip, d.pos) * 1000L; rideBack = mode; go("ride") }
@@ -306,21 +418,18 @@ class TransitActivity : Activity() {
         row.addView(ui.lineBadge(Planner.lineOf(net, d.pat), Planner.colorOf(net, d.pat), Planner.isTram(net, d.pat)))
         val mid = ui.vbox().apply { setPadding(dp(10), 0, dp(6), 0) }
         mid.addView(ui.text("→ " + net.patHead[d.pat], 15f, if (d.canceled) Ui.DIM else Ui.FG, lines = 1))
-        val sub = ArrayList<String>()
-        if (d.canceled) sub += "kurs odwołany"
-        Planner.approach(net, d.trip, d.pos)?.let { (n, m) -> sub += if (n == 0) "pojazd na przystanku" else "pojazd $n przyst. stąd · ${km(m)}" }
-        net.stopCode[d.stop].takeIf { it.isNotEmpty() }?.let { sub += "słupek $it" }
-        if (sub.isNotEmpty()) mid.addView(ui.text(sub.joinToString(" · "), 12f, Ui.DIM, lines = 1))
+        val sub = pre ?: netSub(net, d)
+        if (sub.isNotEmpty()) mid.addView(ui.text(sub, 12f, Ui.DIM, lines = 1))
         row.addView(mid, ui.weight())
         val right = ui.vbox().apply { gravity = Gravity.END }
-        right.addView(ui.text(waitText(d.time, now), 17f, if (d.live) Ui.GREEN else Ui.FG, true).apply { gravity = Gravity.END })
+        right.addView(ui.text(waitText(d.time, now), 17f, if (d.live) Ui.GREEN else Ui.FG, true).apply { gravity = Gravity.END; waits += this to d.time })
         val (dt, dc) = delayText(d.delay, d.live)
         right.addView(ui.text(dt, 12f, dc).apply { gravity = Gravity.END })
         row.addView(right)
         return row
     }
 
-    private fun depRow(d: Ztm.Departure, now: Long): View {
+    private fun depRow(d: Ztm.Departure, now: Long, pre: String): View {
         val row = ui.hbox().apply {
             setPadding(0, dp(8), 0, dp(8)); minimumHeight = dp(48); background = ui.touchBg(Color.TRANSPARENT, 10)
             setOnClickListener { trackTrip = d.trip.id; trackStop = d.stopId; go("track") }
@@ -328,14 +437,10 @@ class TransitActivity : Activity() {
         row.addView(ui.lineBadge(d.trip.line, Ztm.lineColor(d.trip), Ztm.isTram(d.trip)))
         val mid = ui.vbox().apply { setPadding(dp(10), 0, dp(6), 0) }
         mid.addView(ui.text(d.trip.head, 16f, if (d.canceled) Ui.DIM else Ui.FG, lines = 1))
-        val sub = ArrayList<String>()
-        Ztm.approach(this, d)?.let { (n, m) -> sub += if (n == 0) "na przystanku" else "$n przyst. · ${km(m)}" }
-        if (d.canceled) sub += "kurs odwołany"
-        sub += hm(d.sched) + " wg rozkładu"
-        mid.addView(ui.text(sub.joinToString(" · "), 12f, Ui.DIM, lines = 1))
+        mid.addView(ui.text(pre.ifEmpty { hm(d.sched) + " wg rozkładu" }, 12f, Ui.DIM, lines = 1))
         row.addView(mid, ui.weight())
         val right = ui.vbox().apply { gravity = Gravity.END }
-        right.addView(ui.text(Ztm.fmtWait(d, now), 18f, if (d.live) Ui.GREEN else Ui.FG, true).apply { gravity = Gravity.END })
+        right.addView(ui.text(waitText(d.time, now), 18f, if (d.live) Ui.GREEN else Ui.FG, true).apply { gravity = Gravity.END; waits += this to d.time })
         val (dt, dc) = delayText(d.delay, d.live)
         right.addView(ui.text(dt, 12f, dc).apply { gravity = Gravity.END })
         row.addView(right)
@@ -771,7 +876,7 @@ class TransitActivity : Activity() {
         box.addView(ui.text("Wysiądź: ${net.stopName[alightStop]} · ${hm(arrT)}", 14f, Ui.FG, true, 2))
         Ztm.liveVehicle(net, l.trip)?.let { v ->
             box.addView(ui.link("Pokaż pojazd na mapie", Ui.ACCENT) {
-                openUri("geo:${v.lat},${v.lon}?q=${v.lat},${v.lon}(${Uri.encode("${Planner.lineOf(net, l.pat)} → ${net.patHead[l.pat]}")})")
+                startActivity(VehicleMapActivity.intent(this, trip = v.tripId))
             }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(0, 0, dp(10), 0) })
         }
         return timeline(hm(if (live.second != null) live.first else r.ms(l.dep)), color, box)
@@ -804,7 +909,7 @@ class TransitActivity : Activity() {
             else -> "Pojazd ${v.label.ifEmpty { v.id }}: ${appr.first} przyst. przed Tobą, ok. ${km(appr.second)}" + (if (v.speed > 0.5f) " · ${(v.speed * 3.6f).roundToInt()} km/h" else "")
         }, Ui.FG, 15f))
         if (v != null) root.addView(ui.button("Pokaż pojazd na mapie", true) {
-            openUri("geo:${v.lat},${v.lon}?q=${v.lat},${v.lon}(${Uri.encode("${Planner.lineOf(net, pat)} → ${net.patHead[pat]}")})")
+            startActivity(VehicleMapActivity.intent(this, trip = v.tripId))
         }, ui.lp(10))
         var vIdx = -1
         if (v != null) for (i in 0 until len) if (net.patSeq[net.patStopOff[pat] + i] >= v.stopSeq) { vIdx = i; break }
@@ -974,7 +1079,7 @@ class TransitActivity : Activity() {
             else -> "Pojazd ${v.label.ifEmpty { v.id }}: ${appr.first} przyst. przed Tobą, ok. ${km(appr.second)}" + (if (v.speed > 0.5f) " · ${(v.speed * 3.6f).roundToInt()} km/h" else "")
         }, Ui.FG, 15f))
         if (v != null) root.addView(ui.button("Pokaż pojazd na mapie", true) {
-            openUri("geo:${v.lat},${v.lon}?q=${v.lat},${v.lon}(${Uri.encode("${t.line} → ${t.head}")})")
+            startActivity(VehicleMapActivity.intent(this, trip = v.tripId, stops = listOf(dep.stopId)))
         }, ui.lp(10))
         val vIdx = if (v != null) t.seqs.indexOfFirst { it >= v.stopSeq }.let { if (it < 0) t.stops.indexOf(v.stopId) else it } else -1
         val fromI = maxOf(0, minOf(if (vIdx >= 0) vIdx - 2 else dep.stopIdx - 4, dep.stopIdx - 1))

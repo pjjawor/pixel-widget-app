@@ -264,6 +264,12 @@
             android:taskAffinity="com.pixelwidget.transit" />
 
         <activity
+            android:name=".VehicleMapActivity"
+            android:exported="false"
+            android:label="Mapa ZTM na żywo"
+            android:taskAffinity="com.pixelwidget.transit" />
+
+        <activity
             android:name=".TalkActivity"
             android:exported="false"
             android:label="Mochi mówi"

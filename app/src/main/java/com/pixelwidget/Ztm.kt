@@ -553,12 +553,21 @@ object Ztm {
 
     fun rtAge(): Long = if (rtAt == 0L) -1L else System.currentTimeMillis() - rtAt
 
+    /** Chwila ostatniego pobrania danych na żywo (zmienia się przy każdym odświeżeniu). */
+    fun rtStamp(): Long = rtAt
+
     /** Pobiera opóźnienia (i opcjonalnie pozycje pojazdów). Wywoływać poza wątkiem UI. */
     fun fetchRt(ctx: Context, vehicles: Boolean = false): String? {
         return try {
+            // opóźnienia i pozycje pojazdów pobieramy równocześnie (dwa osobne pliki ZTM)
+            var vErr: Throwable? = null
+            var vFeed: GtfsRt.Feed? = null
+            val vt = if (vehicles) Thread { try { vFeed = GtfsRt.parse(getBytes(RT_VEHICLES_URL)) } catch (t: Throwable) { vErr = t } }.apply { start() } else null
             val f = GtfsRt.parse(getBytes(RT_TRIPS_URL))
+            vt?.join(35_000L)
+            vFeed?.let { veh = it; vehAt = System.currentTimeMillis() }
             rt = f; rtAt = System.currentTimeMillis()
-            if (vehicles) { veh = GtfsRt.parse(getBytes(RT_VEHICLES_URL)); vehAt = System.currentTimeMillis() }
+            if (vehicles && vFeed == null) vErr?.let { throw it }
             p(ctx).edit().putLong("rtAt", rtAt).remove("rtErr").apply()
             null
         } catch (t: Throwable) {
@@ -583,6 +592,18 @@ object Ztm {
     }
 
     fun vehicle(tripId: String): GtfsRt.Vehicle? = veh?.vehicles?.get(tripId)
+
+    /** Opóźnienie kursu w sekundach z danych na żywo (null = brak danych). */
+    fun tripDelay(tripId: String): Int? = rt?.trips?.get(tripId)?.let { u -> u.delay ?: u.stops.firstOrNull()?.let { it.arrDelay ?: it.depDelay } }
+
+    /** Wszystkie pojazdy z ostatniego pobrania. */
+    fun vehicles(): Collection<GtfsRt.Vehicle> = veh?.vehicles?.values ?: emptyList()
+    fun vehAge(): Long = if (vehAt == 0L) -1L else System.currentTimeMillis() - vehAt
+
+    /** Same pozycje pojazdów (mapa). Poza wątkiem UI. */
+    fun fetchVehicles(): String? = try {
+        veh = GtfsRt.parse(getBytes(RT_VEHICLES_URL)); vehAt = System.currentTimeMillis(); null
+    } catch (t: Throwable) { t.message ?: t.javaClass.simpleName }
 
     /** Do diagnostyki: (kursów w danych na żywo, pojazdów, kursów z indeksu, które mają dane na żywo). */
     fun rtStats(ctx: Context): Triple<Int, Int, Int> {
