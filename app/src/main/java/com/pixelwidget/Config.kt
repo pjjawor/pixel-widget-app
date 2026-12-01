@@ -23,8 +23,8 @@ class Config {
     var clockScale = 100             // 60..130 (%)
     var textShadow = false
     /**
-     * Jak powstaje godzina: auto = rysowana w obrazku dla czcionek ozdobnych (launcher Xiaomi ignoruje czcionkę
-     * systemowego zegara), drawn = zawsze rysowana, native = zawsze systemowy zegar Androida.
+     * Jak powstaje godzina: auto (domyślnie) = systemowy zegar Androida, zawsze dokładny (launcher Xiaomi pokaże go
+     * swoją czcionką); drawn = rysowana w obrazku w wybranej czcionce, odświeżana co minutę.
      */
     var clockMode = "auto"
 

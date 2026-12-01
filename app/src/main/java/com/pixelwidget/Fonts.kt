@@ -49,16 +49,12 @@ object Fonts {
      * Czy godzinę rysujemy w obrazku zamiast systemowego zegara. Launcher Xiaomi/POCO podmienia czcionkę
      * w systemowym zegarze na swoją, więc czcionki pixel i gotyckie działają tylko w obrazku.
      */
-    fun drawnClock(cfg: Config): Boolean = when (cfg.clockMode) {
-        "native" -> cfg.fontId == "custom"
-        "drawn" -> true
-        else -> cfg.fontId == "custom" || !effectiveId(cfg).startsWith("sys_")
-    }
+    fun drawnClock(cfg: Config): Boolean = cfg.clockMode == "drawn" || cfg.fontId == "custom"
 
+    /** „auto” (dawna wartość) = systemowy zegar: dokładna godzina jest najważniejsza. */
     val CLOCK_MODES = listOf(
-        "auto" to "Automatycznie (zalecane)",
-        "drawn" to "Zawsze w wybranej czcionce",
-        "native" to "Systemowy zegar Androida",
+        "auto" to "Systemowy zegar — zawsze dokładny (zalecane)",
+        "drawn" to "W wybranej czcionce (może się spóźnić)",
     )
 
     fun spec(id: String): FontSpec = all.firstOrNull { it.id == id } ?: all[0]

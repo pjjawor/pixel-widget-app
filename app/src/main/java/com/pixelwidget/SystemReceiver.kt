@@ -11,6 +11,9 @@ class SystemReceiver : BroadcastReceiver() {
         Updater.ensureRunning(context)
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) try { Updater.reloadIfUpdated(context) } catch (_: Throwable) {}
         val a = intent.action
+        if (a == android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED || a == Intent.ACTION_TIME_CHANGED || a == Intent.ACTION_TIMEZONE_CHANGED) {
+            try { Updater.updateAll(context) } catch (_: Throwable) {}
+        }
         if (a == Intent.ACTION_BOOT_COMPLETED || a == Intent.ACTION_MY_PACKAGE_REPLACED || a == "android.intent.action.QUICKBOOT_POWERON") {
             WeatherWorker.runNow(context)
             // strażnik aplikacji: po starcie telefonu daj systemowi chwilę, potem uruchom pilnowane aplikacje

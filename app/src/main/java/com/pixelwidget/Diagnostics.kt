@@ -63,6 +63,8 @@ object Diagnostics {
             sb.append("#$id ${kind.name}${if (err != null) " — BŁĄD: $err" else " — OK"}\n")
         }
         sb.append("strażnik (widget): ${GuardWidget.ids(ctx).size}\n")
+        try { NextAlarm.get(ctx) } catch (_: Throwable) {}
+        sb.append("budzik: ${NextAlarm.lastInfo}\n")
         ctx.getSharedPreferences(Config.PREFS, Context.MODE_PRIVATE).getString("alarmIgnored", null)?.let {
             sb.append("pominięty „budzik” innej aplikacji: $it\n")
         }

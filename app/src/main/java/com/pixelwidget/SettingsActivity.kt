@@ -503,10 +503,9 @@ class SettingsActivity : Activity() {
                 .show()
         })
         root.addView(note(
-            "Automatycznie: przy czcionkach pixel, gotyckich i własnych godzina jest rysowana w obrazku i odświeżana co minutę, " +
-                "bo launcher Xiaomi/POCO zamienia czcionkę systemowego zegara na swoją. Przy czcionkach systemowych używany jest " +
-                "systemowy zegar, który chodzi nawet wtedy, gdy telefon ubije aplikację. Jeśli godzina na ekranie głównym " +
-                "spóźnia się, włącz tryb niezawodny w Ustawieniach ogólnych → Działanie w tle."
+            "Systemowy zegar to zegar Androida: zawsze pokazuje dokładną godzinę, nawet gdy telefon ubije aplikację. " +
+                "Launcher Xiaomi/POCO wyświetla go jednak swoją czcionką. „W wybranej czcionce” rysuje godzinę jak resztę widgetu " +
+                "i odświeża ją co minutę, więc gdy telefon uśpi aplikację, godzina może się spóźniać. Własna czcionka (.ttf) zawsze działa w ten sposób."
         ))
 
     }
