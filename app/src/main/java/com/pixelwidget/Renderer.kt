@@ -419,6 +419,20 @@ private class Scene(
         }
         // „Rozmiar zegara”: większy zegar dostaje szerszą kolumnę kosztem pogody, mniejszy oddaje miejsce
         if (hasRight) wFrac = (wFrac - (cfg.clockScale / 100f - 1f) * 0.6f).coerceIn(0.26f, 0.62f)
+        // zegar i pogoda jedno pod drugim
+        if (hasRight && cfg.stack.isNotEmpty() && !compact && cfg.showWeather) {
+            val ah = y1 - y0
+            val clockH = ah * (0.56f + (cfg.clockScale / 100f - 1f) * 0.5f).coerceIn(0.38f, 0.72f)
+            val wxH = ah - clockH - gap
+            if (cfg.stack == "above") {
+                drawWeatherRow(x0, y0, cw, wxH, weather)
+                drawLeft(x0, y0 + wxH + gap, cw, clockH, compact)
+            } else {
+                drawLeft(x0, y0, cw, clockH, compact)
+                drawWeatherRow(x0, y0 + clockH + gap, cw, wxH, weather)
+            }
+            return
+        }
         if (hasRight && cfg.clockRight) {
             // zegar po prawej, pogoda po lewej
             val splitX = x0 + cw * wFrac
@@ -564,7 +578,8 @@ private class Scene(
             guard++
         }
 
-        var cy = y + max(0f, (h - totalH(tSize, dSize, cSize)) / 2f)
+        val free = max(0f, h - totalH(tSize, dSize, cSize))
+        var cy = y + when (cfg.clockAlign) { "top" -> 0f; "bottom" -> free; else -> free / 2f }
         val k = scale.toFloat()
         var timePl: IntArray? = null
         var datePl: IntArray? = null
@@ -774,6 +789,27 @@ private class Scene(
                 }
                 if (place) drawMascot(art, mx.toInt(), my.toInt(), spec.mascot)
             }
+        }
+    }
+
+    /** Pogoda w poziomym pasie (zegar nad albo pod nią): teraz z lewej, prognoza godzinowa z prawej. */
+    private fun drawWeatherRow(x: Float, y: Float, w: Float, h: Float, weather: Weather?) {
+        val fcOk = cfg.showForecast && weather != null && weather.slots.isNotEmpty()
+        val gap = if (pixel) 3f else H * 0.05f
+        val leftW = if (fcOk) w * 0.46f else w
+        val sf = cfg.showForecast
+        val ss = cfg.showSun
+        cfg.showForecast = false
+        if (fcOk) cfg.showSun = false
+        try {
+            drawRight(x, y, leftW, h, false, false, weather)
+        } finally {
+            cfg.showForecast = sf
+            cfg.showSun = ss
+        }
+        if (fcOk) {
+            val fh = min(h, if (pixel) 19f else H * 0.36f)
+            drawForecast(weather!!, x + leftW + gap, y + (h - fh) / 2f, w - leftW - gap, fh)
         }
     }
 

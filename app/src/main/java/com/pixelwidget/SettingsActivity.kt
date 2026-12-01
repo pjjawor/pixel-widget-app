@@ -182,14 +182,17 @@ class SettingsActivity : Activity() {
             top.addView(title("Pixel Widget"))
             val sz = getSharedPreferences(Config.PREFS, MODE_PRIVATE).getString("size_$editId", null)
             top.addView(note("${k.title}: zmiany dotyczą tylko tego widgetu i zapisują się od razu." + (if (sz != null) "\nRozmiar na ekranie: $sz" else "")))
-            section(top, "Wygląd", true) { themePart(it); fontPart(it); colorsPart(it) }
+            if (k == WidgetKind.CLOCK || k == WidgetKind.CLOCK_MOCHI) {
+                section(top, "Układ: gdzie jest zegar, pogoda" + (if (k == WidgetKind.CLOCK_MOCHI) " i Mochi" else ""), true) { layoutPart(it, k == WidgetKind.CLOCK_MOCHI) }
+            }
+            section(top, "Wygląd: motyw, czcionka, kolory", k != WidgetKind.CLOCK && k != WidgetKind.CLOCK_MOCHI) { themePart(it); fontPart(it); colorsPart(it) }
             if (k == WidgetKind.CLOCK) {
-                section(top, "Układ i dotyk", false) { kindSections(it) }
+                section(top, "Dotyk", false) { kindSections(it) }
                 section(top, "Co pokazywać", false) { showPart(it) }
             } else if (k == WidgetKind.CLOCK_MOCHI) {
-                section(top, "Mochi i dymek: położenie, wielkość, dotyk", true) { clockMochiPart(it) }
-                section(top, "Zegar i pogoda: układ i dotyk", false) { kindSections(it) }
                 section(top, "Co pokazywać", false) { showPart(it) }
+                section(top, "Mochi i dymek: wygląd i dotyk", false) { clockMochiPart(it) }
+                section(top, "Dotyk zegara i pogody", false) { kindSections(it) }
                 val ed = Editors(this, editId) { changed(); build() }.also { it.headers = false }
                 section(top, "Mochi mówi (o czym, jak często, internet)", false) { ed.talkSection(it) }
                 section(top, "Szafa Mochi i karmienie", false) { mochiStyleRow(it); ed.mochiSection(it) }
@@ -515,7 +518,7 @@ class SettingsActivity : Activity() {
         root.addView(colorRow("Drugi akcent", cfg.accent2Color) { cfg.accent2Color = it })
         root.addView(colorRow("Tło panelu", cfg.bgColor) { cfg.bgColor = it })
         root.addView(seekRow("Przezroczystość tła", 0, 100, cfg.bgAlpha, { "tło ${it}% kryjące (0 = całkiem przezroczyste)" }) { cfg.bgAlpha = it })
-        root.addView(seekRow("Rozmiar zegara", 60, 130, cfg.clockScale, { "${it}%" }) { cfg.clockScale = it })
+        if (kind != WidgetKind.CLOCK && kind != WidgetKind.CLOCK_MOCHI) root.addView(seekRow("Rozmiar zegara", 60, 130, cfg.clockScale, { "${it}%" }) { cfg.clockScale = it })
         if (kind != WidgetKind.CLOCK && kind != WidgetKind.CLOCK_MOCHI) root.addView(seekRow("Wielkość tekstu i elementów", 80, 180, cfg.uiScale, { "${it}% (większe = czytelniej, mniej się mieści)" }) { cfg.uiScale = it })
         root.addView(switchRow("Cień pod tekstem (czytelność na tapecie)", cfg.textShadow) { cfg.textShadow = it })
 
@@ -954,9 +957,7 @@ class SettingsActivity : Activity() {
     private fun kindSections(root: LinearLayout) {
         when (kind) {
             WidgetKind.CLOCK, WidgetKind.CLOCK_MOCHI, null -> {
-                root.addView(header("Układ i dotyk"))
-                root.addView(switchRow("Zegar po prawej stronie (pogoda po lewej)", cfg.clockRight) { cfg.clockRight = it })
-                root.addView(actionRow("Dotknięcie strony z zegarem", cfg.tapClock) { cfg.tapClock = it })
+                root.addView(actionRow("Dotknięcie zegara", cfg.tapClock) { cfg.tapClock = it })
                 root.addView(actionRow("Dotknięcie temperatury (prawa górna część)", cfg.tapWeather) { cfg.tapWeather = it })
                 root.addView(actionRow("Dotknięcie reszty strony z pogodą", cfg.tapOther) { cfg.tapOther = it })
                 root.addView(note("Wygodnie dla kciuka: ustaw na obu stronach „Aplikacja zegara”, wtedy budziki otworzysz z dowolnego miejsca widgetu."))
@@ -1001,13 +1002,43 @@ class SettingsActivity : Activity() {
     }
 
     /** Zegar z Mochi: gdzie Mochi, ile miejsca, jaki dymek, co robi dotknięcie. */
+    /** Układ zegara: gotowe układy jednym dotknięciem i położenie każdej części osobno. */
+    private fun layoutPart(root: LinearLayout, mochi: Boolean) {
+        fun pick(t: String, opts: List<Pair<String, String>>, cur: String, set: (String) -> Unit) =
+            button("$t: " + (opts.firstOrNull { it.first == cur }?.second ?: cur)) {
+                AlertDialog.Builder(this).setTitle(t).setItems(opts.map { it.second }.toTypedArray()) { _, i -> set(opts[i].first); changed(); build() }.show()
+            }
+        if (mochi) {
+            root.addView(note("Gotowe układy — dotknij, a podgląd u góry od razu się zmieni:"))
+            for (p in ClockMochi.PRESETS) {
+                root.addView(button(p.name) { p.apply(cfg); changed(); build() })
+            }
+            root.addView(header("Albo ustaw każdą część osobno"))
+            root.addView(pick("Mochi i dymek", ClockMochi.POSITIONS, cfg.mochiPos) { cfg.mochiPos = it })
+            root.addView(seekRow("Miejsce na Mochi i dymek", 18, 55, cfg.mochiSize, { "${it}% widgetu" }) { cfg.mochiSize = it })
+        }
+        // zwykły zegar ma strefy dotyku na lewej i prawej połowie, więc tylko „obok”
+        val wxPos = listOf("right" to "Z prawej strony zegara", "left" to "Z lewej strony zegara") +
+            (if (mochi) listOf("below" to "Pod zegarem", "above" to "Nad zegarem") else emptyList())
+        if (!mochi) cfg.stack = ""
+        val curWx = if (cfg.stack.isNotEmpty()) cfg.stack else if (cfg.clockRight) "left" else "right"
+        root.addView(pick("Pogoda", wxPos, curWx) { v ->
+            when (v) {
+                "right" -> { cfg.stack = ""; cfg.clockRight = false }
+                "left" -> { cfg.stack = ""; cfg.clockRight = true }
+                else -> cfg.stack = v
+            }
+        })
+        root.addView(pick("Zegar w pionie", ClockMochi.ALIGNS, cfg.clockAlign) { cfg.clockAlign = it })
+        root.addView(seekRow("Rozmiar zegara", 60, 130, cfg.clockScale, { "${it}%" }) { cfg.clockScale = it })
+        root.addView(note("Więcej elementów (bateria, budzik, wydarzenie, wschód słońca) włączysz w „Co pokazywać”. Wysokość podglądu zmienisz przyciskiem „Rozmiar ▾” pod nim."))
+    }
+
     private fun clockMochiPart(root: LinearLayout) {
         fun pick(t: String, opts: List<Pair<String, String>>, cur: String, set: (String) -> Unit) =
             button("$t: " + (opts.firstOrNull { it.first == cur }?.second ?: cur)) {
                 AlertDialog.Builder(this).setTitle(t).setItems(opts.map { it.second }.toTypedArray()) { _, i -> set(opts[i].first); changed(); build() }.show()
             }
-        root.addView(pick("Położenie Mochi", ClockMochi.POSITIONS, cfg.mochiPos) { cfg.mochiPos = it })
-        root.addView(seekRow("Miejsce na Mochi i dymek", 18, 55, cfg.mochiSize, { "${it}% widgetu" }) { cfg.mochiSize = it })
         root.addView(pick("Dymek", ClockMochi.BUBBLES, cfg.bubbleStyle) { cfg.bubbleStyle = it })
         root.addView(seekRow("Wielkość tekstu w dymku", 70, 160, cfg.uiScale, { "${it}%" }) { cfg.uiScale = it })
         root.addView(actionRow("Dotknięcie Mochi", cfg.tapMochi) { cfg.tapMochi = it })

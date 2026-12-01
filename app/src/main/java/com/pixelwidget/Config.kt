@@ -46,6 +46,10 @@ class Config {
 
     /** widget zegara: godzina po prawej, pogoda po lewej */
     var clockRight = false
+    /** pogoda pod zegarem („below”) albo nad nim („above”); puste = obok (wg [clockRight]) */
+    var stack = ""
+    /** położenie zegara w pionie w swojej części: top, center, bottom */
+    var clockAlign = "center"
     /** akcje dotknięć: strona z zegarem i druga strona (widget zegara) albo całość (pozostałe) */
     var tapClock = Actions.CLOCK
     var tapOther = Actions.CLOCK
@@ -130,6 +134,8 @@ class Config {
         e.putBoolean("showRain", showRain)
         e.putBoolean("showAir", showAir)
         e.putBoolean("clockRight", clockRight)
+        e.putString("stack", stack)
+        e.putString("clockAlign", clockAlign)
         e.putString("tapClock", tapClock)
         e.putString("tapOther", tapOther)
         e.putString("tapWeather", tapWeather)
@@ -172,6 +178,8 @@ class Config {
         showRain = p.getBoolean("showRain", showRain)
         showAir = p.getBoolean("showAir", showAir)
         clockRight = p.getBoolean("clockRight", clockRight)
+        stack = p.getString("stack", stack)!!
+        clockAlign = p.getString("clockAlign", clockAlign)!!
         tapClock = p.getString("tapClock", tapClock)!!
         tapOther = p.getString("tapOther", tapOther)!!
         tapWeather = p.getString("tapWeather", tapWeather)!!

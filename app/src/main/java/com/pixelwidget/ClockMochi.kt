@@ -34,7 +34,7 @@ object ClockMochi {
 
     /** Rzeczywiste położenie Mochi: right, left, bottom, bottom_left. */
     fun resolvePos(cfg: Config, wPx: Int, hPx: Int): String = when (cfg.mochiPos) {
-        "right", "left", "bottom", "bottom_left" -> cfg.mochiPos
+        "right", "left", "bottom", "bottom_left", "top", "top_left" -> cfg.mochiPos
         // dymek na dole zostawia zegarowi całą szerokość; z boku tylko na bardzo płaskim widgecie (np. 4×1)
         else -> if (hPx > wPx * 0.40f) (if (cfg.clockRight) "bottom_left" else "bottom") else if (cfg.clockRight) "left" else "right"
     }
@@ -45,6 +45,26 @@ object ClockMochi {
         "left" to "Z lewej strony",
         "bottom" to "Na dole, Mochi z prawej (szeroki dymek)",
         "bottom_left" to "Na dole, Mochi z lewej (szeroki dymek)",
+        "top" to "Na górze, Mochi z prawej (szeroki dymek)",
+        "top_left" to "Na górze, Mochi z lewej (szeroki dymek)",
+    )
+    val STACKS = listOf(
+        "" to "Obok siebie",
+        "below" to "Pogoda pod zegarem",
+        "above" to "Pogoda nad zegarem",
+    )
+    val ALIGNS = listOf("top" to "U góry", "center" to "Pośrodku", "bottom" to "Na dole")
+
+    /** Gotowe układy (jednym dotknięciem): nazwa → ustawienia. */
+    class LayoutPreset(val name: String, val apply: (Config) -> Unit)
+    val PRESETS = listOf(
+        LayoutPreset("Klasyczny: zegar z lewej, pogoda z prawej, Mochi na dole") { it.mochiPos = "bottom"; it.stack = ""; it.clockRight = false; it.clockAlign = "center"; it.mochiSize = 34 },
+        LayoutPreset("Lustro: pogoda z lewej, zegar z prawej, Mochi na dole z lewej") { it.mochiPos = "bottom_left"; it.stack = ""; it.clockRight = true; it.clockAlign = "center"; it.mochiSize = 34 },
+        LayoutPreset("Mochi na górze, pod nią zegar i pogoda") { it.mochiPos = "top"; it.stack = ""; it.clockRight = false; it.clockAlign = "top"; it.mochiSize = 34 },
+        LayoutPreset("Zegar na górze, pod nim pogoda, Mochi na dole") { it.mochiPos = "bottom"; it.stack = "below"; it.clockAlign = "center"; it.mochiSize = 30 },
+        LayoutPreset("Pogoda na górze, zegar pod nią, Mochi na dole") { it.mochiPos = "bottom"; it.stack = "above"; it.clockAlign = "center"; it.mochiSize = 30 },
+        LayoutPreset("Mochi z boku (płaski widget)") { it.mochiPos = "right"; it.stack = ""; it.clockRight = false; it.clockAlign = "center"; it.mochiSize = 30 },
+        LayoutPreset("Duży zegar, mała Mochi") { it.mochiPos = "bottom"; it.stack = "below"; it.clockAlign = "top"; it.mochiSize = 24; it.clockScale = 120 },
     )
     val BUBBLES = listOf("white" to "Dymek komiksowy (biały)", "theme" to "Dymek w kolorach motywu", "off" to "Bez dymka (sama Mochi)")
 
@@ -54,6 +74,7 @@ object ClockMochi {
         val zoom = cfg.uiScale / 100f
         val pos = resolvePos(cfg, wPx, hPx)
         val side = pos == "right" || pos == "left"
+        val topBand = pos == "top" || pos == "top_left"
         val edge = 7f * density
         val frac = cfg.mochiSize.coerceIn(18, 55) / 100f
         // miejsce na Mochi i dymek
@@ -65,8 +86,13 @@ object ClockMochi {
             area = if (pos == "right") RectF(wPx - stripW, edge, wPx - edge, hPx - edge) else RectF(edge, edge, stripW, hPx - edge)
         } else {
             val bandH = hPx * frac
-            reserve = RectF(0f, 0f, 0f, bandH)
-            area = RectF(edge * 1.4f, hPx - bandH, wPx - edge * 1.4f, hPx - edge)
+            if (topBand) {
+                reserve = RectF(0f, bandH, 0f, 0f)
+                area = RectF(edge * 1.4f, edge, wPx - edge * 1.4f, bandH)
+            } else {
+                reserve = RectF(0f, 0f, 0f, bandH)
+                area = RectF(edge * 1.4f, hPx - bandH, wPx - edge * 1.4f, hPx - edge)
+            }
         }
         val r = Renderer.renderFull(ctx, cfg, snap, wPx, hPx, density, nativeClock, reserve)
         val bmp = if (r.bitmap.isMutable) r.bitmap else r.bitmap.copy(Bitmap.Config.ARGB_8888, true)
@@ -78,10 +104,11 @@ object ClockMochi {
             RectF(area.left, area.bottom - bh, area.right, area.bottom)
         } else {
             // pudełko sięga ponad pas dymka (wolne miejsce pod pogodą), żeby Mochi była duża; rysuje się przy dolnej krawędzi
-            val bh = min(area.height() * 1.75f, hPx * 0.62f)
+            // na górze Mochi mieści się w swoim pasie (pod nią jest zegar)
+            val bh = if (topBand) area.height() else min(area.height() * 1.75f, hPx * 0.62f)
             // szeroki kawałek podłogi: Mochi ma gdzie chodzić
             val bw = max(min(area.height() * 1.25f, area.width() * 0.3f), area.width() * 0.38f)
-            if (pos == "bottom") RectF(area.right - bw, area.bottom - bh, area.right, area.bottom)
+            if (pos == "bottom" || pos == "top") RectF(area.right - bw, area.bottom - bh, area.right, area.bottom)
             else RectF(area.left, area.bottom - bh, area.left + bw, area.bottom)
         }
         val k = max(2, min(box.height().toInt() / 50, box.width().toInt() / 44))
@@ -102,9 +129,10 @@ object ClockMochi {
                 drawBubble(ctx, c, cfg, rect, "down", mochiCx, title, text, density, zoom, alignEnd = false, more = talk != null)
             } else {
                 // dymek kończy się tam, gdzie zaczyna się podłoga Mochi (Mochi chodzi i nie może na niego wchodzić)
-                val rect = if (pos == "bottom") RectF(area.left, area.top + 2f * density, max(area.left + 60f * density, box.left + 2f * density), area.bottom)
+                val mochiRight = pos == "bottom" || pos == "top"
+                val rect = if (mochiRight) RectF(area.left, area.top + 2f * density, max(area.left + 60f * density, box.left + 2f * density), area.bottom)
                 else RectF(min(area.right - 60f * density, box.right - 2f * density), area.top + 2f * density, area.right, area.bottom)
-                drawBubble(ctx, c, cfg, rect, if (pos == "bottom") "right" else "left", box.bottom - 22f * k, title, text, density, zoom, alignEnd = pos == "bottom", more = talk != null)
+                drawBubble(ctx, c, cfg, rect, if (mochiRight) "right" else "left", box.bottom - 22f * k, title, text, density, zoom, alignEnd = mochiRight, more = talk != null)
             }
         }
 
@@ -133,18 +161,29 @@ object ClockMochi {
         }
         val mochiFn: CellFn = if (cfg.tapMochi == Actions.PET) { cx, id, slot -> Actions.broadcast(cx, Actions.PET, id, slot) } else cfgAction(cfg.tapMochi)
         zones += RectF(box.left, max(box.top, if (side) box.top else area.top), box.right, box.bottom) to mochiFn
-        zones += RectF(area.left, if (side) 0f else area.top, area.right, if (side) hPx.toFloat() else hPx.toFloat()) to mochiFn
+        zones += RectF(area.left, if (side) 0f else area.top, area.right, if (side) hPx.toFloat() else area.bottom + edge) to mochiFn
         // zegar i pogoda w pozostałej części
         val cl = reserve.left + edge
         val cr = wPx - reserve.right - edge
+        val ct = reserve.top
         val cb = hPx - reserve.bottom
         val cw = cr - cl
         val clockFirst = !cfg.clockRight
-        val split = if (clockFirst) cl + cw * 0.55f else cl + cw * 0.45f
-        val clockRect = if (clockFirst) RectF(0f, 0f, split, cb) else RectF(split, 0f, wPx.toFloat(), cb)
-        val wxRect = if (clockFirst) RectF(split, 0f, cr, cb) else RectF(0f, 0f, split, cb)
+        val clockRect: RectF
+        val wxRect: RectF
+        if (cfg.stack.isNotEmpty() && cfg.showWeather) {
+            // jedno pod drugim: dzielimy wysokość tak jak Renderer
+            val mid = ct + (cb - ct) * (0.56f + (cfg.clockScale / 100f - 1f) * 0.5f).coerceIn(0.38f, 0.72f)
+            val wxH = cb - mid
+            if (cfg.stack == "above") { wxRect = RectF(0f, ct, wPx.toFloat(), ct + wxH); clockRect = RectF(0f, ct + wxH, wPx.toFloat(), cb) }
+            else { clockRect = RectF(0f, ct, wPx.toFloat(), mid); wxRect = RectF(0f, mid, wPx.toFloat(), cb) }
+        } else {
+            val split = if (clockFirst) cl + cw * 0.55f else cl + cw * 0.45f
+            clockRect = if (clockFirst) RectF(0f, ct, split, cb) else RectF(split, ct, wPx.toFloat(), cb)
+            wxRect = if (clockFirst) RectF(split, ct, cr, cb) else RectF(0f, ct, split, cb)
+        }
         zones += clockRect to cfgAction(cfg.tapClock)
-        if (cfg.showWeather && cfg.tapWeather != Actions.NONE) zones += RectF(wxRect.left, 0f, wxRect.right, cb * 0.55f) to cfgAction(cfg.tapWeather)
+        if (cfg.showWeather && cfg.tapWeather != Actions.NONE) zones += RectF(wxRect.left, wxRect.top, wxRect.right, wxRect.top + wxRect.height() * 0.55f) to cfgAction(cfg.tapWeather)
         zones += wxRect to cfgAction(cfg.tapOther)
         zones += RectF(0f, 0f, wPx.toFloat(), hPx.toFloat()) to cfgAction(cfg.tapOther)
 
