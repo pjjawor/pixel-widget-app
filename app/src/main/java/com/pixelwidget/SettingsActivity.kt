@@ -1031,7 +1031,8 @@ class SettingsActivity : Activity() {
         })
         root.addView(pick("Zegar w pionie", ClockMochi.ALIGNS, cfg.clockAlign) { cfg.clockAlign = it })
         root.addView(seekRow("Rozmiar zegara", 60, 130, cfg.clockScale, { "${it}%" }) { cfg.clockScale = it })
-        root.addView(note("Więcej elementów (bateria, budzik, wydarzenie, wschód słońca) włączysz w „Co pokazywać”. Wysokość podglądu zmienisz przyciskiem „Rozmiar ▾” pod nim."))
+        root.addView(note("Pogoda pod albo nad zegarem działa na wysokim widgecie (od ok. 4×3); na płaskim zostaje obok zegara, żeby godzina nie była malutka. " +
+            "Więcej elementów (bateria, budzik, wydarzenie, wschód słońca) włączysz w „Co pokazywać”. Wysokość podglądu zmienisz przyciskiem „Rozmiar ▾” pod nim."))
     }
 
     private fun clockMochiPart(root: LinearLayout) {

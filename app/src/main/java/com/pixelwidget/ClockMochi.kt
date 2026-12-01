@@ -171,7 +171,7 @@ object ClockMochi {
         val clockFirst = !cfg.clockRight
         val clockRect: RectF
         val wxRect: RectF
-        if (cfg.stack.isNotEmpty() && cfg.showWeather) {
+        if (Renderer.stackOk(cfg, (cb - ct) / density)) {
             // jedno pod drugim: dzielimy wysokość tak jak Renderer
             val mid = ct + (cb - ct) * (0.56f + (cfg.clockScale / 100f - 1f) * 0.5f).coerceIn(0.38f, 0.72f)
             val wxH = cb - mid

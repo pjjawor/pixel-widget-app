@@ -58,6 +58,9 @@ object Renderer {
      * @param reserve miejsce (w pikselach od krawędzi: left, top, right, bottom) zostawione wolne na Mochi i dymek;
      * tło i ramka obejmują cały widget, zegar i pogoda układają się w pozostałej części.
      */
+    /** Zegar i pogoda jedno pod drugim tylko wtedy, gdy jest na to wysokość (na płaskim widgecie zegar byłby malutki). */
+    fun stackOk(cfg: Config, contentHdp: Float): Boolean = cfg.stack.isNotEmpty() && cfg.showWeather && contentHdp >= 150f
+
     fun renderFull(ctx: Context, cfg: Config, snap: Snapshot, wPx: Int, hPx: Int, density: Float, nativeClock: Boolean, reserve: RectF? = null): Rendered {
         val spec = Themes.byId(cfg.themeId)
         val scale = if (spec.pixel) max(2, (spec.pixelDp * density).roundToInt()) else 1
@@ -420,7 +423,7 @@ private class Scene(
         // „Rozmiar zegara”: większy zegar dostaje szerszą kolumnę kosztem pogody, mniejszy oddaje miejsce
         if (hasRight) wFrac = (wFrac - (cfg.clockScale / 100f - 1f) * 0.6f).coerceIn(0.26f, 0.62f)
         // zegar i pogoda jedno pod drugim
-        if (hasRight && cfg.stack.isNotEmpty() && !compact && cfg.showWeather) {
+        if (hasRight && !compact && Renderer.stackOk(cfg, heightDp)) {
             val ah = y1 - y0
             val clockH = ah * (0.56f + (cfg.clockScale / 100f - 1f) * 0.5f).coerceIn(0.38f, 0.72f)
             val wxH = ah - clockH - gap
