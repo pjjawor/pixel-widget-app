@@ -18,6 +18,8 @@ import androidx.core.content.ContextCompat
 /** Rysuje widgety i pilnuje, żeby odświeżanie nie zgasło (alarm co minutę, WorkManager, usługa). */
 object Updater {
     const val ACTION_TICK = "com.pixelwidget.TICK"
+    /** true podczas budowania podglądu w ustawieniach: bez efektów ubocznych (fizyka Mochi, historia dymka) */
+    @Volatile var previewing = false
     const val ACTION_REFRESH = "com.pixelwidget.REFRESH"
 
     /** Wszystkie widgety aplikacji: (id, rodzaj). */
@@ -320,10 +322,10 @@ object Updater {
             rv.setViewLayoutMargin(R.id.mochi_box, RemoteViews.MARGIN_LEFT, mr.left * inv, TypedValue.COMPLEX_UNIT_PX)
             rv.setViewLayoutMargin(R.id.mochi_box, RemoteViews.MARGIN_TOP, mr.top * inv, TypedValue.COMPLEX_UNIT_PX)
             setFrames(rv, Drawn(o.bitmap, null, o.frames, o.intervalMs))
-            if (id > 0 && o.scene != null) mochiTargets[id] = MochiTarget(layoutId, cfg, mr.width().roundToInt(), mr.height().roundToInt(), density, snap, o.scene)
+            if (id > 0 && !previewing && o.scene != null) mochiTargets[id] = MochiTarget(layoutId, cfg, mr.width().roundToInt(), mr.height().roundToInt(), density, snap, o.scene)
         } else {
             rv.setViewVisibility(R.id.mochi_box, View.GONE)
-            mochiTargets.remove(id)
+            if (!previewing) mochiTargets.remove(id)
         }
         // Android 12+: strefy dokładnie na klockach; zawsze też zgrubna siatka 4×8 jako zapas
         applyZones(ctx, rv, id, o.zones, inv)
@@ -388,12 +390,12 @@ object Updater {
             rv.setViewLayoutMargin(R.id.mochi_box, RemoteViews.MARGIN_LEFT, mr.left * inv, TypedValue.COMPLEX_UNIT_PX)
             rv.setViewLayoutMargin(R.id.mochi_box, RemoteViews.MARGIN_TOP, mr.top * inv, TypedValue.COMPLEX_UNIT_PX)
             setFrames(rv, Drawn(o.bitmap, null, o.frames, o.intervalMs))
-            if (id > 0 && o.scene != null) mochiTargets[id] = MochiTarget(layoutId, cfg, mr.width().roundToInt(), mr.height().roundToInt(), density, snap, o.scene, hud = false)
+            if (id > 0 && !previewing && o.scene != null) mochiTargets[id] = MochiTarget(layoutId, cfg, mr.width().roundToInt(), mr.height().roundToInt(), density, snap, o.scene, hud = false)
         } else {
             rv.setViewVisibility(R.id.mochi_box, View.GONE)
-            mochiTargets.remove(id)
+            if (!previewing) mochiTargets.remove(id)
         }
-        if (id > 0) o.talk?.let { MochiTalk.remember(ctx, it) }
+        if (id > 0 && !previewing) o.talk?.let { MochiTalk.remember(ctx, it) }
         // Android 12+: dokładne strefy (pierwsza na liście = najważniejsza, więc ląduje najwyżej)
         applyZones(ctx, rv, id, o.zones.take(64).reversed(), inv)
         // zapas: zgrubna siatka 4×8 — kratka → pierwsza strefa, w której leży jej środek
@@ -413,7 +415,7 @@ object Updater {
 
     private fun mochiViews(ctx: Context, id: Int, cfg: Config, d: Drawn, snap: Snapshot, wPx: Int, hPx: Int, density: Float): RemoteViews {
         val rv = RemoteViews(ctx.packageName, R.layout.widget_mochi)
-        if (id > 0) mochiTargets[id] = MochiTarget(R.layout.widget_mochi, cfg, wPx, hPx, density, snap, MochiBrain.decideFull(ctx, cfg, snap).first)
+        if (id > 0 && !previewing) mochiTargets[id] = MochiTarget(R.layout.widget_mochi, cfg, wPx, hPx, density, snap, MochiBrain.decideFull(ctx, cfg, snap).first)
         rv.setImageViewBitmap(R.id.img, d.bitmap)
         setFrames(rv, d)
         click(rv, R.id.zone_mochi, Actions.pending(ctx, cfg.tapOther, id, 2))

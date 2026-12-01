@@ -39,6 +39,7 @@ import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import java.io.File
+import kotlin.math.min
 
 @Suppress("DEPRECATION")
 class SettingsActivity : Activity() {
@@ -95,14 +96,29 @@ class SettingsActivity : Activity() {
         window.statusBarColor = Ui.BG
         window.navigationBarColor = Ui.BG
         if (intent?.getStringExtra("open") == "guard") page = "guard"
-        setContentView(scroll)
+        if (kind != null) {
+            // podgląd przyklejony u góry: widać go przy każdej zmianie, a ustawienia przewijają się pod nim
+            val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
+            val pinned = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(dp(12), dp(10), dp(12), dp(6))
+                setBackgroundColor(Ui.BG)
+                elevation = dp(4).toFloat()
+            }
+            livePreviewPart(pinned)
+            outer.addView(pinned, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            outer.addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+            setContentView(outer)
+        } else {
+            setContentView(scroll)
+        }
         build()
         fetchWeather(false)
     }
 
     override fun onResume() {
         super.onResume()
-        if (resumedOnce) build()
+        if (resumedOnce) { cfg = Config.load(this, editId); build(); refreshPreview() }
         resumedOnce = true
         handler.removeCallbacks(animate)
         handler.postDelayed(animate, 600)
@@ -166,7 +182,6 @@ class SettingsActivity : Activity() {
             top.addView(title("Pixel Widget"))
             val sz = getSharedPreferences(Config.PREFS, MODE_PRIVATE).getString("size_$editId", null)
             top.addView(note("${k.title}: zmiany dotyczą tylko tego widgetu i zapisują się od razu." + (if (sz != null) "\nRozmiar na ekranie: $sz" else "")))
-            previewPart(top)
             section(top, "Wygląd", true) { themePart(it); fontPart(it); colorsPart(it) }
             if (k == WidgetKind.CLOCK) {
                 section(top, "Układ i dotyk", false) { kindSections(it) }
@@ -416,7 +431,17 @@ class SettingsActivity : Activity() {
         }
         root.addView(fontSpinner)
         root.addView(button("Wczytaj własną czcionkę z telefonu…") { pickFont() })
-        root.addView(note("Czcionki wbudowane: godzina i data są natywnymi zegarami Androida i chodzą zawsze, nawet gdy system ubije aplikację. Własna czcionka .ttf rysuje godzinę w obrazku, więc może stanąć po ubiciu procesu."))
+        root.addView(button("Godzina: " + (Fonts.CLOCK_MODES.firstOrNull { it.first == cfg.clockMode }?.second ?: cfg.clockMode)) {
+            AlertDialog.Builder(this).setTitle("Jak wyświetlać godzinę")
+                .setItems(Fonts.CLOCK_MODES.map { it.second }.toTypedArray()) { _, i -> cfg.clockMode = Fonts.CLOCK_MODES[i].first; changed(); build() }
+                .show()
+        })
+        root.addView(note(
+            "Automatycznie: przy czcionkach pixel, gotyckich i własnych godzina jest rysowana w obrazku i odświeżana co minutę, " +
+                "bo launcher Xiaomi/POCO zamienia czcionkę systemowego zegara na swoją. Przy czcionkach systemowych używany jest " +
+                "systemowy zegar, który chodzi nawet wtedy, gdy telefon ubije aplikację. Jeśli godzina na ekranie głównym " +
+                "spóźnia się, włącz tryb niezawodny w Ustawieniach ogólnych → Działanie w tle."
+        ))
 
     }
 
@@ -733,7 +758,103 @@ class SettingsActivity : Activity() {
         return if (pw < 160) (160 to ph * 160 / pw.coerceAtLeast(1)) else pw to ph
     }
 
+    // ---------- podgląd na żywo: ten sam widok, który dostaje ekran główny ----------
+
+    private var liveHost: FrameLayout? = null
+    private var liveInfo: TextView? = null
+    /** wysokość podglądu w rzędach ekranu głównego; 0 = jak na ekranie */
+    private var liveRows = 0
+    private val liveRender = Runnable { renderLive() }
+
+    private fun livePreviewPart(root: LinearLayout) {
+        val frame = FrameLayout(this)
+        frame.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(Color.parseColor("#2F4B7C"), Color.parseColor("#A0587A"))).apply {
+            cornerRadius = dp(12).toFloat()
+        }
+        val host = FrameLayout(this).apply { clipChildren = true }
+        liveHost = host
+        frame.addView(host, FrameLayout.LayoutParams(dp(previewWidthDp), dp(PREVIEW_H)).apply {
+            setMargins(dp(8), dp(8), dp(8), dp(8))
+            gravity = Gravity.CENTER_HORIZONTAL
+        })
+        // podgląd nie reaguje na dotyk (żeby nie otwierał budzików itp.)
+        val shield = View(this).apply {
+            isClickable = true
+            setOnClickListener { Toast.makeText(this@SettingsActivity, "To podgląd: tak wygląda widget na ekranie głównym", Toast.LENGTH_SHORT).show() }
+        }
+        frame.addView(shield, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        root.addView(frame)
+        val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        val info = TextView(this).apply { setTextColor(dim); textSize = 12f }
+        liveInfo = info
+        bar.addView(info, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        val sizes = listOf(0 to "Jak na ekranie", 2 to "2 rzędy", 3 to "3 rzędy", 4 to "4 rzędy", 5 to "5 rzędów")
+        bar.addView(TextView(this).apply {
+            setTextColor(pink); textSize = 13f; typeface = Typeface.DEFAULT_BOLD
+            setPadding(dp(12), dp(10), dp(4), dp(10))
+            text = "Rozmiar ▾"
+            setOnClickListener {
+                AlertDialog.Builder(this@SettingsActivity).setTitle("Wysokość w podglądzie")
+                    .setItems(sizes.map { it.second }.toTypedArray()) { _, i -> liveRows = sizes[i].first; renderLive() }.show()
+            }
+        })
+        root.addView(bar)
+        host.post { renderLive() }
+    }
+
+    /** Rozmiar podglądu w dp (szerokość, wysokość) i opis. */
+    private fun liveSize(k: WidgetKind): Triple<Int, Int, String> {
+        val (w0, h0) = if (editId > 0) Updater.sizeFor(this, AppWidgetManager.getInstance(this), editId, k) else k.defW to k.defH
+        val w = if (w0 > 0) w0 else k.defW
+        if (liveRows <= 0) return Triple(w, if (h0 > 0) h0 else k.defH, "Tak jak na ekranie głównym")
+        // wysokość rzędu w przybliżeniu jak u typowego launchera (4 kolumny)
+        val row = (w / 4f * 1.05f).toInt()
+        return Triple(w, row * liveRows, "Przybliżony podgląd: $liveRows rzędy wysokości")
+    }
+
+    private fun renderLive() {
+        val host = liveHost ?: return
+        val k = kind ?: return
+        val (w, h, label) = liveSize(k)
+        val snap = DataSource.snapshot(this)
+        val rv = try {
+            Updater.previewing = true
+            Updater.views(this, editId, k, cfg, snap, w, h)
+        } catch (_: Throwable) {
+            null
+        } finally {
+            Updater.previewing = false
+        }
+        val v: View? = try { rv?.apply(this, host) } catch (_: Throwable) { null }
+        host.removeAllViews()
+        val maxW = previewWidthDp
+        val maxH = resources.displayMetrics.heightPixels / resources.displayMetrics.density * 0.42f
+        val sc = min(1f, min(maxW.toFloat() / w.coerceAtLeast(1), maxH / h.coerceAtLeast(1)))
+        if (v == null) {
+            // awaryjnie: dawny podgląd z obrazka
+            val iv = ImageView(this).apply { scaleType = ImageView.ScaleType.FIT_XY }
+            val out = Preview.render(this, cfg, k, editId, dp(w), dp(h), resources.displayMetrics.density)
+            iv.setImageBitmap(out.compose(0))
+            host.addView(iv, FrameLayout.LayoutParams(dp((w * sc).toInt()), dp((h * sc).toInt())))
+        } else {
+            val inner = FrameLayout(this)
+            inner.addView(v, FrameLayout.LayoutParams(dp(w), dp(h)))
+            inner.pivotX = 0f; inner.pivotY = 0f
+            inner.scaleX = sc; inner.scaleY = sc
+            host.addView(inner, FrameLayout.LayoutParams(dp(w), dp(h)))
+        }
+        host.layoutParams = (host.layoutParams as FrameLayout.LayoutParams).apply {
+            width = (dp(w) * sc).toInt()
+            height = (dp(h) * sc).toInt()
+        }
+        liveInfo?.text = "$label · ${w}×${h} dp"
+    }
+
     private fun refreshPreview() {
+        if (liveHost != null) {
+            handler.removeCallbacks(liveRender)
+            handler.postDelayed(liveRender, 90)
+        }
         val iv = preview ?: return
         val d = resources.displayMetrics.density
         val (pw, ph) = previewSizeDp()

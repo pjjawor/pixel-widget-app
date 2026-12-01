@@ -22,6 +22,11 @@ class Config {
     var bgAlpha = 80                 // 0..100 (%)
     var clockScale = 100             // 60..130 (%)
     var textShadow = false
+    /**
+     * Jak powstaje godzina: auto = rysowana w obrazku dla czcionek ozdobnych (launcher Xiaomi ignoruje czcionkę
+     * systemowego zegara), drawn = zawsze rysowana, native = zawsze systemowy zegar Androida.
+     */
+    var clockMode = "auto"
 
     var use24h = true
     var dateFull = false
@@ -109,6 +114,7 @@ class Config {
         e.putInt("bgAlpha", bgAlpha)
         e.putInt("clockScale", clockScale)
         e.putBoolean("textShadow", textShadow)
+        e.putString("clockMode", clockMode)
         e.putBoolean("use24h", use24h)
         e.putBoolean("dateFull", dateFull)
         e.putBoolean("showDate", showDate)
@@ -150,6 +156,7 @@ class Config {
         bgAlpha = p.getInt("bgAlpha", bgAlpha)
         clockScale = p.getInt("clockScale", clockScale)
         textShadow = p.getBoolean("textShadow", textShadow)
+        clockMode = p.getString("clockMode", clockMode)!!
         use24h = p.getBoolean("use24h", use24h)
         dateFull = p.getBoolean("dateFull", dateFull)
         showDate = p.getBoolean("showDate", showDate)

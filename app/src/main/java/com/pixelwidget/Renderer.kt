@@ -538,6 +538,11 @@ private class Scene(
                 cs = max(minSmall, snapSize(cs - 1f))
                 guard2++
             }
+            // nadal za szeroko: budzik bez dnia tygodnia („05:30” zamiast „śr. 05:…”)
+            if (chips.isNotEmpty() && chipsNeed(cs) > w) {
+                val i = chips.indexOfFirst { it.icon == 1 }
+                if (i >= 0 && snap.alarmAt > 0) chips[i] = Chip(1, fmtTime(snap.alarmAt), chips[i].color)
+            }
             return cs
         }
 
