@@ -842,13 +842,7 @@ class SettingsActivity : Activity() {
             setMargins(dp(8), dp(8), dp(8), dp(8))
             gravity = Gravity.CENTER_HORIZONTAL
         })
-        // podgląd nie reaguje na dotyk (żeby nie otwierał budzików itp.)
-        val shield = View(this).apply {
-            isClickable = true
-            setOnClickListener { Toast.makeText(this@SettingsActivity, "To podgląd: tak wygląda widget na ekranie głównym", Toast.LENGTH_SHORT).show() }
-        }
-        frame.addView(shield, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        root.addView(frame)
+        root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val info = TextView(this).apply { setTextColor(dim); textSize = 12f }
         liveInfo = info
@@ -902,7 +896,14 @@ class SettingsActivity : Activity() {
             iv.setImageBitmap(out.compose(0))
             host.addView(iv, FrameLayout.LayoutParams(dp((w * sc).toInt()), dp((h * sc).toInt())))
         } else {
-            val inner = FrameLayout(this)
+            // podgląd nie reaguje na dotyk (żeby nie otwierał budzików itp.)
+            val inner = object : FrameLayout(this) {
+                override fun onInterceptTouchEvent(ev: android.view.MotionEvent?) = true
+                override fun onTouchEvent(ev: android.view.MotionEvent?): Boolean {
+                    if (ev?.action == android.view.MotionEvent.ACTION_UP) Toast.makeText(this@SettingsActivity, "To podgląd widgetu. Zmiany robisz poniżej.", Toast.LENGTH_SHORT).show()
+                    return true
+                }
+            }
             inner.addView(v, FrameLayout.LayoutParams(dp(w), dp(h)))
             inner.pivotX = 0f; inner.pivotY = 0f
             inner.scaleX = sc; inner.scaleY = sc
