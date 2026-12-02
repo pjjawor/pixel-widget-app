@@ -166,6 +166,8 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
             AlertDialog.Builder(a).setTitle("Co robić, gdy aplikacja nie działa").setItems(modes.map { it.second }.toTypedArray()) { _, i -> AppGuard.setMode(a, modes[i].first); again() }.show()
         })
         root.addView(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", AppGuard.unlockFallback(a)) { AppGuard.setUnlockFallback(a, it) })
+        root.addView(switchRow("Zamknięta przez pomyłkę? Na ekranie głównym uruchom od razu", AppGuard.homeNow(a)) { AppGuard.setHomeNow(a, it) })
+        root.addView(note("Gdy przesuniesz Sync albo aplikację zegarka z ostatnich aplikacji i wrócisz na ekran główny, strażnik zauważy to w ciągu minuty, uruchomi ją i wróci na ekran główny (mignie na chwilę). W innej aplikacji nic nie przerywa — uruchomi przy zgaszeniu ekranu."))
         root.addView(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", AppGuard.refreshUnknown(a)) { AppGuard.setRefreshUnknown(a, it) })
         root.addView(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", AppGuard.refreshAlways(a)) { AppGuard.setRefreshAlways(a, it) })
         root.addView(note("Na Xiaomi aplikacja potrafi wyglądać na działającą (usługa w tle), a mimo to nie synchronizować. Ta opcja co jakiś czas uruchamia ją ponownie przy zgaszonym ekranie — niewidocznie, wraca na ekran główny."))

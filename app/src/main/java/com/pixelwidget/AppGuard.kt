@@ -67,6 +67,9 @@ object AppGuard {
     fun mode(ctx: Context) = p(ctx).getString("mode", "auto")!!
     fun setMode(ctx: Context, m: String) = p(ctx).edit().putString("mode", m).apply()
     /** Gdy przy zgaszonym ekranie się nie uda: uruchom zaraz po odblokowaniu (krótkie mignięcie). */
+    /** Zamknięta (np. przesunięciem z ostatnich), a ty jesteś na ekranie głównym → uruchom od razu i wróć. */
+    fun homeNow(ctx: Context) = p(ctx).getBoolean("homeNow", true)
+    fun setHomeNow(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("homeNow", on).apply()
     fun unlockFallback(ctx: Context) = p(ctx).getBoolean("unlockFallback", true)
     fun setUnlockFallback(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("unlockFallback", on).apply()
 
@@ -198,6 +201,11 @@ object AppGuard {
         val ps = ProcState.state(ctx, pkg)
         if (ps != null) {
             if (ps >= ProcState.GONE) return Status(St.STOPPED, "proces nie działa")
+            // aplikacja, która zwykle trzyma usługę w tle (Sync, aplikacja zegarka), a teraz jej nie ma:
+            // została zamknięta (np. przesunięciem z ostatnich), proces może jeszcze wisieć w pamięci
+            if (ps in 3..5) pr.edit().putLong("fgsSeen_$pkg", now).apply()
+            else if (ps > 5 && pr.getLong("fgsSeen_$pkg", 0L) > 0L && now - okAt > 2 * 60_000L)
+                return Status(St.STOPPED, "usługa w tle nie działa (" + ProcState.describe(ps) + ")")
             // proces tylko „uśpiony”, a stałe powiadomienie zniknęło → usługa w tle padła
             if (notifSignal && !ongoing && ps >= ProcState.CACHED && !recentlyFixed) return Status(St.STOPPED, "usługa w tle nie działa (proces uśpiony)")
             return Status(St.RUNNING, ProcState.describe(ps) + if (ongoing) " · stałe powiadomienie" else "")
@@ -268,12 +276,31 @@ object AppGuard {
 
     private fun screenOn(ctx: Context) = (ctx.getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
 
+    /** Czy na wierzchu jest ekran główny (launcher; na Xiaomi także ekran ostatnich aplikacji). */
+    fun onHomeScreen(ctx: Context): Boolean {
+        if (!Extras.usageAllowed(ctx)) return false
+        return try {
+            val home = ctx.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)
+                ?.activityInfo?.packageName ?: return false
+            val um = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+            val now = System.currentTimeMillis()
+            val ev = um.queryEvents(now - 3 * 3600_000L, now)
+            val e = UsageEvents.Event()
+            var last: String? = null
+            while (ev.hasNextEvent()) {
+                ev.getNextEvent(e)
+                if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) last = e.packageName
+            }
+            last == home
+        } catch (_: Throwable) { false }
+    }
+
     /** Wołane z alarmu co minutę: przy zgaszonym ekranie co minutę, przy włączonym co ~2 minuty. */
     fun tick(ctx: Context) {
         if (!enabled(ctx)) return
         // usługa w tle odbiera zgaszenie ekranu i odblokowanie — jeśli system ją zamknął, uruchom ponownie
         if (!KeepAliveService.running) Updater.startService(ctx)
-        val gap = if (screenOn(ctx)) 110_000L else 50_000L
+        val gap = if (screenOn(ctx)) 55_000L else 50_000L
         if (SystemClock.elapsedRealtime() - lastCheck < gap) return
         check(ctx, "tick")
     }
@@ -313,10 +340,14 @@ object AppGuard {
         val off = !screenOn(app)
         // przy odblokowaniu: tylko te, których uruchomienie przy zgaszonym ekranie się nie udało (albo nie zdążyło)
         val unlockNow = reason == "unlock" && unlockFallback(app)
+        // ekran główny (albo ostatnie aplikacje): świeżo zamknięte uruchom od razu — mignie na chwilę i wróci
+        val homeDead = if (!off && !manual && homeNow(app) && dead.isNotEmpty() && onHomeScreen(app))
+            dead.filter { now - pr.getLong("fgsSeen_$it", 0L) < 20 * 60_000L || pr.getLong("launch_$it", 0L) < bootAt() } else emptyList()
         val ready = when {
             manual -> dead + stale
             // odblokowanie: od razu, jeśli ostatnia próba przy zgaszonym ekranie została zablokowana
             // (albo dawno nie było żadnej) — bez czekania na odstęp między próbami
+            homeDead.isNotEmpty() -> homeDead.filter { attemptsLastHour(app, it) < 4 && now - pr.getLong("launch_$it", 0L) > 60_000L }
             unlockNow -> dead.filter {
                 attemptsLastHour(app, it) < 6 &&
                     (pr.getLong("failed_$it", 0L) > pr.getLong("ok_$it", 0L) || now - pr.getLong("launch_$it", 0L) > 15 * 60_000L)
@@ -328,8 +359,8 @@ object AppGuard {
             } + if (off) stale else emptyList()
         }
         val auto = mode(app) == "auto"
-        if ((auto && (off || unlockNow) && ready.isNotEmpty()) || (manual && ready.isNotEmpty())) {
-            note(app, "$r: $deadTxt → uruchamiam" + if (off) " (ekran zgaszony)" else "")
+        if ((auto && (off || unlockNow || homeDead.isNotEmpty()) && ready.isNotEmpty()) || (manual && ready.isNotEmpty())) {
+            note(app, "$r: $deadTxt → uruchamiam" + if (off) " (ekran zgaszony)" else if (homeDead.isNotEmpty()) " (jesteś na ekranie głównym)" else "")
             launch(app, ready, back = !manual, auto = !manual)
         } else if (dead.isNotEmpty()) {
             if (reason != "tick" || pr.getString("lastDeadTxt", "") != deadTxt)

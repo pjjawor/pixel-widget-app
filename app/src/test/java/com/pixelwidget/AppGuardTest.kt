@@ -188,6 +188,21 @@ class AppGuardTest {
         check(GuardWidget.state(app, listOf(pkg to AppGuard.status(app, pkg))).color == GuardWidget.GREEN)
     }
 
+    /** Przesunięta z ostatnich: proces wisi w pamięci bez usługi w tle → strażnik widzi, że nie działa. */
+    @Test
+    fun swipedAwayAppWithoutServiceIsStopped() {
+        install(stopped = false)
+        AppGuard.setWatched(app, listOf(pkg))
+        app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
+        var ps = 4
+        ProcState.testOverride = { ps }
+        check(AppGuard.status(app, pkg).st == AppGuard.St.RUNNING)
+        ps = 17
+        val st = AppGuard.status(app, pkg)
+        check(st.st == AppGuard.St.STOPPED) { "po zamknięciu: ${st.st} · ${st.why}" }
+        ProcState.testOverride = null
+    }
+
     /** Stanu nie widać: przy zgaszonym ekranie odświeżanie co 30 min (ustawione); ręcznie — zawsze. */
     @Test
     fun unknownAppIsRefreshedPeriodically() {
