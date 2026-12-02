@@ -249,6 +249,12 @@ object AppGuard {
     fun refreshMs(ctx: Context) = refreshMin(ctx) * 60_000L
     fun refreshUnknown(ctx: Context) = p(ctx).getBoolean("refreshUnknown", true)
     fun setRefreshUnknown(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("refreshUnknown", on).apply()
+    /**
+     * Odświeżaj także wtedy, gdy system twierdzi, że aplikacja działa. Na Xiaomi proces bywa „żywy”
+     * (usługa w tle zgłoszona), a aplikacja i tak nie synchronizuje — wtedy pomaga tylko ponowne uruchomienie.
+     */
+    fun refreshAlways(ctx: Context) = p(ctx).getBoolean("refreshAlways", true)
+    fun setRefreshAlways(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("refreshAlways", on).apply()
 
     private fun hm(t: Long) = SimpleDateFormat(if (t < System.currentTimeMillis() - 20 * 3600_000L) "d.MM HH:mm" else "HH:mm", pl).format(Date(t))
 
@@ -291,7 +297,7 @@ object AppGuard {
         val manual = reason == "manual"
         // stanu nie da się sprawdzić → odświeżanie co 30 min (przy zgaszonym ekranie), ręcznie zawsze
         val stale = all.filter { (pkg, s) ->
-            s.st == St.UNKNOWN && (manual || (refreshUnknown(app) &&
+            (s.st == St.UNKNOWN || (s.st == St.RUNNING && refreshAlways(app))) && (manual || ((s.st == St.RUNNING || refreshUnknown(app)) &&
                 now - maxOf(pr.getLong("launch_$pkg", 0L), pr.getLong("ok_$pkg", 0L)) > refreshMs(app)))
         }.map { it.first }
         val r = REASON[reason] ?: reason

@@ -32,4 +32,18 @@ class NextAlarmTest {
         // przez północ
         assertEquals(at(0, 15), NextAlarm.correct(at(0, 15) - 3_600_000L, "śr. 00:15"))
     }
+
+    @Test
+    fun xiaomiEarlyWake() {
+        val h = 3_600_000L
+        // 01:11, budzik 06:53: Xiaomi zgłasza 05:53 → wczesne budzenie
+        assertEquals(true, NextAlarm.xiaomiIsEarly(at(5, 53), at(1, 11), 0L, false))
+        // ta sama zgłoszona godzina nadal po 05:00 → dalej wczesne
+        assertEquals(true, NextAlarm.xiaomiIsEarly(at(5, 53), at(5, 10), at(5, 53), true))
+        // 05:53 minęło, Xiaomi zgłasza 06:53 → prawdziwa godzina
+        assertEquals(false, NextAlarm.xiaomiIsEarly(at(6, 53), at(5, 54), at(5, 53), true))
+        // budzik ustawiony za 20 minut → prawdziwy
+        assertEquals(false, NextAlarm.xiaomiIsEarly(at(1, 31), at(1, 11), at(5, 53), true))
+        assertEquals(h, at(6, 53) - at(5, 53))
+    }
 }

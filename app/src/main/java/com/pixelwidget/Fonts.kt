@@ -30,7 +30,7 @@ object Fonts {
         FontSpec("sys_serif", "Systemowa szeryfowa", null, "serif", 0),
     )
 
-    private val cache = HashMap<String, Typeface>()
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Typeface>()
 
     private fun loadRes(ctx: Context, name: String): Typeface {
         val id = ctx.resources.getIdentifier(name, "font", ctx.packageName)

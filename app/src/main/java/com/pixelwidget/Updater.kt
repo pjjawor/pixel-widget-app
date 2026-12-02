@@ -19,7 +19,10 @@ import androidx.core.content.ContextCompat
 object Updater {
     const val ACTION_TICK = "com.pixelwidget.TICK"
     /** true podczas budowania podglądu w ustawieniach: bez efektów ubocznych (fizyka Mochi, historia dymka) */
-    @Volatile var previewing = false
+    private val previewTL = ThreadLocal<Boolean>()
+    var previewing: Boolean
+        get() = previewTL.get() == true
+        set(v) = previewTL.set(v)
     const val ACTION_REFRESH = "com.pixelwidget.REFRESH"
 
     /** Wszystkie widgety aplikacji: (id, rodzaj). */
@@ -55,7 +58,11 @@ object Updater {
     }
 
     /** Część limitu pamięci obrazów na jeden wariant (przy kilku rozmiarach naraz każdy dostaje mniej). */
-    @Volatile private var pxBudget = 1f
+    // osobno dla każdego wątku: widgety rysują się w tle, podgląd w ustawieniach na wątku UI
+    private val pxBudgetTL = ThreadLocal<Float>()
+    private var pxBudget: Float
+        get() = pxBudgetTL.get() ?: 1f
+        set(v) = pxBudgetTL.set(v)
 
     /** Rodzaje, które co chwilę podmieniają fragmenty widgetu (Mochi): muszą mieć jeden układ. */
     private fun partial(kind: WidgetKind) = kind == WidgetKind.MOCHI || kind == WidgetKind.CLOCK_MOCHI
@@ -100,11 +107,32 @@ object Updater {
         else -> 1_100_000
     }
 
-    /** Odświeża wszystkie widgety. Bezpieczne do wywołania z odbiorników. */
-    fun updateAll(ctx: Context) {
+    // rysowanie widgetów w osobnym wątku: wątek UI (dotyk widgetu, ekran aplikacji) nigdy na nie nie czeka
+    private val worker by lazy { android.os.HandlerThread("widgets", android.os.Process.THREAD_PRIORITY_DISPLAY).apply { start() } }
+    private val wh by lazy { android.os.Handler(worker.looper) }
+    private val pending = java.util.concurrent.atomic.AtomicBoolean(false)
+    @Volatile private var firstId = 0
+
+    /**
+     * Odświeża wszystkie widgety — w tle. Kolejne prośby, zanim zacznie się rysowanie, łączą się w jedną
+     * (i tak rysujemy najświeższy stan). [first] = widget, który dotknięto: rysowany jako pierwszy.
+     */
+    fun updateAll(ctx: Context, first: Int = 0) {
         val app = ctx.applicationContext
+        if (first != 0) firstId = first
+        if (android.os.Looper.myLooper() == wh.looper) { updateAllNow(app); return }
+        if (!pending.compareAndSet(false, true)) return
+        wh.post {
+            pending.set(false)
+            try { updateAllNow(app) } catch (_: Throwable) {}
+        }
+    }
+
+    private fun updateAllNow(app: Context) {
         val mgr = AppWidgetManager.getInstance(app)
-        val list = all(app)
+        val f = firstId
+        firstId = 0
+        val list = all(app).sortedBy { if (it.first == f) 0 else 1 }
         if (list.isEmpty()) return
         val snap = DataSource.snapshot(app)
         try { MochiTalk.observe(app, snap) } catch (_: Throwable) {}

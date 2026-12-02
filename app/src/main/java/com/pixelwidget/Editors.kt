@@ -167,6 +167,8 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         })
         root.addView(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", AppGuard.unlockFallback(a)) { AppGuard.setUnlockFallback(a, it) })
         root.addView(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", AppGuard.refreshUnknown(a)) { AppGuard.setRefreshUnknown(a, it) })
+        root.addView(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", AppGuard.refreshAlways(a)) { AppGuard.setRefreshAlways(a, it) })
+        root.addView(note("Na Xiaomi aplikacja potrafi wyglądać na działającą (usługa w tle), a mimo to nie synchronizować. Ta opcja co jakiś czas uruchamia ją ponownie przy zgaszonym ekranie — niewidocznie, wraca na ekran główny."))
         val periods = listOf(10, 15, 30, 60)
         root.addView(button("Odświeżaj co ${AppGuard.refreshMin(a)} min") {
             AlertDialog.Builder(a).setTitle("Jak często odświeżać aplikacje o nieznanym stanie")

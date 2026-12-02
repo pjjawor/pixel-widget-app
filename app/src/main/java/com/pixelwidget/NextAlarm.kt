@@ -14,8 +14,12 @@ import java.util.Locale
  * zegara/budzika albo aplikacja zegara wybrana w ustawieniach. Pominięte alarmy trafiają do raportu diagnostycznego.
  *
  * Zegar Xiaomi/POCO (HyperOS, MIUI) zgłasza systemowi budzik o godzinę wcześniej niż naprawdę dzwoni, gdy do
- * dzwonka zostało ponad godzinę (budzi wtedy telefon zawczasu). Prawdziwą godzinę ten sam zegar wpisuje do
- * ustawienia „next_alarm_formatted”, więc godzinę z AlarmManagera poprawiamy według niego.
+ * dzwonka zostało ponad godzinę (budzi wtedy telefon zawczasu) — i tę samą, za wczesną godzinę wpisuje do
+ * „next_alarm_formatted”. Gdy wczesne budzenie minie, zgłasza już prawdziwą godzinę. Dlatego na Xiaomi:
+ *  - zgłoszona godzina dalej niż za godzinę → to wczesne budzenie, budzik dzwoni godzinę później;
+ *  - zgłoszona godzina = poprzednie wczesne budzenie + 1 h → wczesne budzenie minęło, to prawdziwa godzina;
+ *  - inaczej (budzik ustawiony na najbliższą godzinę) → prawdziwa.
+ * Na innych telefonach godzinę poprawiamy według „next_alarm_formatted”.
  */
 object NextAlarm {
     private val CLOCKS = setOf(
@@ -42,10 +46,34 @@ object NextAlarm {
             return 0L
         }
         val formatted = try { Settings.System.getString(ctx.contentResolver, "next_alarm_formatted") } catch (_: Throwable) { null }
-        val fixed = correct(info.triggerTime, formatted)
+        val xiaomi = isXiaomi() && (creator == null || creator == "com.android.deskclock")
+        val fixed = if (xiaomi) xiaomiFix(ctx, info.triggerTime) else correct(info.triggerTime, formatted)
         val f = SimpleDateFormat("EEE d.MM HH:mm", Locale("pl", "PL"))
-        lastInfo = "system: ${f.format(Date(info.triggerTime))} (${creator ?: "?"}), zegar: ${formatted ?: "—"}, pokazuję: ${f.format(Date(fixed))}"
+        lastInfo = "system: ${f.format(Date(info.triggerTime))} (${creator ?: "?"}), zegar: ${formatted ?: "—"}, pokazuję: ${f.format(Date(fixed))}" +
+            if (xiaomi) " (poprawka Xiaomi${if (fixed != info.triggerTime) " +1 h" else ", bez zmian"})" else ""
         return fixed
+    }
+
+    private fun isXiaomi(): Boolean {
+        val m = (android.os.Build.MANUFACTURER + " " + android.os.Build.BRAND).lowercase(Locale.ROOT)
+        return "xiaomi" in m || "redmi" in m || "poco" in m
+    }
+
+    private const val HOUR = 3_600_000L
+
+    /** Czy zgłoszona godzina to wczesne budzenie Xiaomi (czysta logika, do testów). */
+    fun xiaomiIsEarly(trigger: Long, now: Long, lastTrigger: Long, lastEarly: Boolean): Boolean = when {
+        trigger == lastTrigger -> lastEarly
+        lastEarly && trigger == lastTrigger + HOUR -> false
+        trigger - now > HOUR -> true
+        else -> false
+    }
+
+    private fun xiaomiFix(ctx: Context, trigger: Long): Long {
+        val p = ctx.getSharedPreferences(Config.PREFS, Context.MODE_PRIVATE)
+        val early = xiaomiIsEarly(trigger, System.currentTimeMillis(), p.getLong("xmAlarmT", 0L), p.getBoolean("xmAlarmEarly", false))
+        p.edit().putLong("xmAlarmT", trigger).putBoolean("xmAlarmEarly", early).apply()
+        return if (early) trigger + HOUR else trigger
     }
 
     /**

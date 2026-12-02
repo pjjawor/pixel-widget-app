@@ -204,7 +204,7 @@ class ActionReceiver : BroadcastReceiver() {
             "torch" -> Extras.toggleTorch(ctx)
             "talk_next" -> MochiTalk.next(ctx)
         }
-        Updater.updateAll(ctx)
+        Updater.updateAll(ctx, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0))
         if (intent.getStringExtra("what") == "media") {
             // odtwarzacz potrzebuje chwili, żeby zmienić stan
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ Updater.updateAll(ctx) }, 900)
