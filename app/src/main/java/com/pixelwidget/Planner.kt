@@ -150,6 +150,36 @@ object Planner {
         return byName.entries.take(count).map { (name, l) -> Triple(name, l.map { it.first }, l.minOf { it.second }) }
     }
 
+    /** Linia i kierunek odjeżdżające z przystanków (bez kursów kończących się na nich). */
+    class LineDir(val line: String, val head: String, val color: Int, val tram: Boolean)
+
+    fun linesAt(net: TransitNet, stops: Collection<Int>): List<LineDir> {
+        val seen = LinkedHashMap<String, LineDir>()
+        for (s in stops) for (j in net.stopPatOff[s] until net.stopPatOff[s + 1]) {
+            val p = net.stopPats[j]; val pos = net.stopPatPos[j]
+            if (pos >= net.patLen(p) - 1) continue
+            val k = lineOf(net, p) + "|" + net.patHead[p]
+            if (k !in seen) seen[k] = LineDir(lineOf(net, p), net.patHead[p], colorOf(net, p), isTram(net, p))
+        }
+        return seen.values.sortedWith(compareBy({ it.line.toIntOrNull() ?: 9999 }, { it.line }, { it.head }))
+    }
+
+    /**
+     * Rozkład całego dnia dla linii i kierunku z przystanku: sekundy od północy (po 24:00 kursy nocne > 86400).
+     * [date] w formacie rozkładu (yyyymmdd).
+     */
+    fun dayTimetable(net: TransitNet, stops: Collection<Int>, line: String, head: String, date: Int): List<Int> {
+        val out = java.util.TreeSet<Int>()
+        for (s in stops) for (j in net.stopPatOff[s] until net.stopPatOff[s + 1]) {
+            val p = net.stopPats[j]; val pos = net.stopPatPos[j]
+            if (pos >= net.patLen(p) - 1 || lineOf(net, p) != line || net.patHead[p] != head) continue
+            for (t in net.patTripOff[p] until net.patTripOff[p + 1]) {
+                if (net.active(net.tripService[t], date)) out += net.depAt(t, pos)
+            }
+        }
+        return out.toList()
+    }
+
     fun lineOf(net: TransitNet, pat: Int) = net.routeShort[net.patRoute[pat]]
     fun isTram(net: TransitNet, pat: Int) = net.routeType[net.patRoute[pat]].let { it == 0 || it == 900 }
     fun colorOf(net: TransitNet, pat: Int): Int {

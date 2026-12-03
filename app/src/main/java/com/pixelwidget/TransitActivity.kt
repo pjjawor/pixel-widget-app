@@ -6,6 +6,7 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -40,6 +41,8 @@ class TransitActivity : Activity() {
         const val EXTRA_TAB = "tab"
         /** Od razu ustal pozycję i pokaż przystanki w pobliżu (przycisk w widgecie). */
         const val EXTRA_NEARBY = "nearby"
+        /** od razu trasa do miejsca zapisanego jako „Dom” */
+        const val EXTRA_HOME = "home"
         private const val REQ_LOC = 41
     }
 
@@ -92,15 +95,19 @@ class TransitActivity : Activity() {
         opts = Planner.loadOpts(this)
         trackTrip = intent.getStringExtra(EXTRA_TRIP)
         trackStop = intent.getStringExtra(EXTRA_STOP)
+        // domyślnie od razu „Skąd → Dokąd” z ostatnią trasą (jak Transit/Citymapper); odjazdy to druga zakładka
         mode = when {
             trackTrip != null -> "track"
             intent.getBooleanExtra(EXTRA_ADD, false) -> "add"
-            intent.getStringExtra(EXTRA_TAB) == "plan" -> "plan"
-            else -> "dep"
+            intent.getStringExtra(EXTRA_TAB) == "dep" || intent.getBooleanExtra(EXTRA_NEARBY, false) -> "dep"
+            else -> "plan"
         }
         fix = GeoFix.quick(this)
         loadNet()
+        if (mode == "plan") restoreRoute(intent.getBooleanExtra(EXTRA_HOME, false))
         build()
+        if (mode == "plan" && to != null) maybeSearch()
+        else if (mode == "plan" && GeoFix.allowed(this)) locate(force = fix == null)
         if (mode == "dep" && GeoFix.allowed(this)) locate(force = intent.getBooleanExtra(EXTRA_NEARBY, false) || fix == null)
         else if (mode == "dep" && intent.getBooleanExtra(EXTRA_NEARBY, false)) askLocation()
     }
@@ -122,10 +129,20 @@ class TransitActivity : Activity() {
     override fun onBackPressed() {
         when (mode) {
             "pick", "journey" -> { mode = "plan"; hideKeyboard(); build() }
+            "stop" -> { mode = stopBack; build() }
+            "table" -> { mode = "stop"; build() }
             "ride" -> { mode = rideBack; build() }
             "track", "add" -> { if (Ztm.groups(this).isNotEmpty() || mode == "track") { mode = "dep"; build() } else @Suppress("DEPRECATION") super.onBackPressed() }
             else -> @Suppress("DEPRECATION") super.onBackPressed()
         }
+    }
+
+    /** Ostatnia trasa (albo „Do domu”): skąd = Twoja pozycja, gdy ostatnio też tak było. */
+    private fun restoreRoute(home: Boolean) {
+        if (home) {
+            Places.favorites(this).firstOrNull { it.label.equals("Dom", true) }?.let { from = Places.Place.my(); to = it; return }
+        }
+        Places.recentRoutes(this).firstOrNull()?.let { (a, b) -> from = a; to = b }
     }
 
     /** Wczytanie sieci (kilka MB) w tle — potem przebudowa ekranu. */
@@ -147,8 +164,8 @@ class TransitActivity : Activity() {
                 runOnUiThread {
                     if (!visible) return@runOnUiThread
                     // odjazdy: liczymy w tle i podmieniamy gotowy ekran (bez zacięć)
-                    if (mode == "dep") computeDep()
-                    else if (mode != "pick" && mode != "add" && mode != "plan") build()
+                    if (mode == "dep" || mode == "plan") computeDep()
+                    else if (mode != "pick" && mode != "add" && mode != "table") build()
                 }
             }.start()
         }
@@ -201,7 +218,7 @@ class TransitActivity : Activity() {
             runOnUiThread {
                 depComputing = false
                 if (m != null) depModel = m
-                if (visible && mode == "dep") build()
+                if (visible && (mode == "dep" || mode == "plan" || mode == "stop")) build()
                 if (depAgain) { depAgain = false; computeDep() }
             }
         }.start()
@@ -248,6 +265,8 @@ class TransitActivity : Activity() {
             "pick" -> buildPick()
             "journey" -> buildJourney()
             "ride" -> buildRide()
+            "stop" -> buildStop()
+            "table" -> buildTable()
             else -> buildDep()
         }
         scroll.post { scroll.scrollTo(0, y) }
@@ -264,8 +283,8 @@ class TransitActivity : Activity() {
         val age = Ztm.rtAge()
         top.addView(ui.text(if (age in 0..90_000L) "● na żywo" else "○ rozkład", 13f, if (age in 0..90_000L) Ui.GREEN else Ui.DIM, true))
         root.addView(top)
-        root.addView(ui.segmented(listOf("🚏 Odjazdy", "🧭 Trasa"), if (mode == "plan") 1 else 0) { i ->
-            go(if (i == 1) "plan" else "dep")
+        root.addView(ui.segmented(listOf("Trasa", "Przystanki i odjazdy"), if (mode == "plan") 0 else 1) { i ->
+            go(if (i == 0) "plan" else "dep")
             if (mode == "plan") maybeSearch() else if (fix == null && GeoFix.allowed(this)) locate(false)
         }, ui.lp(12))
     }
@@ -285,7 +304,13 @@ class TransitActivity : Activity() {
             val (g, deps) = gd
             val c = ui.card()
             val head = ui.hbox()
-            head.addView(ui.text(g.name + if (g.lines.isNotEmpty()) "  ·  linie ${g.lines.joinToString(", ")}" else "", 17f, Ui.ACCENT, true, 2), ui.weight())
+            head.addView(ui.text(g.name + if (g.lines.isNotEmpty()) "  ·  linie ${g.lines.joinToString(", ")}" else "", 17f, Ui.ACCENT, true, 2).apply {
+                setOnClickListener {
+                    val net = Ztm.netCached()
+                    val ids = net?.let { n -> g.stopIds.map { n.stopIndex(it) }.filter { it >= 0 } } ?: emptyList()
+                    if (ids.isNotEmpty()) openStop(g.name, ids) else Toaster.show(this@TransitActivity, "Rozkład jeszcze się wczytuje…")
+                }
+            }, ui.weight())
             head.addView(ui.link("🗺 Mapa", Ui.ACCENT) { openMap(g) })
             head.addView(ui.link("Edytuj", Ui.DIM) { editGroup(gi) })
             c.addView(head)
@@ -306,10 +331,10 @@ class TransitActivity : Activity() {
         root.addView(ui.hint("Dane: ${Ztm.SOURCE}. Czasy „na żywo” uwzględniają aktualne opóźnienia.", Ui.DIM, 12f))
     }
 
-    private fun nearbyCard(model: DepModel?) {
+    private fun nearbyCard(model: DepModel?, compact: Boolean = false) {
         val c = ui.card()
         val head = ui.hbox()
-        head.addView(ui.text("📍 W pobliżu", 18f, Ui.FG, true), ui.weight())
+        if (!compact) head.addView(ui.text("W pobliżu", 18f, Ui.FG, true), ui.weight()) else head.addView(View(this), ui.weight())
         if (GeoFix.allowed(this)) head.addView(ui.link(if (locating) "Szukam…" else "↻ Odśwież") { if (!locating) locate(true) })
         c.addView(head)
         val net = Ztm.netCached()
@@ -331,7 +356,8 @@ class TransitActivity : Activity() {
                     if (gi > 0) c.addView(ui.divider(), ui.lp(6))
                     val r = ui.hbox().apply {
                         minimumHeight = dp(48); background = ui.touchBg(Color.TRANSPARENT, 10)
-                        setOnClickListener { stopActions(name, ids) }
+                        setOnClickListener { openStop(name, ids) }
+                        setOnLongClickListener { stopActions(name, ids); true }
                     }
                     val walkMin = ceil(Geo.walkSec(m, 1.3) / 60.0).toInt().coerceAtLeast(1)
                     val tv = ui.vbox()
@@ -344,7 +370,7 @@ class TransitActivity : Activity() {
                     for ((di, d) in g.deps.withIndex()) c.addView(netDepRow(net, d, now, g.subs.getOrNull(di)))
                 }
                 val age = (now - f.time) / 60_000L
-                c.addView(ui.hint("Pozycja ±${f.accuracy.roundToInt()} m" + (if (age >= 1) ", sprzed $age min" else "") + ". Dotknij przystanku: trasa stąd/tutaj, dodanie do moich.", Ui.DIM, 12f))
+                c.addView(ui.hint("Pozycja ±${f.accuracy.roundToInt()} m" + (if (age >= 1) ", sprzed $age min" else "") + ". Dotknij przystanku — rozkład; przytrzymaj — więcej opcji.", Ui.DIM, 12f))
             }
         }
         root.addView(c, ui.lp(12))
@@ -370,14 +396,115 @@ class TransitActivity : Activity() {
         val net = Ztm.netCached() ?: return
         val lat = ids.map { net.lat[it] }.average(); val lon = ids.map { net.lon[it] }.average()
         val pl = Places.Place(Places.STOP, name, "przystanek", lat, lon)
-        AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("🧭 Trasa stąd", "🧭 Trasa tutaj", "⭐ Dodaj do moich przystanków", "🗺 Pokaż na mapie")) { _, w ->
+        AlertDialog.Builder(this).setTitle(name).setItems(arrayOf("Trasa stąd", "Trasa tutaj", "Dodaj do moich przystanków", "Pokaż na mapie", "Rozkład przystanku")) { _, w ->
             when (w) {
+                4 -> openStop(name, ids)
                 0 -> { from = pl; result = null; go("plan"); maybeSearch() }
                 1 -> { to = pl; if (from.same(pl)) from = Places.Place.my(); result = null; go("plan"); maybeSearch() }
                 2 -> pickPlatforms(name, Ztm.stops(this).values.filter { it.name == name }.sortedBy { it.code })
                 3 -> openUri("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(name)})")
             }
         }.show()
+    }
+
+    // ---------- rozkład przystanku ----------
+
+    private var stopName = ""
+    private var stopIds: List<Int> = emptyList()
+    private var stopBack = "dep"
+    private var tableLine: Planner.LineDir? = null
+    private var tableDay = 0
+
+    private fun openStop(name: String, ids: List<Int>) {
+        stopName = name; stopIds = ids
+        if (mode != "stop" && mode != "table") stopBack = mode
+        go("stop")
+    }
+
+    /** Linie z przystanku pogrupowane według kierunku, z najbliższymi odjazdami; dotyk = rozkład całego dnia. */
+    private fun buildStop() {
+        root.addView(ui.link("‹ Wróć") { mode = stopBack; build() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        root.addView(ui.title(stopName))
+        val net = Ztm.netCached() ?: run { root.addView(noNetHint()); return }
+        val codes = stopIds.mapNotNull { net.stopCode[it].takeIf { c -> c.isNotEmpty() } }
+        root.addView(ui.hint((if (codes.isNotEmpty()) "Słupki: ${codes.joinToString(", ")} · " else "") + "dotknij linii, aby zobaczyć cały rozkład"), ui.lp(2))
+        val now = System.currentTimeMillis()
+        val deps = Planner.departures(net, stopIds, now, limit = 400, perPattern = 3, horizonMin = 180)
+        val byKey = deps.groupBy { Planner.lineOf(net, it.pat) + "|" + net.patHead[it.pat] }
+        val lines = Planner.linesAt(net, stopIds)
+            .sortedBy { byKey[it.line + "|" + it.head]?.firstOrNull()?.time ?: Long.MAX_VALUE }
+        // kierunki jako filtr: najczęstsze cele
+        val c = ui.card(8)
+        if (lines.isEmpty()) c.addView(ui.hint("Z tego przystanku nic nie odjeżdża (pętla końcowa?)."))
+        for ((i, ld) in lines.withIndex()) {
+            if (i > 0) c.addView(ui.divider())
+            val row = ui.hbox().apply {
+                minimumHeight = dp(56); setPadding(dp(4), dp(6), dp(4), dp(6)); background = ui.touchBg(Color.TRANSPARENT, 10)
+                setOnClickListener { tableLine = ld; tableDay = 0; go("table") }
+            }
+            row.addView(ui.lineBadge(ld.line, ld.color, ld.tram))
+            val mid = ui.vbox().apply { setPadding(dp(12), 0, dp(8), 0) }
+            mid.addView(ui.text("→ ${ld.head}", 16f, Ui.FG, true, 1))
+            val next = byKey[ld.line + "|" + ld.head].orEmpty().take(3)
+            mid.addView(ui.text(if (next.isEmpty()) "brak odjazdów w ciągu 3 godzin" else next.joinToString("   ") { hm(it.time) + if (it.live) "•" else "" }, 13f, Ui.DIM, lines = 1))
+            row.addView(mid, ui.weight())
+            next.firstOrNull()?.let { d ->
+                row.addView(ui.text(waitText(d.time, now), 17f, if (d.live) Ui.GREEN else Ui.FG, true).apply { waits += this to d.time })
+            }
+            c.addView(row)
+        }
+        root.addView(c, ui.lp(12))
+        root.addView(ui.hint("• = czas na żywo z opóźnieniem", Ui.DIM, 12f), ui.lp(6))
+    }
+
+    /** Klasyczna tablica: godziny × minuty dla jednej linii i kierunku, z zaznaczonym najbliższym kursem. */
+    private fun buildTable() {
+        val ld = tableLine ?: run { mode = "stop"; buildStop(); return }
+        root.addView(ui.link("‹ $stopName") { mode = "stop"; build() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        val head = ui.hbox()
+        head.addView(ui.lineBadge(ld.line, ld.color, ld.tram, 20f))
+        head.addView(ui.text("→ ${ld.head}", 20f, Ui.FG, true, 2).apply { setPadding(dp(12), 0, 0, 0) }, ui.weight())
+        root.addView(head, ui.lp(6))
+        root.addView(ui.hint("z przystanku $stopName"))
+        val days = listOf("Dziś", "Jutro", "Pojutrze")
+        root.addView(ui.segmented(days, tableDay) { tableDay = it; build() }, ui.lp(10))
+        val net = Ztm.netCached() ?: run { root.addView(noNetHint()); return }
+        val (realDate, nowSec) = Ztm.dayAndSec(System.currentTimeMillis())
+        val date = Ztm.plannerDate(net, Geo.ymdShift(realDate, tableDay))
+        val secs = Planner.dayTimetable(net, stopIds, ld.line, ld.head, date)
+        if (secs.isEmpty()) { root.addView(ui.hint("Tego dnia ta linia nie kursuje w tym kierunku."), ui.lp(12)); return }
+        val nextSec = if (tableDay == 0) secs.firstOrNull { it >= nowSec } else null
+        val c = ui.card(10)
+        val byHour = secs.groupBy { (it / 3600) }
+        var nextRow: View? = null
+        for ((h, list) in byHour.toSortedMap()) {
+            val row = ui.hbox().apply { setPadding(0, dp(5), 0, dp(5)); gravity = Gravity.TOP }
+            val past = tableDay == 0 && (h + 1) * 3600 <= nowSec
+            row.addView(ui.text("%02d".format(h % 24), 18f, if (past) Ui.DIM else Ui.ACCENT, true).apply { minWidth = dp(40) })
+            val mins = android.text.SpannableStringBuilder()
+            for ((i, sec) in list.withIndex()) {
+                if (i > 0) mins.append("   ")
+                val st = mins.length
+                mins.append("%02d".format((sec % 3600) / 60))
+                when {
+                    sec == nextSec -> {
+                        mins.setSpan(android.text.style.ForegroundColorSpan(Ui.GREEN), st, mins.length, 0)
+                        mins.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, mins.length, 0)
+                        mins.setSpan(android.text.style.UnderlineSpan(), st, mins.length, 0)
+                    }
+                    tableDay == 0 && sec < nowSec -> mins.setSpan(android.text.style.ForegroundColorSpan(Ui.DIM), st, mins.length, 0)
+                }
+            }
+            row.addView(ui.text(mins, 17f, Ui.FG), ui.weight())
+            if (nextSec != null && nextSec / 3600 == h) nextRow = row
+            c.addView(row)
+        }
+        root.addView(c, ui.lp(12))
+        if (nextSec != null) {
+            val nextMs = Ztm.msOf(realDate, nextSec)
+            root.addView(ui.hint("Najbliższy: ${hm(nextMs)} (zielony). Godziny po 23 to kursy nocne.", Ui.DIM, 12f), ui.lp(6))
+            nextRow?.let { r -> scroll.post { scroll.smoothScrollTo(0, maxOf(0, r.top + c.top - dp(120))) } }
+        }
     }
 
     /** „za ile”: poniżej minuty co do sekundy, potem w minutach, a po godzinie — godzina odjazdu. */
@@ -507,18 +634,21 @@ class TransitActivity : Activity() {
         val target = to
         if (target == null) { quickPicks(); return }
 
-        // kiedy + filtry
+        // kiedy + jeden przycisk „Opcje” ze skrótem ustawień; szczegóły dopiero po rozwinięciu
         root.addView(ui.chipRow(
             ui.chip(timeLabel(), opts.timeMs > 0L, check = false) { pickTime() },
+            ui.chip((if (optsOpen) "▴ " else "▾ ") + "Opcje: " + optsSummary(), optsOpen || optsSummary() != "domyślne", check = false) { optsOpen = !optsOpen; build() },
+        ), ui.lp(10))
+        if (optsOpen) root.addView(ui.chipRow(
             ui.chip("🚋 Tramwaje", opts.trams) { if (opts.trams && !opts.buses) Toaster.show(this, "Zostaw co najmniej jeden środek transportu") else { opts.trams = !opts.trams; optsChanged() } },
             ui.chip("🚌 Autobusy", opts.buses) { if (opts.buses && !opts.trams) Toaster.show(this, "Zostaw co najmniej jeden środek transportu") else { opts.buses = !opts.buses; optsChanged() } },
-        ), ui.lp(10))
-        root.addView(ui.chipRow(
+        ), ui.lp(6))
+        if (optsOpen) root.addView(ui.chipRow(
             ui.chip(transfersLabel(), opts.maxTransfers != 2, check = false) { pickTransfers() },
             ui.chip("🚶 Dojście do ${if (opts.maxWalkM >= 1000) "%.1f km".format(opts.maxWalkM / 1000.0).replace(".0", "").replace('.', ',') else "${opts.maxWalkM} m"}", opts.maxWalkM != 700, check = false) { pickWalk() },
         ))
-        root.addView(ui.segmented(listOf("Najszybsze", "Optymalne", "Mało przesiadek"), opts.profile) { opts.profile = it; optsChanged() }, ui.lp(6))
-        root.addView(ui.hint(when (opts.profile) {
+        if (optsOpen) root.addView(ui.segmented(listOf("Najszybsze", "Optymalne", "Mało przesiadek"), opts.profile) { opts.profile = it; optsChanged() }, ui.lp(6))
+        if (optsOpen) root.addView(ui.hint(when (opts.profile) {
             0 -> "Najkrótszy czas podróży, nawet z ciasną przesiadką (zapas 1 min) i szybszym marszem."
             1 -> "Krótka podróż z bezpiecznym zapasem na przesiadkę (2 min)."
             else -> "Najmniej przesiadek, z wygodnym zapasem (4 min) — wolę dłużej, ale prościej."
@@ -549,8 +679,29 @@ class TransitActivity : Activity() {
                 })
             }
         }
-        root.addView(ui.button("Otwórz w Google Maps", false) { openGoogleMaps(target) }, ui.lp(14))
-        root.addView(ui.hint("Wyszukiwanie działa bez internetu (rozkład ZTM w telefonie). Z internetem widać opóźnienia i to, gdzie jest pojazd. Google Maps nie przyjmuje filtrów z tej aplikacji.", Ui.DIM, 12f))
+        root.addView(ui.link("Otwórz w Google Maps ›", Ui.DIM) { openGoogleMaps(target) }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }, ui.lp(10))
+        planNearby()
+    }
+
+    private var optsOpen = false
+
+    /** Skrót ustawień wyszukiwania do przycisku „Opcje”. */
+    private fun optsSummary(): String {
+        val p = ArrayList<String>()
+        if (!opts.trams) p += "autobusy" else if (!opts.buses) p += "tramwaje"
+        if (opts.maxTransfers != 2) p += when (opts.maxTransfers) { 0 -> "bez przesiadek"; 1 -> "1 przesiadka"; else -> "dowolne przesiadki" }
+        if (opts.maxWalkM != 700) p += "dojście ${opts.maxWalkM} m"
+        if (opts.profile != 1) p += if (opts.profile == 0) "najszybsze" else "mało przesiadek"
+        return p.joinToString(" · ").ifEmpty { "domyślne" }
+    }
+
+    /** Pod wyszukiwarką: odjazdy w pobliżu (jak ekran główny Transit). */
+    private fun planNearby() {
+        if (!GeoFix.allowed(this) || Ztm.netCached() == null) return
+        val model = depModel
+        if (model == null || model.key != depKey() || System.currentTimeMillis() - model.at > 10_000L) computeDep()
+        root.addView(ui.header("W pobliżu"), ui.lp(8))
+        nearbyCard(model, compact = true)
     }
 
     private fun placeRow(label: String, pl: Places.Place?, icon: String, onClick: () -> Unit): View {
