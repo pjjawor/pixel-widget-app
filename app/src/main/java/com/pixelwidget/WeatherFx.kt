@@ -32,7 +32,9 @@ object WeatherFx {
         if (cfg.animations == "off" || Build.VERSION.SDK_INT < 31) return false
         return try {
             val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
-            !pm.isPowerSaveMode && Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f
+            val saver = pm.isPowerSaveMode
+            val still = Settings.Global.getFloat(ctx.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+            !saver && !still
         } catch (_: Throwable) { true }
     }
 
