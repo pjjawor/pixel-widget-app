@@ -24,6 +24,7 @@ enum class BlockType(val title: String, val minW: Int, val minH: Int, val maxCou
     RATES("Kursy walut NBP", 1, 1),
     DEPARTURES("Odjazdy ZTM na żywo", 2, 2),
     LOCAL_NEWS("Wiadomości z Poznania i okolic", 2, 2),
+    WX_FACTS("Pogoda w skrócie (ciekawostki)", 2, 1),
 }
 
 class Block(var type: BlockType, var x: Int, var y: Int, var w: Int, var h: Int) {

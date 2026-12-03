@@ -281,6 +281,9 @@ object MochiTalk {
             if (w.uvMax >= 6 && hour in 9..16) l += Talk("UV dziś ${w.uvMax.roundToInt()} — krem z filtrem! ☀", "weather", "Słońce", pose = "hot", source = "Open-Meteo", open = "weather")
             if (w.aqi >= 60) l += Talk("Powietrze: ${WeatherRepo.airLabel(w.aqi)} (AQI ${w.aqi}). Lepiej nie wietrz długo.", "weather", "Powietrze", source = "Open-Meteo", open = "weather")
             else if (w.aqi in 0..25) l += Talk("Powietrze dziś czyste (AQI ${w.aqi}) — dobry dzień na spacer!", "weather", "Powietrze", pose = "happy", source = "Open-Meteo", open = "weather")
+            // ciekawostki z prognozy na cały tydzień (bez powtórek tego, co Mochi mówi wyżej)
+            for (f in WeatherFacts.build(w, cfg.fahrenheit).filter { !it.urgent && (it.text.startsWith("Najcieplej") || it.text.startsWith("Dziś najciepl") || it.text.startsWith("Najbliższe") || it.text.startsWith("Deszczowe") || it.text.startsWith("Najzimniej")) })
+                l += Talk(f.text + ".", "weather", "Ciekawostka", pose = if (f.text.contains("deszcz", true)) "umbrella" else "happy", source = "Open-Meteo", open = "weather")
             // pora dnia: przed wschodem (noc po północy) → dzisiejszy wschód; w dzień → zachód; po zachodzie → jutrzejszy wschód
             when {
                 w.sunriseMin > 0 && minOfDay < w.sunriseMin ->

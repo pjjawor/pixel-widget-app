@@ -227,6 +227,10 @@ object BlockRenderer {
                         if (link.startsWith("http")) { val f = act { Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link)) }; for (c in b.x until b.x + b.w) setCell(c, r, f) }
                     }
                 }
+                BlockType.WX_FACTS -> {
+                    factsBlock(g, cfg, snap, ix, iy, iw, ih)
+                    setCells(b, act { Intent(ctx, WeatherActivity::class.java) })
+                }
                 BlockType.RATES -> {
                     ratesBlock(ctx, g, cfg, ix, iy, iw, ih)
                     setCells(b, act { Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://nbp.pl/statystyka-i-sprawozdawczosc/kursy/")) })
@@ -332,8 +336,11 @@ object BlockRenderer {
             if (showDate) g.text(g.ellipsize(SimpleDateFormat(dateFmt, g.locale).format(Date(snap.nowMs)), dSize, w), x, cy, dSize, cfg.accentColor)
         }
         if (showDate) cy += g.cap(dSize) + g.dp(8f)
+        // zamiast stałego „Miłego dnia!”: zmieniająca się co minutę ciekawostka z prognozy (pilne częściej)
         if (cy + g.cap(sSize) <= y + h) {
-            g.text(greeting(cal.get(Calendar.HOUR_OF_DAY)), x, cy, sSize, g.withAlpha(cfg.textColor, 200))
+            val fact = WeatherFacts.current(WeatherFacts.build(snap.weather, cfg.fahrenheit, snap.nowMs), snap.nowMs)
+            val txt = fact?.text ?: greeting(cal.get(Calendar.HOUR_OF_DAY))
+            g.text(g.ellipsize(txt, sSize, w), x, cy, sSize, if (fact?.urgent == true) cfg.accentColor else g.withAlpha(cfg.textColor, 215))
             cy += g.cap(sSize) + g.dp(7f)
         }
         if (cfg.showAlarm && snap.alarmAt > 0 && cy + g.cap(sSize) <= y + h) {
@@ -1034,6 +1041,30 @@ object BlockRenderer {
             cy += barH + g.dp(7f)
         }
         return out
+    }
+
+    /**
+     * Pogoda w skrócie: pilne na górze w kolorze akcentu, reszta zmienia się co minutę (kolejne ciekawostki),
+     * żeby klocek nie był za każdym razem taki sam.
+     */
+    private fun factsBlock(g: Px, cfg: Config, snap: Snapshot, x: Float, y: Float, w: Float, h: Float) {
+        val all = WeatherFacts.build(snap.weather, cfg.fahrenheit, snap.nowMs)
+        val ts = g.font(10.5f, h * 0.16f / g.capRatio(false))
+        g.text("Pogoda w skrócie", x, y, ts, cfg.accentColor)
+        var cy = y + g.cap(ts) + g.dp(9f)
+        if (all.isEmpty()) { g.text(g.ellipsize("Prognoza pojawi się po pierwszym pobraniu", ts, w), x, cy, ts, g.withAlpha(cfg.textColor, 190)); return }
+        val s = g.font(13f, h * 0.17f / g.capRatio(false))
+        val urgent = all.filter { it.urgent }
+        val rest = all.filterNot { it.urgent }
+        val slots = max(1, ((y + h - cy) / (g.cap(s) * 1.85f)).toInt())
+        val start = if (rest.isEmpty()) 0 else ((snap.nowMs / 60_000L) % rest.size).toInt()
+        val shown = (urgent + List(rest.size) { rest[(start + it) % rest.size] }).take(slots)
+        for (f in shown) {
+            if (cy + g.cap(s) > y + h) break
+            g.rect(x, cy + g.cap(s) * 0.25f, g.dp(3f), g.cap(s) * 0.6f, if (f.urgent) cfg.accentColor else g.withAlpha(cfg.textColor, 120))
+            g.text(g.ellipsize(f.text, s, w - g.dp(9f)), x + g.dp(9f), cy, s, if (f.urgent) cfg.accentColor else cfg.textColor)
+            cy += g.cap(s) * 1.85f
+        }
     }
 
     private fun ratesBlock(ctx: Context, g: Px, cfg: Config, x: Float, y: Float, w: Float, h: Float) {
