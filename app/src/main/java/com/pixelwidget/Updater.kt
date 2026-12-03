@@ -205,16 +205,47 @@ object Updater {
             hPx = (hPx * k).toInt()
         }
         val native = Fonts.clockLayoutName(cfg) != null
-        return when (kind) {
-            WidgetKind.CLOCK -> {
-                val r = Renderer.renderFull(ctx, cfg, snap, wPx, hPx, density * k, native)
-                buildViews(ctx, cfg, Rendered(r.bitmap, r.clock?.scaled(1f / k)), id)
+        // animowana ikona pogody: renderery „oddają” główną ikonę do klatek zamiast rysować ją w tle
+        val fxOn = kind != WidgetKind.MOCHI && WeatherFx.enabled(ctx, cfg)
+        if (fxOn) WeatherFx.start()
+        val rv = try {
+            when (kind) {
+                WidgetKind.CLOCK -> {
+                    val r = Renderer.renderFull(ctx, cfg, snap, wPx, hPx, density * k, native)
+                    buildViews(ctx, cfg, Rendered(r.bitmap, r.clock?.scaled(1f / k)), id)
+                }
+                WidgetKind.CLOCK_MOCHI -> clockMochiViews(ctx, id, cfg, snap, wPx, hPx, density * k, native, 1f / k)
+                WidgetKind.MOCHI -> mochiViews(ctx, id, cfg, PanelRenderer.mochi(ctx, cfg, snap, wPx, hPx, density * k), snap, wPx, hPx, density * k)
+                WidgetKind.WEATHER -> weatherViews(ctx, id, cfg, PanelRenderer.weather(ctx, cfg, snap, wPx, hPx, density * k))
+                else -> blockViews(ctx, id, kind, cfg, snap, wPx, hPx, density * k, native, 1f / k)
             }
-            WidgetKind.CLOCK_MOCHI -> clockMochiViews(ctx, id, cfg, snap, wPx, hPx, density * k, native, 1f / k)
-            WidgetKind.MOCHI -> mochiViews(ctx, id, cfg, PanelRenderer.mochi(ctx, cfg, snap, wPx, hPx, density * k), snap, wPx, hPx, density * k)
-            WidgetKind.WEATHER -> weatherViews(ctx, id, cfg, PanelRenderer.weather(ctx, cfg, snap, wPx, hPx, density * k))
-            else -> blockViews(ctx, id, kind, cfg, snap, wPx, hPx, density * k, native, 1f / k)
+        } finally {
+            if (fxOn) fxSpot.set(WeatherFx.finish())
         }
+        val spot = fxSpot.get()
+        fxSpot.set(null)
+        if (kind != WidgetKind.MOCHI) applyFx(rv, spot, cfg, 1f / k)
+        return rv
+    }
+
+    private val fxSpot = ThreadLocal<WeatherFx.Spot?>()
+
+    /** Klatki animowanej ikony pogody w nakładce fx_box (albo jej ukrycie). */
+    private fun applyFx(rv: RemoteViews, spot: WeatherFx.Spot?, cfg: Config, inv: Float) {
+        if (spot == null || Build.VERSION.SDK_INT < 31) {
+            try { rv.setViewVisibility(R.id.fx_box, View.GONE) } catch (_: Throwable) {}
+            return
+        }
+        val (frames, interval) = WeatherFx.frames(spot, cfg.animations == "subtle")
+        val r = spot.rect
+        rv.setViewVisibility(R.id.fx_box, View.VISIBLE)
+        rv.setViewLayoutWidth(R.id.fx_box, r.width() * inv, TypedValue.COMPLEX_UNIT_PX)
+        rv.setViewLayoutHeight(R.id.fx_box, r.height() * inv, TypedValue.COMPLEX_UNIT_PX)
+        rv.setViewLayoutMargin(R.id.fx_box, RemoteViews.MARGIN_LEFT, r.left * inv, TypedValue.COMPLEX_UNIT_PX)
+        rv.setViewLayoutMargin(R.id.fx_box, RemoteViews.MARGIN_TOP, r.top * inv, TypedValue.COMPLEX_UNIT_PX)
+        val ids = intArrayOf(R.id.fx_f0, R.id.fx_f1, R.id.fx_f2, R.id.fx_f3, R.id.fx_f4, R.id.fx_f5)
+        for ((i, vid) in ids.withIndex()) rv.setImageViewBitmap(vid, frames[i % frames.size])
+        rv.setInt(R.id.fx_flip, "setFlipInterval", interval)
     }
 
     private fun flags() = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

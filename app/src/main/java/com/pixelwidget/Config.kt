@@ -27,6 +27,8 @@ class Config {
      * swoją czcionką); drawn = rysowana w obrazku w wybranej czcionce, odświeżana co minutę.
      */
     var clockMode = "auto"
+    /** animacja ikony pogody na widgecie: full, subtle, off */
+    var animations = "full"
 
     var use24h = true
     var dateFull = false
@@ -119,6 +121,7 @@ class Config {
         e.putInt("clockScale", clockScale)
         e.putBoolean("textShadow", textShadow)
         e.putString("clockMode", clockMode)
+        e.putString("animations", animations)
         e.putBoolean("use24h", use24h)
         e.putBoolean("dateFull", dateFull)
         e.putBoolean("showDate", showDate)
@@ -163,6 +166,7 @@ class Config {
         clockScale = p.getInt("clockScale", clockScale)
         textShadow = p.getBoolean("textShadow", textShadow)
         clockMode = p.getString("clockMode", clockMode)!!
+        animations = p.getString("animations", animations)!!
         use24h = p.getBoolean("use24h", use24h)
         dateFull = p.getBoolean("dateFull", dateFull)
         showDate = p.getBoolean("showDate", showDate)

@@ -417,6 +417,13 @@ class SettingsActivity : Activity() {
     }
 
     private fun themePart(root: LinearLayout) {
+        // animacja ikony pogody
+        root.addView(button("Animacja pogody: " + (WeatherFx.MODES.firstOrNull { it.first == cfg.animations }?.second ?: cfg.animations)) {
+            AlertDialog.Builder(this).setTitle("Animacja ikony pogody")
+                .setItems(WeatherFx.MODES.map { it.second }.toTypedArray()) { _, i -> cfg.animations = WeatherFx.MODES[i].first; changed(); build() }
+                .show()
+        })
+        root.addView(note("Deszcz spada z chmurki, promienie słońca się obracają, piorun błyska. Wyłącza się sama w oszczędzaniu baterii i przy „Usuń animacje” w systemie. Android 12+."))
         // motyw
         val themeSpinner = Spinner(this)
         themeSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, Themes.all.map { it.name }).also {

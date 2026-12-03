@@ -80,6 +80,31 @@ def flipper():
         </ViewFlipper>'''
 
 
+def fx_box():
+    """Animowana ikona pogody: klatki w ViewFlipper, położenie i rozmiar ustawiane z kodu (Android 12+)."""
+    frames = "\n".join(f'''            <ImageView
+                android:id="@+id/fx_f{i}"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitXY" />''' for i in range(6))
+    return f'''    <FrameLayout
+        android:id="@+id/fx_box"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:layout_gravity="top|start"
+        android:visibility="gone">
+        <ViewFlipper
+            android:id="@+id/fx_flip"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:autoStart="true"
+            android:flipInterval="170">
+{frames}
+        </ViewFlipper>
+    </FrameLayout>
+'''
+
+
 GEAR = '''    <FrameLayout
         android:id="@+id/zone_gear"
         android:layout_width="36dp"
@@ -100,6 +125,7 @@ def clock_layout(fid):
 
 {img()}
 {clocks(tf, df)}
+{fx_box()}
     <LinearLayout
         android:id="@+id/zones_a"
         android:layout_width="match_parent"
@@ -268,6 +294,7 @@ def grid_layout(fid):
 
 {img()}
 {clocks(tf, df)}
+{fx_box()}
     <FrameLayout
         android:id="@+id/mochi_box"
         android:layout_width="0dp"
@@ -320,6 +347,7 @@ def weather_layout():
     android:layout_height="match_parent">
 
 {img()}
+{fx_box()}
     {zone("zone_all", w="match_parent", h="match_parent")}
 {GEAR}</FrameLayout>
 '''
@@ -327,7 +355,7 @@ def weather_layout():
 
 def main():
     for f in os.listdir(OUT):
-        if f.startswith("widget_") and f.endswith(".xml"):
+        if f.startswith("widget_") and f.endswith(".xml") and f != "widget_guard.xml":
             os.remove(os.path.join(OUT, f))
     files = {}
     for fid in FONTS:

@@ -304,9 +304,11 @@ class Px(ctx: Context, val cfg: Config, val wPx: Int, val hPx: Int, val density:
         }
     }
 
-    fun weatherIcon(code: Int, day: Boolean, x: Float, y: Float, s: Float) {
-        if (!pixel) { WeatherArt.draw(c, code, day, x, y, s); return }
+    fun weatherIcon(code: Int, day: Boolean, x: Float, y: Float, s: Float, fx: Boolean = false) {
         val outline: Int? = 0xFF2A2140.toInt()
+        // główna ikona: przy animacji rysuje ją nakładka z klatkami (nie tło)
+        if (fx && WeatherFx.claim(code, day, x, y, if (pixel) s.roundToInt().toFloat() else s, pixel, scale, if (pixel) outline else null)) return
+        if (!pixel) { WeatherArt.draw(c, code, day, x, y, s); return }
         WeatherIcons.draw(c, fp, WeatherCodes.kind(code), day, x, y, if (pixel) s.roundToInt().toFloat() else s, outline)
     }
 
@@ -432,7 +434,7 @@ object PanelRenderer {
         val topH = if (compact) h - g.cap(s) - g.dp(6f) else h * 0.48f
         val ty = y + g.cap(s) + g.dp(6f)
         val iconS = min(topH, w * 0.22f)
-        g.weatherIcon(wx.code, wx.isDay, x, ty, iconS)
+        g.weatherIcon(wx.code, wx.isDay, x, ty, iconS, fx = true)
         val tStr = temp(cfg, wx.tempC)
         val ts = g.fit(tStr, w * 0.26f, iconS * 0.72f / g.capRatio(true), g.dp(16f), true)
         val tw = g.text(tStr, x + iconS + g.dp(6f), ty + (iconS - g.cap(ts, true)) / 2, ts, cfg.textColor, big = true)

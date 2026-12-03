@@ -702,7 +702,8 @@ private class Scene(
             val iS = if (pixel) Math.floor(iconS.toDouble()).toFloat() else iconS
             val kind = if (weather != null) WeatherCodes.kind(weather.code) else WeatherCodes.Kind.CLOUD
             val day = weather?.isDay ?: true
-            if (pixel) WeatherIcons.draw(c, fp, kind, day, x, cy, iS, outline)
+            if (weather != null && WeatherFx.claim(weather.code, day, x, cy, iS, pixel, scale, outline)) Unit
+            else if (pixel) WeatherIcons.draw(c, fp, kind, day, x, cy, iS, outline)
             else WeatherArt.draw(c, weather?.code ?: 3, day, x, cy, iS)
             val tStr = if (weather != null) temp(weather.tempC) else "--°"
             val tx = x + iS + 3f * u

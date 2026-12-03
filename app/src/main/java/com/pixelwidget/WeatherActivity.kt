@@ -159,13 +159,73 @@ class WeatherActivity : Activity() {
         }
         hero(d, now)
         alerts(d, now)
+        factsCard()
         sections(d, now)
         sources()
+        // karty wjeżdżają kolejno przy pierwszym otwarciu
+        if (!animatedIn) {
+            animatedIn = true
+            for (i in 0 until root.childCount) {
+                val v = root.getChildAt(i)
+                v.alpha = 0f; v.translationY = dp(22f)
+                v.animate().alpha(1f).translationY(0f).setStartDelay(40L * min(i, 10)).setDuration(340L)
+                    .setInterpolator(android.view.animation.DecelerateInterpolator(1.6f)).start()
+            }
+        }
         // widget może otworzyć ekran od razu na dniach (1) albo na miesiącu (2)
         val target = when (tab) { 1 -> daysCard; 2 -> monthCard; else -> null }
         tab = 0
         if (target != null) (root.parent as? ScrollView)?.post { (root.parent as? ScrollView)?.scrollTo(0, max(0, target.top - dpi(12))) }
     }
+
+    private var animatedIn = false
+    private val factsHandler = android.os.Handler(android.os.Looper.getMainLooper())
+
+    /**
+     * „Dziś w skrócie”: lokalne ciekawostki z prognozy (pilne na czerwono/akcentem), zmieniają się płynnie co 5 s;
+     * dotknięcie = następna. Kropki pokazują, ile ich jest.
+     */
+    private fun factsCard() {
+        factsHandler.removeCallbacksAndMessages(null)
+        val facts = WeatherFacts.build(WeatherRepo.cached(this), cfg.fahrenheit)
+        if (facts.isEmpty()) return
+        val c = card(14)
+        c.addView(label("Dziś w skrócie"))
+        val text = tv("", 17f, TXT, bold = true).apply { minLines = 2; setLineSpacing(0f, 1.12f) }
+        c.addView(text)
+        val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dpi(10), 0, 0) }
+        val dotViews = facts.indices.map { View(this).apply { background = rounded(LINE, 4f) } }
+        dotViews.forEach { dots.addView(it, LinearLayout.LayoutParams(dpi(7), dpi(7)).apply { rightMargin = dpi(6) }) }
+        if (facts.size > 1) c.addView(dots)
+        var i = 0
+        fun show(k: Int, anim: Boolean) {
+            val f = facts[k]
+            val apply = {
+                text.text = (if (f.icon.isNotEmpty()) f.icon + "  " else "") + f.text
+                text.setTextColor(if (f.urgent) ACC else TXT)
+                dotViews.forEachIndexed { j, v -> v.background = rounded(if (j == k) ACC else LINE, 4f) }
+            }
+            if (!anim) { apply(); return }
+            text.animate().alpha(0f).translationY(-dp(8f)).setDuration(180L).withEndAction {
+                apply()
+                text.translationY = dp(8f)
+                text.animate().alpha(1f).translationY(0f).setDuration(240L).start()
+            }.start()
+        }
+        show(0, false)
+        val next = object : Runnable {
+            override fun run() {
+                if (isFinishing || !text.isAttachedToWindow) return
+                i = (i + 1) % facts.size; show(i, true)
+                factsHandler.postDelayed(this, 5000L)
+            }
+        }
+        c.setOnClickListener { factsHandler.removeCallbacks(next); i = (i + 1) % facts.size; show(i, true); factsHandler.postDelayed(next, 7000L) }
+        if (facts.size > 1) factsHandler.postDelayed(next, 5000L)
+        root.addView(c, lp())
+    }
+
+    override fun onDestroy() { super.onDestroy(); factsHandler.removeCallbacksAndMessages(null) }
 
     private fun ago(t: Long, now: Long): String {
         val m = ((now - t) / 60_000L).toInt()
@@ -194,11 +254,16 @@ class WeatherActivity : Activity() {
     private fun hero(d: WxDetail, now: Long) {
         val c = currentOf(d, now)
         val today = d.days.firstOrNull()
+        val frame = android.widget.FrameLayout(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, heroColors(c.code, c.isDay)).apply { cornerRadius = dp(28f) }
+            clipToOutline = true
+        }
+        frame.addView(SkyView(this, c.code, c.isDay), android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dpi(20), dpi(18), dpi(16), dpi(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, heroColors(c.code, c.isDay)).apply { cornerRadius = dp(28f) }
         }
+        frame.addView(box, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         col.addView(tv(t(c.temp), 76f, Color.WHITE, light = true).apply { includeFontPadding = false; setShadowLayer(dp(6f), 0f, dp(1f), 0x33000000) })
@@ -231,7 +296,7 @@ class WeatherActivity : Activity() {
         if (air != null && air.aqi >= 0) q("masks", "${air.aqi}", "powietrze " + WeatherRepo.airLabel(air.aqi).lowercase(pl), WeatherRepo.airColor(air.aqi))
         else q("wb_sunny", "${c.uv.roundToInt()}", "UV · " + WeatherDetailRepo.uvLabel(c.uv))
         box.addView(quick, lp(14))
-        root.addView(box)
+        root.addView(frame)
     }
 
     // ================= alerty =================
@@ -363,7 +428,7 @@ class WeatherActivity : Activity() {
         // 2. najbliższe godziny: zdanie podsumowania, karty godzin, panel wybranej godziny
         val hc = card(12)
         hc.addView(header("schedule", "Najbliższe godziny").apply { setPadding(dpi(4), 0, 0, dpi(6)) })
-        val sum = WeatherDetailRepo.summary(d, 0, now, cfg.fahrenheit)
+        val sum = ""
         if (sum.isNotBlank()) {
             hc.addView(tv(sum, 15f, TXT).apply { setPadding(dpi(4), 0, dpi(4), dpi(10)); setLineSpacing(0f, 1.15f) })
             hc.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { bottomMargin = dpi(8); leftMargin = dpi(4); rightMargin = dpi(4) })

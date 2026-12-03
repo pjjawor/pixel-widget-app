@@ -9,6 +9,8 @@ import kotlin.math.roundToInt
 
 /** Ikony pogody rysowane proceduralnie. Przy wyłączonym antyaliasingu na małej siatce wychodzi pixel art. */
 object WeatherIcons {
+    /** Faza animacji 0..1 (klatki widgetu); < 0 = ikona nieruchoma. Ustawiana na czas jednego rysowania. */
+    private var ph = -1f
     private const val SUN = 0xFFFFD84D.toInt()
     private const val SUN_RAY = 0xFFFFB938.toInt()
     private const val MOON = 0xFFFFF0B0.toInt()
@@ -65,11 +67,14 @@ object WeatherIcons {
             p.style = Paint.Style.STROKE
             p.strokeWidth = max(1f, r * 0.28f)
             val d = doubleArrayOf(0.0, 45.0, 90.0, 135.0, 180.0, 225.0, 270.0, 315.0)
-            for (a in d) {
+            // animacja: promienie na zmianę dłuższe (proste i ukośne) — migotanie słońca
+            val tw = if (ph >= 0f) Math.sin(ph * Math.PI * 2).toFloat() else 0f
+            for ((k, a) in d.withIndex()) {
                 val rad = Math.toRadians(a)
                 val cs = Math.cos(rad).toFloat()
                 val sn = Math.sin(rad).toFloat()
-                c.drawLine(cx + cs * r * 1.35f, cy + sn * r * 1.35f, cx + cs * r * 1.85f, cy + sn * r * 1.85f, p)
+                val ext = if (k % 2 == 0) 0.22f * tw else -0.22f * tw
+                c.drawLine(cx + cs * r * 1.35f, cy + sn * r * 1.35f, cx + cs * r * (1.85f + ext), cy + sn * r * (1.85f + ext), p)
             }
             p.style = Paint.Style.FILL
         }
@@ -88,9 +93,19 @@ object WeatherIcons {
     /** Rysuje ikonę w kwadracie s×s o lewym górnym rogu (x,y). */
     fun draw(
         c: Canvas, p: Paint, kind: WeatherCodes.Kind, day: Boolean,
+        x: Float, y: Float, s: Float, outline: Int?, phase: Float = -1f,
+    ) = synchronized(this) {
+        ph = phase
+        try { drawNow(c, p, kind, day, x, y, s, outline) } finally { ph = -1f }
+    }
+
+    private fun drawNow(
+        c: Canvas, p: Paint, kind: WeatherCodes.Kind, day: Boolean,
         x: Float, y: Float, s: Float, outline: Int?,
     ) {
         val big = s >= 12f
+        // przesunięcie spadających kropel/płatków: od 0 do ~0,14 ikony, potem od nowa
+        fun fall(i: Int): Float = if (ph < 0f) 0f else (((ph + i * 0.37f) % 1f) * s * 0.16f).let { if (s >= 12f) it.roundToInt().toFloat() else it }
         val o = if (outline != null && big) max(1f, s * 0.06f) else 0f
         val ol = if (big) outline else null
         val cx = x + s / 2f
@@ -123,7 +138,8 @@ object WeatherIcons {
                 p.strokeWidth = max(1f, s * 0.08f)
                 for (i in 0..2) {
                     val dx = x + s * (0.28f + 0.22f * i)
-                    c.drawLine(dx + s * 0.05f, y + s * 0.66f, dx - s * 0.03f, y + s * 0.88f, p)
+                    val f = fall(i)
+                    c.drawLine(dx + s * 0.05f - f * 0.3f, y + s * 0.62f + f, dx - s * 0.03f - f * 0.3f, y + s * 0.84f + f, p)
                 }
                 p.style = Paint.Style.FILL
             }
@@ -133,7 +149,7 @@ object WeatherIcons {
                 val d = max(1f, s * 0.1f)
                 for (i in 0..2) {
                     val dx = x + s * (0.26f + 0.24f * i)
-                    val dy = y + s * (if (i == 1) 0.84f else 0.72f)
+                    val dy = y + s * (if (i == 1) 0.80f else 0.70f) + fall(i)
                     c.drawRect(dx, dy, dx + d, dy + d, p)
                 }
             }
@@ -149,7 +165,8 @@ object WeatherIcons {
                     lineTo(x + s * 0.53f, y + s * 0.70f)
                     close()
                 }
-                c.drawPath(b, p)
+                // błysk: w części klatek piorun znika, a w jednej jest jaśniejszy
+                if (ph < 0f || ph < 0.5f || ph >= 0.84f) c.drawPath(b, p)
             }
         }
     }
@@ -164,6 +181,8 @@ object WeatherIcons {
  * śnieg, deszcz ze śniegiem, grad, burza, mgła; noc z księżycem.
  */
 object WeatherArt {
+    /** Faza animacji 0..1 (klatki widgetu); < 0 = ikona nieruchoma. */
+    private var ph = -1f
     private const val SUN_A = 0xFFFFF3A0.toInt()
     private const val SUN_B = 0xFFFFC93C.toInt()
     private const val SUN_C = 0xFFFF9F1C.toInt()
@@ -214,10 +233,13 @@ object WeatherArt {
             p.strokeCap = Paint.Cap.ROUND
             p.strokeWidth = max(1.2f, r * 0.2f)
             p.color = RAY
+            // animacja: promienie powoli się obracają i „oddychają”
+            val rot = if (ph >= 0f) ph * 45.0 else 0.0
+            val pulse = if (ph >= 0f) 0.12f * Math.sin(ph * Math.PI * 2).toFloat() else 0f
             for (i in 0 until 8) {
-                val a = Math.toRadians(i * 45.0 + 22.5)
+                val a = Math.toRadians(i * 45.0 + 22.5 + rot)
                 val cs = Math.cos(a).toFloat(); val sn = Math.sin(a).toFloat()
-                cv.drawLine(cx + cs * r * 1.32f, cy + sn * r * 1.32f, cx + cs * r * 1.72f, cy + sn * r * 1.72f, p)
+                cv.drawLine(cx + cs * r * 1.32f, cy + sn * r * 1.32f, cx + cs * r * (1.72f + pulse), cy + sn * r * (1.72f + pulse), p)
             }
             p.style = Paint.Style.FILL
         }
@@ -241,8 +263,9 @@ object WeatherArt {
         p.shader = null
         if (stars) {
             p.color = 0xFFFFF5C8.toInt()
-            star(cv, p, cx + r * 1.05f, cy - r * 0.55f, r * 0.16f)
-            star(cv, p, cx + r * 0.65f, cy + r * 0.55f, r * 0.11f)
+            val tw = if (ph >= 0f) Math.sin(ph * Math.PI * 2).toFloat() else 0f
+            star(cv, p, cx + r * 1.05f, cy - r * 0.55f, r * 0.16f * (1f + 0.35f * tw))
+            star(cv, p, cx + r * 0.65f, cy + r * 0.55f, r * 0.11f * (1f - 0.35f * tw))
         }
     }
 
@@ -255,8 +278,10 @@ object WeatherArt {
     private fun drops(cv: Canvas, x0: Float, y0: Float, w: Float, n: Int, len: Float, width: Float, color: Int) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeWidth = width; this.color = color }
         for (i in 0 until n) {
-            val fx = x0 + w * (i + 0.5f) / n
-            val fy = y0 + (if (i % 2 == 1) len * 0.35f else 0f)
+            val f = fall(i, len * 0.9f)
+            val fx = x0 + w * (i + 0.5f) / n - f * 0.2f
+            val fy = y0 + (if (i % 2 == 1) len * 0.35f else 0f) + f
+            if (ph >= 0f) p.alpha = (255 * (1f - 0.55f * f / (len * 0.9f))).toInt()
             cv.drawLine(fx + len * 0.28f, fy, fx - len * 0.12f, fy + len, p)
         }
     }
@@ -265,7 +290,7 @@ object WeatherArt {
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         for (i in 0 until n) {
             val fx = x0 + w * (i + 0.5f) / n
-            val fy = y0 + (if (i % 2 == 1) r * 2.6f else 0f)
+            val fy = y0 + (if (i % 2 == 1) r * 2.6f else 0f) + fall(i, r * 4f)
             if (edge != null) { p.color = edge; cv.drawCircle(fx, fy, r * 1.25f, p) }
             p.color = color
             cv.drawCircle(fx, fy, r, p)
@@ -275,8 +300,9 @@ object WeatherArt {
     private fun flakes(cv: Canvas, x0: Float, y0: Float, w: Float, n: Int, r: Float) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND }
         for (i in 0 until n) {
-            val fx = x0 + w * (i + 0.5f) / n
-            val fy = y0 + r + (if (i % 2 == 1) r * 1.4f else 0f)
+            val f = fall(i, r * 2.2f)
+            val fx = x0 + w * (i + 0.5f) / n + (if (ph >= 0f) Math.sin((ph + i * 0.3f) * Math.PI * 2).toFloat() * r * 0.4f else 0f)
+            val fy = y0 + r + (if (i % 2 == 1) r * 1.4f else 0f) + f
             for (pass in 0..1) {
                 p.strokeWidth = if (pass == 0) r * 0.5f else r * 0.26f
                 p.color = if (pass == 0) FLAKE_EDGE else 0xFFFFFFFF.toInt()
@@ -290,6 +316,8 @@ object WeatherArt {
     }
 
     private fun bolt(cv: Canvas, x: Float, y: Float, s: Float) {
+        // błysk: piorun znika na chwilę, potem wraca
+        if (ph in 0.5f..0.83f) return
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         val b = Path()
         b.moveTo(x + s * 0.55f, y); b.lineTo(x + s * 0.12f, y + s * 0.58f); b.lineTo(x + s * 0.42f, y + s * 0.58f)
@@ -306,8 +334,22 @@ object WeatherArt {
         cv.drawLine(x + s * 0.10f, y + s * 0.92f, x + s * 0.70f, y + s * 0.92f, p)
     }
 
+    /** Przesunięcie spadającego elementu [i] (0..[range]) dla bieżącej fazy. */
+    private fun fall(i: Int, range: Float): Float = if (ph < 0f) 0f else ((ph + i * 0.37f) % 1f) * range
+
+    /** Ikona dla kodu WMO; [phase] 0..1 = klatka animacji (deszcz spada, promienie się obracają, piorun błyska). */
+    fun draw(cv: Canvas, code: Int, day: Boolean, x: Float, y: Float, s: Float, phase: Float) = synchronized(this) {
+        ph = phase
+        try { drawImpl(cv, code, day, x, y, s) } finally { ph = -1f }
+    }
+
     /** Ikona dla kodu WMO w kwadracie s×s (lewy górny róg x,y). */
-    fun draw(cv: Canvas, code: Int, day: Boolean, x: Float, y: Float, s: Float) {
+    fun draw(cv: Canvas, code: Int, day: Boolean, x: Float, y: Float, s: Float) = synchronized(this) {
+        ph = -1f
+        drawImpl(cv, code, day, x, y, s)
+    }
+
+    private fun drawImpl(cv: Canvas, code: Int, day: Boolean, x: Float, y: Float, s: Float) {
         fun peek() { if (day) sun(cv, x + s * 0.68f, y + s * 0.28f, s * 0.17f, true) else moon(cv, x + s * 0.68f, y + s * 0.28f, s * 0.17f, false) }
         val cx = x + s * 0.06f; val cy = y + s * 0.06f; val cw = s * 0.88f   // chmura nad opadami
         when (code) {

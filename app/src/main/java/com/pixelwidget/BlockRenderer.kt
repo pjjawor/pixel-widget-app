@@ -363,7 +363,7 @@ object BlockRenderer {
         val day = snap.weather?.isDay ?: true
         g.rect(wx - 1, wy - 1, ws + 2, ws + 2, cfg.accentColor)
         g.rect(wx, wy, ws, ws, if (day) 0xFF8FC9FF.toInt() else 0xFF1B1840.toInt())
-        if (snap.weather != null) g.weatherIcon(snap.weather.code, day, wx + ws * 0.1f, wy + ws * 0.1f, ws * 0.8f)
+        if (snap.weather != null) g.weatherIcon(snap.weather.code, day, wx + ws * 0.1f, wy + ws * 0.1f, ws * 0.8f, fx = true)
         g.rect(wx + ws / 2 - 0.5f, wy, 1f, ws, g.withAlpha(cfg.accentColor, 200))
         g.rect(wx, wy + ws / 2 - 0.5f, ws, 1f, g.withAlpha(cfg.accentColor, 200))
     }
@@ -389,7 +389,7 @@ object BlockRenderer {
         if (wx == null) { g.text("Pobieranie pogody…", x, y, g.dp(11f), cfg.textColor); return }
         val compact = h < g.dp(56f)
         val iconS = min(if (compact) h else h * 0.58f, w * 0.38f)
-        g.weatherIcon(wx.code, wx.isDay, x, y, iconS)
+        g.weatherIcon(wx.code, wx.isDay, x, y, iconS, fx = true)
         val tStr = temp(cfg, wx.tempC)
         val ts = min(g.fit(tStr, w - iconS - g.dp(6f), iconS * 0.8f / g.capRatio(true), g.dp(12f), true), g.dp(44f))
         g.text(tStr, x + iconS + g.dp(6f), y + (iconS - g.cap(ts, true)) / 2, ts, cfg.textColor, big = true)
