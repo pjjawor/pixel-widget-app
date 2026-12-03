@@ -148,6 +148,23 @@ class Ui(val a: Activity) {
         return r
     }
 
+    /**
+     * Objaśnienie: krótkie widać całe, długie zwinięte do pierwszego zdania z „Więcej ›” (dotknięcie rozwija).
+     * Zamiast ścian tekstu w ustawieniach.
+     */
+    fun explain(t: String, color: Int = DIM, size: Float = 13f) = TextView(a).apply {
+        textSize = size; setTextColor(color)
+        if (t.length <= 140) { text = t; return@apply }
+        val cut = Regex("[.!?](\\s|$)").find(t)?.range?.first?.plus(1)?.takeIf { it in 30..160 } ?: t.take(110).lastIndexOf(' ').coerceAtLeast(60)
+        val short = "ⓘ " + t.take(cut).trimEnd() + "  "
+        val more = android.text.SpannableString(short + "Więcej ›").apply {
+            setSpan(android.text.style.ForegroundColorSpan(ACCENT), short.length, length, 0)
+        }
+        var open = false
+        text = more
+        setOnClickListener { open = !open; text = if (open) t else more }
+    }
+
     fun divider() = View(a).apply { setBackgroundColor(LINE); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)) }
 
     /** Znaczek linii: tramwaj — prostokąt, autobus — zaokrąglony. */

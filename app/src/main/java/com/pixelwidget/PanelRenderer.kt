@@ -304,6 +304,18 @@ class Px(ctx: Context, val cfg: Config, val wPx: Int, val hPx: Int, val density:
         }
     }
 
+    /** Szkielet ładowania: kilka przygaszonych pasków zamiast napisu „Pobieram…”. */
+    fun skeleton(x: Float, y: Float, w: Float, h: Float, rows: Int, color: Int) {
+        val rh = max(dp(7f), min(dp(11f), h / (rows * 2.2f)))
+        var cy = y
+        for (i in 0 until rows) {
+            if (cy + rh > y + h) break
+            val frac = floatArrayOf(0.92f, 0.74f, 0.84f, 0.6f)[i % 4]
+            card(x, cy, w * frac, rh, withAlpha(color, 38), null, rh / 2)
+            cy += rh * 2.1f
+        }
+    }
+
     fun weatherIcon(code: Int, day: Boolean, x: Float, y: Float, s: Float, fx: Boolean = false) {
         val outline: Int? = 0xFF2A2140.toInt()
         // główna ikona: przy animacji rysuje ją nakładka z klatkami (nie tło)

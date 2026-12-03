@@ -35,11 +35,16 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         text = t; textSize = 17f; setTextColor(Color.parseColor("#FF8FB8")); setPadding(0, dp(18), 0, dp(6))
     }
 
-    private fun note(t: String) = TextView(a).apply {
-        text = t; textSize = 13f; setTextColor(Color.parseColor("#B8A9CC")); setPadding(0, dp(2), 0, dp(6))
+    private fun note(t: String) = ui.explain(t, Color.parseColor("#B8A9CC")).apply {
+        setPadding(0, dp(2), 0, dp(6))
     }
 
     private val ui by lazy { Ui(a) }
+
+    private companion object {
+        /** rozwinięte „Zaawansowane” strażnika (pamiętane przy przebudowie ekranu) */
+        var guardAdvOpen = false
+    }
 
     private fun button(t: String, f: () -> Unit) = Button(a).apply {
         text = t; isAllCaps = false; setOnClickListener { f() }
@@ -165,18 +170,22 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         root.addView(button("Tryb: " + modes.first { it.first == AppGuard.mode(a) }.second) {
             AlertDialog.Builder(a).setTitle("Co robić, gdy aplikacja nie działa").setItems(modes.map { it.second }.toTypedArray()) { _, i -> AppGuard.setMode(a, modes[i].first); again() }.show()
         })
-        root.addView(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", AppGuard.unlockFallback(a)) { AppGuard.setUnlockFallback(a, it) })
         root.addView(switchRow("Zamknięta przez pomyłkę? Na ekranie głównym uruchom od razu", AppGuard.homeNow(a)) { AppGuard.setHomeNow(a, it) })
         root.addView(note("Gdy przesuniesz Sync albo aplikację zegarka z ostatnich aplikacji i wrócisz na ekran główny, strażnik zauważy to w ciągu minuty, uruchomi ją i wróci na ekran główny (mignie na chwilę). W innej aplikacji nic nie przerywa — uruchomi przy zgaszeniu ekranu."))
-        root.addView(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", AppGuard.refreshUnknown(a)) { AppGuard.setRefreshUnknown(a, it) })
-        root.addView(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", AppGuard.refreshAlways(a)) { AppGuard.setRefreshAlways(a, it) })
-        root.addView(note("Na Xiaomi aplikacja potrafi wyglądać na działającą (usługa w tle), a mimo to nie synchronizować. Ta opcja co jakiś czas uruchamia ją ponownie przy zgaszonym ekranie — niewidocznie, wraca na ekran główny."))
+        // rzadziej zmieniane — schowane pod „Zaawansowane”
+        val adv = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL; visibility = if (guardAdvOpen) View.VISIBLE else View.GONE }
+        root.addView(ui.link((if (guardAdvOpen) "▴" else "▾") + " Zaawansowane") { guardAdvOpen = !guardAdvOpen; again() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        root.addView(adv)
+        adv.addView(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", AppGuard.unlockFallback(a)) { AppGuard.setUnlockFallback(a, it) })
+        adv.addView(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", AppGuard.refreshUnknown(a)) { AppGuard.setRefreshUnknown(a, it) })
+        adv.addView(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", AppGuard.refreshAlways(a)) { AppGuard.setRefreshAlways(a, it) })
+        adv.addView(note("Na Xiaomi aplikacja potrafi wyglądać na działającą (usługa w tle), a mimo to nie synchronizować. Ta opcja co jakiś czas uruchamia ją ponownie przy zgaszonym ekranie — niewidocznie, wraca na ekran główny."))
         val periods = listOf(10, 15, 30, 60)
-        root.addView(button("Odświeżaj co ${AppGuard.refreshMin(a)} min") {
+        adv.addView(button("Odświeżaj co ${AppGuard.refreshMin(a)} min") {
             AlertDialog.Builder(a).setTitle("Jak często odświeżać aplikacje o nieznanym stanie")
                 .setItems(periods.map { "co $it min" }.toTypedArray()) { _, i -> AppGuard.setRefreshMin(a, periods[i]); again() }.show()
         })
-        root.addView(note("Strażnik nie przerywa używania telefonu: uruchamia przy zgaszonym ekranie (także po restarcie — przy pierwszym zgaszeniu). " +
+        adv.addView(note("Strażnik nie przerywa używania telefonu: uruchamia przy zgaszonym ekranie (także po restarcie — przy pierwszym zgaszeniu). " +
             "Jeśli system to zablokuje, zrobi to zaraz po odblokowaniu: aplikacja mignie na ułamek sekundy i wrócisz tam, gdzie byłeś."))
 
         // --- uprawnienia ---

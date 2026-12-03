@@ -661,8 +661,7 @@ class SettingsActivity : Activity() {
         layoutParams = lp(top = 22, bottom = 4)
     }
 
-    private fun note(t: String) = TextView(this).apply {
-        text = t; textSize = 13f; setTextColor(dim)
+    private fun note(t: String) = ui.explain(t, dim).apply {
         layoutParams = lp(top = 4, bottom = 4)
     }
 

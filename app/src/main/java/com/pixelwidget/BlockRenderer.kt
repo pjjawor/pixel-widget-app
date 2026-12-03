@@ -104,7 +104,7 @@ object BlockRenderer {
                     if (b.w >= 2 * Layouts.FINE) setCell(b.x, b.y + b.h - 1, act { Intent(ctx, MochiRoomActivity::class.java) })
                 }
                 BlockType.DATE -> { dateBlock(g, cfg, snap, bx, by, bw, bh); setCells(b, act { Actions.calendarIntent() }) }
-                BlockType.WEATHER_NOW -> { weatherNow(g, cfg, snap, ix, iy, iw, ih); setCells(b, cfgAction(cfg.tapWeather)) }
+                BlockType.WEATHER_NOW -> { weatherNow(g, cfg, snap, ix, iy, iw, ih, rainElsewhere = blocks.any { it.type == BlockType.RAIN }); setCells(b, cfgAction(cfg.tapWeather)) }
                 BlockType.HOURLY -> { hourly(g, cfg, snap, ix, iy, iw, ih); setCells(b, cfgAction(cfg.tapWeather)) }
                 BlockType.DAYS -> { days(g, cfg, snap, ix, iy, iw, ih); setCells(b, wxTab(1, cfg)) }
                 BlockType.RAIN -> { rain(g, cfg, snap, ix, iy, iw, ih); setCells(b, cfgAction(cfg.tapWeather)) }
@@ -384,9 +384,9 @@ object BlockRenderer {
         g.text(month, x + w / 2, y + h - ms * 0.72f - g.dp(7f), ms, cfg.accentColor, Paint.Align.CENTER)
     }
 
-    private fun weatherNow(g: Px, cfg: Config, snap: Snapshot, x: Float, y: Float, w: Float, h: Float) {
+    private fun weatherNow(g: Px, cfg: Config, snap: Snapshot, x: Float, y: Float, w: Float, h: Float, rainElsewhere: Boolean = false) {
         val wx = snap.weather
-        if (wx == null) { g.text("Pobieranie pogody…", x, y, g.dp(11f), cfg.textColor); return }
+        if (wx == null) { g.skeleton(x, y, w, h, 3, cfg.textColor); return }
         val compact = h < g.dp(56f)
         val iconS = min(if (compact) h else h * 0.58f, w * 0.38f)
         g.weatherIcon(wx.code, wx.isDay, x, y, iconS, fx = true)
@@ -396,12 +396,14 @@ object BlockRenderer {
         if (compact) return
         val s = g.font(11f, (h - iconS) * 0.3f / g.capRatio(false))
         var cy = y + iconS + g.dp(6f)
+        // deszcz tylko raz: jeśli w widgecie jest klocek „Opady na 2 godziny”, tu zostaje sam opis pogody
+        val rainHere = cfg.showRain && !rainElsewhere && wx.rainInMin >= 0
         val line1 = when {
-            cfg.showRain && wx.rainInMin == 0 -> "☂ pada teraz"
-            cfg.showRain && wx.rainInMin in 1..180 -> "☂ deszcz za ${wx.rainInMin} min"
+            rainHere && wx.rainInMin == 0 -> "☂ pada teraz"
+            rainHere && wx.rainInMin in 1..180 -> if (g.width("☂ deszcz za ${wx.rainInMin} min", s) <= w) "☂ deszcz za ${wx.rainInMin} min" else "☂ za ${wx.rainInMin} min"
             else -> WeatherCodes.describe(wx.code)
         }
-        g.text(g.ellipsize(line1, s, w), x, cy, s, if (cfg.showRain && wx.rainInMin >= 0) 0xFF7AB8FF.toInt() else cfg.accentColor)
+        g.text(g.ellipsize(line1, s, w), x, cy, s, if (rainHere && wx.rainInMin in 0..180) 0xFF7AB8FF.toInt() else cfg.accentColor)
         cy += g.cap(s) + g.dp(6f)
         if (cy + g.cap(s) <= y + h) {
             var tx = x
@@ -666,7 +668,7 @@ object BlockRenderer {
             checkbox(g, cfg, x, cy - g.dp(1.5f), box, it.done)
             val dueStr = if (it.due > 0 && !it.done) " · " + SimpleDateFormat("d.MM", g.locale).format(Date(it.due)) else ""
             g.text(g.ellipsize(it.title + dueStr, s, w - box - g.dp(26f)), x + box + g.dp(8f), cy, s,
-                if (it.done) g.withAlpha(cfg.textColor, 120) else cfg.textColor, strike = it.done)
+                if (it.done) g.withAlpha(cfg.textColor, 165) else cfg.textColor, strike = it.done)
             centers.add(cy + g.cap(s) / 2 to it.key)
             cy += rowH
             i++
@@ -977,7 +979,8 @@ object BlockRenderer {
             val per = perFor(grp === groups.last())
             val deps = Ztm.departures(ctx, grp, now, per)
             if (deps.isEmpty()) {
-                g.text(g.ellipsize(if (Ztm.index(ctx) == null) "Pobieram rozkład…" else "Brak odjazdów do 2 h", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 160))
+                if (Ztm.index(ctx) == null) g.skeleton(x, cy, w, rowH * 3, 3, cfg.textColor)
+                else g.text(g.ellipsize("Brak odjazdów do 2 h", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 190))
                 cy += rowH
             }
             for (d in deps) {
@@ -1015,7 +1018,8 @@ object BlockRenderer {
                 else -> if (local) "Pobieram wiadomości z Poznania…" else "Pobieram nagłówki…"
             }
             val ms = g.font(12f, h * 0.09f / g.capRatio(false))
-            for (l in TextWrap.wrap({ t -> g.width(t, ms) }, msg, w, 2)) { g.text(l, x, cy, ms, g.withAlpha(cfg.textColor, 170)); cy += g.cap(ms) * 1.8f }
+            if (err == null || fetched > 0L) { g.skeleton(x, cy, w, y + h - cy, 4, cfg.textColor); return out }
+            for (l in TextWrap.wrap({ t -> g.width(t, ms) }, msg, w, 2)) { g.text(l, x, cy, ms, g.withAlpha(cfg.textColor, 200)); cy += g.cap(ms) * 1.8f }
             return out
         }
         val s = g.font(12f, h * 0.09f / g.capRatio(false))
@@ -1073,7 +1077,8 @@ object BlockRenderer {
         val r = NetFacts.rates(ctx)
         var cy = y + g.cap(ts) + g.dp(10f)
         if (r.isEmpty()) {
-            g.text(g.ellipsize(if (NetFacts.lastError(ctx, "rates") != null) "Brak połączenia — spróbuję później" else "Pobieram kursy…", ts, w), x, cy, ts, g.withAlpha(cfg.textColor, 170))
+            if (NetFacts.lastError(ctx, "rates") == null) g.skeleton(x, cy, w, y + h - cy, 3, cfg.textColor)
+            else g.text(g.ellipsize("Brak połączenia — spróbuję później", ts, w), x, cy, ts, g.withAlpha(cfg.textColor, 200))
             return
         }
         val s = g.font(13f, (y + h - cy) / r.size * 0.55f / g.capRatio(false))
