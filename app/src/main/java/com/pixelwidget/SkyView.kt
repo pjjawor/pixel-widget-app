@@ -71,8 +71,17 @@ class SkyView(ctx: Context, private val code: Int, private val day: Boolean) : V
 
     override fun onAttachedToWindow() { super.onAttachedToWindow(); postInvalidateOnAnimation() }
 
+    /** Promień zaokrąglenia karty, w której leży niebo (rysujemy tylko wewnątrz — promienie nie wystają za rogi). */
+    var cornerRadius = 0f
+    private val clip = android.graphics.Path()
+
     override fun onDraw(c: Canvas) {
         val w = width.toFloat(); val h = height.toFloat()
+        if (cornerRadius > 0f) {
+            clip.reset()
+            clip.addRoundRect(0f, 0f, w, h, cornerRadius, cornerRadius, android.graphics.Path.Direction.CW)
+            c.clipPath(clip)
+        }
         val t = if (still) 2f else (System.nanoTime() - start) / 1e9f
         val dt = (t - lastT).coerceIn(0f, 0.05f)
         lastT = t

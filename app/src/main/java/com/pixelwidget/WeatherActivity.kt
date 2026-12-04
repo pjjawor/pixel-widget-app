@@ -368,7 +368,7 @@ class WeatherActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, heroColors(c.code, c.isDay)).apply { cornerRadius = dp(28f) }
             clipToOutline = true
         }
-        frame.addView(SkyView(this, c.code, c.isDay), android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        frame.addView(SkyView(this, c.code, c.isDay).apply { cornerRadius = dp(28f) }, android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dpi(20), dpi(18), dpi(16), dpi(16))
