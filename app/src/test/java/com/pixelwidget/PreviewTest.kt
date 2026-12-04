@@ -1,6 +1,7 @@
 package com.pixelwidget
 
 import android.graphics.Bitmap
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -371,8 +372,11 @@ class PreviewTest {
         }
         val intent = android.content.Intent(app, WeatherActivity::class.java)
         val act = org.robolectric.Robolectric.buildActivity(WeatherActivity::class.java, intent).setup().get()
-        val sv = act.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.view.ViewGroup
+        // treść = dziecko ScrollView (pierwsze dziecko SwipeRefreshLayout to kółko ładowania)
+        val content = act.findViewById<android.view.ViewGroup>(android.R.id.content)
+        val sv = all(content).first { it is android.widget.ScrollView } as android.view.ViewGroup
         val root = sv.getChildAt(0)
+        assertTrue("pusty ekran pogody", root.let { it.measure(android.view.View.MeasureSpec.makeMeasureSpec(1080, android.view.View.MeasureSpec.EXACTLY), 0); it.measuredHeight > 1000 })
         shot(root, "weather_screen_0.png")
         shot(root, "weather_screen_phone.png", 2340)     // to, co widać od razu na ekranie telefonu
         // dotknięcie godziny i dnia: szczegóły rozwijają się w miejscu

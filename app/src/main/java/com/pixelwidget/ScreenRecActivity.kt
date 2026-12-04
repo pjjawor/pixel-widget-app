@@ -90,7 +90,7 @@ class ScreenRecActivity : Activity() {
         card.gravity = Gravity.CENTER_HORIZONTAL
         if (st == ScreenRecService.State.IDLE) {
             val big = TextView(this).apply {
-                text = "●"; textSize = 40f; setTextColor(Color.WHITE); gravity = Gravity.CENTER
+                text = "●"; textSize = 64f; setTextColor(Color.WHITE); includeFontPadding = false; gravity = Gravity.CENTER
                 background = ui.touchBg(0xFFE5484D.toInt(), 60)
                 contentDescription = "Nagrywaj"
                 setOnClickListener { ui.tick(it); startFlow() }
