@@ -191,8 +191,17 @@ class LiveApiTest {
                         set("mode", "plan"); build.invoke(act); shot(root, "transit_plan")
                         set("journeyIdx", 0); set("mode", "journey"); build.invoke(act); shot(root, "transit_journey")
                         set("fix", GeoFix.last); set("mode", "dep"); build.invoke(act); shot(root, "transit_nearby")
+                        // rozkład przystanku i tablica godzin
+                        near.firstOrNull()?.let { (nm, ids, _) ->
+                            set("stopName", nm); set("stopIds", ids); set("mode", "stop"); build.invoke(act); shot(root, "transit_stop")
+                            val ld = Planner.linesAt(net, ids).first()
+                            val (dd, _) = Ztm.dayAndSec(System.currentTimeMillis())
+                            val tt = Planner.dayTimetable(net, ids, ld.line, ld.head, Ztm.plannerDate(net, dd))
+                            if (tt.size < 10) bad("Rozkład przystanku", "${ld.line}→${ld.head}: tylko ${tt.size} kursów") else ok("Rozkład przystanku", "$nm, ${ld.line}→${ld.head}: ${tt.size} kursów, pierwszy ${tt.first() / 3600}:${"%02d".format(tt.first() % 3600 / 60)}")
+                            set("tableLine", ld); set("tableDay", 0); set("mode", "table"); build.invoke(act); shot(root, "transit_table")
+                        }
                         set("mode", "pick"); set("pickTarget", "to"); build.invoke(act); shot(root, "transit_pick")
-                        ok("Podglądy Komunikacji", "transit_plan/journey/nearby/pick.png")
+                        ok("Podglądy Komunikacji", "transit_plan/journey/nearby/stop/table/pick.png")
                     } catch (t: Throwable) { bad("podgląd Komunikacji", t.toString() + " @ " + t.stackTrace.take(3).joinToString()) }
                 }
             } catch (t: Throwable) { bad("planer", t.toString() + " @ " + t.stackTrace.take(4).joinToString()) }
