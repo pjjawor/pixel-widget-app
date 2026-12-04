@@ -133,6 +133,33 @@ class ToolsTest {
         assertTrue(Tools.byId("screenrec")!!.ready)
     }
 
+    private fun screen(cls: Class<out android.app.Activity>, name: String, vararg must: String): List<String> {
+        val app = RuntimeEnvironment.getApplication()
+        val act = Robolectric.buildActivity(cls, Intent(app, cls)).setup().get()
+        val root = (act.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
+        val t = texts(root)
+        for (m in must) assertTrue("$name: brak „$m”", t.any { it.contains(m) })
+        shot(root, "$name.png")
+        return t
+    }
+
+    @Test
+    fun stage4Tools() {
+        val app = RuntimeEnvironment.getApplication()
+        for (id in listOf("recorder", "net", "scanner", "callrec", "screenrec")) assertTrue("$id gotowe", Tools.byId(id)!!.ready)
+        screen(DictActivity::class.java, "dictaphone", "Nagraj notatkę", "Notatki")
+        screen(NetActivity::class.java, "net_tools", "Informacje", "Połączenie", "Publiczne IP")
+        Assets.save(app, listOf(
+            Asset("a1", "UAM-001234", "UAM-001234", "Monitor Dell P2419H", "s. 107", "ok", "", "", System.currentTimeMillis()),
+            Asset("a2", "590123412345", "IT/22/17", "Drukarka HP M404", "s. 012", "repair", "zacina papier; \"pilne\"", "", System.currentTimeMillis()),
+        ))
+        screen(ScannerActivity::class.java, "scanner", "Skanuj kod", "Monitor Dell P2419H", "Do naprawy")
+        val csv = Assets.csv(Assets.all(app))
+        assertTrue(csv.startsWith("\uFEFFData;Kod;Nr inwentarzowy"))
+        assertTrue("cudzysłowy w CSV", csv.contains("\"zacina papier; \"\"pilne\"\"\""))
+        assertEquals("a2", Assets.byCode(app, "IT/22/17")?.id)
+    }
+
     @Test
     fun appIconVariantsAndWallpapers() {
         val app = RuntimeEnvironment.getApplication()

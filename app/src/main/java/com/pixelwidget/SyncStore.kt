@@ -50,6 +50,9 @@ object SyncStore {
         file == "pixelwidget_guard" -> Rule("guard", Regex("^(on|apps|mode|homeNow|refreshAlways|refreshUnknown|refreshMin|unlockFallback)$"))
         file == "pixelwidget_tools" || file == "pixelwidget_rec" -> Rule("tools", null)
         file == "pixelwidget_callrec" -> Rule("tools", Regex("^(mode|src_.*|format|split|bubble|keep|skip)$"))
+        file == "pixelwidget_dict" -> Rule("tools", Regex("^(quality|format|autoText)$"))
+        file == "pixelwidget_net" -> Rule("tools", Regex("^(wol|ports)$"))
+        file == "pixelwidget_assets" -> Rule("notes", Regex("^(items)$"))
         else -> null
     }
 

@@ -322,8 +322,9 @@ class CallRecActivity : Activity() {
 
     private fun itemMenu(it: AudioFile.Item) {
         AlertDialog.Builder(this).setTitle(it.name)
-            .setItems(arrayOf("Odtwórz", "Udostępnij", "Usuń")) { _, w ->
+            .setItems(arrayOf("Odtwórz", "Udostępnij", "Usuń", "Zamień na tekst (w Dyktafonie)")) { _, w ->
                 when (w) {
+                    3 -> startActivity(Intent(this, DictActivity::class.java))
                     0 -> play(it)
                     1 -> try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("audio/*").putExtra(Intent.EXTRA_STREAM, it.uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Udostępnij nagranie")) } catch (_: Throwable) {}
                     2 -> AlertDialog.Builder(this).setTitle("Usunąć nagranie?").setMessage(it.name)

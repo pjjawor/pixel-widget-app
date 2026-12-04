@@ -32,9 +32,9 @@ object Tools {
         Tool("map", "Mapa pojazdów", "map", "Tramwaje i autobusy ZTM na żywo", true, "transit"),
         Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec"),
         Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec"),
-        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe z transkrypcją offline po polsku", false, null),
-        Tool("net", "Sieć", "lan", "IP, Wi‑Fi, ping, porty, Wake‑on‑LAN", false, null),
-        Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, CSV", false, null),
+        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", true, "recorder"),
+        Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", true, null),
+        Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, zdjęcia, CSV", true, null),
         Tool("notes", "Notatka", "edit_note", "Szybka notatka", true, "tasks"),
         Tool("todo", "Zadania", "checklist", "Lista zadań", true, "tasks"),
         Tool("mochi", "Pokój Mochi", "pets", "Zabawa z Mochi", true, "mochi"),
@@ -57,6 +57,9 @@ object Tools {
             "mochi" -> Intent(ctx, MochiRoomActivity::class.java)
             "screenrec" -> Intent(ctx, ScreenRecActivity::class.java)
             "callrec" -> Intent(ctx, CallRecActivity::class.java)
+            "recorder" -> Intent(ctx, DictActivity::class.java)
+            "net" -> Intent(ctx, NetActivity::class.java)
+            "scanner" -> Intent(ctx, ScannerActivity::class.java)
             else -> Intent(ctx, SettingsActivity::class.java).apply {
                 if (t?.ready == true && t.page != null) putExtra("open", t.page) else putExtra("tool", id)
             }
@@ -68,6 +71,7 @@ object Tools {
     fun settingsIntent(ctx: Context, id: String): Intent? {
         if (id == "screenrec") return Intent(ctx, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
         if (id == "callrec") return Intent(ctx, CallRecActivity::class.java).putExtra("settings", true)
+        if (id == "recorder") return Intent(ctx, DictActivity::class.java).putExtra("settings", true)
         val p = byId(id)?.page ?: return null
         return Intent(ctx, SettingsActivity::class.java).putExtra("open", p).setAction(Intent.ACTION_VIEW)
     }
