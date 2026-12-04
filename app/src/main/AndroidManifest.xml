@@ -38,6 +38,10 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- tapeta w stylu motywu (Narzędzia → Ikona i tapeta) -->
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <!-- nagrywanie ekranu (narzędzie): mikrofon / dźwięk telefonu i usługa udostępniania ekranu -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
 
     <queries>
         <intent>
@@ -224,6 +228,29 @@
             </intent-filter>
         </activity-alias>
         <!-- ICON-ALIASES-END -->
+
+        <!-- narzędzie: nagrywanie ekranu -->
+        <activity
+            android:name=".ScreenRecActivity"
+            android:exported="false"
+            android:label="Nagrywanie ekranu"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.pixelwidget.screenrec"
+            android:excludeFromRecents="false" />
+        <service
+            android:name=".ScreenRecService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+        <service
+            android:name=".ScreenRecTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_notification"
+            android:label="Nagraj ekran"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <!-- ikona-widget z narzędziem: po dodaniu ustawia kafelek -->
         <receiver android:name=".ToolPinReceiver" android:exported="false" />

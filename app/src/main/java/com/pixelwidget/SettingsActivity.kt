@@ -1364,9 +1364,12 @@ class SettingsActivity : Activity() {
         val opts = ArrayList<Pair<String, () -> Unit>>()
         fun opt(label: String, f: () -> Unit) { opts.add(Pair(label, f)) }
         if (t.ready) opt("Otwórz") { openTool(t) } else opt("Co to będzie?") { goPage("tool:${t.id}") }
-        val settingsPage = t.page
-        if (t.ready && settingsPage != null && Tools.intent(this, t.id).component?.className != SettingsActivity::class.java.name)
-            opt("Ustawienia") { goPage(settingsPage) }
+        val si = Tools.settingsIntent(this, t.id)
+        if (t.ready && si != null && Tools.intent(this, t.id).component?.className != SettingsActivity::class.java.name)
+            opt("Ustawienia") {
+                if (si.component?.className == SettingsActivity::class.java.name) goPage(si.getStringExtra("open") ?: return@opt)
+                else try { startActivity(si) } catch (_: Throwable) {}
+            }
         opt("Ikona na ekranie głównym (polecane)") { addToolWidget(t) }
         opt("Skrót systemowy na ekranie głównym") { addToolShortcut(t) }
         if (t.ready) {

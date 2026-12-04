@@ -116,6 +116,21 @@ class ToolsTest {
     }
 
     @Test
+    fun screenRecorderScreen() {
+        val app = RuntimeEnvironment.getApplication()
+        val i = Intent(app, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
+        val act = Robolectric.buildActivity(ScreenRecActivity::class.java, i).setup().get()
+        val root = (act.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
+        val t = texts(root)
+        assertTrue("brak przycisku", t.contains("Nagrywaj"))
+        assertTrue("brak wyboru dźwięku", t.contains("Tylko dźwięk telefonu") && t.contains("Telefon + mikrofon"))
+        assertTrue("brak ustawień", t.any { it.contains("Rozdzielczość") })
+        shot(root, "screenrec.png")
+        assertEquals(ScreenRecActivity::class.java.name, Tools.intent(app, "screenrec").component?.className)
+        assertTrue(Tools.byId("screenrec")!!.ready)
+    }
+
+    @Test
     fun appIconVariantsAndWallpapers() {
         val app = RuntimeEnvironment.getApplication()
         val ids = listOf("") + Themes.all.map { it.id }
