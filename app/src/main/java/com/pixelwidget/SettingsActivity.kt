@@ -130,7 +130,6 @@ class SettingsActivity : Activity() {
     override fun onPause() {
         handler.removeCallbacks(animate)
         cfg.save(this, editId)
-        SyncStore.changed(this)
         val app = applicationContext
         Thread { Tools.publishDynamic(app) }.start()
         handler.removeCallbacks(widgetUpdate)
@@ -269,8 +268,8 @@ class SettingsActivity : Activity() {
             { null }) { ed().mochiSection(it) },
         Entry("talk", "Mochi", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",
             { "wiadomości, ciekawostki, internet" }) { ed().talkSection(it) },
-        Entry("sync", "System", "🔄", "Kopia i synchronizacja", "resilio sync kopia zapasowa eksport import inne urządzenie folder",
-            { SyncStore.folderLabel(this)?.let { "folder: $it" } ?: "nie ustawiono" }) { syncPart(it) },
+        Entry("sync", "System", "💾", "Kopia ustawień", "kopia zapasowa eksport import plik nowy telefon przenieś",
+            { "eksport i import do pliku" }) { syncPart(it) },
         Entry("style", "System", "🖼", "Ikona aplikacji i tapeta", "ikona motyw tapeta wallpaper launcher skróty",
             { val c = AppStyle.currentIcon(this); if (c.isEmpty()) "ikona domyślna" else "ikona: " + Themes.byId(c).name.substringBefore(" (") }) { stylePart(it) },
         Entry("clock", "System", "⏰", "Aplikacja zegara", "budzik alarm dotknięcie zegara",
@@ -351,10 +350,6 @@ class SettingsActivity : Activity() {
         if (AppUpdate.knownNewer(this)) {
             top.addView(ui.button("⬆ Jest nowa wersja aplikacji — zainstaluj", true) { page = "update"; build(); scroll.post { scroll.scrollTo(0, 0) } }, ui.lp(12))
         } else checkUpdateQuietly()
-        // ustawienia z innego urządzenia (folder synchronizacji) — sprawdzane w tle
-        val banner = ui.vbox()
-        top.addView(banner)
-        checkSyncBanner(banner)
         toolsGrid(top)
         top.addView(ui.link("⟳ Odśwież wszystkie widgety", Ui.DIM) {
             val n = Updater.reloadAll(this)
@@ -1225,7 +1220,7 @@ class SettingsActivity : Activity() {
             handler.post { build() }
             return
         }
-        if (requestCode == REQ_TREE || requestCode == REQ_EXPORT || requestCode == REQ_IMPORT) { onSyncResult(requestCode, resultCode, data); return }
+        if (requestCode == REQ_EXPORT || requestCode == REQ_IMPORT) { onSyncResult(requestCode, resultCode, data); return }
         if (requestCode != REQ_FONT) { return }
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) { handler.post { build() }; return }
@@ -1432,24 +1427,6 @@ class SettingsActivity : Activity() {
 
     // ---------- kopia i synchronizacja ----------
 
-    private fun checkSyncBanner(box: LinearLayout) {
-        if (SyncStore.folder(this) == null) return
-        Thread {
-            val f = SyncStore.others(this).firstOrNull { it.isNew } ?: return@Thread
-            runOnUiThread {
-                if (isFinishing || page != null) return@runOnUiThread
-                val c = ui.card(12)
-                c.addView(ui.text("📥 Ustawienia z „${f.summary.device}”", 16f, Ui.FG, true))
-                c.addView(ui.hint("Zapisane ${SyncStore.date(f.summary.at)} w folderze synchronizacji."))
-                val r = ui.hbox()
-                r.addView(ui.button("Wczytaj", true) { importDialog(f.json) }, ui.weight())
-                r.addView(ui.button("Pomiń") { SyncStore.dismiss(this, f.summary); box.removeAllViews() }, ui.weight(1f, 8))
-                c.addView(r, ui.lp(8))
-                box.addView(c, ui.lp(12))
-            }
-        }.start()
-    }
-
     private fun importDialog(j: org.json.JSONObject) {
         val s = SyncStore.summary(j) ?: run { Toaster.show(this, "To nie jest plik ustawień Pixel Widget"); return }
         val gs = SyncStore.GROUPS.filter { it.first in s.groups }
@@ -1469,51 +1446,15 @@ class SettingsActivity : Activity() {
 
     private fun syncPart(root: LinearLayout) {
         root.addView(ui.explain(
-            "Wskaż folder, który synchronizujesz między urządzeniami (np. w Resilio Sync). Każde urządzenie zapisuje tam swój plik " +
-                "z ustawieniami: motywy, wygląd widgetów, przystanki, trasy, ustawienia narzędzi. Na innym urządzeniu wystarczy wskazać " +
-                "ten sam folder — aplikacja zaproponuje wczytanie. Nic nie trafia do internetu; stan urządzenia (pamięć podręczna, liczniki) zostaje lokalnie."
+            "Zapisz wszystkie ustawienia do jednego pliku: motywy, wygląd widgetów, przystanki, trasy, ustawienia narzędzi. " +
+                "Na nowym telefonie zainstaluj aplikację i wczytaj ten plik — wybierzesz, które grupy przenieść. " +
+                "Stan urządzenia (pamięć podręczna, liczniki) nie trafia do pliku."
         ))
-        val c = ui.card(6)
-        c.addView(ui.row("📁", "Folder synchronizacji", SyncStore.folderLabel(this) ?: "nie wybrano — dotknij, żeby wskazać", "›", {
-            try {
-                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
-                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), REQ_TREE)
-            } catch (_: Throwable) { Toaster.show(this, "Brak systemowego wyboru folderu") }
-        }))
-        c.addView(ui.divider())
-        c.addView(ui.row("📱", "To urządzenie", SyncStore.deviceName(this), null))
-        root.addView(c, ui.lp(8))
-        if (SyncStore.folder(this) != null) {
-            root.addView(switchRow("Zapisuj automatycznie po zmianach", SyncStore.autoExport(this)) { SyncStore.setAutoExport(this, it) })
-            val st = ui.hint(SyncStore.lastExportAt(this).takeIf { it > 0 }?.let { "Ostatni zapis: " + SyncStore.date(it) } ?: "Jeszcze nic nie zapisano.")
-            root.addView(ui.button("💾 Zapisz teraz") {
-                Thread { val ok = SyncStore.writeToFolder(this, true); runOnUiThread { st.text = if (ok) "Zapisano: " + SyncStore.date(System.currentTimeMillis()) + " · " + SyncStore.fileName(this) else "Nie udało się zapisać — wskaż folder jeszcze raz." } }.start()
-            }, ui.lp(8))
-            root.addView(st)
-            root.addView(ui.header("Inne urządzenia w folderze"))
-            val list = ui.vbox()
-            list.addView(ui.hint("Szukam…"))
-            root.addView(list)
-            Thread {
-                val found = SyncStore.others(this)
-                runOnUiThread {
-                    list.removeAllViews()
-                    if (found.isEmpty()) list.addView(ui.hint("Brak plików z innych urządzeń. Na drugim urządzeniu zainstaluj aplikację i wskaż ten sam folder."))
-                    val card = ui.card(6)
-                    for ((i, f) in found.withIndex()) {
-                        if (i > 0) card.addView(ui.divider())
-                        card.addView(ui.row("📲", f.summary.device, "zapisano ${SyncStore.date(f.summary.at)}" + if (f.isNew) " · nowe" else "", "Wczytaj", { importDialog(f.json) }))
-                    }
-                    if (found.isNotEmpty()) list.addView(card)
-                }
-            }.start()
-        }
-        root.addView(ui.header("Co synchronizować"))
+        root.addView(ui.header("Co zapisywać"))
         val chips = SyncStore.GROUPS.map { (g, label) -> ui.chip(label, SyncStore.groupOn(this, g)) { SyncStore.setGroup(this, g, !SyncStore.groupOn(this, g)); build() } }
         for (ch in chips) root.addView(ch, ui.lp(4, ViewGroup.LayoutParams.WRAP_CONTENT))
-        root.addView(ui.header("Bez folderu"))
         val r = ui.hbox()
-        r.addView(ui.button("⬆ Eksportuj") {
+        r.addView(ui.button("⬆ Eksportuj", true) {
             try {
                 startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
                     .putExtra(Intent.EXTRA_TITLE, SyncStore.fileName(this)), REQ_EXPORT)
@@ -1524,18 +1465,13 @@ class SettingsActivity : Activity() {
                 startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT)
             } catch (_: Throwable) {}
         }, ui.weight(1f, 8))
-        root.addView(r, ui.lp(6))
-        root.addView(ui.hint("Nagrania z narzędzi (ekran, rozmowy, dyktafon) też będą mogły trafiać do synchronizowanego folderu — np. prosto na Maca."), ui.lp(10))
+        root.addView(r, ui.lp(12))
     }
 
     private fun onSyncResult(req: Int, res: Int, data: Intent?) {
         val uri = data?.data
         if (res != RESULT_OK || uri == null) return
         when (req) {
-            REQ_TREE -> {
-                SyncStore.setFolder(this, uri)
-                Thread { val ok = SyncStore.writeToFolder(this, true); runOnUiThread { Toaster.show(this, if (ok) "Folder ustawiony — zapisano ustawienia tego urządzenia" else "Nie mogę zapisać w tym folderze"); build() } }.start()
-            }
             REQ_EXPORT -> Toaster.show(this, if (SyncStore.writeUri(this, uri)) "Wyeksportowano ustawienia" else "Nie udało się zapisać pliku")
             REQ_IMPORT -> {
                 val j = SyncStore.readUri(this, uri)
@@ -1634,7 +1570,6 @@ class SettingsActivity : Activity() {
         private const val REQ_LOC = 104
         private const val REQ_STEPS = 105
         const val REQ_BT = 106
-        private const val REQ_TREE = 107
         private const val REQ_EXPORT = 108
         private const val REQ_IMPORT = 109
         const val EXTRA_EDIT_ID = "com.pixelwidget.EDIT_ID"

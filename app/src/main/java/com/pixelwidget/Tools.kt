@@ -39,7 +39,7 @@ object Tools {
         Tool("todo", "Zadania", "checklist", "Lista zadań", true, "tasks"),
         Tool("mochi", "Pokój Mochi", "pets", "Zabawa z Mochi", true, "mochi"),
         Tool("guard", "Strażnik aplikacji", "shield", "Pilnuje, żeby Sync i aplikacja zegarka działały", true, "guard"),
-        Tool("sync", "Kopia i sync", "cloud_sync", "Ustawienia i nagrania przez folder Resilio Sync", true, "sync"),
+        Tool("sync", "Kopia ustawień", "backup", "Eksport i import ustawień do pliku — np. na nowy telefon", true, "sync"),
         Tool("style", "Ikona i tapeta", "palette", "Ikona aplikacji i tapeta w stylu motywu", true, "style"),
     )
 

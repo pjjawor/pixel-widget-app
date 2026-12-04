@@ -108,7 +108,7 @@ class ToolsTest {
         assertTrue(texts(cr).any { it.contains("W przygotowaniu") })
         shot(cr, "tools_page_callrec.png")
         val sync = settings(app, "open" to "sync")
-        assertTrue(texts(sync).any { it.contains("Folder synchronizacji") })
+        assertTrue(texts(sync).any { it.contains("Eksportuj") })
         shot(sync, "tools_sync.png")
         val style = settings(app, "open" to "style")
         assertTrue(texts(style).any { it.contains("Ikona aplikacji") })

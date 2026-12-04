@@ -14,10 +14,7 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Kopia ustawień i synchronizacja między urządzeniami przez zwykły folder (np. synchronizowany przez Resilio Sync).
- *
- * Każde urządzenie zapisuje WŁASNY plik `pixel-widget-<urządzenie>.json` (bez konfliktów przy jednoczesnych zmianach);
- * inne urządzenie widzi te pliki i proponuje „Wczytaj ustawienia z X”. Nic nie trafia do internetu.
+ * Kopia ustawień do pliku (eksport / import), np. przy przenosinach na nowy telefon.
  * Wzory widgetów (wygląd każdego rodzaju) jadą razem z ustawieniami — nowy widget na drugim telefonie od razu
  * wygląda tak samo. Rzeczy przypisane do urządzenia (stan, pamięć podręczna, identyfikatory widgetów) zostają lokalne.
  */
@@ -164,81 +161,6 @@ object SyncStore {
         return n
     }
 
-    // ---------- folder synchronizacji (Storage Access Framework) ----------
-
-    fun folder(ctx: Context): Uri? = p(ctx).getString("tree", null)?.let { Uri.parse(it) }
-
-    fun setFolder(ctx: Context, tree: Uri?) {
-        if (tree != null) try {
-            ctx.contentResolver.takePersistableUriPermission(tree,
-                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
-        } catch (_: Throwable) {}
-        p(ctx).edit().putString("tree", tree?.toString()).remove("hash").apply()
-    }
-
-    fun folderLabel(ctx: Context): String? {
-        val t = folder(ctx) ?: return null
-        return try { DocumentsContract.getTreeDocumentId(t).substringAfter(':').ifEmpty { "pamięć główna" } } catch (_: Throwable) { t.lastPathSegment }
-    }
-
-    fun autoExport(ctx: Context): Boolean = p(ctx).getBoolean("auto", true)
-    fun setAutoExport(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("auto", on).apply()
-    fun lastExportAt(ctx: Context): Long = p(ctx).getLong("exportAt", 0L)
-
-    class Remote(val name: String, val uri: Uri, val modified: Long)
-
-    private fun children(ctx: Context, tree: Uri): List<Remote> {
-        val out = ArrayList<Remote>()
-        val kids = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        ctx.contentResolver.query(kids, arrayOf(
-            DocumentsContract.Document.COLUMN_DOCUMENT_ID, DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_LAST_MODIFIED
-        ), null, null, null)?.use { c ->
-            while (c.moveToNext()) {
-                val name = c.getString(1) ?: continue
-                out.add(Remote(name, DocumentsContract.buildDocumentUriUsingTree(tree, c.getString(0)), c.getLong(2)))
-            }
-        }
-        return out
-    }
-
-    /** Zapisuje plik tego urządzenia do folderu (tylko gdy coś się zmieniło, chyba że [force]). */
-    fun writeToFolder(ctx: Context, force: Boolean = false): Boolean {
-        val tree = folder(ctx) ?: return false
-        return try {
-            val j = export(ctx)
-            val hash = j.optJSONObject("prefs").toString().hashCode()
-            if (!force && hash == p(ctx).getInt("hash", 0)) return true
-            val name = fileName(ctx)
-            val existing = children(ctx, tree).firstOrNull { it.name == name }
-            val uri = existing?.uri ?: DocumentsContract.createDocument(ctx.contentResolver,
-                DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), "application/json", name) ?: return false
-            ctx.contentResolver.openOutputStream(uri, "wt")?.use { it.write(j.toString(1).toByteArray()) } ?: return false
-            p(ctx).edit().putInt("hash", hash).putLong("exportAt", System.currentTimeMillis()).apply()
-            true
-        } catch (_: Throwable) { false }
-    }
-
-    class Found(val file: Remote, val summary: Summary, val json: JSONObject, val isNew: Boolean)
-
-    /** Pliki innych urządzeń w folderze (najnowsze najpierw); [isNew] = nowsze niż ostatnio wczytane. */
-    fun others(ctx: Context): List<Found> {
-        val tree = folder(ctx) ?: return emptyList()
-        val me = deviceId(ctx)
-        return try {
-            children(ctx, tree).filter { it.name.startsWith("pixel-widget-") && it.name.endsWith(".json") }.mapNotNull { r ->
-                val txt = ctx.contentResolver.openInputStream(r.uri)?.use { it.readBytes().toString(Charsets.UTF_8) } ?: return@mapNotNull null
-                val j = try { JSONObject(txt) } catch (_: Throwable) { return@mapNotNull null }
-                val s = summary(j) ?: return@mapNotNull null
-                if (s.deviceId == me) return@mapNotNull null
-                val seen = p(ctx).getLong("imported_" + s.deviceId, 0L)
-                val dismissed = p(ctx).getLong("dismissed_" + s.deviceId, 0L)
-                Found(r, s, j, s.at > seen && s.at > dismissed)
-            }.sortedByDescending { it.summary.at }
-        } catch (_: Throwable) { emptyList() }
-    }
-
-    fun dismiss(ctx: Context, s: Summary) = p(ctx).edit().putLong("dismissed_" + s.deviceId, s.at).apply()
-
     fun readUri(ctx: Context, uri: Uri): JSONObject? = try {
         ctx.contentResolver.openInputStream(uri)?.use { JSONObject(it.readBytes().toString(Charsets.UTF_8)) }
     } catch (_: Throwable) { null }
@@ -249,15 +171,4 @@ object SyncStore {
 
     fun date(ms: Long): String = SimpleDateFormat("d MMM, HH:mm", Locale("pl")).format(Date(ms))
 
-    /** Po zmianie ustawień: zapis do folderu w tle (z opóźnieniem, żeby nie pisać przy każdym dotknięciu). */
-    private var pending: Runnable? = null
-    private val bg by lazy { android.os.Handler(android.os.HandlerThread("sync").apply { start() }.looper) }
-    fun changed(ctx: Context) {
-        if (folder(ctx) == null || !autoExport(ctx)) return
-        val app = ctx.applicationContext
-        pending?.let { bg.removeCallbacks(it) }
-        val r = Runnable { writeToFolder(app) }
-        pending = r
-        bg.postDelayed(r, 4000L)
-    }
 }
