@@ -76,6 +76,8 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.work:work-runtime-ktx:2.9.1")
+    // odświeżanie przeciągnięciem w dół
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     // mapa pojazdów na żywo (OpenStreetMap)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     // logowanie Google (Google Tasks)

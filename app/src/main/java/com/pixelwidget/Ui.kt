@@ -90,7 +90,7 @@ class Ui(val a: Activity) {
         setTextColor(if (primary) ON_ACCENT else FG); if (primary) typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(14), dp(12), dp(14), dp(12))
         background = touchBg(if (primary) ACCENT else CARD2, 14)
-        setOnClickListener { onClick() }
+        setOnClickListener { tick(it); onClick() }
     }
 
     /** Przycisk tekstowy (akcja drugorzędna), cel dotyku 48 dp. */
@@ -98,7 +98,7 @@ class Ui(val a: Activity) {
         text = label; textSize = 14f; setTextColor(color); typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER; minHeight = dp(48); minWidth = dp(48); setPadding(dp(10), 0, dp(10), 0)
         background = touchBg(Color.TRANSPARENT, 12)
-        setOnClickListener { onClick() }
+        setOnClickListener { tick(it); onClick() }
     }
 
     /** Pigułka wyboru (filtr); [on] = zaznaczona. */
@@ -108,7 +108,7 @@ class Ui(val a: Activity) {
         setTextColor(if (on) ON_ACCENT else FG); if (on) typeface = Typeface.DEFAULT_BOLD
         setPadding(dp(14), dp(8), dp(14), dp(8))
         background = touchBg(if (on) ACCENT else CARD, 20, if (on) 0 else LINE)
-        setOnClickListener { onClick() }
+        setOnClickListener { tick(it); onClick() }
     }
 
     /** Rząd pigułek przewijany poziomo (gdy się nie mieści). */
@@ -164,6 +164,9 @@ class Ui(val a: Activity) {
         text = more
         setOnClickListener { open = !open; text = if (open) t else more }
     }
+
+    /** Delikatna wibracja przy dotknięciu przycisku (jak w systemie). */
+    fun tick(v: View) { try { v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY) } catch (_: Throwable) {} }
 
     fun divider() = View(a).apply { setBackgroundColor(LINE); layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)) }
 

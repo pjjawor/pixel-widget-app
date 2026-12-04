@@ -91,7 +91,21 @@ class TransitActivity : Activity() {
         scroll = ScrollView(this).apply { setBackgroundColor(Ui.BG); isFillViewport = true }
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(18), dp(16), dp(28)) }
         scroll.addView(root)
-        setContentView(scroll)
+        // przeciągnięcie w dół: świeże dane na żywo (i ponowne wyszukanie trasy)
+        val sw = androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this).apply {
+            setColorSchemeColors(Ui.ACCENT); setProgressBackgroundColorSchemeColor(Ui.CARD)
+            addView(scroll)
+        }
+        sw.setOnRefreshListener {
+            Thread {
+                Ztm.refreshLive(this, 0L)
+                runOnUiThread {
+                    sw.isRefreshing = false
+                    when (mode) { "plan" -> { result = null; maybeSearch(); computeDep() }; "dep" -> computeDep(); else -> build() }
+                }
+            }.start()
+        }
+        setContentView(sw)
         opts = Planner.loadOpts(this)
         trackTrip = intent.getStringExtra(EXTRA_TRIP)
         trackStop = intent.getStringExtra(EXTRA_STOP)

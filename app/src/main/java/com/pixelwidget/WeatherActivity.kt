@@ -71,7 +71,13 @@ class WeatherActivity : Activity() {
         try { window.statusBarColor = BG; window.navigationBarColor = BG } catch (_: Throwable) {}
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dpi(16), dpi(12), dpi(16), dpi(28)) }
         val sv = ScrollView(this).apply { setBackgroundColor(BG); isFillViewport = true; addView(root) }
-        setContentView(sv)
+        // przeciągnięcie w dół = świeża prognoza
+        swipe = androidx.swiperefreshlayout.widget.SwipeRefreshLayout(this).apply {
+            setColorSchemeColors(ACC); setProgressBackgroundColorSchemeColor(CARD)
+            addView(sv)
+            setOnRefreshListener { refresh() }
+        }
+        setContentView(swipe)
         detail = WeatherDetailRepo.load(this)
         build()
         if (!WeatherDetailRepo.fresh(this)) refresh()
@@ -84,6 +90,7 @@ class WeatherActivity : Activity() {
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
                 WeatherDetailRepo.load(this)?.let { detail = it }
+                swipe?.isRefreshing = false
                 build()
                 if (err != null) status(if (detail == null) "Brak połączenia: $err" else "Pokazuję zapisaną prognozę (brak połączenia)")
             }
@@ -91,6 +98,7 @@ class WeatherActivity : Activity() {
     }
 
     private var statusView: TextView? = null
+    private var swipe: androidx.swiperefreshlayout.widget.SwipeRefreshLayout? = null
     private fun status(s: String) { statusView?.text = s; statusView?.visibility = View.VISIBLE }
 
     private fun lum(c: Int) = (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f
