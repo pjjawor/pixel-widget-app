@@ -1054,20 +1054,26 @@ object BlockRenderer {
     private fun factsBlock(g: Px, cfg: Config, snap: Snapshot, x: Float, y: Float, w: Float, h: Float) {
         val all = WeatherFacts.build(snap.weather, cfg.fahrenheit, snap.nowMs)
         val ts = g.font(10.5f, h * 0.16f / g.capRatio(false))
-        g.text("Pogoda w skrócie", x, y, ts, cfg.accentColor)
-        var cy = y + g.cap(ts) + g.dp(9f)
-        if (all.isEmpty()) { g.text(g.ellipsize("Prognoza pojawi się po pierwszym pobraniu", ts, w), x, cy, ts, g.withAlpha(cfg.textColor, 190)); return }
         val s = g.font(13f, h * 0.17f / g.capRatio(false))
+        // nagłówek tylko wtedy, gdy pod nim zmieszczą się co najmniej dwie ciekawostki
+        val withHead = h >= g.cap(ts) + g.dp(9f) + g.cap(s) * 3.2f
+        var cy = y
+        if (withHead) { g.text("Pogoda w skrócie", x, y, ts, cfg.accentColor); cy += g.cap(ts) + g.dp(9f) }
+        else cy += max(0f, (h - g.cap(s) * 2.9f) / 2f).coerceAtMost(g.dp(4f))
+        if (all.isEmpty()) { g.skeleton(x, cy, w, y + h - cy, 2, cfg.textColor); return }
         val urgent = all.filter { it.urgent }
         val rest = all.filterNot { it.urgent }
-        val slots = max(1, ((y + h - cy) / (g.cap(s) * 1.85f)).toInt())
+        val slots = max(1, ((y + h - cy + g.cap(s) * 0.85f) / (g.cap(s) * 1.85f)).toInt())
         val start = if (rest.isEmpty()) 0 else ((snap.nowMs / 60_000L) % rest.size).toInt()
         val shown = (urgent + List(rest.size) { rest[(start + it) % rest.size] }).take(slots)
         for (f in shown) {
             if (cy + g.cap(s) > y + h) break
             g.rect(x, cy + g.cap(s) * 0.25f, g.dp(3f), g.cap(s) * 0.6f, if (f.urgent) cfg.accentColor else g.withAlpha(cfg.textColor, 120))
-            g.text(g.ellipsize(f.text, s, w - g.dp(9f)), x + g.dp(9f), cy, s, if (f.urgent) cfg.accentColor else cfg.textColor)
-            cy += g.cap(s) * 1.85f
+            val col = if (f.urgent) cfg.accentColor else cfg.textColor
+            // jedna ciekawostka na cały klocek: zawija się do dwóch wierszy zamiast ucinać
+            val lines = if (shown.size == 1) TextWrap.wrap({ t -> g.width(t, s) }, f.text, w - g.dp(9f), max(1, ((y + h - cy) / (g.cap(s) * 1.7f)).toInt())) else listOf(g.ellipsize(f.text, s, w - g.dp(9f)))
+            for (l in lines) { g.text(l, x + g.dp(9f), cy, s, col); cy += g.cap(s) * 1.7f }
+            cy += g.cap(s) * 0.15f
         }
     }
 

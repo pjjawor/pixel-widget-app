@@ -89,8 +89,8 @@ class AnimFactsTest {
         val d = app.resources.displayMetrics.density
         val cfg = Config().also { it.applyTheme(Themes.byId("modern")) }
         val snap = Snapshot(nowMs = now, battery = 70, charging = false, alarmAt = 0L, eventTitle = null, eventAt = 0L, weather = weather(now, 61))
-        val blocks = listOf(Block(BlockType.CLOCK, 0, 0, 8, 4), Block(BlockType.WEATHER_NOW, 0, 4, 4, 4), Block(BlockType.WX_FACTS, 4, 4, 4, 4))
-        val o = BlockRenderer.render(app, cfg, snap, blocks, 0, (360 * d).toInt(), (200 * d).toInt(), d, false, false)
+        val blocks = listOf(Block(BlockType.CLOCK, 0, 0, 8, 5), Block(BlockType.WEATHER_NOW, 0, 5, 4, 6), Block(BlockType.WX_FACTS, 4, 5, 4, 6), Block(BlockType.WX_FACTS, 0, 11, 8, 3))
+        val o = BlockRenderer.render(app, cfg, snap, blocks, 0, (360 * d).toInt(), (380 * d).toInt(), d, false, false)
         val bg = Bitmap.createBitmap(o.bitmap.width, o.bitmap.height, Bitmap.Config.ARGB_8888)
         Canvas(bg).apply { drawColor(0xFF2F3A5C.toInt()); drawBitmap(o.bitmap, 0f, 0f, null) }
         save(bg, "facts_block.png")

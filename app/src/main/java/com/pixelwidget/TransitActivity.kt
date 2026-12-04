@@ -365,7 +365,8 @@ class TransitActivity : Activity() {
                 val now = System.currentTimeMillis()
                 val groups = model?.near ?: emptyList()
                 if (groups.isEmpty()) c.addView(ui.hint("W promieniu 800 m nie ma przystanków ZTM."))
-                for ((gi, g) in groups.withIndex()) {
+                val shownGroups = if (compact) groups.filter { it.deps.isNotEmpty() }.ifEmpty { groups.take(1) } else groups
+                for ((gi, g) in shownGroups.withIndex()) {
                     val name = g.name; val ids = g.ids; val m = g.m
                     if (gi > 0) c.addView(ui.divider(), ui.lp(6))
                     val r = ui.hbox().apply {
@@ -428,9 +429,10 @@ class TransitActivity : Activity() {
     private var stopBack = "dep"
     private var tableLine: Planner.LineDir? = null
     private var tableDay = 0
+    private var idleOpen = false
 
     private fun openStop(name: String, ids: List<Int>) {
-        stopName = name; stopIds = ids
+        stopName = name; stopIds = ids; idleOpen = false
         if (mode != "stop" && mode != "table") stopBack = mode
         go("stop")
     }
@@ -445,11 +447,15 @@ class TransitActivity : Activity() {
         val now = System.currentTimeMillis()
         val deps = Planner.departures(net, stopIds, now, limit = 400, perPattern = 3, horizonMin = 180)
         val byKey = deps.groupBy { Planner.lineOf(net, it.pat) + "|" + net.patHead[it.pat] }
-        val lines = Planner.linesAt(net, stopIds)
+        val all = Planner.linesAt(net, stopIds)
             .sortedBy { byKey[it.line + "|" + it.head]?.firstOrNull()?.time ?: Long.MAX_VALUE }
-        // kierunki jako filtr: najczęstsze cele
+        // linie bez odjazdów w ciągu 3 h zwinięte na dole (w nocy to większość — nie zaśmiecają listy)
+        val active = all.filter { byKey[it.line + "|" + it.head]?.isNotEmpty() == true }
+        val idle = all - active.toSet()
+        val lines = if (idleOpen) active + idle else active
         val c = ui.card(8)
-        if (lines.isEmpty()) c.addView(ui.hint("Z tego przystanku nic nie odjeżdża (pętla końcowa?)."))
+        if (all.isEmpty()) c.addView(ui.hint("Z tego przystanku nic nie odjeżdża (pętla końcowa?)."))
+        else if (active.isEmpty()) c.addView(ui.hint("W ciągu 3 godzin nic stąd nie odjeżdża. Rozkład każdej linii zobaczysz poniżej."))
         for ((i, ld) in lines.withIndex()) {
             if (i > 0) c.addView(ui.divider())
             val row = ui.hbox().apply {
@@ -467,6 +473,8 @@ class TransitActivity : Activity() {
             }
             c.addView(row)
         }
+        if (idle.isNotEmpty()) c.addView(ui.link((if (idleOpen) "▴ Ukryj" else "▾ Pozostałe linie") + " (${idle.size}) — teraz nie kursują", Ui.DIM) { idleOpen = !idleOpen; build() }
+            .apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }, ui.lp(6))
         root.addView(c, ui.lp(12))
         root.addView(ui.hint("• = czas na żywo z opóźnieniem", Ui.DIM, 12f), ui.lp(6))
     }
