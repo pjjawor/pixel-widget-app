@@ -39,7 +39,7 @@ object Tools {
         Tool("todo", "Zadania", "checklist", "Lista zadań", true, "tasks"),
         Tool("mochi", "Pokój Mochi", "pets", "Zabawa z Mochi", true, "mochi"),
         Tool("guard", "Strażnik aplikacji", "shield", "Pilnuje, żeby Sync i aplikacja zegarka działały", true, "guard"),
-        Tool("sync", "Kopia i synchronizacja", "cloud_sync", "Ustawienia i nagrania przez folder Resilio Sync", true, "sync"),
+        Tool("sync", "Kopia i sync", "cloud_sync", "Ustawienia i nagrania przez folder Resilio Sync", true, "sync"),
         Tool("style", "Ikona i tapeta", "palette", "Ikona aplikacji i tapeta w stylu motywu", true, "style"),
     )
 
@@ -96,11 +96,11 @@ object Tools {
             c.drawRect(n - inset - px * 2, n - inset - px, n - inset, n - inset, p)
             c.drawRect(n - inset - px, n - inset - px * 2, n - inset, n - inset, p)
         }
-        val glyphSize = (area * 0.62f).toInt().coerceAtLeast(8)
+        val glyphSize = (area * 0.68f).toInt().coerceAtLeast(8)
         val spec = if (id == "mochi") "mochi" else "mi:" + (t?.glyph ?: "apps")
         val g = if (th.pixel) {
             // pixel art: glif narysowany w niskiej rozdzielczości, powiększony bez wygładzania
-            val low = Icons.render(ctx, spec, 20, th.accent, th.text, true, mochiCfg = Config.load(ctx))
+            val low = Icons.render(ctx, spec, 28, th.accent, th.text, true, mochiCfg = Config.load(ctx))
             low?.let { Bitmap.createScaledBitmap(it, glyphSize, glyphSize, false) }
         } else Icons.render(ctx, spec, glyphSize, th.accent, null, false, mochiCfg = Config.load(ctx))
         if (g != null) {

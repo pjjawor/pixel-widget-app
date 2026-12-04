@@ -1513,13 +1513,13 @@ class SettingsActivity : Activity() {
         for (ch in chips) root.addView(ch, ui.lp(4, ViewGroup.LayoutParams.WRAP_CONTENT))
         root.addView(ui.header("Bez folderu"))
         val r = ui.hbox()
-        r.addView(ui.button("⬆ Eksportuj do pliku") {
+        r.addView(ui.button("⬆ Eksportuj") {
             try {
                 startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
                     .putExtra(Intent.EXTRA_TITLE, SyncStore.fileName(this)), REQ_EXPORT)
             } catch (_: Throwable) {}
         }, ui.weight())
-        r.addView(ui.button("⬇ Wczytaj z pliku") {
+        r.addView(ui.button("⬇ Wczytaj plik") {
             try {
                 startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT)
             } catch (_: Throwable) {}
