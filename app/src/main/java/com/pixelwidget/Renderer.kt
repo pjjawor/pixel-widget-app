@@ -43,6 +43,8 @@ object RenderDebug {
     /** prawa krawędź kolumny zegara i lewa krawędź pogody (px bitmapy) */
     @JvmStatic var clockColRight = 0f
     @JvmStatic var weatherLeft = 0f
+    /** ile akcesoriów Bluetooth zmieściło się w wierszu pod baterią telefonu */
+    @JvmStatic var accShown = 0
 }
 
 object Renderer {
@@ -566,19 +568,38 @@ private class Scene(
         var dSize = dSizeFor(tSize)
         var cSize = chipSizeFor(dSize)
 
+        // akcesoria Bluetooth: osobny wiersz pod baterią telefonu (słuchawki, zegarek…)
+        val acc = if (!compact && cfg.showBtBattery) snap.bt.take(4) else emptyList()
+        var accRow = false
+
         fun totalH(t: Float, d: Float, cs: Float): Float {
             var s = cap(t, true) + descBig * t
             if (dateStr.isNotEmpty()) s += gapSmall() + t * 0.06f + cap(d) + d * 0.28f
             if (chips.isNotEmpty()) s += gapSmall() + max(cap(cs), if (pixel) 7f else cs) + 1f
+            if (accRow) s += gapSmall() + max(cap(cs), if (pixel) 7f else cs) + 1f
             return s
         }
 
-        var guard = 0
-        while (totalH(tSize, dSize, cSize) > h && guard < 10 && tSize > 6f) {
-            tSize = snapSize(tSize * 0.9f, true)
+        val tStart = tSize
+        fun fitAll() {
+            tSize = tStart
             dSize = dSizeFor(tSize)
             cSize = chipSizeFor(dSize)
-            guard++
+            var guard = 0
+            while (totalH(tSize, dSize, cSize) > h && guard < 10 && tSize > 6f) {
+                tSize = snapSize(tSize * 0.9f, true)
+                dSize = dSizeFor(tSize)
+                cSize = chipSizeFor(dSize)
+                guard++
+            }
+        }
+        fitAll()
+        if (acc.isNotEmpty()) {
+            // wiersz akcesoriów nie może zbytnio zmniejszyć godziny (najważniejsza na widgecie)
+            val tNo = tSize
+            accRow = true
+            fitAll()
+            if (tSize < tNo * 0.78f) { accRow = false; fitAll() }
         }
 
         val free = max(0f, h - totalH(tSize, dSize, cSize))
@@ -635,7 +656,117 @@ private class Scene(
                 text(label, cx + iconW + 2f * u, cy + (rowH - cap(cSize)) / 2f, cSize, chip.color)
                 cx += iconW + 2f * u + lw + 5f * u
             }
+            cy += rowH + 1f
         }
+        RenderDebug.accShown = 0
+        if (accRow) {
+            cy += gapSmall()
+            drawAccessories(acc, x, cy, w, cSize)
+        }
+    }
+
+    /** Krótka nazwa akcesorium: całość, jeśli krótka; inaczej pierwsze słowo albo obcięcie. */
+    private fun shortName(n: String, max: Int): String {
+        val t = n.trim()
+        if (t.length <= max) return t
+        val first = t.split(' ', '-', '_').firstOrNull { it.isNotBlank() } ?: t
+        return if (first.length <= max) first else first.take(max - 1) + "…"
+    }
+
+    private fun levelColor(lvl: Int): Int = when {
+        lvl < 0 -> withAlpha(cfg.textColor, 140)
+        lvl <= 15 -> 0xFFFF4D5E.toInt()
+        lvl <= 30 -> 0xFFFFC043.toInt()
+        else -> cfg.textColor
+    }
+
+    /** Wiersz akcesoriów: ikona rodzaju urządzenia, (nazwa, jeśli się mieści) i procent. */
+    private fun drawAccessories(acc: List<BtBattery.Dev>, x: Float, y: Float, w: Float, cs: Float) {
+        val iconW = if (pixel) 7f else cs * 1.05f
+        val rowH = max(cap(cs), if (pixel) 7f else cs)
+        val sp = if (pixel) 2f else cs * 0.3f
+        val pcts = acc.map { if (it.level >= 0) "${it.level}%" else "—" }
+        fun need(names: List<String>, n: Int): Float {
+            var s = 0f
+            for (i in 0 until n) s += iconW + 2f * u + (if (names[i].isEmpty()) 0f else width(names[i], cs) + sp) + width(pcts[i], cs)
+            return s + 6f * u * (n - 1)
+        }
+        val none = acc.map { "" }
+        val variants = listOf(acc.map { shortName(it.name, 14) }, acc.map { shortName(it.name, 8) }, none)
+        var names = variants.firstOrNull { need(it, acc.size) <= w } ?: none
+        var n = acc.size
+        while (n > 1 && need(names, n) > w) n--
+        if (need(names, n) > w) names = none
+        RenderDebug.accShown = n
+        var ax = x
+        val ty = y + (rowH - cap(cs)) / 2f
+        val dim = withAlpha(cfg.textColor, 175)
+        for (i in 0 until n) {
+            val d = acc[i]
+            drawDevIcon(d.kind, ax, y, rowH, cs, withAlpha(cfg.textColor, 225))
+            ax += iconW + 2f * u
+            if (names[i].isNotEmpty()) ax += text(names[i], ax, ty, cs, dim) + sp
+            ax += text(pcts[i], ax, ty, cs, levelColor(d.level)) + 6f * u
+        }
+    }
+
+    /** Ikona akcesorium: pixel art w motywach pixel, gładkie ikony liniowe w pozostałych. */
+    private fun drawDevIcon(kind: String, x: Float, y: Float, rowH: Float, size: Float, color: Int) {
+        if (pixel) {
+            val pal = mapOf('a' to cfg.accentColor, 't' to color, 'k' to bgOpaque)
+            val s = when (kind) {
+                "headphones" -> Sprites.HEADPHONES; "watch" -> Sprites.WATCH; "mouse" -> Sprites.MOUSE
+                "computer" -> Sprites.LAPTOP; else -> Sprites.BLUETOOTH
+            }
+            Sprites.draw(c, s, x.toInt(), (y + (rowH - 7f) / 2f).toInt(), pal, fp)
+            return
+        }
+        val s = size
+        val cx = x + s * 0.52f
+        val cy = y + rowH / 2f
+        fp.color = color
+        fp.strokeWidth = max(1.2f, s * 0.1f)
+        fp.strokeCap = Paint.Cap.ROUND
+        fp.style = Paint.Style.STROKE
+        when (kind) {
+            "headphones" -> {
+                val r = s * 0.4f
+                c.drawArc(RectF(cx - r, cy - r, cx + r, cy + r), 180f, 180f, false, fp)
+                fp.style = Paint.Style.FILL
+                c.drawRoundRect(RectF(cx - r - s * 0.06f, cy - s * 0.02f, cx - r + s * 0.2f, cy + r * 0.95f), s * 0.07f, s * 0.07f, fp)
+                c.drawRoundRect(RectF(cx + r - s * 0.2f, cy - s * 0.02f, cx + r + s * 0.06f, cy + r * 0.95f), s * 0.07f, s * 0.07f, fp)
+            }
+            "watch" -> {
+                val bw = s * 0.5f; val bh = s * 0.5f
+                fp.style = Paint.Style.FILL
+                c.drawRect(cx - bw * 0.32f, cy - s * 0.48f, cx + bw * 0.32f, cy - bh / 2f, fp)
+                c.drawRect(cx - bw * 0.32f, cy + bh / 2f, cx + bw * 0.32f, cy + s * 0.48f, fp)
+                fp.style = Paint.Style.STROKE
+                c.drawRoundRect(RectF(cx - bw / 2f, cy - bh / 2f, cx + bw / 2f, cy + bh / 2f), s * 0.12f, s * 0.12f, fp)
+                fp.strokeWidth = max(1f, s * 0.07f)
+                c.drawLine(cx, cy, cx, cy - bh * 0.24f, fp)
+                c.drawLine(cx, cy, cx + bw * 0.18f, cy, fp)
+            }
+            "mouse" -> {
+                c.drawRoundRect(RectF(cx - s * 0.24f, cy - s * 0.4f, cx + s * 0.24f, cy + s * 0.4f), s * 0.24f, s * 0.24f, fp)
+                c.drawLine(cx, cy - s * 0.4f, cx, cy - s * 0.12f, fp)
+            }
+            "computer" -> {
+                c.drawRoundRect(RectF(cx - s * 0.36f, cy - s * 0.34f, cx + s * 0.36f, cy + s * 0.14f), s * 0.05f, s * 0.05f, fp)
+                c.drawLine(cx - s * 0.5f, cy + s * 0.32f, cx + s * 0.5f, cy + s * 0.32f, fp)
+            }
+            else -> { // runa Bluetooth
+                val h2 = s * 0.42f; val q = s * 0.22f
+                val path = Path().apply {
+                    moveTo(cx - q, cy - h2 * 0.5f); lineTo(cx + q, cy + h2 * 0.5f); lineTo(cx, cy + h2)
+                    lineTo(cx, cy - h2); lineTo(cx + q, cy - h2 * 0.5f); lineTo(cx - q, cy + h2 * 0.5f)
+                }
+                fp.strokeJoin = Paint.Join.ROUND
+                c.drawPath(path, fp)
+            }
+        }
+        fp.style = Paint.Style.FILL
+        fp.strokeCap = Paint.Cap.BUTT
     }
 
     private fun gapSmall(): Float = if (pixel) 2f else H * 0.04f

@@ -539,7 +539,11 @@ class SettingsActivity : Activity() {
         root.addView(switchRow("Pogoda", cfg.showWeather) { cfg.showWeather = it })
         root.addView(switchRow("Prognoza na kolejne godziny", cfg.showForecast) { cfg.showForecast = it })
         root.addView(switchRow("Temperatura w °F", cfg.fahrenheit) { cfg.fahrenheit = it })
-        root.addView(switchRow("Bateria", cfg.showBattery) { cfg.showBattery = it })
+        root.addView(switchRow("Bateria telefonu", cfg.showBattery) { cfg.showBattery = it })
+        root.addView(switchRow("Baterie akcesoriów (słuchawki, zegarek) pod baterią telefonu", cfg.showBtBattery) { cfg.showBtBattery = it; if (it && !BtBattery.allowed(this) && Build.VERSION.SDK_INT >= 31) requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT) })
+        if (cfg.showBtBattery && !BtBattery.allowed(this)) root.addView(button("Zezwól na „Urządzenia w pobliżu”, żeby widzieć słuchawki i zegarek") {
+            if (Build.VERSION.SDK_INT >= 31) requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
+        })
         root.addView(switchRow("Następny budzik", cfg.showAlarm) { cfg.showAlarm = it })
         root.addView(switchRow("Następne wydarzenie z kalendarza", cfg.showEvent) { cfg.showEvent = it })
         root.addView(switchRow("Faza księżyca i wschód/zachód słońca", cfg.showSun) { cfg.showSun = it })
@@ -1227,6 +1231,7 @@ class SettingsActivity : Activity() {
         val ok = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
         if (requestCode == REQ_NOTIF && ok && cfg.keepAlive) Updater.startService(this)
         if (requestCode == REQ_LOC && ok) { cfg.autoLocation = true; detectLocation(true, null) }
+        if (requestCode == REQ_BT && ok) BtBattery.register(applicationContext)
         if (requestCode == REQ_STEPS && ok && cfg.keepAlive) { stopService(Intent(this, KeepAliveService::class.java)); Updater.startService(this) }
         changed()
         handler.post { build() }

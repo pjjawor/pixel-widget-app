@@ -28,6 +28,7 @@ object Diagnostics {
             "Xiaomi ekran blokady: ${AppGuard.miuiAllowed(ctx, AppGuard.MIUI_LOCKSCREEN)}\n")
         sb.append("dane o użyciu: ${Extras.usageAllowed(ctx)}, dostęp do powiadomień: ${if (MediaListener.declared(ctx)) MediaListener.allowed(ctx).toString() + ", połączony: " + (MediaListener.instance != null) else "—"}\n")
         sb.append("usługa w tle działa: ${KeepAliveService.running}\n")
+        sb.append("Bluetooth (akcesoria): uprawnienie ${BtBattery.allowed(ctx)}, ${BtBattery.devices(ctx).joinToString("; ") { "${it.name} [${it.kind}] ${if (it.level >= 0) "${it.level}%" else "bateria nieznana"}" }.ifEmpty { "brak połączonych" }}\n")
         for (pkg in AppGuard.watched(ctx)) {
             sb.append("\n• ${AppGuard.label(ctx, pkg)} ($pkg)\n")
             val ai = try { ctx.packageManager.getApplicationInfo(pkg, 0) } catch (_: Throwable) { null }

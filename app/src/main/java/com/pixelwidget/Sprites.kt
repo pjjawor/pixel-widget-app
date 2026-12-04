@@ -99,6 +99,52 @@ object Sprites {
         "tktktkt",
         "ttttttt",
     ))
+    // akcesoria Bluetooth (wiersz baterii pod zegarem)
+    val HEADPHONES = Sprite(listOf(
+        ".ttttt.",
+        "t.....t",
+        "t.....t",
+        "aa...aa",
+        "aa...aa",
+        "aa...aa",
+        ".......",
+    ))
+    val WATCH = Sprite(listOf(
+        "..ttt..",
+        ".ttttt.",
+        ".tkakt.",
+        ".tkaat.",
+        ".tkkkt.",
+        ".ttttt.",
+        "..ttt..",
+    ))
+    val MOUSE = Sprite(listOf(
+        "...a...",
+        "..ttt..",
+        ".tt.tt.",
+        ".tt.tt.",
+        ".ttttt.",
+        ".ttttt.",
+        "..ttt..",
+    ))
+    val LAPTOP = Sprite(listOf(
+        ".......",
+        ".ttttt.",
+        ".tkkkt.",
+        ".tkkkt.",
+        ".ttttt.",
+        "aaaaaaa",
+        ".......",
+    ))
+    val BLUETOOTH = Sprite(listOf(
+        "..ta...",
+        "..t.a..",
+        "a.t..a.",
+        ".ata...",
+        "a.t..a.",
+        "..t.a..",
+        "..ta...",
+    ))
     val GEAR = Sprite(listOf(
         "...a...",
         ".a.a.a.",

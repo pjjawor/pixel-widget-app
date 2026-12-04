@@ -1,6 +1,8 @@
 package com.pixelwidget
 
 import android.graphics.Bitmap
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -49,6 +51,38 @@ class ClockMochiTest {
         eventTitle = "Spotkanie zespołu", eventAt = now + 3600_000L, weather = weather(now, code),
         events = listOf(Ev("Spotkanie zespołu", now + 3600_000L, false)), steps = 6420, screenMin = 135, notifCount = 3,
     )
+
+    /** Pod baterią telefonu: słuchawki i zegarek z ikonami (pixel art w motywach pixel). */
+    @Test
+    fun accessoryBatteries() {
+        val app = RuntimeEnvironment.getApplication()
+        TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"))
+        val now = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 4, 9, 41, 0) }.timeInMillis
+        val d = app.resources.displayMetrics.density
+        val bt = listOf(BtBattery.Dev("Galaxy Buds2 Pro", 80, "headphones"), BtBattery.Dev("Redmi Watch 3", 23, "watch"), BtBattery.Dev("MX Master", -1, "mouse"))
+        val s0 = snap(now)
+        val s = Snapshot(s0.nowMs, 64, true, s0.alarmAt, s0.eventTitle, s0.eventAt, s0.weather, events = s0.events, bt = bt)
+        assertEquals("headphones", BtBattery.kindByName("Galaxy Buds2 Pro"))
+        assertEquals("watch", BtBattery.kindByName("Redmi Watch 3 Active"))
+        assertEquals("watch", BtBattery.kindByName("Xiaomi Smart Band 8"))
+        val bad = ArrayList<String>()
+        for (tid in listOf("goth_sweet", "kawaii_pixel", "modern", "material_you", "pixel_retro")) {
+            for ((kind, wh) in listOf(WidgetKind.CLOCK_MOCHI to (340 to 230), WidgetKind.CLOCK_MOCHI to (340 to 170), WidgetKind.CLOCK to (360 to 180))) {
+                val cfg = Config().also { it.applyTheme(Themes.byId(tid)) }
+                Config.defaultsFor(cfg, kind)
+                val rv = Updater.views(app, 0, kind, cfg, s, wh.first, wh.second)
+                save(drawViews(app, rv, (wh.first * d).toInt(), (wh.second * d).toInt()), "accessories_${tid}_${kind.name.lowercase()}_${wh.second}.png")
+                println("akcesoria $tid $kind ${wh.first}x${wh.second}: ${RenderDebug.accShown}")
+                if (wh.second >= 180 && RenderDebug.accShown < 2) bad.add("$tid $kind ${wh.first}x${wh.second}: ${RenderDebug.accShown}")
+            }
+        }
+        // wyłączone w ustawieniach — brak wiersza
+        val off = Config().also { it.applyTheme(Themes.byId("modern")); it.showBtBattery = false }
+        Config.defaultsFor(off, WidgetKind.CLOCK)
+        Updater.views(app, 0, WidgetKind.CLOCK, off, s, 360, 180)
+        assertEquals(0, RenderDebug.accShown)
+        assertTrue("Za mało akcesoriów na widgecie: $bad", bad.isEmpty())
+    }
 
     /** „Pochmurno” i inne opisy muszą mieścić się w całości we wszystkich motywach, czcionkach i typowych rozmiarach. */
     @Test

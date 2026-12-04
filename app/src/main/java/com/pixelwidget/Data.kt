@@ -71,6 +71,8 @@ class Snapshot(
     val calendarAllowed: Boolean = true,
     val mediaAllowed: Boolean = false,
     val mediaDeclared: Boolean = false,
+    /** połączone akcesoria Bluetooth (słuchawki, zegarek…) z poziomem baterii, jeśli znany */
+    val bt: List<BtBattery.Dev> = emptyList(),
 )
 
 /** Opisy pogody po polsku dla kodów WMO z Open-Meteo. */
@@ -469,6 +471,7 @@ object DataSource {
             calendarAllowed = calOk,
             mediaAllowed = MediaListener.allowed(ctx),
             mediaDeclared = MediaListener.declared(ctx),
+            bt = BtBattery.devices(ctx),
         )
     }
 

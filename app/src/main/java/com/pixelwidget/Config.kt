@@ -37,6 +37,8 @@ class Config {
     var showWeather = true
     var showForecast = true
     var showBattery = true
+    /** baterie połączonych akcesoriów (słuchawki, zegarek) pod baterią telefonu */
+    var showBtBattery = true
     var showAlarm = true
     var showEvent = true
     var showSun = true
@@ -128,6 +130,7 @@ class Config {
         e.putBoolean("showWeather", showWeather)
         e.putBoolean("showForecast", showForecast)
         e.putBoolean("showBattery", showBattery)
+        e.putBoolean("showBtBattery", showBtBattery)
         e.putBoolean("showAlarm", showAlarm)
         e.putBoolean("showEvent", showEvent)
         e.putBoolean("showSun", showSun)
@@ -173,6 +176,7 @@ class Config {
         showWeather = p.getBoolean("showWeather", showWeather)
         showForecast = p.getBoolean("showForecast", showForecast)
         showBattery = p.getBoolean("showBattery", showBattery)
+        showBtBattery = p.getBoolean("showBtBattery", showBtBattery)
         showAlarm = p.getBoolean("showAlarm", showAlarm)
         showEvent = p.getBoolean("showEvent", showEvent)
         showSun = p.getBoolean("showSun", showSun)
