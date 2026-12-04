@@ -540,7 +540,8 @@ private class Scene(
             return minSmall
         }
 
-        fun iconWOf(cs: Float) = if (pixel) 7f else cs
+        // ikona baterii jest szersza niż kwadrat (obrys + czubek): liczymy ją w całości, żeby chipy nie ginęły
+        fun iconWOf(cs: Float) = if (pixel) 7f else cs * 1.1f + u
         /** szerokość wszystkich chipów przy danym rozmiarze (wydarzenie liczone najwyżej jako połowa szerokości) */
         fun chipsNeed(cs: Float): Float {
             var sum = 0f
@@ -599,7 +600,7 @@ private class Scene(
             val tNo = tSize
             accRow = true
             fitAll()
-            if (tSize < tNo * 0.78f) { accRow = false; fitAll() }
+            if (tSize < tNo * 0.66f) { accRow = false; fitAll() }
         }
 
         val free = max(0f, h - totalH(tSize, dSize, cSize))
@@ -656,9 +657,11 @@ private class Scene(
                 text(label, cx + iconW + 2f * u, cy + (rowH - cap(cSize)) / 2f, cSize, chip.color)
                 cx += iconW + 2f * u + lw + 5f * u
             }
+            RenderDebug.accShown = 0
+            // brak miejsca na osobny wiersz: akcesoria na końcu wiersza z baterią (jeśli zmieszczą się bez nazw)
+            if (!accRow && acc.isNotEmpty()) drawAccessories(acc, cx + 2f * u, cy, x + w - cx - 2f * u, cSize)
             cy += rowH + 1f
-        }
-        RenderDebug.accShown = 0
+        } else RenderDebug.accShown = 0
         if (accRow) {
             cy += gapSmall()
             drawAccessories(acc, x, cy, w, cSize)
@@ -692,6 +695,7 @@ private class Scene(
             return s + 6f * u * (n - 1)
         }
         val none = acc.map { "" }
+        if (need(none, 1) > w) { RenderDebug.accShown = 0; return }
         val variants = listOf(acc.map { shortName(it.name, 14) }, acc.map { shortName(it.name, 8) }, none)
         var names = variants.firstOrNull { need(it, acc.size) <= w } ?: none
         var n = acc.size
