@@ -59,6 +59,7 @@ class KeepAliveService : Service() {
         Extras.startSteps(this)
         Music.register(this)
         BtBattery.register(this)
+        Locator.startPassive(this)
         MochiPhysics.start(this)
         Extras.watchTorch(this)
     }
@@ -100,6 +101,7 @@ class KeepAliveService : Service() {
         Extras.stopSteps(this)
         Music.unregister(this)
         BtBattery.unregister(this)
+        Locator.stopPassive(this)
         MochiPhysics.stop(this)
         super.onDestroy()
     }

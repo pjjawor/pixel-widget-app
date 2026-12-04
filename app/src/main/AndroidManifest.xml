@@ -18,6 +18,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- dokładna pozycja: przystanki w pobliżu i wyszukiwarka połączeń (tylko gdy aplikacja jest otwarta) -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- pogoda tam, gdzie jesteś, także w trasie (aktualizacja pozycji w tle; użytkownik włącza „Zezwalaj zawsze”) -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <!-- kroki (krokomierz) -->
     <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
     <!-- bateria słuchawek i zegarka (Urządzenia w pobliżu) -->

@@ -80,21 +80,115 @@ class WeatherActivity : Activity() {
         setContentView(swipe)
         detail = WeatherDetailRepo.load(this)
         build()
-        if (!WeatherDetailRepo.fresh(this)) refresh()
+        // przy każdym otwarciu: czy jesteśmy jeszcze w tym samym miejscu? (w trasie widget mógł zostać przy starym mieście)
+        if (cfg.autoLocation && Locator.allowed(this)) refresh(location = true, quiet = WeatherDetailRepo.fresh(this))
+        else if (!WeatherDetailRepo.fresh(this)) refresh(location = false)
     }
 
-    private fun refresh() {
-        status("Pobieranie prognozy…")
+    /**
+     * Odświeża prognozę; [location] = najpierw ustala bieżącą pozycję (gdy lokalizacja jest automatyczna).
+     * [quiet] = dane są świeże — pobieramy prognozę tylko wtedy, gdy zmieniło się miejsce.
+     */
+    private fun refresh(location: Boolean = true, quiet: Boolean = false) {
+        val app = applicationContext
+        val auto = cfg.autoLocation && Locator.allowed(this)
+        status(if (location && auto) "Sprawdzam, gdzie jesteś…" else "Pobieranie prognozy…")
         Thread {
-            val err = try { WeatherDetailRepo.fetch(applicationContext) } catch (e: Throwable) { e.message }
+            var moved = false
+            if (location && auto) {
+                val c = Config.load(app)
+                moved = try { Locator.update(app, c, true) } catch (_: Throwable) { false }
+                if (moved) runOnUiThread { if (!isFinishing) { cfg = Config.load(this); status("Nowe miejsce: ${cfg.city} — pobieram prognozę…") } }
+            }
+            if (quiet && !moved) {
+                runOnUiThread { if (!isFinishing) { swipe?.isRefreshing = false; statusView?.visibility = View.GONE } }
+                return@Thread
+            }
+            val err = try { WeatherDetailRepo.fetch(app) } catch (e: Throwable) { e.message }
+            // widgety: ta sama (nowa) lokalizacja
+            if (moved) { try { WeatherRepo.fetch(app, Config.load(app)) } catch (_: Throwable) {}; Updater.updateAll(app) }
             runOnUiThread {
                 if (isFinishing) return@runOnUiThread
+                cfg = Config.load(this)
                 WeatherDetailRepo.load(this)?.let { detail = it }
                 swipe?.isRefreshing = false
                 build()
                 if (err != null) status(if (detail == null) "Brak połączenia: $err" else "Pokazuję zapisaną prognozę (brak połączenia)")
             }
         }.start()
+    }
+
+    // ---------- lokalizacja ----------
+
+    /** Wybór miejsca: moja lokalizacja (automatycznie, także w trasie) albo wpisana miejscowość. */
+    private fun locationDialog() {
+        val auto = cfg.autoLocation && Locator.allowed(this)
+        val opts = ArrayList<Pair<String, () -> Unit>>()
+        fun opt(l: String, f: () -> Unit) { opts.add(Pair(l, f)) }
+        opt(if (auto) "📍 Sprawdź teraz, gdzie jestem" else "📍 Używaj mojej lokalizacji (automatycznie)") { useMyLocation() }
+        if (auto && !Locator.backgroundAllowed(this)) opt("🚗 Aktualizuj też w tle (w trasie)") { askBackground() }
+        opt("🔍 Wpisz miejscowość…") { cityDialog() }
+        android.app.AlertDialog.Builder(this)
+            .setTitle(if (cfg.autoLocation) "Lokalizacja: automatyczna" else "Lokalizacja ustawiona ręcznie")
+            .setItems(opts.map { it.first }.toTypedArray()) { _, w -> opts[w].second() }
+            .show()
+    }
+
+    private fun useMyLocation() {
+        if (!Locator.allowed(this)) {
+            requestPermissions(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION), REQ_LOC)
+            return
+        }
+        val c = Config.load(this)
+        c.autoLocation = true
+        c.saveGlobal(this)
+        cfg = c
+        refresh(location = true)
+    }
+
+    private fun askBackground() {
+        if (android.os.Build.VERSION.SDK_INT < 29) return
+        android.app.AlertDialog.Builder(this)
+            .setTitle("Pogoda tam, gdzie jesteś")
+            .setMessage("Żeby widgety same zmieniały miejsce w trasie, Android musi pozwolić na lokalizację w tle. Na następnym ekranie wybierz „Zezwalaj zawsze”. Aplikacja tylko słucha pozycji, o które i tak prosi telefon — bez dodatkowego zużycia baterii.")
+            .setPositiveButton("Dalej") { _, _ -> requestPermissions(arrayOf(android.Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BG) }
+            .setNegativeButton("Nie teraz", null).show()
+    }
+
+    private fun cityDialog() {
+        val input = android.widget.EditText(this).apply { hint = "np. Gniezno"; setSingleLine() }
+        val box = LinearLayout(this).apply { setPadding(dpi(20), dpi(8), dpi(20), 0); addView(input, LinearLayout.LayoutParams(-1, -2)) }
+        android.app.AlertDialog.Builder(this).setTitle("Miejscowość").setView(box)
+            .setPositiveButton("Szukaj") { _, _ ->
+                val q = input.text.toString().trim()
+                if (q.length < 2) return@setPositiveButton
+                Thread {
+                    val res = try { WeatherRepo.search(q) } catch (_: Throwable) { emptyList() }
+                    runOnUiThread {
+                        if (isFinishing) return@runOnUiThread
+                        if (res.isEmpty()) { status("Nie znaleziono: $q"); return@runOnUiThread }
+                        android.app.AlertDialog.Builder(this).setTitle("Wybierz miejscowość")
+                            .setItems(res.map { it.label }.toTypedArray()) { _, i ->
+                                val p = res[i]
+                                val c = Config.load(this)
+                                c.city = p.name; c.lat = p.lat; c.lon = p.lon; c.autoLocation = false
+                                c.saveGlobal(this)
+                                cfg = c
+                                val app = applicationContext
+                                Thread { try { WeatherRepo.fetch(app, Config.load(app)) } catch (_: Throwable) {}; Updater.updateAll(app) }.start()
+                                refresh(location = false)
+                            }.show()
+                    }
+                }.start()
+            }
+            .setNegativeButton("Anuluj", null).show()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        val ok = grantResults.any { it == android.content.pm.PackageManager.PERMISSION_GRANTED }
+        if (requestCode == REQ_LOC && ok) { useMyLocation(); if (!Locator.backgroundAllowed(this)) askBackground() }
+        if (requestCode == REQ_BG && ok) { Locator.startPassive(this); status("Lokalizacja w tle włączona — widgety same zmienią miejsce w trasie") }
     }
 
     private var statusView: TextView? = null
@@ -150,8 +244,16 @@ class WeatherActivity : Activity() {
         val bar = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dpi(2), 0, 0, dpi(10)) }
         bar.addView(glyph("place", 20f, ACC), LinearLayout.LayoutParams(dpi(24), dpi(24)))
         val tcol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dpi(6), 0, 0, 0) }
-        tcol.addView(tv(d?.city?.ifBlank { null } ?: cfg.city, 18f, TXT, bold = true))
-        if (d != null) tcol.addView(tv("Zaktualizowano " + ago(d.fetchedAt, now), 12.5f, MUTED))
+        tcol.addView(tv((d?.city?.ifBlank { null } ?: cfg.city) + "  ▾", 18f, TXT, bold = true))
+        val mode = when {
+            !cfg.autoLocation -> "ustawiona ręcznie · dotknij, by zmienić"
+            !Locator.allowed(this) -> "brak zgody na lokalizację · dotknij"
+            else -> "moja lokalizacja"
+        }
+        tcol.addView(tv(mode + (if (d != null) " · " + ago(d.fetchedAt, now) else ""), 12.5f, if (!cfg.autoLocation || !Locator.allowed(this)) ACC else MUTED))
+        // dotknięcie nazwy miejsca: moja lokalizacja / wpisz miejscowość
+        tcol.setOnClickListener { locationDialog() }
+        tcol.background = android.util.TypedValue().let { tvv -> theme.resolveAttribute(android.R.attr.selectableItemBackground, tvv, true); getDrawable(tvv.resourceId) }
         bar.addView(tcol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(glyph("refresh", 22f, TXT).apply {
             background = rounded(CARD, 20f)
@@ -1137,5 +1239,7 @@ class WeatherActivity : Activity() {
 
     companion object {
         const val EXTRA_TAB = "com.pixelwidget.WX_TAB"
+        private const val REQ_LOC = 31
+        private const val REQ_BG = 32
     }
 }

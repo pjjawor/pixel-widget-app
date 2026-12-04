@@ -597,7 +597,15 @@ class SettingsActivity : Activity() {
             if (it) detectLocation(true, cityLabel)
         })
         root.addView(button("Wykryj lokalizację teraz") { cfg.autoLocation = true; detectLocation(true, cityLabel) })
-        root.addView(note("Przybliżona lokalizacja (sieć) wystarcza do pogody. Gdy wpiszesz miejscowość ręcznie, automatyczne wykrywanie się wyłączy."))
+        if (cfg.autoLocation && Locator.allowed(this) && !Locator.backgroundAllowed(this) && Build.VERSION.SDK_INT >= 29)
+            root.addView(button("🚗 Aktualizuj też w tle (w trasie)") {
+                AlertDialog.Builder(this).setTitle("Lokalizacja w tle")
+                    .setMessage("Żeby widgety same zmieniały miejsce, gdy jedziesz, wybierz na następnym ekranie „Zezwalaj zawsze”. Aplikacja tylko słucha pozycji, o które i tak prosi telefon — bez dodatkowego zużycia baterii.")
+                    .setPositiveButton("Dalej") { _, _ -> requestPermissions(arrayOf(Manifest.permission.ACCESS_BACKGROUND_LOCATION), REQ_BGLOC) }
+                    .setNegativeButton("Nie teraz", null).show()
+            })
+        else if (cfg.autoLocation && Locator.backgroundAllowed(this)) root.addView(note("✓ Lokalizacja aktualizuje się też w tle — w trasie widgety same zmieniają miejsce."))
+        root.addView(note("Przybliżona lokalizacja (sieć) wystarcza do pogody. Gdy wpiszesz miejscowość ręcznie, automatyczne wykrywanie się wyłączy (włączysz je z powrotem przełącznikiem albo na ekranie pogody)."))
         val searchRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val cityInput = EditText(this).apply {
             hint = "Wpisz miejscowość"
@@ -1251,6 +1259,7 @@ class SettingsActivity : Activity() {
         val ok = grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED
         if (requestCode == REQ_NOTIF && ok && cfg.keepAlive) Updater.startService(this)
         if (requestCode == REQ_LOC && ok) { cfg.autoLocation = true; detectLocation(true, null) }
+        if (requestCode == REQ_BGLOC && ok) { Locator.startPassive(this); build() }
         if (requestCode == REQ_BT && ok) BtBattery.register(applicationContext)
         if (requestCode == REQ_STEPS && ok && cfg.keepAlive) { stopService(Intent(this, KeepAliveService::class.java)); Updater.startService(this) }
         changed()
@@ -1570,6 +1579,7 @@ class SettingsActivity : Activity() {
         private const val REQ_LOC = 104
         private const val REQ_STEPS = 105
         const val REQ_BT = 106
+        private const val REQ_BGLOC = 110
         private const val REQ_EXPORT = 108
         private const val REQ_IMPORT = 109
         const val EXTRA_EDIT_ID = "com.pixelwidget.EDIT_ID"
