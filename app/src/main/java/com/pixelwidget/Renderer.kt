@@ -176,7 +176,8 @@ private class Scene(
     private val capSmallRatio: Float = capRatioOf(pSmall)
 
     /** najmniejszy sensowny rozmiar małego tekstu (px logiczne) */
-    private val minSmall = if (pixel) 8f else max(6f, H * 0.09f)
+    /** w Zegarze z Mochi liczymy od części z zegarem (bez pasa Mochi) — inaczej drobne napisy byłyby za duże */
+    private val minSmall = if (pixel) 8f else max(6f, (H - (reserve?.top ?: 0f) - (reserve?.bottom ?: 0f)) * 0.09f)
 
     private val bgOpaque = Color.rgb(Color.red(cfg.bgColor), Color.green(cfg.bgColor), Color.blue(cfg.bgColor))
     private val darkTheme = lum(cfg.bgColor) < 0.5f && cfg.bgAlpha > 25 || (cfg.bgAlpha <= 25 && lum(cfg.textColor) > 0.5f)
