@@ -80,6 +80,10 @@ dependencies {
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
     // mapa pojazdów na żywo (OpenStreetMap)
     implementation("org.osmdroid:osmdroid-android:6.1.20")
+    // nagrywanie rozmów: połączenie z debugowaniem bezprzewodowym tego telefonu (Apache-2.0)
+    implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
+    implementation("com.github.MuntashirAkon:sun-security-android:1.1")
+    implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
     // logowanie Google (Google Tasks)
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 

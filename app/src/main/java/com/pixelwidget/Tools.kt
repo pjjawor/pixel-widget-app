@@ -31,7 +31,7 @@ object Tools {
         Tool("weather", "Pogoda", "wb_cloudy", "Prognoza godzinowa, opady, ciekawostki pogodowe", true, "location"),
         Tool("map", "Mapa pojazdów", "map", "Tramwaje i autobusy ZTM na żywo", true, "transit"),
         Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec"),
-        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", false, null),
+        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec"),
         Tool("recorder", "Dyktafon", "mic", "Notatki głosowe z transkrypcją offline po polsku", false, null),
         Tool("net", "Sieć", "lan", "IP, Wi‑Fi, ping, porty, Wake‑on‑LAN", false, null),
         Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, CSV", false, null),
@@ -56,6 +56,7 @@ object Tools {
             "todo" -> Intent(ctx, TodoActivity::class.java)
             "mochi" -> Intent(ctx, MochiRoomActivity::class.java)
             "screenrec" -> Intent(ctx, ScreenRecActivity::class.java)
+            "callrec" -> Intent(ctx, CallRecActivity::class.java)
             else -> Intent(ctx, SettingsActivity::class.java).apply {
                 if (t?.ready == true && t.page != null) putExtra("open", t.page) else putExtra("tool", id)
             }
@@ -66,6 +67,7 @@ object Tools {
     /** Intent ustawień narzędzia (null = brak osobnych ustawień). */
     fun settingsIntent(ctx: Context, id: String): Intent? {
         if (id == "screenrec") return Intent(ctx, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
+        if (id == "callrec") return Intent(ctx, CallRecActivity::class.java).putExtra("settings", true)
         val p = byId(id)?.page ?: return null
         return Intent(ctx, SettingsActivity::class.java).putExtra("open", p).setAction(Intent.ACTION_VIEW)
     }

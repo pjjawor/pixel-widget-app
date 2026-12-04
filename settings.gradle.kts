@@ -10,6 +10,8 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // libadb-android (debugowanie bezprzewodowe dla nagrywania rozmów)
+        maven { url = uri("https://jitpack.io") }
     }
 }
 rootProject.name = "PixelWidget"
