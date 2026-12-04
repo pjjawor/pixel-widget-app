@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- wygenerowane przez tools/gen_icons.py -->
+<resources>
+    <color name="icon_bg_goth_sweet">#FF1B1426</color>
+    <color name="icon_bg_kawaii_pixel">#FFFFF1F8</color>
+    <color name="icon_bg_dark_goth_kawaii">#FF0C0712</color>
+    <color name="icon_bg_sakura">#FFFFE9F1</color>
+    <color name="icon_bg_pixel_retro">#FF0F380F</color>
+    <color name="icon_bg_pixel_neon">#FF0A0A23</color>
+    <color name="icon_bg_mochi">#FF241A33</color>
+    <color name="icon_bg_modern">#FF202534</color>
+    <color name="icon_bg_basic">#FF000000</color>
+    <color name="icon_bg_material_you">#FF1D1B20</color>
+</resources>

@@ -96,6 +96,9 @@ class SettingsActivity : Activity() {
         window.statusBarColor = Ui.BG
         window.navigationBarColor = Ui.BG
         if (intent?.getStringExtra("open") == "guard") page = "guard"
+        // skróty narzędzi (ekran główny, menu ikony aplikacji): od razu właściwa podstrona
+        intent?.getStringExtra("open")?.let { o -> if (entries().any { it.id == o }) page = o }
+        intent?.getStringExtra("tool")?.let { t -> if (Tools.byId(t) != null) page = "tool:$t" }
         if (kind != null) {
             // podgląd przyklejony u góry: widać go przy każdej zmianie, a ustawienia przewijają się pod nim
             val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
@@ -127,6 +130,9 @@ class SettingsActivity : Activity() {
     override fun onPause() {
         handler.removeCallbacks(animate)
         cfg.save(this, editId)
+        SyncStore.changed(this)
+        val app = applicationContext
+        Thread { Tools.publishDynamic(app) }.start()
         handler.removeCallbacks(widgetUpdate)
         Updater.ensureRunning(this)
         super.onPause()
@@ -176,7 +182,9 @@ class SettingsActivity : Activity() {
             // ===== ekran główny: przegląd ustawień z bieżącymi wartościami → podstrony =====
             val pg = page
             val e = entries().firstOrNull { it.id == pg }
-            if (e == null) { page = null; buildHub(top) } else buildPage(top, e)
+            val tp = if (pg != null && pg.startsWith("tool:")) Tools.byId(pg.removePrefix("tool:")) else null
+            if (tp != null) buildToolPage(top, tp)
+            else if (e == null) { page = null; buildHub(top) } else buildPage(top, e)
         } else {
             // ===== edycja jednego widgetu =====
             top.addView(title("Pixel Widget"))
@@ -261,6 +269,10 @@ class SettingsActivity : Activity() {
             { null }) { ed().mochiSection(it) },
         Entry("talk", "Mochi", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",
             { "wiadomości, ciekawostki, internet" }) { ed().talkSection(it) },
+        Entry("sync", "System", "🔄", "Kopia i synchronizacja", "resilio sync kopia zapasowa eksport import inne urządzenie folder",
+            { SyncStore.folderLabel(this)?.let { "folder: $it" } ?: "nie ustawiono" }) { syncPart(it) },
+        Entry("style", "System", "🖼", "Ikona aplikacji i tapeta", "ikona motyw tapeta wallpaper launcher skróty",
+            { val c = AppStyle.currentIcon(this); if (c.isEmpty()) "ikona domyślna" else "ikona: " + Themes.byId(c).name.substringBefore(" (") }) { stylePart(it) },
         Entry("clock", "System", "⏰", "Aplikacja zegara", "budzik alarm dotknięcie zegara",
             { if (cfg.clockApp.isEmpty()) "systemowa" else appLabel(cfg.clockApp) ?: cfg.clockApp }) { clockAppPart(it) },
         Entry("guard", "System", "🛡", "Strażnik aplikacji", "sync zegarek uruchamianie aplikacji w tle",
@@ -335,20 +347,20 @@ class SettingsActivity : Activity() {
 
     private fun buildHub(top: LinearLayout) {
         top.addView(ui.title("Pixel Widget"))
-        top.addView(ui.hint("Ustawienia ogólne. Wygląd pojedynczego widgetu zmienisz trybikiem w jego rogu."))
+        top.addView(ui.hint("Narzędzia i ustawienia. Wygląd pojedynczego widgetu zmienisz trybikiem w jego rogu."))
         if (AppUpdate.knownNewer(this)) {
             top.addView(ui.button("⬆ Jest nowa wersja aplikacji — zainstaluj", true) { page = "update"; build(); scroll.post { scroll.scrollTo(0, 0) } }, ui.lp(12))
         } else checkUpdateQuietly()
-        // szybkie akcje
-        val qa = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        qa.addView(ui.button("⟳ Odśwież\nwidgety") {
+        // ustawienia z innego urządzenia (folder synchronizacji) — sprawdzane w tle
+        val banner = ui.vbox()
+        top.addView(banner)
+        checkSyncBanner(banner)
+        toolsGrid(top)
+        top.addView(ui.link("⟳ Odśwież wszystkie widgety", Ui.DIM) {
             val n = Updater.reloadAll(this)
             val errs = Updater.all(this).count { (id, _) -> getSharedPreferences(Config.PREFS, MODE_PRIVATE).contains("render_err_$id") }
             Toaster.show(this, if (n == 0) "Nie ma jeszcze widgetów na ekranie głównym" else "Odświeżono widgety: $n" + if (errs > 0) " (błędy: $errs — raport w „Strażnik aplikacji”)" else "")
-        }.apply { textSize = 14f }, ui.weight())
-        qa.addView(ui.button("🧭 Trasa\ni odjazdy") { startActivity(Intent(this, TransitActivity::class.java)) }.apply { textSize = 14f }, ui.weight(1f, 8))
-        qa.addView(ui.button("☁ Pogoda\nszczegóły") { startActivity(Intent(this, WeatherActivity::class.java)) }.apply { textSize = 14f }, ui.weight(1f, 8))
-        top.addView(qa, ui.lp(14))
+        }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; textSize = 13f }, ui.lp(2))
         // wyszukiwanie w ustawieniach
         val list = ui.vbox()
         val et = EditText(this).apply {
@@ -362,6 +374,18 @@ class SettingsActivity : Activity() {
             list.removeAllViews()
             val q = norm(query.trim())
             val all = entries()
+            // wyszukiwanie obejmuje też narzędzia
+            if (q.isNotEmpty()) {
+                val tools = Tools.ALL.filter { t -> norm(t.name + " " + t.desc).split(' ', ',').any { w -> w.startsWith(q) } || norm(t.name).contains(q) }
+                if (tools.isNotEmpty()) {
+                    list.addView(ui.header("Narzędzia"))
+                    val c = ui.card(6).also { list.addView(it) }
+                    for ((i, t) in tools.withIndex()) {
+                        if (i > 0) c.addView(ui.divider())
+                        c.addView(ui.row("", t.name, t.desc + if (t.ready) "" else " (wkrótce)", "›", { query = ""; openTool(t) }, { toolMenu(t) }))
+                    }
+                }
+            }
             val shown = if (q.isEmpty()) all else all.filter { e -> norm(e.title + " " + e.keywords + " " + e.group).split(' ').any { w -> w.startsWith(q) } || norm(e.title).contains(q) }
             if (shown.isEmpty()) { list.addView(ui.hint("Nic nie pasuje do „$query”.")); return }
             var group = ""
@@ -1201,6 +1225,7 @@ class SettingsActivity : Activity() {
             handler.post { build() }
             return
         }
+        if (requestCode == REQ_TREE || requestCode == REQ_EXPORT || requestCode == REQ_IMPORT) { onSyncResult(requestCode, resultCode, data); return }
         if (requestCode != REQ_FONT) { return }
         val uri = data?.data
         if (resultCode != RESULT_OK || uri == null) { handler.post { build() }; return }
@@ -1278,6 +1303,329 @@ class SettingsActivity : Activity() {
         }
     }
 
+    // ---------- narzędzia ----------
+
+    private var toolIcons: Pair<String, Map<String, android.graphics.Bitmap>>? = null
+
+    private fun toolIcon(t: Tools.Tool, size: Int): android.graphics.Bitmap {
+        val th = Themes.byId(cfg.themeId)
+        val cache = toolIcons?.takeIf { it.first == th.id + size }?.second
+            ?: Tools.ALL.associate { it.id to Tools.icon(this, it.id, th, size, false) }.also { toolIcons = (th.id + size) to it }
+        return cache[t.id] ?: Tools.icon(this, t.id, th, size, false)
+    }
+
+    /** Siatka narzędzi na ekranie głównym: dotknięcie otwiera, przytrzymanie — ustawienia i skróty. */
+    private fun toolsGrid(top: LinearLayout) {
+        top.addView(ui.header("Narzędzia"))
+        val cols = 4
+        val size = dp(50)
+        var row: LinearLayout? = null
+        val tools = Tools.ALL
+        for ((i, t) in tools.withIndex()) {
+            if (i % cols == 0) { row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; top.addView(row, ui.lp(if (i == 0) 4 else 2)) }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(2), dp(8), dp(2), dp(6))
+                background = ui.touchBg(Color.TRANSPARENT, 14)
+                contentDescription = t.name + if (t.ready) "" else ", wkrótce"
+                setOnClickListener { ui.tick(it); openTool(t) }
+                setOnLongClickListener { ui.tick(it); toolMenu(t); true }
+            }
+            val iv = ImageView(this).apply { setImageBitmap(toolIcon(t, size)); if (!t.ready) alpha = 0.45f }
+            cell.addView(iv, LinearLayout.LayoutParams(size, size))
+            cell.addView(TextView(this).apply {
+                text = t.name; textSize = 12f; setTextColor(if (t.ready) Ui.FG else Ui.DIM); gravity = Gravity.CENTER; maxLines = 2
+                setPadding(0, dp(4), 0, 0)
+            })
+            if (!t.ready) cell.addView(TextView(this).apply { text = "wkrótce"; textSize = 10f; setTextColor(Ui.ACCENT); gravity = Gravity.CENTER })
+            row!!.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val rem = tools.size % cols
+        if (rem != 0) repeat(cols - rem) { row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
+        top.addView(ui.hint("Przytrzymaj narzędzie: jego ustawienia, ikona na ekranie głównym, menu ikony aplikacji.", Ui.DIM, 12f), ui.lp(2))
+    }
+
+    private fun goPage(p: String) { page = p; query = ""; build(); scroll.post { scroll.scrollTo(0, 0) } }
+
+    private fun openTool(t: Tools.Tool) {
+        if (!t.ready) { goPage("tool:${t.id}"); return }
+        val i = Tools.intent(this, t.id)
+        // narzędzia, które są podstroną ustawień, otwieramy tutaj (bez nowego okna)
+        if (i.component?.className == SettingsActivity::class.java.name) { goPage(i.getStringExtra("open") ?: return); return }
+        try { startActivity(i.apply { flags = 0 }) } catch (_: Throwable) { Toaster.show(this, "Nie udało się otworzyć") }
+    }
+
+    private fun toolMenu(t: Tools.Tool) {
+        val opts = ArrayList<Pair<String, () -> Unit>>()
+        fun opt(label: String, f: () -> Unit) { opts.add(Pair(label, f)) }
+        if (t.ready) opt("Otwórz") { openTool(t) } else opt("Co to będzie?") { goPage("tool:${t.id}") }
+        val settingsPage = t.page
+        if (t.ready && settingsPage != null && Tools.intent(this, t.id).component?.className != SettingsActivity::class.java.name)
+            opt("Ustawienia") { goPage(settingsPage) }
+        opt("Ikona na ekranie głównym (polecane)") { addToolWidget(t) }
+        opt("Skrót systemowy na ekranie głównym") { addToolShortcut(t) }
+        if (t.ready) {
+            val fav = t.id in Tools.favorites(this)
+            opt(if (fav) "Usuń z menu ikony aplikacji" else "Dodaj do menu ikony aplikacji (przytrzymanie ikony)") {
+                val on = Tools.toggleFavorite(this, t.id)
+                Toaster.show(this, if (on) "Przytrzymaj ikonę aplikacji — „${t.name}” jest w menu" else "Usunięto z menu ikony")
+            }
+        }
+        AlertDialog.Builder(this).setTitle(t.name)
+            .setItems(opts.map { it.first }.toTypedArray()) { _, w -> opts[w].second() }
+            .show()
+    }
+
+    private fun addToolWidget(t: Tools.Tool) {
+        if (Tools.pinWidget(this, t.id)) {
+            Toaster.show(this, "Potwierdź dodanie — ikona pojawi się na ekranie głównym")
+        } else {
+            AlertDialog.Builder(this).setTitle("Dodaj ręcznie")
+                .setMessage("Ten ekran główny nie pozwala dodać widgetu z aplikacji. Przytrzymaj puste miejsce na ekranie → Widgety → Pixel Widget → „Kafelek”, a potem w jego ustawieniach wybierz akcję „Narzędzie: ${t.name}”.")
+                .setPositiveButton("OK", null).show()
+        }
+    }
+
+    private fun addToolShortcut(t: Tools.Tool) {
+        val ok = Tools.pinShortcut(this, t.id)
+        val xiaomi = Build.MANUFACTURER.equals("Xiaomi", true) || Build.BRAND.equals("Redmi", true) || Build.BRAND.equals("POCO", true)
+        if (ok && !xiaomi) { Toaster.show(this, "Potwierdź dodanie skrótu"); return }
+        AlertDialog.Builder(this).setTitle(if (ok) "Skrót wysłany" else "Skrót niedostępny")
+            .setMessage(
+                (if (ok) "Jeśli skrót nie pojawił się na ekranie głównym, " else "") +
+                    "na Xiaomi włącz: Uprawnienia aplikacji → Inne uprawnienia → „Skróty na ekranie głównym”. " +
+                    "Prostsza i ładniejsza opcja to „Ikona na ekranie głównym” — działa wszędzie i wygląda jak ikona motywu."
+            )
+            .setPositiveButton("Otwórz uprawnienia") { _, _ ->
+                for (i in AppGuard.miuiPermissionIntents(this)) { try { startActivity(i); break } catch (_: Throwable) {} }
+            }
+            .setNeutralButton("Ikona-widget") { _, _ -> addToolWidget(t) }
+            .setNegativeButton("Zamknij", null).show()
+    }
+
+    /** Strona narzędzia w przygotowaniu: co będzie umiało. */
+    private fun buildToolPage(top: LinearLayout, t: Tools.Tool) {
+        top.addView(ui.link("‹ Narzędzia") { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        val head = ui.hbox()
+        head.addView(ImageView(this).apply { setImageBitmap(toolIcon(t, dp(56))) }, LinearLayout.LayoutParams(dp(56), dp(56)))
+        head.addView(ui.title(t.name).apply { setPadding(dp(14), 0, 0, 0) }, ui.weight())
+        top.addView(head, ui.lp(8))
+        top.addView(ui.text(t.desc, 16f, Ui.FG), ui.lp(12))
+        val plan = when (t.id) {
+            "screenrec" -> "Etap 2. Dźwięk: tylko telefon, telefon + mikrofon, tylko mikrofon albo bez dźwięku. Jakość, liczba klatek, odliczanie, pływający pasek z pauzą i stopem (sam się nie nagrywa)."
+            "callrec" -> "Etap 3. Rozmowy telefoniczne i z komunikatorów, obie strony. Automatycznie, „pytaj przy rozmowie” albo reguły dla kontaktów. Pauza, znaczniki, nagrywanie w tle, dwie ścieżki (Ty / rozmówca), autotest telefonu. Domyślnie M4A."
+            "recorder" -> "Etap 4. Notatki głosowe z pauzą i znacznikami, transkrypcja po polsku na telefonie (bez internetu), wyszukiwanie po treści — także w nagranych rozmowach."
+            "net" -> "Etap 4. Adres IP i Wi‑Fi, ping, skan portów, sprawdzenie DNS, Wake‑on‑LAN dla komputerów w pracy."
+            "scanner" -> "Etap 4. Skaner kodów kreskowych i QR, karta sprzętu: numer inwentarzowy, zdjęcie, stan, uwagi; eksport do CSV."
+            else -> ""
+        }
+        if (plan.isNotEmpty()) {
+            val c = ui.card(14)
+            c.addView(ui.text("W przygotowaniu", 15f, Ui.ACCENT, true))
+            c.addView(ui.text(plan, 14f, Ui.DIM), ui.lp(6))
+            top.addView(c, ui.lp(4))
+        }
+        top.addView(ui.hint("Ikonę narzędzia możesz już dodać na ekran główny — zacznie działać, gdy narzędzie będzie gotowe."), ui.lp(12))
+        top.addView(ui.button("Ikona na ekranie głównym") { addToolWidget(t) }, ui.lp(8))
+    }
+
+    // ---------- kopia i synchronizacja ----------
+
+    private fun checkSyncBanner(box: LinearLayout) {
+        if (SyncStore.folder(this) == null) return
+        Thread {
+            val f = SyncStore.others(this).firstOrNull { it.isNew } ?: return@Thread
+            runOnUiThread {
+                if (isFinishing || page != null) return@runOnUiThread
+                val c = ui.card(12)
+                c.addView(ui.text("📥 Ustawienia z „${f.summary.device}”", 16f, Ui.FG, true))
+                c.addView(ui.hint("Zapisane ${SyncStore.date(f.summary.at)} w folderze synchronizacji."))
+                val r = ui.hbox()
+                r.addView(ui.button("Wczytaj", true) { importDialog(f.json) }, ui.weight())
+                r.addView(ui.button("Pomiń") { SyncStore.dismiss(this, f.summary); box.removeAllViews() }, ui.weight(1f, 8))
+                c.addView(r, ui.lp(8))
+                box.addView(c, ui.lp(12))
+            }
+        }.start()
+    }
+
+    private fun importDialog(j: org.json.JSONObject) {
+        val s = SyncStore.summary(j) ?: run { Toaster.show(this, "To nie jest plik ustawień Pixel Widget"); return }
+        val gs = SyncStore.GROUPS.filter { it.first in s.groups }
+        if (gs.isEmpty()) { Toaster.show(this, "Plik nie zawiera ustawień"); return }
+        val checked = BooleanArray(gs.size) { gs[it].first != "guard" }
+        AlertDialog.Builder(this).setTitle("Wczytać z „${s.device}”?")
+            .setMultiChoiceItems(gs.map { it.second }.toTypedArray(), checked) { _, w, on -> checked[w] = on }
+            .setPositiveButton("Wczytaj") { _, _ ->
+                val sel = gs.filterIndexed { i, _ -> checked[i] }.map { it.first }.toSet()
+                val n = SyncStore.import(this, j, sel)
+                cfg = Config.load(this, editId)
+                Toaster.show(this, "Wczytano ustawień: $n z „${s.device}”")
+                page = null; build()
+            }
+            .setNegativeButton("Anuluj", null).show()
+    }
+
+    private fun syncPart(root: LinearLayout) {
+        root.addView(ui.explain(
+            "Wskaż folder, który synchronizujesz między urządzeniami (np. w Resilio Sync). Każde urządzenie zapisuje tam swój plik " +
+                "z ustawieniami: motywy, wygląd widgetów, przystanki, trasy, ustawienia narzędzi. Na innym urządzeniu wystarczy wskazać " +
+                "ten sam folder — aplikacja zaproponuje wczytanie. Nic nie trafia do internetu; stan urządzenia (pamięć podręczna, liczniki) zostaje lokalnie."
+        ))
+        val c = ui.card(6)
+        c.addView(ui.row("📁", "Folder synchronizacji", SyncStore.folderLabel(this) ?: "nie wybrano — dotknij, żeby wskazać", "›", {
+            try {
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION), REQ_TREE)
+            } catch (_: Throwable) { Toaster.show(this, "Brak systemowego wyboru folderu") }
+        }))
+        c.addView(ui.divider())
+        c.addView(ui.row("📱", "To urządzenie", SyncStore.deviceName(this), null))
+        root.addView(c, ui.lp(8))
+        if (SyncStore.folder(this) != null) {
+            root.addView(switchRow("Zapisuj automatycznie po zmianach", SyncStore.autoExport(this)) { SyncStore.setAutoExport(this, it) })
+            val st = ui.hint(SyncStore.lastExportAt(this).takeIf { it > 0 }?.let { "Ostatni zapis: " + SyncStore.date(it) } ?: "Jeszcze nic nie zapisano.")
+            root.addView(ui.button("💾 Zapisz teraz") {
+                Thread { val ok = SyncStore.writeToFolder(this, true); runOnUiThread { st.text = if (ok) "Zapisano: " + SyncStore.date(System.currentTimeMillis()) + " · " + SyncStore.fileName(this) else "Nie udało się zapisać — wskaż folder jeszcze raz." } }.start()
+            }, ui.lp(8))
+            root.addView(st)
+            root.addView(ui.header("Inne urządzenia w folderze"))
+            val list = ui.vbox()
+            list.addView(ui.hint("Szukam…"))
+            root.addView(list)
+            Thread {
+                val found = SyncStore.others(this)
+                runOnUiThread {
+                    list.removeAllViews()
+                    if (found.isEmpty()) list.addView(ui.hint("Brak plików z innych urządzeń. Na drugim urządzeniu zainstaluj aplikację i wskaż ten sam folder."))
+                    val card = ui.card(6)
+                    for ((i, f) in found.withIndex()) {
+                        if (i > 0) card.addView(ui.divider())
+                        card.addView(ui.row("📲", f.summary.device, "zapisano ${SyncStore.date(f.summary.at)}" + if (f.isNew) " · nowe" else "", "Wczytaj", { importDialog(f.json) }))
+                    }
+                    if (found.isNotEmpty()) list.addView(card)
+                }
+            }.start()
+        }
+        root.addView(ui.header("Co synchronizować"))
+        val chips = SyncStore.GROUPS.map { (g, label) -> ui.chip(label, SyncStore.groupOn(this, g)) { SyncStore.setGroup(this, g, !SyncStore.groupOn(this, g)); build() } }
+        for (ch in chips) root.addView(ch, ui.lp(4, ViewGroup.LayoutParams.WRAP_CONTENT))
+        root.addView(ui.header("Bez folderu"))
+        val r = ui.hbox()
+        r.addView(ui.button("⬆ Eksportuj do pliku") {
+            try {
+                startActivityForResult(Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/json")
+                    .putExtra(Intent.EXTRA_TITLE, SyncStore.fileName(this)), REQ_EXPORT)
+            } catch (_: Throwable) {}
+        }, ui.weight())
+        r.addView(ui.button("⬇ Wczytaj z pliku") {
+            try {
+                startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_IMPORT)
+            } catch (_: Throwable) {}
+        }, ui.weight(1f, 8))
+        root.addView(r, ui.lp(6))
+        root.addView(ui.hint("Nagrania z narzędzi (ekran, rozmowy, dyktafon) też będą mogły trafiać do synchronizowanego folderu — np. prosto na Maca."), ui.lp(10))
+    }
+
+    private fun onSyncResult(req: Int, res: Int, data: Intent?) {
+        val uri = data?.data
+        if (res != RESULT_OK || uri == null) return
+        when (req) {
+            REQ_TREE -> {
+                SyncStore.setFolder(this, uri)
+                Thread { val ok = SyncStore.writeToFolder(this, true); runOnUiThread { Toaster.show(this, if (ok) "Folder ustawiony — zapisano ustawienia tego urządzenia" else "Nie mogę zapisać w tym folderze"); build() } }.start()
+            }
+            REQ_EXPORT -> Toaster.show(this, if (SyncStore.writeUri(this, uri)) "Wyeksportowano ustawienia" else "Nie udało się zapisać pliku")
+            REQ_IMPORT -> {
+                val j = SyncStore.readUri(this, uri)
+                if (j == null) Toaster.show(this, "Nie mogę odczytać pliku") else importDialog(j)
+            }
+        }
+    }
+
+    // ---------- ikona aplikacji i tapeta ----------
+
+    private var wallTheme: String? = null
+    private var wallSeed = 7
+
+    private fun stylePart(root: LinearLayout) {
+        root.addView(ui.header("Ikona aplikacji"))
+        root.addView(ui.hint("Ikona Pixel Widget w kolorach wybranego motywu. Uwaga: po zmianie launcher może przenieść ikonę na koniec ekranu głównego."))
+        val cur = AppStyle.currentIcon(this)
+        val ids = listOf("") + Themes.all.map { it.id }
+        val grid = ui.vbox()
+        var row: LinearLayout? = null
+        val sz = dp(48)
+        for ((i, id) in ids.withIndex()) {
+            if (i % 4 == 0) { row = ui.hbox(); grid.addView(row, ui.lp(6)) }
+            val cell = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                setPadding(dp(4), dp(8), dp(4), dp(6))
+                background = if (id == cur) ui.rounded(Ui.CARD2, 14, Ui.ACCENT) else ui.touchBg(Color.TRANSPARENT, 14)
+                setOnClickListener {
+                    if (id == cur) return@setOnClickListener
+                    AlertDialog.Builder(this@SettingsActivity).setTitle("Zmienić ikonę aplikacji?")
+                        .setMessage("Launcher na chwilę usunie starą ikonę i doda nową (czasem na końcu ekranu głównego). Widgety i ustawienia zostają.")
+                        .setPositiveButton("Zmień") { _, _ -> AppStyle.setIcon(this@SettingsActivity, id); Toaster.show(this@SettingsActivity, "Ikona zmieniona"); handler.postDelayed({ build() }, 400) }
+                        .setNegativeButton("Anuluj", null).show()
+                }
+            }
+            cell.addView(ImageView(this).apply { AppStyle.iconPreview(this@SettingsActivity, id, sz)?.let { setImageBitmap(it) } }, LinearLayout.LayoutParams(sz, sz))
+            cell.addView(TextView(this).apply {
+                text = if (id.isEmpty()) "Domyślna" else Themes.byId(id).name.substringBefore(" (")
+                textSize = 11f; setTextColor(if (id == cur) Ui.FG else Ui.DIM); gravity = Gravity.CENTER; maxLines = 2
+            })
+            row!!.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+        }
+        val rem = ids.size % 4
+        if (rem != 0) repeat(4 - rem) { row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
+        root.addView(grid)
+
+        root.addView(ui.header("Tapeta w stylu motywu"))
+        val th = Themes.byId(wallTheme ?: cfg.themeId)
+        val dm = resources.displayMetrics
+        val pw = dp(150)
+        val ph = (pw * dm.heightPixels.toFloat() / dm.widthPixels).toInt()
+        val prev = ImageView(this).apply {
+            setImageBitmap(AppStyle.wallpaper(th, dm.widthPixels / 3, dm.heightPixels / 3, wallSeed))
+            scaleType = ImageView.ScaleType.FIT_XY
+            background = ui.rounded(Ui.CARD, 12, Ui.LINE)
+            clipToOutline = true
+            outlineProvider = object : android.view.ViewOutlineProvider() {
+                override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(12).toFloat()) }
+            }
+        }
+        val pr = ui.hbox()
+        pr.addView(prev, LinearLayout.LayoutParams(pw, ph))
+        val side = ui.vbox().apply { setPadding(dp(12), 0, 0, 0) }
+        side.addView(ui.text(th.name, 15f, Ui.FG, true))
+        side.addView(ui.hint("Ozdoby przy górnej i dolnej krawędzi — środek zostaje spokojny pod ikony i widgety."), ui.lp(4))
+        side.addView(ui.button("🎲 Inny układ") { wallSeed++; build() }, ui.lp(8))
+        pr.addView(side, ui.weight())
+        root.addView(pr, ui.lp(6))
+        val themes = Themes.all.map { t -> ui.chip(t.name.substringBefore(" ("), t.id == th.id, false) { wallTheme = t.id; build() } }
+        val sc = android.widget.HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false }
+        val chipBox = ui.hbox()
+        for (ch in themes) chipBox.addView(ch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(6) })
+        sc.addView(chipBox)
+        root.addView(sc, ui.lp(8))
+        val br = ui.hbox()
+        fun setW(which: Int, label: String) {
+            Toaster.show(this, "Ustawiam tapetę…")
+            Thread { val ok = AppStyle.setWallpaper(this, th, which); runOnUiThread { Toaster.show(this, if (ok) "Tapeta ustawiona: $label" else "Nie udało się ustawić tapety") } }.start()
+        }
+        br.addView(ui.button("Ekran główny") { setW(android.app.WallpaperManager.FLAG_SYSTEM, "ekran główny") }.apply { textSize = 13f }, ui.weight())
+        br.addView(ui.button("Blokada") { setW(android.app.WallpaperManager.FLAG_LOCK, "ekran blokady") }.apply { textSize = 13f }, ui.weight(1f, 6))
+        br.addView(ui.button("Oba", true) { setW(android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK, "oba ekrany") }.apply { textSize = 13f }, ui.weight(1f, 6))
+        root.addView(br, ui.lp(8))
+
+        root.addView(ui.header("Skróty narzędzi"))
+        root.addView(ui.hint("Ikony narzędzi (na ekranie i w menu ikony aplikacji) zawsze mają styl motywu z „Wygląd nowych widgetów”. Ikony-widgety przejmują motyw swojego kafelka."))
+        root.addView(ui.button("Odśwież ikony skrótów") { Thread { Tools.publishDynamic(applicationContext) }.start(); Toaster.show(this, "Odświeżono") }, ui.lp(8))
+        root.addView(ui.hint("Ikon wszystkich aplikacji w systemie nie zmienię: HyperOS nie pozwala zmienić launchera ani wgrać paczki ikon spoza sklepu Motywy Xiaomi."), ui.lp(8))
+    }
+
     companion object {
         private const val PREVIEW_H = 130
         private const val REQ_FONT = 101
@@ -1286,6 +1634,9 @@ class SettingsActivity : Activity() {
         private const val REQ_LOC = 104
         private const val REQ_STEPS = 105
         const val REQ_BT = 106
+        private const val REQ_TREE = 107
+        private const val REQ_EXPORT = 108
+        private const val REQ_IMPORT = 109
         const val EXTRA_EDIT_ID = "com.pixelwidget.EDIT_ID"
         const val EXTRA_ASK = "com.pixelwidget.ASK"
     }

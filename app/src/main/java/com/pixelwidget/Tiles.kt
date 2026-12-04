@@ -54,8 +54,7 @@ object Tiles {
         "note:new" to "Nowa notatka",
         "task:new" to "Nowe zadanie",
         "default:camera" to "Aparat",
-        "none" to "Nic",
-    )
+    ) + Tools.ALL.filter { it.ready }.map { "tool:" + it.id to "Narzędzie: " + it.name } + listOf("none" to "Nic")
 
     val SETTINGS = listOf(
         "wifi" to "Wi-Fi", "bluetooth" to "Bluetooth", "display" to "Ekran", "sound" to "Dźwięk",
@@ -110,7 +109,7 @@ object Tiles {
     fun typeOf(action: String): String = when {
         action.isEmpty() || action == "none" -> "none"
         action.startsWith("default:") -> if (action == "default:camera") "default:camera" else "app"
-        action.contains(':') && !action.startsWith("mochi:") && !action.startsWith("note:") && !action.startsWith("task:") -> action.substringBefore(':')
+        action.contains(':') && !action.startsWith("mochi:") && !action.startsWith("note:") && !action.startsWith("task:") && !action.startsWith("tool:") -> action.substringBefore(':')
         else -> action
     }
 
@@ -132,6 +131,7 @@ object Tiles {
     /** Intent do otwarcia (null = akcja w tle lub brak). */
     fun intent(ctx: Context, action: String): Intent? {
         val v = action.substringAfter(':', "")
+        if (action.startsWith("tool:")) return Tools.intent(ctx, v)
         return try {
             when (typeOf(action)) {
                 "app" -> Shortcuts.intent(ctx, action)
