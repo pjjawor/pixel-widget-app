@@ -91,7 +91,7 @@ object WeatherFacts {
         if (w.aqi >= 60) urgent += Fact("☁", "Powietrze ${if (w.aqi >= 100) "złe" else "średnie"} (AQI ${w.aqi})")
         if (abs(w.feelsC - w.tempC) >= 3) out += Fact("✋", "Odczuwalnie ${t(w.feelsC, fahrenheit)} — ${if (w.feelsC < w.tempC) "wiatr wychładza" else "parno"}")
 
-        return urgent + out
+        return urgent.map { Fact(it.icon, it.text, true) } + out
     }
 
     /** Ciekawostka na „teraz”: zmienia się co [periodMs], pilne częściej. */

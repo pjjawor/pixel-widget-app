@@ -194,9 +194,11 @@ class LiveApiTest {
                         // rozkład przystanku i tablica godzin
                         near.firstOrNull()?.let { (nm, ids, _) ->
                             set("stopName", nm); set("stopIds", ids); set("mode", "stop"); build.invoke(act); shot(root, "transit_stop")
-                            val ld = Planner.linesAt(net, ids).first()
                             val (dd, _) = Ztm.dayAndSec(System.currentTimeMillis())
-                            val tt = Planner.dayTimetable(net, ids, ld.line, ld.head, Ztm.plannerDate(net, dd))
+                            val date = Ztm.plannerDate(net, dd)
+                            // linia z największą liczbą kursów (krótkie warianty, np. zjazdy do zajezdni, mają ich kilka)
+                            val ld = Planner.linesAt(net, ids).maxBy { Planner.dayTimetable(net, ids, it.line, it.head, date).size }
+                            val tt = Planner.dayTimetable(net, ids, ld.line, ld.head, date)
                             if (tt.size < 10) bad("Rozkład przystanku", "${ld.line}→${ld.head}: tylko ${tt.size} kursów") else ok("Rozkład przystanku", "$nm, ${ld.line}→${ld.head}: ${tt.size} kursów, pierwszy ${tt.first() / 3600}:${"%02d".format(tt.first() % 3600 / 60)}")
                             set("tableLine", ld); set("tableDay", 0); set("mode", "table"); build.invoke(act); shot(root, "transit_table")
                         }
