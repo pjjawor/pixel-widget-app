@@ -194,15 +194,24 @@ object BlockRenderer {
                 }
                 BlockType.DEPARTURES -> {
                     val dr = departuresBlock(ctx, g, cfg, ix, iy, iw, ih)
-                    val nearbyI = { Intent(ctx, TransitActivity::class.java).putExtra(TransitActivity.EXTRA_NEARBY, true) }
-                    setCells(b, act { if (dr.nearbyDefault) nearbyI() else Intent(ctx, TransitActivity::class.java) })
-                    // wiersz odjazdu → śledzenie tego pojazdu (moje przystanki) albo „w pobliżu”
+                    // zawsze świeży ekran (CLEAR_TASK), żeby nie wracał poprzedni stan wyszukiwarki
+                    fun tr(): Intent = Intent(ctx, TransitActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    val nearbyI = { tr().putExtra(TransitActivity.EXTRA_NEARBY, true) }
+                    // cały widget: wyszukiwarka „Skąd → Dokąd” (ostatnia trasa)
+                    setCells(b, act { tr().putExtra(TransitActivity.EXTRA_TAB, "plan") })
+                    // znacznik › na końcu wiersza (ostatnia kolumna) → ten konkretny kurs
+                    val lastCol = b.x + b.w - 1
                     for (r in b.y until b.y + b.h) {
                         val cy = (r + 0.5f) * ch
-                        val row = dr.rows.firstOrNull { abs(it.first - cy) < ch * 0.5f } ?: continue
-                        val d = row.second
-                        val f = if (d == null) act(nearbyI) else act { Intent(ctx, TransitActivity::class.java).putExtra(TransitActivity.EXTRA_TRIP, d.trip.id).putExtra(TransitActivity.EXTRA_STOP, d.stopId) }
-                        for (c in b.x until b.x + b.w) setCell(c, r, f)
+                        val row = dr.rows.firstOrNull { abs(it.mid - cy) < ch * 0.5f } ?: continue
+                        val d = row.dep
+                        val nd = row.net
+                        val f = when {
+                            d != null -> act { tr().putExtra(TransitActivity.EXTRA_TRIP, d.trip.id).putExtra(TransitActivity.EXTRA_STOP, d.stopId) }
+                            nd != null -> act { tr().putExtra(TransitActivity.EXTRA_RIDE_TRIP, nd.trip).putExtra(TransitActivity.EXTRA_RIDE_POS, nd.pos).putExtra(TransitActivity.EXTRA_RIDE_SCHED, nd.sched) }
+                            else -> continue
+                        }
+                        setCell(lastCol, r, f)
                     }
                     // przycisk 📍 w nagłówku (prawy górny róg klocka): przystanki w pobliżu z GPS
                     if (dr.pinX >= 0f) {
@@ -215,7 +224,7 @@ object BlockRenderer {
                         val r0 = (dr.pinY / ch).toInt().coerceIn(b.y, b.y + b.h - 1)
                         val c1 = (dr.planX / cw).toInt().coerceIn(b.x, b.x + b.w - 1)
                         val cPin = (dr.pinX / cw).toInt().coerceIn(b.x, b.x + b.w - 1)
-                        for (c in c1 until maxOf(c1 + 1, cPin)) setCell(c, r0, act { Intent(ctx, TransitActivity::class.java).putExtra(TransitActivity.EXTRA_TAB, "plan") })
+                        for (c in c1 until maxOf(c1 + 1, cPin)) setCell(c, r0, act { tr().putExtra(TransitActivity.EXTRA_TAB, "plan") })
                     }
                 }
                 BlockType.LOCAL_NEWS -> {
@@ -877,11 +886,22 @@ object BlockRenderer {
     private fun badCol(g: Px, cfg: Config) = if (light(g, cfg)) 0xFFC0263A.toInt() else 0xFFFF6B7A.toInt()
 
     /** Wynik rysowania odjazdów: wiersze (środek, odjazd z moich przystanków albo null = „w pobliżu”) i miejsca przycisków. */
-    private class DepRows(val rows: List<Pair<Float, Ztm.Departure?>>, val pinX: Float, val pinY: Float, val planX: Float, val nearbyDefault: Boolean)
+    /** Wiersz w widgecie: środek (y) i to, co otwiera znacznik › (odjazd z moich przystanków albo kurs z „w pobliżu”). */
+    private class DepRow(val mid: Float, val dep: Ztm.Departure?, val net: Planner.NetDep?)
+    private class DepRows(val rows: List<DepRow>, val pinX: Float, val pinY: Float, val planX: Float, val nearbyDefault: Boolean)
 
     /** Wiersz odjazdu: znaczek linii, kierunek, czas (zielony = na żywo) i opóźnienie. */
     private fun depLine(g: Px, cfg: Config, x: Float, w: Float, mid: Float, s: Float, rowH: Float,
-                        line: String, color: Int, tram: Boolean, head: String, wait: String, delay: String?, live: Boolean, canceled: Boolean) {
+                        line: String, color: Int, tram: Boolean, head: String, wait: String, delay: String?, live: Boolean, canceled: Boolean,
+                        chevron: Boolean = true) {
+        // znacznik › po prawej: „dotknij tu, żeby zobaczyć ten kurs” (reszta widgetu otwiera wyszukiwarkę)
+        val chW = if (chevron) g.dp(14f) else 0f
+        if (chevron) {
+            val cs = s * 0.95f
+            g.card(x + w - chW + g.dp(2f), mid - g.cap(cs) / 2 - g.dp(4f), chW - g.dp(2f), g.cap(cs) + g.dp(8f), g.withAlpha(cfg.textColor, 34), null, if (g.pixel) 0f else g.dp(5f))
+            g.text("›", x + w - chW / 2 + g.dp(1f), mid - g.cap(cs) / 2, cs, cfg.accentColor, Paint.Align.CENTER)
+        }
+        @Suppress("NAME_SHADOWING") val w = w - chW - (if (chevron) g.dp(4f) else 0f)
         val bs = s * 0.92f
         val bw = max(g.width("000", bs, true), g.width(line, bs, true)) + g.dp(10f)
         val bh = min(rowH - g.dp(5f), g.cap(bs) + g.dp(10f))
@@ -907,7 +927,7 @@ object BlockRenderer {
      * W nagłówku przycisk 📍 (przystanki w pobliżu z GPS) i 🧭 (wyszukiwarka połączeń).
      */
     private fun departuresBlock(ctx: Context, g: Px, cfg: Config, x: Float, y: Float, w: Float, h: Float): DepRows {
-        val out = ArrayList<Pair<Float, Ztm.Departure?>>()
+        val out = ArrayList<DepRow>()
         val groups = Ztm.groups(ctx)
         val ts = g.font(10.5f, h * 0.12f / g.capRatio(false))
         val now = System.currentTimeMillis()
@@ -955,12 +975,12 @@ object BlockRenderer {
         }
         if (near != null && net != null) {
             val (name, ids, m) = near
-            val walk = Math.ceil(Geo.walkSec(m, 1.3) / 60.0).toInt().coerceAtLeast(1)
+            val walk = Math.ceil(Planner.walkSec(m, Planner.loadOpts(ctx).walkSpeed) / 60.0).toInt().coerceAtLeast(1)
             val full = "$name · $walk min pieszo"
             headerLine(if (g.width(full, ts) + g.width("● na żywo", ts) + pinW + g.dp(14f) <= w) full else name)
             val per = perFor(groups.isEmpty())
             val deps = Planner.departures(net, ids, now, per, 1)
-            if (deps.isEmpty()) { g.text(g.ellipsize("Brak odjazdów do 90 min", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 160)); out += (cy + rowH / 2) to null; cy += rowH }
+            if (deps.isEmpty()) { g.text(g.ellipsize("Brak odjazdów do 90 min", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 160)); cy += rowH }
             for (d in deps) {
                 if (cy + rowH > y + h + g.dp(1f)) break
                 val mid = cy + rowH / 2
@@ -968,7 +988,7 @@ object BlockRenderer {
                 val wait = when { m2 <= 0 -> "teraz"; m2 < 60 -> "$m2 min"; else -> android.text.format.DateFormat.format("HH:mm", d.time).toString() }
                 val dl = d.delay?.let { v -> val mm = Math.round(v / 60f); when { abs(v) < 45 -> null; mm > 0 -> "+$mm"; else -> "$mm" } }
                 depLine(g, cfg, x, w, mid, s, rowH, Planner.lineOf(net, d.pat), Planner.colorOf(net, d.pat), Planner.isTram(net, d.pat), net.patHead[d.pat], wait, dl, d.live, d.canceled)
-                out += mid to null
+                out += DepRow(mid, null, d)
                 cy += rowH
             }
             cy += g.dp(4f)
@@ -987,7 +1007,7 @@ object BlockRenderer {
                 if (cy + rowH > y + h + g.dp(1f)) break
                 val mid = cy + rowH / 2
                 depLine(g, cfg, x, w, mid, s, rowH, d.trip.line, Ztm.lineColor(d.trip), Ztm.isTram(d.trip), d.trip.head, Ztm.fmtWait(d, now), Ztm.fmtDelay(d), d.live, d.canceled)
-                out += mid to d
+                out += DepRow(mid, d, null)
                 cy += rowH
             }
             cy += g.dp(4f)

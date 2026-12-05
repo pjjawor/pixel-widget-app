@@ -43,6 +43,10 @@ class TransitActivity : Activity() {
         const val EXTRA_NEARBY = "nearby"
         /** od razu trasa do miejsca zapisanego jako „Dom” */
         const val EXTRA_HOME = "home"
+        /** Kurs z „w pobliżu” (widget, znacznik ›): indeks kursu w sieci, pozycja przystanku, odjazd wg rozkładu (ms). */
+        const val EXTRA_RIDE_TRIP = "rideTrip"
+        const val EXTRA_RIDE_POS = "ridePos"
+        const val EXTRA_RIDE_SCHED = "rideSched"
         private const val REQ_LOC = 41
     }
 
@@ -110,13 +114,29 @@ class TransitActivity : Activity() {
         trackTrip = intent.getStringExtra(EXTRA_TRIP)
         trackStop = intent.getStringExtra(EXTRA_STOP)
         // domyślnie od razu „Skąd → Dokąd” z ostatnią trasą (jak Transit/Citymapper); odjazdy to druga zakładka
+        val rt = intent.getIntExtra(EXTRA_RIDE_TRIP, -1)
         mode = when {
             trackTrip != null -> "track"
+            rt >= 0 -> "rideIntent"
             intent.getBooleanExtra(EXTRA_ADD, false) -> "add"
             intent.getStringExtra(EXTRA_TAB) == "dep" || intent.getBooleanExtra(EXTRA_NEARBY, false) -> "dep"
             else -> "plan"
         }
         fix = GeoFix.quick(this)
+        if (mode == "rideIntent") {
+            // kurs z widgetu: sieć musi być wczytana, żeby policzyć czasy na przystankach
+            mode = "dep"
+            val pos = intent.getIntExtra(EXTRA_RIDE_POS, 0)
+            val sched = intent.getLongExtra(EXTRA_RIDE_SCHED, 0L)
+            Thread {
+                val net = Ztm.net(this)
+                runOnUiThread {
+                    if (net != null && rt < net.tripCount && !isFinishing) {
+                        rideTrip = rt; ridePos = pos; rideBase = sched - net.depAt(rt, pos) * 1000L; rideBack = "dep"; go("ride")
+                    }
+                }
+            }.start()
+        }
         loadNet()
         if (mode == "plan") restoreRoute(intent.getBooleanExtra(EXTRA_HOME, false))
         build()
@@ -124,6 +144,13 @@ class TransitActivity : Activity() {
         else if (mode == "plan" && GeoFix.allowed(this)) locate(force = fix == null)
         if (mode == "dep" && GeoFix.allowed(this)) locate(force = intent.getBooleanExtra(EXTRA_NEARBY, false) || fix == null)
         else if (mode == "dep" && intent.getBooleanExtra(EXTRA_NEARBY, false)) askLocation()
+    }
+
+    /** Widget wysyła zawsze świeży ekran, ale gdyby system dostarczył intencję do istniejącego — zacznij od nowa. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        recreate()
     }
 
     override fun onResume() {
@@ -374,7 +401,7 @@ class TransitActivity : Activity() {
                         setOnClickListener { openStop(name, ids) }
                         setOnLongClickListener { stopActions(name, ids); true }
                     }
-                    val walkMin = ceil(Geo.walkSec(m, 1.3) / 60.0).toInt().coerceAtLeast(1)
+                    val walkMin = ceil(Planner.walkSec(m, opts.walkSpeed) / 60.0).toInt().coerceAtLeast(1)
                     val tv = ui.vbox()
                     tv.addView(ui.text(name, 16f, Ui.ACCENT, true, 1))
                     tv.addView(ui.text("🚶 $walkMin min · ${km(m)}", 13f, Ui.DIM))
@@ -669,6 +696,14 @@ class TransitActivity : Activity() {
             ui.chip(transfersLabel(), opts.maxTransfers != 2, check = false) { pickTransfers() },
             ui.chip("🚶 Dojście do ${if (opts.maxWalkM >= 1000) "%.1f km".format(opts.maxWalkM / 1000.0).replace(".0", "").replace('.', ',') else "${opts.maxWalkM} m"}", opts.maxWalkM != 700, check = false) { pickWalk() },
         ))
+        if (optsOpen) root.addView(ui.chipRow(
+            ui.chip("🚶 Tempo ${"%.1f".format(opts.paceKmh).replace('.', ',')} km/h", opts.paceKmh != 4.3, check = false) { pickPace() },
+            ui.chip("🚪 Na wyjście ${opts.exitMin} min", opts.exitMin != 3, check = false) { pickExit() },
+        ), ui.lp(6))
+        if (optsOpen) root.addView(ui.chipRow(
+            ui.chip("„Wyjdź o” pod połączeniem", opts.showLeave) { opts.showLeave = !opts.showLeave; Planner.saveOpts(this, opts); build() },
+            ui.chip("Czas czekania na przesiadkę", opts.showWait) { opts.showWait = !opts.showWait; Planner.saveOpts(this, opts); build() },
+        ), ui.lp(6))
         if (optsOpen) root.addView(ui.segmented(listOf("Najszybsze", "Optymalne", "Mało przesiadek"), opts.profile) { opts.profile = it; optsChanged() }, ui.lp(6))
         if (optsOpen) root.addView(ui.hint(when (opts.profile) {
             0 -> "Najkrótszy czas podróży, nawet z ciasną przesiadką (zapas 1 min) i szybszym marszem."
@@ -729,7 +764,10 @@ class TransitActivity : Activity() {
     private fun placeRow(label: String, pl: Places.Place?, icon: String, onClick: () -> Unit): View {
         val sub = when {
             pl == null -> label
-            pl.isMy && fix != null -> "$label · GPS ±${fix!!.accuracy.roundToInt()} m"
+            pl.isMy && fix != null -> {
+                val age = ((System.currentTimeMillis() - fix!!.time) / 60_000L).toInt()
+                "$label · ±${fix!!.accuracy.roundToInt()} m · " + when { age < 1 -> "przed chwilą"; age < 60 -> "$age min temu"; else -> "dawno — odśwież ↻" }
+            }
             pl.isMy -> "$label · " + if (locating) "ustalam pozycję…" else "pozycja nieznana"
             pl.kind == Places.STOP && pl.label.isEmpty() -> "$label · przystanek"
             pl.sub.isNotEmpty() && pl.label.isNotEmpty() -> "$label · ${pl.name}"
@@ -791,6 +829,23 @@ class TransitActivity : Activity() {
             }.setNegativeButton("Anuluj", null).show()
     }
 
+    private fun pickPace() {
+        val vals = doubleArrayOf(3.6, 4.0, 4.3, 4.8, 5.4)
+        AlertDialog.Builder(this).setTitle("Twoje tempo marszu")
+            .setSingleChoiceItems(arrayOf("Spokojne — 3,6 km/h (z dzieckiem, z bagażem)", "Wolniejsze — 4,0 km/h", "Zwykłe — 4,3 km/h (domyślne)", "Żwawe — 4,8 km/h", "Szybkie — 5,4 km/h"),
+                vals.indexOfFirst { Math.abs(it - opts.paceKmh) < 0.05 }.let { if (it < 0) 2 else it }) { d, i ->
+                opts.paceKmh = vals[i]; d.dismiss(); Planner.saveOpts(this, opts); build()
+            }.setNegativeButton("Anuluj", null).show()
+    }
+
+    private fun pickExit() {
+        val vals = intArrayOf(0, 1, 2, 3, 5, 7, 10, 15)
+        AlertDialog.Builder(this).setTitle("Ile potrzebujesz na wyjście?")
+            .setSingleChoiceItems(vals.map { if (it == 0) "Nic — wychodzę od razu" else "$it min" }.toTypedArray(), vals.indexOf(opts.exitMin).coerceAtLeast(0)) { d, i ->
+                opts.exitMin = vals[i]; d.dismiss(); Planner.saveOpts(this, opts); build()
+            }.setNegativeButton("Anuluj", null).show()
+    }
+
     private fun pickWalk() {
         val vals = intArrayOf(400, 700, 1000, 1500)
         AlertDialog.Builder(this).setTitle("Dojście do przystanku (najwyżej)")
@@ -847,7 +902,8 @@ class TransitActivity : Activity() {
         val gen = ++searchGen
         searching = true; resultError = null
         build()
-        val o = Planner.Opts(opts.trams, opts.buses, opts.maxTransfers, opts.profile, opts.maxWalkM, opts.arriveBy, opts.timeMs)
+        val o = Planner.Opts(opts.trams, opts.buses, opts.maxTransfers, opts.profile, opts.maxWalkM, opts.arriveBy, opts.timeMs,
+            opts.paceKmh, opts.exitMin, opts.showLeave, opts.showWait)
         val a = from; val b = target
         Thread {
             Ztm.net(this)
@@ -855,7 +911,7 @@ class TransitActivity : Activity() {
             runOnUiThread {
                 if (gen != searchGen) return@runOnUiThread
                 searching = false
-                if (r.error != null) { resultError = r.error; result = null } else { result = r; resultError = null }
+                if (r.error != null) { resultError = r.error; result = null } else { result = r; resultError = null; leaveOpen.clear(); fetchWalks(r) }
                 if (r.journeys.isNotEmpty()) { Places.addRecent(this, b); Places.addRecent(this, a); Places.addRecentRoute(this, a, b) }
                 if (mode == "plan") build()
             }
@@ -900,45 +956,160 @@ class TransitActivity : Activity() {
         return row
     }
 
+    /** Kiedy wyjść: odjazd pierwszego pojazdu (na żywo) − marsz po prawdziwej trasie − zapas na wyjście. */
+    private class Leave(val at: Long, val walkSec: Int, val routeM: Double?, val straightM: Double, val board: Long, val stop: Int, val exact: Boolean)
+
+    private fun leaveInfo(r: Planner.Result, j: Journey): Leave? {
+        val net = r.net ?: return null
+        val first = j.rides.firstOrNull() ?: return null
+        val stop = net.patStop(first.pat, first.board)
+        val live = Ztm.livePrediction(net, first.trip, first.board, r.ms(first.dep))
+        val board = live.first
+        if (from.kind == Places.STOP) return Leave(board, 0, null, 0.0, board, stop, true)
+        val (fla, flo) = coords(from) ?: return null
+        val straight = Geo.dist(fla, flo, net.lat[stop], net.lon[stop])
+        val route = WalkRoute.cached(this, fla, flo, net.lat[stop], net.lon[stop])
+        val walk = if (route != null) WalkRoute.sec(route, opts.walkSpeed) else Planner.walkSec(straight, opts.walkSpeed)
+        return Leave(board - walk * 1000L - opts.exitMin * 60_000L, walk, route, straight, board, stop, route != null)
+    }
+
+    /** Prawdziwe trasy piesze do przystanków startowych (w tle; po pobraniu odświeża wyniki). */
+    private fun fetchWalks(r: Planner.Result) {
+        val net = r.net ?: return
+        if (from.kind == Places.STOP) return
+        val (fla, flo) = coords(from) ?: return
+        val stops = r.journeys.mapNotNull { j -> j.rides.firstOrNull()?.let { net.patStop(it.pat, it.board) } }.distinct()
+        Thread {
+            var any = false
+            for (st in stops) {
+                if (WalkRoute.cached(this, fla, flo, net.lat[st], net.lon[st]) != null) continue
+                if (WalkRoute.meters(this, fla, flo, net.lat[st], net.lon[st]) != null) any = true
+            }
+            if (any) runOnUiThread { if (result === r && visible && (mode == "plan" || mode == "journey")) build() }
+        }.start()
+    }
+
+    private val leaveOpen = HashSet<Int>()
+
     private fun journeyCard(r: Planner.Result, j: Journey, idx: Int, now: Long): View {
         val net = r.net!!
         val c = ui.card().apply {
             background = ui.touchBg(Ui.CARD, 16)
             setOnClickListener { journeyIdx = idx; expanded.clear(); go("journey") }
         }
-        val first = j.rides.firstOrNull()
-        val live = first?.let { Ztm.livePrediction(net, it.trip, it.board, r.ms(it.dep)) }
-        val leave = if (first != null && live != null) live.first - (first.dep - j.dep) * 1000L else r.ms(j.dep)
+        val rides = j.rides
+        // 1) godziny wg rozkładu: „07:42–07:58  08:03–08:20” (każdy pojazd: odjazd–przyjazd)
         val top = ui.hbox()
-        top.addView(ui.text("${hm(r.ms(j.dep))} → ${hm(r.ms(j.arr))}", 19f, Ui.FG, true), ui.weight())
-        val lm = ((leave - now) / 60_000L).toInt()
-        val atStop = from.kind == Places.STOP
-        top.addView(ui.text(when {
-            lm < -1 -> "uciekło"
-            lm <= 0 -> if (atStop) "odjeżdża" else "wyjdź teraz"
-            lm < 60 -> if (atStop) "za $lm min" else "wyjdź za $lm min"
-            else -> (if (atStop) "odjazd " else "wyjście ") + hm(leave)
-        }, 14f, if (lm < -1) Ui.DIM else Ui.ACCENT, true))
-        c.addView(top)
+        val times = if (rides.isEmpty()) "Pieszo ${hm(r.ms(j.dep))}–${hm(r.ms(j.arr))}"
+            else rides.joinToString("   ") { "${hm(r.ms(it.dep))}–${hm(r.ms(it.arr))}" }
+        top.addView(ui.text(times, if (rides.size > 2) 16f else 18f, Ui.FG, true, 2), ui.weight())
         val dur = ((j.arr - j.dep) / 60.0).roundToInt()
-        val walk = (j.walkSec / 60.0).roundToInt()
-        val tr = when { j.rides.isEmpty() -> "pieszo"; j.transfers == 0 -> "bez przesiadek"; j.transfers == 1 -> "1 przesiadka"; j.transfers < 5 -> "${j.transfers} przesiadki"; else -> "${j.transfers} przesiadek" }
-        c.addView(ui.text("$dur min · $tr" + if (j.rides.isNotEmpty() && walk > 0) " · 🚶 $walk min" else "", 14f, Ui.DIM))
-        c.addView(legStrip(net, j))
-        if (first != null) {
-            val stop = net.patStop(first.pat, first.board)
-            val (dt, dc) = delayText(live?.second, live?.second != null)
-            val line = ui.hbox()
-            line.addView(ui.text("Odjazd ${hm(live?.first ?: r.ms(first.dep))} · ${stopLabel(net, stop)}", 13f, Ui.FG, lines = 1), ui.weight())
-            line.addView(ui.text(dt, 12f, dc))
-            c.addView(line, ui.lp(4))
-            Planner.approach(net, first.trip, first.board)?.let { (n, m) ->
-                c.addView(ui.text(if (n == 0) "Pojazd jest na przystanku" else "Pojazd $n przyst. przed przystankiem (${km(m)})", 12f, Ui.DIM))
+        top.addView(ui.text("$dur min", 14f, Ui.DIM))
+        c.addView(top)
+        // 2) linie (dotknij = pojazd na mapie na żywo) + opcjonalnie czekanie na przesiadkę
+        if (rides.isNotEmpty()) {
+            val strip = ui.hbox().apply { setPadding(0, dp(6), 0, dp(2)) }
+            for ((i, l) in rides.withIndex()) {
+                if (i > 0) {
+                    val prev = rides[i - 1]
+                    val waitMin = ((l.dep - prev.arr) / 60.0).roundToInt()
+                    strip.addView(ui.text(if (opts.showWait && waitMin > 0) "  ⋯ $waitMin min ⋯  " else "  ›  ", 13f, Ui.DIM))
+                }
+                strip.addView(ui.lineBadge(Planner.lineOf(net, l.pat), Planner.colorOf(net, l.pat), Planner.isTram(net, l.pat), 14f).apply {
+                    setOnClickListener { openLegMap(net, r, l) }
+                    contentDescription = "Linia ${Planner.lineOf(net, l.pat)} — pokaż pojazd na mapie"
+                })
             }
-            if (Ztm.liveCanceled(net, first.trip)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
+            val first = rides.first()
+            val live = Ztm.livePrediction(net, first.trip, first.board, r.ms(first.dep))
+            if (live.second != null) {
+                val (dt, dc) = delayText(live.second, true)
+                strip.addView(View(this), ui.weight())
+                strip.addView(ui.text(dt, 12f, dc))
+            }
+            c.addView(strip)
+            c.addView(ui.text("z: ${stopLabel(net, net.patStop(first.pat, first.board))}" + if (j.transfers > 0) " · ${trLabel(j.transfers)}" else "", 13f, Ui.DIM, lines = 1))
         }
+        if (Ztm.liveCanceled(net, rides.firstOrNull()?.trip ?: -1)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
         riskText(r, j)?.let { c.addView(ui.text(it, 13f, Ui.ORANGE, true), ui.lp(2)) }
+        // 3) „Wyjdź o …” — przytrzymaj: kroki po kolei
+        if (opts.showLeave && rides.isNotEmpty()) {
+            val lv = leaveInfo(r, j)
+            if (lv != null) {
+                val lm = ((lv.at - now) / 60_000.0).let { Math.floor(it).toInt() }
+                val atStop = from.kind == Places.STOP
+                val main = when {
+                    lv.board < now - 60_000L -> "Ten kurs już odjechał"
+                    atStop -> "Odjazd ${hm(lv.board)} · " + (if (lm <= 0) "teraz" else "za $lm min")
+                    lm < -1 -> "Wyjdź o ${hm(lv.at)} — już nie zdążysz spokojnie"
+                    lm <= 0 -> "Wyjdź teraz (${hm(lv.at)})"
+                    else -> "Wyjdź o ${hm(lv.at)} · za $lm min"
+                }
+                val open = idx in leaveOpen
+                val note = ui.vbox().apply {
+                    setPadding(dp(10), dp(8), dp(10), dp(8))
+                    background = ui.touchBg(Ui.CARD2, 12)
+                    setOnClickListener { journeyIdx = idx; expanded.clear(); go("journey") }
+                    setOnLongClickListener { ui.tick(it); if (!leaveOpen.remove(idx)) leaveOpen += idx; build(); true }
+                }
+                val nr = ui.hbox()
+                nr.addView(ui.text("🚪 $main", 15f, if (lm < -1 && !atStop) Ui.ORANGE else Ui.ACCENT, true, 2), ui.weight())
+                nr.addView(ui.text(if (open) "▴" else "(przytrzymaj)", 11f, Ui.DIM))
+                note.addView(nr)
+                if (!atStop) note.addView(ui.text(
+                    "${opts.exitMin} min na wyjście + ${Math.ceil(lv.walkSec / 60.0).toInt()} min marszu" +
+                        (if (lv.routeM != null) " (${km(lv.routeM)} chodnikami)" else " (ok. ${km(lv.straightM * 1.35)})"), 12f, Ui.DIM))
+                if (open) note.addView(steps(r, j, lv), ui.lp(6))
+                c.addView(note, ui.lp(8))
+            }
+        }
         return c
+    }
+
+    private fun trLabel(n: Int) = when (n) { 0 -> "bez przesiadek"; 1 -> "1 przesiadka"; in 2..4 -> "$n przesiadki"; else -> "$n przesiadek" }
+
+    /** Kroki po kolei: wyjście, marsz, odjazd, przesiadki, przyjazd, dojście do celu. */
+    private fun steps(r: Planner.Result, j: Journey, lv: Leave): View {
+        val net = r.net!!
+        val box = ui.vbox()
+        fun step(t: Long?, txt: String, col: Int = Ui.FG) {
+            val row = ui.hbox().apply { setPadding(0, dp(3), 0, dp(3)) }
+            row.addView(ui.text(t?.let { hm(it) } ?: "", 13f, Ui.DIM, true).apply { minWidth = dp(46) })
+            row.addView(ui.text(txt, 13f, col, lines = 3), ui.weight())
+            box.addView(row)
+        }
+        if (from.kind != Places.STOP) {
+            step(lv.at, "Zbierz się i wyjdź (${opts.exitMin} min)")
+            step(lv.at + opts.exitMin * 60_000L, "Idź na przystanek ${net.stopName[lv.stop]} — ${Math.ceil(lv.walkSec / 60.0).toInt()} min")
+        }
+        val rides = j.rides
+        for ((i, l) in rides.withIndex()) {
+            val bs = net.patStop(l.pat, l.board); val al = net.patStop(l.pat, l.alight)
+            val code = net.stopCode[bs].takeIf { it.isNotEmpty() }?.let { " (słupek $it)" } ?: ""
+            step(r.ms(l.dep), "Odjazd ${Planner.lineOf(net, l.pat)} → ${net.patHead[l.pat]} z ${net.stopName[bs]}$code", Ui.ACCENT)
+            step(r.ms(l.arr), "Wysiądź: ${net.stopName[al]} (${l.alight - l.board} przyst.)")
+            val next = rides.getOrNull(i + 1)
+            if (next != null) {
+                val ns = net.patStop(next.pat, next.board)
+                val walk = j.legs.filterIsInstance<Leg.Walk>().firstOrNull { it.dep >= l.arr && it.arr <= next.dep }
+                val wMin = walk?.let { ((it.arr - it.dep) / 60.0).roundToInt() } ?: 0
+                val wait = ((next.dep - l.arr) / 60.0).roundToInt() - wMin
+                step(null, (if (ns != al && net.stopName[ns] != net.stopName[al]) "Przejdź na ${net.stopName[ns]} ($wMin min)" else if (ns != al) "Przejdź na słupek ${net.stopCode[ns]}" else "Zostań na przystanku") +
+                    if (wait > 0) " · czekasz ok. $wait min" else "", Ui.DIM)
+            }
+        }
+        val lastWalk = j.legs.lastOrNull() as? Leg.Walk
+        if (lastWalk != null && lastWalk.arr - lastWalk.dep >= 30) step(r.ms(lastWalk.dep), "Dojdź do celu — ${((lastWalk.arr - lastWalk.dep) / 60.0).roundToInt()} min")
+        step(r.ms(j.arr), "Na miejscu: ${to?.title ?: "cel"}", Ui.GREEN)
+        return box
+    }
+
+    /** Pojazd danego odcinka na mapie na żywo, z etykietą (opóźnienie, za ile będzie na przystanku wsiadania). */
+    private fun openLegMap(net: TransitNet, r: Planner.Result, l: Leg.Ride) {
+        val stop = net.patStop(l.pat, l.board)
+        val tripId = net.tripId[l.trip]
+        if (Ztm.liveVehicle(net, l.trip) == null) Toaster.show(this, "Pojazd jeszcze nie nadaje pozycji — pokażę go, gdy ruszy")
+        startActivity(VehicleMapActivity.forLeg(this, tripId, net.stopId[stop], l.board, r.ms(l.dep), net.stopName[stop]))
     }
 
     private fun riskText(r: Planner.Result, j: Journey): String? {
@@ -966,6 +1137,15 @@ class TransitActivity : Activity() {
         root.addView(ui.title("${hm(r.ms(j.dep))} → ${hm(r.ms(j.arr))}"))
         root.addView(ui.text("$dur min · ${from.title} → ${to?.title ?: ""}", 14f, Ui.DIM, lines = 2))
         riskText(r, j)?.let { root.addView(ui.text(it, 14f, Ui.ORANGE, true), ui.lp(6)) }
+        // kiedy wyjść + kroki (to samo, co po przytrzymaniu notki w wynikach)
+        leaveInfo(r, j)?.let { lv ->
+            if (j.rides.isNotEmpty()) {
+                val lc = ui.card(12)
+                lc.addView(ui.text(if (from.kind == Places.STOP) "🚏 Bądź na przystanku przed ${hm(lv.board)}" else "🚪 Wyjdź o ${hm(lv.at)}", 17f, Ui.ACCENT, true))
+                lc.addView(steps(r, j, lv), ui.lp(6))
+                root.addView(lc, ui.lp(10))
+            }
+        }
         val c = ui.card()
         for ((li, l) in j.legs.withIndex()) {
             when (l) {
@@ -1047,11 +1227,9 @@ class TransitActivity : Activity() {
         }
         val arrT = if (liveArr.second != null) liveArr.first else r.ms(l.arr)
         box.addView(ui.text("Wysiądź: ${net.stopName[alightStop]} · ${hm(arrT)}", 14f, Ui.FG, true, 2))
-        Ztm.liveVehicle(net, l.trip)?.let { v ->
-            box.addView(ui.link("Pokaż pojazd na mapie", Ui.ACCENT) {
-                startActivity(VehicleMapActivity.intent(this, trip = v.tripId))
-            }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(0, 0, dp(10), 0) })
-        }
+        box.addView(ui.link(if (Ztm.liveVehicle(net, l.trip) != null) "🗺 Pojazd na mapie na żywo ›" else "🗺 Mapa (pojazd pojawi się, gdy ruszy) ›", Ui.ACCENT) {
+            openLegMap(net, r, l)
+        }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(0, 0, dp(10), 0) })
         return timeline(hm(if (live.second != null) live.first else r.ms(l.dep)), color, box)
     }
 

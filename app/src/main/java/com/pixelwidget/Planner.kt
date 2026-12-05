@@ -13,10 +13,19 @@ object Planner {
         var maxWalkM: Int = 700,
         var arriveBy: Boolean = false,
         var timeMs: Long = 0L,       // 0 = teraz
+        /** Tempo marszu (km/h). Średnie tempo w mieście z przejściami i światłami to ok. 4,3 km/h. */
+        var paceKmh: Double = 4.3,
+        /** Ile minut potrzebujesz na wyjście (ubranie się, schody, winda). */
+        var exitMin: Int = 3,
+        /** Pod połączeniem: „Wyjdź o …”. */
+        var showLeave: Boolean = true,
+        /** W wierszu połączenia: czas czekania na przesiadkę. */
+        var showWait: Boolean = false,
     ) {
         fun timeOrNow() = if (timeMs <= 0L) System.currentTimeMillis() else timeMs
         val minTransferSec get() = intArrayOf(60, 120, 240)[profile]
-        val walkSpeed get() = doubleArrayOf(1.4, 1.3, 1.15)[profile]
+        /** m/s — tempo użytkownika; profil „najszybsze” zakłada odrobinę żwawszy krok. */
+        val walkSpeed get() = paceKmh / 3.6 * doubleArrayOf(1.05, 1.0, 0.95)[profile]
         val transferPenaltySec get() = intArrayOf(0, 240, 720)[profile]
         val profileName get() = arrayOf("Najszybsze", "Optymalne", "Mało przesiadek")[profile]
     }
@@ -25,13 +34,15 @@ object Planner {
 
     fun loadOpts(ctx: Context): Opts {
         val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        return Opts(p.getBoolean("trams", true), p.getBoolean("buses", true), p.getInt("maxTr", 2), p.getInt("profile", 1), p.getInt("walk", 700))
+        return Opts(p.getBoolean("trams", true), p.getBoolean("buses", true), p.getInt("maxTr", 2), p.getInt("profile", 1), p.getInt("walk", 700),
+            paceKmh = p.getFloat("pace", 4.3f).toDouble(), exitMin = p.getInt("exit", 3), showLeave = p.getBoolean("leave", true), showWait = p.getBoolean("wait", false))
     }
 
     fun saveOpts(ctx: Context, o: Opts) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .putBoolean("trams", o.trams).putBoolean("buses", o.buses).putInt("maxTr", o.maxTransfers)
-            .putInt("profile", o.profile).putInt("walk", o.maxWalkM).apply()
+            .putInt("profile", o.profile).putInt("walk", o.maxWalkM)
+            .putFloat("pace", o.paceKmh.toFloat()).putInt("exit", o.exitMin).putBoolean("leave", o.showLeave).putBoolean("wait", o.showWait).apply()
     }
 
     class Result(val journeys: List<Journey>, val net: TransitNet?, val date: Int, val fromName: String, val error: String?, val substituted: Boolean = false) {
@@ -49,8 +60,15 @@ object Planner {
         var r = o.maxWalkM.toDouble()
         var list = net.near(lat, lon, r).filter { served(it.first) }
         while (list.size < 2 && r < 2500) { r *= 1.6; list = net.near(lat, lon, r).filter { served(it.first) } }
-        return list.take(40).map { it.first to Geo.walkSec(it.second, o.walkSpeed) }
+        return list.take(40).map { it.first to walkSec(it.second, o.walkSpeed) }
     }
+
+    /**
+     * Czas dojścia z odległości w linii prostej: ulice nie biegną prosto (współczynnik krętości ok. 1,35 w mieście)
+     * i dochodzi przejście przez jezdnię / czekanie na światłach (+40 s, gdy to więcej niż kilka kroków).
+     */
+    fun walkSec(straightM: Double, speed: Double): Int =
+        if (straightM < 25) (straightM / speed).toInt() else (straightM * 1.35 / speed + 40).toInt()
 
     /** Wyszukiwanie (blokuje — poza wątkiem UI). [fromLat]/[fromLon] — rzeczywiste współrzędne startu (także „moja lokalizacja”). */
     fun search(ctx: Context, from: Places.Place, fromLat: Double, fromLon: Double, to: Places.Place, toLat: Double, toLon: Double, o: Opts, count: Int = 6): Result {
@@ -66,8 +84,10 @@ object Planner {
             else -> net.routeType.toSet() - setOf(0, 900)
         }
         val d = Geo.dist(fromLat, fromLon, toLat, toLon)
-        val direct = if (d <= 2200) Geo.walkSec(d, o.walkSpeed) else -1
-        val q = PlanQuery(date, sec, src, dst, modes, o.maxTransfers, o.minTransferSec, 1.3 / o.walkSpeed, direct)
+        val direct = if (d <= 2200) walkSec(d, o.walkSpeed) else -1
+        // „teraz” z domu: najpierw musisz wyjść — nie pokazuj kursów, na które i tak nie zdążysz
+        val startSec = if (!o.arriveBy && o.timeMs <= 0L && from.kind != Places.STOP) sec + o.exitMin * 60 else sec
+        val q = PlanQuery(date, startSec, src, dst, modes, o.maxTransfers, o.minTransferSec, 1.3 / o.walkSpeed, direct)
         val js = if (o.arriveBy) Raptor.planArriveBy(net, PlanQuery(date, 0, src, dst, modes, o.maxTransfers, o.minTransferSec, 1.3 / o.walkSpeed, direct), sec, count.coerceAtMost(5), o.transferPenaltySec)
             else Raptor.planMany(net, q, count, comfortPenaltySec = o.transferPenaltySec)
         // pieszo tylko gdy krótko (≤ 25 min) albo gdy nic innego nie ma; bez połączeń, które już uciekły

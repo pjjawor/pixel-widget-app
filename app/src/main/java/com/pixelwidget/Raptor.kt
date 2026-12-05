@@ -23,6 +23,7 @@ class TransitNet(
 ) {
     val stopCount get() = stopId.size
     val patCount get() = patRoute.size
+    val tripCount get() = tripId.size
     private val byId: HashMap<String, Int> by lazy { HashMap<String, Int>(stopId.size * 2).also { m -> stopId.forEachIndexed { i, s -> m[s] = i } } }
     fun stopIndex(id: String): Int = byId[id] ?: -1
     fun patLen(p: Int) = patStopOff[p + 1] - patStopOff[p]

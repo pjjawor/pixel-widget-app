@@ -51,6 +51,14 @@ class VehicleMapActivity : Activity() {
         private const val ANIM_MS = 4_000L
         private const val FRAME_MS = 50L
 
+        /** Mój przystanek na trasie śledzonego kursu: pozycja w kursie, odjazd wg rozkładu (ms), nazwa. */
+        const val EXTRA_MY_POS = "myPos"
+        const val EXTRA_MY_SCHED = "mySched"
+        const val EXTRA_MY_NAME = "myName"
+        /** Kurs z połączenia: etykieta nad pojazdem (opóźnienie, za ile będzie na moim przystanku). */
+        fun forLeg(ctx: Context, trip: String, stopId: String, pos: Int, schedMs: Long, stopName: String): Intent =
+            intent(ctx, trip = trip, stops = listOf(stopId)).putExtra(EXTRA_MY_POS, pos).putExtra(EXTRA_MY_SCHED, schedMs).putExtra(EXTRA_MY_NAME, stopName)
+
         fun intent(ctx: Context, trip: String? = null, lines: Collection<String> = emptyList(), stops: Collection<String> = emptyList()): Intent =
             Intent(ctx, VehicleMapActivity::class.java).apply {
                 if (trip != null) putExtra(EXTRA_TRIP, trip)
@@ -90,6 +98,11 @@ class VehicleMapActivity : Activity() {
 
     // dane rozkładu do opisu pojazdów (wczytywane w tle)
     @Volatile private var net: TransitNet? = null
+    private var myPos = -1
+    private var mySched = 0L
+    private var myName = ""
+    private var tag: Marker? = null
+    private var tagText = ""
     @Volatile private var tripIdx: HashMap<String, Int>? = null
 
     private fun dp(v: Int) = ui.dp(v)
@@ -108,6 +121,9 @@ class VehicleMapActivity : Activity() {
 
         followTrip = intent.getStringExtra(EXTRA_TRIP)
         selected = followTrip
+        myPos = intent.getIntExtra(EXTRA_MY_POS, -1)
+        mySched = intent.getLongExtra(EXTRA_MY_SCHED, 0L)
+        myName = intent.getStringExtra(EXTRA_MY_NAME) ?: ""
         val extraLines = intent.getStringExtra(EXTRA_LINES)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet() ?: emptySet()
         if (extraLines.isNotEmpty()) { filter = "lines"; lines = extraLines }
         else if (followTrip == null) {
@@ -348,6 +364,7 @@ class VehicleMapActivity : Activity() {
                 (if (age in 0..120_000L) " · dane sprzed ${age / 1000} s" else "") + " · odświeżanie co ${FETCH_MS / 1000} s"
         }
         if (followTrip != null) vehs[followTrip!!]?.let { if (routeTrip != followTrip) showRoute(followTrip!!) }
+        updateTag()
         updateInfo()
         map.invalidate()
     }
@@ -372,9 +389,73 @@ class VehicleMapActivity : Activity() {
             }
             val f = followTrip?.let { vehs[it] }
             if (f != null && moved) map.controller.setCenter(GeoPoint(f.lat, f.lon))
+            val tv = tagTrip()?.let { vehs[it] }
+            if (tv != null && moved) tag?.position = GeoPoint(tv.lat, tv.lon)
             if (moved) map.invalidate()
             h.postDelayed(this, FRAME_MS)
         }
+    }
+
+    // ---------- etykieta nad pojazdem z połączenia ----------
+
+    private fun tagTrip(): String? = if (myPos >= 0) intent.getStringExtra(EXTRA_TRIP) else null
+
+    /** Tekst etykiety: „+2 min · na Rondzie Kaponiera za 4 min” (albo „minął Twój przystanek”). */
+    private fun tagLabel(): String? {
+        val trip = tagTrip() ?: return null
+        val parts = ArrayList<String>()
+        val dl = Ztm.tripDelay(trip)
+        if (dl != null) { val m = (dl / 60f).roundToInt(); parts += when { abs(dl) < 45 -> "o czasie"; m > 0 -> "+$m min"; else -> "$m min" } }
+        val n = net; val ti = tripIdx?.get(trip)
+        if (n != null && ti != null && myPos >= 0 && mySched > 0L) {
+            val passed = Planner.approach(n, ti, myPos) == null && Ztm.liveVehicle(n, ti) != null
+            val eta = Ztm.livePrediction(n, ti, myPos, mySched).first
+            val min = ((eta - System.currentTimeMillis()) / 60_000.0).roundToInt()
+            val where = myName.ifEmpty { "Twoim przystanku" }
+            parts += when {
+                passed -> "minął $where"
+                min <= 0 -> "na $where teraz"
+                else -> "na $where za $min min"
+            }
+        }
+        return parts.joinToString(" · ").ifEmpty { null }
+    }
+
+    private fun tagBitmap(text: String): BitmapDrawable {
+        val den = resources.displayMetrics.density
+        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f * den; typeface = Typeface.DEFAULT_BOLD }
+        val pad = 9 * den
+        val tw = tp.measureText(text)
+        val w = (tw + pad * 2).toInt()
+        val bodyH = (tp.textSize + pad * 1.3f).toInt()
+        val arrow = (7 * den).toInt()
+        val gap = (18 * den).toInt()   // grot etykiety 18 dp nad środkiem pojazdu: środek bitmapy = środek pojazdu
+        val b = Bitmap.createBitmap(w, (bodyH + arrow + gap) * 2, Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 23, 18, 31) }
+        c.drawRoundRect(0f, 0f, w.toFloat(), bodyH.toFloat(), bodyH / 2f, bodyH / 2f, p)
+        val path = Path().apply { moveTo(w / 2f - arrow, bodyH.toFloat()); lineTo(w / 2f + arrow, bodyH.toFloat()); lineTo(w / 2f, (bodyH + arrow).toFloat()); close() }
+        c.drawPath(path, p)
+        p.style = Paint.Style.STROKE; p.color = 0xFFFFD84D.toInt(); p.strokeWidth = den * 1.5f
+        c.drawRoundRect(den, den, w - den, bodyH - den, bodyH / 2f, bodyH / 2f, p)
+        val fm = tp.fontMetrics
+        c.drawText(text, pad, bodyH / 2f - (fm.ascent + fm.descent) / 2f, tp)
+        return BitmapDrawable(resources, b)
+    }
+
+    private fun updateTag() {
+        val trip = tagTrip() ?: return
+        val v = vehs[trip]
+        val txt = tagLabel()
+        if (v == null || txt == null) { tag?.let { map.overlays.remove(it) }; tag = null; return }
+        val m = tag ?: Marker(map).apply {
+            setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)   // dolna połowa bitmapy jest pusta: etykieta stoi nad pojazdem
+            setInfoWindow(null)
+            setOnMarkerClickListener { _, _ -> select(trip); true }
+        }.also { tag = it }
+        if (txt != tagText) { m.icon = tagBitmap(txt); tagText = txt }
+        m.position = GeoPoint(v.lat, v.lon)
+        map.overlays.remove(m); map.overlays.add(m)
     }
 
     // ---------- wybrany pojazd ----------
