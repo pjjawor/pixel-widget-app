@@ -71,18 +71,7 @@ class KeepAliveService : Service() {
         ch.setShowBadge(false)
         nm.createNotificationChannel(ch)
 
-        val open = PendingIntent.getActivity(
-            this, 20, Intent(this, SettingsActivity::class.java),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val n = Notification.Builder(this, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(getString(R.string.notif_title))
-            .setContentText(getString(R.string.notif_text))
-            .setContentIntent(open)
-            .setOngoing(true)
-            .setShowWhen(false)
-            .build()
+        val n = build(this)
         if (Build.VERSION.SDK_INT >= 34) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
         } else {
@@ -114,5 +103,41 @@ class KeepAliveService : Service() {
         @Volatile var running = false
         private const val CHANNEL = "pixelwidget_keepalive"
         private const val NOTIF_ID = 42
+
+        /** Skróty nagrywania w stałym powiadomieniu (rozwiń: Ekran / Dyktafon / Rozmowa). Domyślnie włączone. */
+        fun recShortcuts(ctx: Context) = ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).getBoolean("rec_shortcuts", true)
+        fun setRecShortcuts(ctx: Context, on: Boolean) {
+            ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).edit().putBoolean("rec_shortcuts", on).apply()
+            refresh(ctx)
+        }
+
+        fun build(ctx: Context): Notification {
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            val open = PendingIntent.getActivity(ctx, 20, Intent(ctx, SettingsActivity::class.java), flags)
+            val b = Notification.Builder(ctx, CHANNEL)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle(ctx.getString(R.string.notif_title))
+                .setContentText(if (recShortcuts(ctx)) "Rozwiń, żeby zacząć nagrywanie" else ctx.getString(R.string.notif_text))
+                .setContentIntent(open)
+                .setOngoing(true)
+                .setShowWhen(false)
+            if (recShortcuts(ctx)) {
+                val screen = PendingIntent.getActivity(ctx, 21, Intent(ctx, ScreenRecActivity::class.java)
+                    .putExtra(ScreenRecActivity.EXTRA_QUICK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+                b.addAction(Notification.Action.Builder(null, "● Ekran", screen).build())
+                val dict = Intent(ctx, DictService::class.java).setAction(DictService.ACTION_START)
+                b.addAction(Notification.Action.Builder(null, "🎙 Dyktafon", PendingIntent.getForegroundService(ctx, 22, dict, flags)).build())
+                if (CallEngine.paired(ctx)) {
+                    val call = PendingIntent.getBroadcast(ctx, 23, Intent(ctx, CallRecReceiver::class.java).setAction(CallRec.ACTION_START), flags)
+                    b.addAction(Notification.Action.Builder(null, "📞 Rozmowa", call).build())
+                }
+            }
+            return b.build()
+        }
+
+        fun refresh(ctx: Context) {
+            if (!running) return
+            try { ctx.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(ctx)) } catch (_: Throwable) {}
+        }
     }
 }

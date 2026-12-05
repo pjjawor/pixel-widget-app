@@ -227,6 +227,8 @@ class ScreenRecService : Service() {
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_STATUS)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
+            .setOnlyAlertOnce(true)
+        if (state == State.RECORDING) b.setContentText("Rozwiń: pauza / zakończ i zapisz")
         if (state == State.RECORDING) b.setUsesChronometer(true).setWhen(System.currentTimeMillis() - elapsedMs()).setShowWhen(true)
         if (state == State.RECORDING) b.addAction(Notification.Action.Builder(null, "Pauza", pi(ACTION_PAUSE, 1)).build())
         if (state == State.PAUSED) b.addAction(Notification.Action.Builder(null, "Wznów", pi(ACTION_RESUME, 2)).build())
@@ -280,9 +282,12 @@ class ScreenRecService : Service() {
         }
         val pause = btn("❚❚") { send(this, if (state == State.PAUSED) ACTION_RESUME else ACTION_PAUSE) }
         val stop = btn("■") { send(this, ACTION_STOP) }
+        // ✕ chowa tylko przycisk — nagrywanie trwa dalej, sterowanie zostaje w powiadomieniu
+        val close = btn("✕") { hideBubble(); Toaster.show(this, "Przycisk schowany — pauza i stop są w powiadomieniu") }.apply { setTextColor(0xFFB0B0B8.toInt()) }
         box.addView(dot); box.addView(t)
         box.addView(pause, LinearLayout.LayoutParams(dp(32), dp(32)))
         box.addView(stop, LinearLayout.LayoutParams(dp(32), dp(32)).apply { leftMargin = dp(6) })
+        box.addView(close, LinearLayout.LayoutParams(dp(28), dp(28)).apply { leftMargin = dp(6) })
         val lp = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,

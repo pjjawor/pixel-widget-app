@@ -213,7 +213,7 @@ object CallEngine {
         shell(ctx, cmd, 6000) ?: return false
         for (i in 0 until 40) {
             Thread.sleep(200)
-            if (alive(ctx)) { p(ctx).edit().putBoolean("paired", true).putLong("startedAt", System.currentTimeMillis()).apply(); return true }
+            if (alive(ctx)) { p(ctx).edit().putBoolean("paired", true).putLong("startedAt", System.currentTimeMillis()).apply(); KeepAliveService.refresh(ctx); return true }
         }
         val log = shell(ctx, "tail -n 15 $LOG 2>&1; echo; ps -A -o PID,NAME 2>/dev/null | grep -i app_process | head -3", 5000)?.trim().orEmpty()
         lastError = "Proces pomocniczy nie odpowiada." +

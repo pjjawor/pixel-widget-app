@@ -181,6 +181,9 @@ class ScreenRecActivity : Activity() {
         c.addView(ui.segmented(cdOpts.map { if (it == 0) "Brak" else "$it s" }, cdOpts.indexOf(ScreenRecPrefs.countdown(this)).coerceAtLeast(0)) {
             ScreenRecPrefs.set(this, "countdown", cdOpts[it]); build()
         }, ui.lp(6))
+        c.addView(sw("Skróty w stałym powiadomieniu (rozwiń: ● Ekran, 🎙 Dyktafon, 📞 Rozmowa)", KeepAliveService.recShortcuts(this)) {
+            KeepAliveService.setRecShortcuts(this, it)
+        }, ui.lp(6))
         c.addView(sw("Pływający przycisk (pauza i stop nad innymi aplikacjami)", ScreenRecPrefs.bubble(this)) {
             ScreenRecPrefs.set(this, "bubble", it)
             if (it && !Settings.canDrawOverlays(this)) try {

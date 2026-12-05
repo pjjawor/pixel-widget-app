@@ -230,6 +230,8 @@ object CallRec {
 
     private fun callStarted(ctx: Context, c: Call) {
         call = c
+        bubbleDismissed = false
+        idleTicks = 0
         statusChanged(ctx)
         if (!enabled(ctx) || !allowed(ctx, c)) return
         when (CallRecPrefs.mode(ctx)) {
@@ -269,6 +271,7 @@ object CallRec {
         s.start()
         update(ctx)
         statusChanged(ctx)
+        if (CallRecPrefs.bubble(ctx)) { bubbleDismissed = false; main.post { showBubble(ctx) } }
     }
 
     @Synchronized
@@ -282,7 +285,8 @@ object CallRec {
             AudioFile.prune(ctx, FOLDER, CallRecPrefs.keepDays(ctx))
             statusChanged(ctx)
         }.start()
-        main.post { updateBubble() }
+        // po zatrzymaniu: jeśli rozmowa już się skończyła (albo nagrywano ręcznie) — przycisk znika
+        main.post { if (call == null || call?.kind == "manual") hideBubble(ctx) else updateBubble() }
     }
 
     // ---------- sesja nagrania ----------
@@ -484,61 +488,96 @@ object CallRec {
     private var bubble: View? = null
     private var bubbleLabel: TextView? = null
     private var bubbleDot: TextView? = null
+    private var bubblePause: TextView? = null
+    private var bubbleStop: TextView? = null
+    /** Schowany przez użytkownika (✕) — do końca tej rozmowy już się nie pokaże. */
+    private var bubbleDismissed = false
 
     private fun showBubble(ctx: Context) {
-        if (bubble != null || !Settings.canDrawOverlays(ctx)) return
+        if (bubble != null || bubbleDismissed || !Settings.canDrawOverlays(ctx)) return
         val app = ctx.applicationContext
         val wm = app.getSystemService(WindowManager::class.java)
         val d = app.resources.displayMetrics.density
         fun dp(v: Int) = (v * d).toInt()
         val box = LinearLayout(app).apply {
             orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(8), dp(14), dp(8))
+            setPadding(dp(12), dp(6), dp(6), dp(6))
             background = GradientDrawable().apply { setColor(0xE015121E.toInt()); cornerRadius = dp(22).toFloat() }
         }
+        fun btn(s: String, onClick: () -> Unit) = TextView(app).apply {
+            text = s; setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER
+            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(16).toFloat() }
+            setOnClickListener { onClick() }
+        }
         val dot = TextView(app).apply { text = "●"; textSize = 14f; setTextColor(0xFF8A8A8A.toInt()) }
-        val label = TextView(app).apply { text = "Nagraj"; textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(6), 0, 0, 0) }
+        // etykieta: „Nagraj” (dotknij = start) albo licznik czasu
+        val label = TextView(app).apply {
+            text = "Nagraj"; textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(6), 0, dp(8), 0)
+            setOnClickListener { if (session == null) start(app) }
+        }
+        val pause = btn("❚❚") { val s = session ?: return@btn; handle(app, if (s.paused) ACTION_RESUME else ACTION_PAUSE) }
+        val stop = btn("■") { handle(app, ACTION_STOP) }
+        val close = btn("✕") { bubbleDismissed = true; hideBubble(app) }.apply { setTextColor(0xFFB0B0B8.toInt()) }
         box.addView(dot); box.addView(label)
+        box.addView(pause, LinearLayout.LayoutParams(dp(32), dp(32)))
+        box.addView(stop, LinearLayout.LayoutParams(dp(32), dp(32)).apply { leftMargin = dp(6) })
+        box.addView(close, LinearLayout.LayoutParams(dp(28), dp(28)).apply { leftMargin = dp(6) })
         val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
             .apply { gravity = Gravity.TOP or Gravity.END; x = dp(12); y = dp(200) }
         var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var drag = false
         box.setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = lp.x; oy = lp.y; drag = false; true }
+                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = lp.x; oy = lp.y; drag = false; false }
                 MotionEvent.ACTION_MOVE -> {
                     if (abs(e.rawX - sx) + abs(e.rawY - sy) > dp(8)) drag = true
                     if (drag) { lp.x = ox - (e.rawX - sx).toInt(); lp.y = oy + (e.rawY - sy).toInt(); try { wm.updateViewLayout(v, lp) } catch (_: Throwable) {} }
-                    true
+                    drag
                 }
-                MotionEvent.ACTION_UP -> {
-                    if (!drag) {
-                        val s = session
-                        when {
-                            s == null -> start(app)
-                            s.paused -> handle(app, ACTION_RESUME)
-                            else -> handle(app, ACTION_PAUSE)
-                        }
-                    }
-                    true
-                }
-                else -> false
+                else -> drag
             }
         }
-        box.setOnLongClickListener { handle(app, ACTION_STOP); true }
-        try { wm.addView(box, lp); bubble = box; bubbleLabel = label; bubbleDot = dot; updateBubble() } catch (_: Throwable) {}
+        try {
+            wm.addView(box, lp); bubble = box; bubbleLabel = label; bubbleDot = dot; bubblePause = pause; bubbleStop = stop
+            updateBubble()
+            main.post(object : Runnable {
+                override fun run() {
+                    if (bubble == null) return
+                    updateBubble()
+                    watchdog(app)
+                    main.postDelayed(this, 1000)
+                }
+            })
+        } catch (_: Throwable) {}
     }
 
     private fun updateBubble() {
         val s = session
         bubbleDot?.setTextColor(if (s != null && !s.paused) 0xFFFF4D5E.toInt() else 0xFF8A8A8A.toInt())
-        bubbleLabel?.text = when { s == null -> "Nagraj"; s.paused -> "Wznów"; else -> "Pauza" }
+        bubbleLabel?.text = when {
+            s == null -> "Nagraj"
+            else -> { val t = s.recordedMs / 1000; "%d:%02d".format(t / 60, t % 60) + if (s.paused) " ❚❚" else "" }
+        }
+        bubblePause?.visibility = if (s == null) View.GONE else View.VISIBLE
+        bubblePause?.text = if (s?.paused == true) "▶" else "❚❚"
+        bubbleStop?.visibility = if (s == null) View.GONE else View.VISIBLE
+    }
+
+    /** Rozmowa skończyła się, a sygnał końca nie dotarł (np. komunikator nie wrócił do zwykłego trybu dźwięku)? Sprzątamy. */
+    private var idleTicks = 0
+    private fun watchdog(ctx: Context) {
+        val c = call
+        if (c == null) { if (session == null) hideBubble(ctx); return }
+        val mode = try { ctx.getSystemService(AudioManager::class.java).mode } catch (_: Throwable) { return }
+        val inCall = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE
+        idleTicks = if (inCall) 0 else idleTicks + 1
+        if (idleTicks >= 4 && c.kind != "manual") { idleTicks = 0; callEnded(ctx) }
     }
 
     private fun hideBubble(ctx: Context) {
         val b = bubble ?: return
         try { ctx.applicationContext.getSystemService(WindowManager::class.java).removeView(b) } catch (_: Throwable) {}
-        bubble = null; bubbleLabel = null; bubbleDot = null
+        bubble = null; bubbleLabel = null; bubbleDot = null; bubblePause = null; bubbleStop = null
     }
 
     // ---------- autotest ----------
