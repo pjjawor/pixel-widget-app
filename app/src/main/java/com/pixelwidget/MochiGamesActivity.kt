@@ -267,7 +267,7 @@ class MochiGamesActivity : Activity() {
                 if (level % 3 == 2 && (r + c) % 4 == 0) continue
                 if (level % 3 == 0 && c in 3..4 && r % 2 == 0) continue
                 val hp = if (level >= 3 && r == 0) 2 else 1
-                bricks += intArrayOf(2 + c * bw, 14 + r * 6, bw - 1, 5, hp, palette[r % palette.size])
+                bricks += intArrayOf((LW - cols * bw) / 2 + c * bw, 14 + r * 6, bw - 1, 5, hp, palette[r % palette.size])
             }
         }
 
