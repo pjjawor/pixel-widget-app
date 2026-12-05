@@ -329,7 +329,7 @@ object SheetSync {
         if (!enabled(ctx)) return
         val app = ctx.applicationContext
         pending?.cancel(false)
-        pending = exec.schedule({ syncNow(app) }, delayMs, TimeUnit.MILLISECONDS)
+        pending = exec.schedule(Runnable { syncNow(app) }, delayMs, TimeUnit.MILLISECONDS)
     }
 
     /** Z minutowego alarmu: zaległe zmiany po minucie od ostatniej próby, a co 10 min — pobranie zmian z arkusza. */

@@ -79,7 +79,8 @@ object Transcriber {
     }
 
     private fun next(app: Context) {
-        val t = queue.poll() ?: run { busy = false; return }
+        val t = queue.poll()
+        if (t == null) { busy = false; return }
         busy = true
         val job = runFull(app, t.uri, t.split, {}) { text, _ ->
             if (text != null) set(app, t.name, text)
