@@ -46,10 +46,11 @@ object SyncStore {
         file == "pixelwidget_mochi" -> Rule("mochi", Regex("^(name|bow|eyewear|fur|hat|scarf)$"))
         file == "mochi_talk" -> Rule("mochi", Regex("^(on|every|offset|wKind|c_.*)$"))
         file == "pixelwidget_todo" -> Rule("notes", Regex("^(items)$"))
+        file == "pixelwidget_sheetsync" -> Rule("notes", Regex("^(state|url|key|migrated)$"))
         file == "pixelwidget_tasks" -> Rule("notes", Regex("^(localNotes|notesList|googleTasks|notesGoogle|notesKeep)$"))
         file == "pixelwidget_guard" -> Rule("guard", Regex("^(on|apps|mode|homeNow|refreshAlways|refreshUnknown|refreshMin|unlockFallback)$"))
         file == "pixelwidget_tools" || file == "pixelwidget_rec" -> Rule("tools", null)
-        file == "pixelwidget_callrec" -> Rule("tools", Regex("^(mode|src_.*|format|split|bubble|keep|skip)$"))
+        file == "pixelwidget_callrec" -> Rule("tools", Regex("^(mode|src_.*|format|split|bubble|keep|skip|always|autoText|gsm)$"))
         file == "pixelwidget_dict" -> Rule("tools", Regex("^(quality|format|autoText)$"))
         file == "pixelwidget_net" -> Rule("tools", Regex("^(wol|ports)$"))
         file == "pixelwidget_assets" -> Rule("notes", Regex("^(items)$"))
@@ -159,6 +160,7 @@ object SyncStore {
             e.commit()
         }
         p(ctx).edit().putLong("imported_" + j.optString("deviceId"), j.optLong("at")).apply()
+        SheetSync.reload()
         // nowy wygląd: widgety bez własnych ustawień biorą wzory; wszystkie przerysuj
         try { Updater.reloadAll(ctx) } catch (_: Throwable) {}
         try { Tools.publishDynamic(ctx) } catch (_: Throwable) {}

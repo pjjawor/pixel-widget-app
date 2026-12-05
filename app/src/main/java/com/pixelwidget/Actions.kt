@@ -152,26 +152,17 @@ object Shortcuts {
 }
 
 /** Lista zadań w panelu. */
+/**
+ * Lista zadań. Przechowywana w [SheetSync] (wpisy z id, gotowe do synchronizacji z Arkuszem Google);
+ * ekran i widget pracują na prostej liście, a różnice zamieniają się w operacje na polach.
+ */
 object Todo {
-    private const val PREFS = "pixelwidget_todo"
+    class Item(var text: String, var done: Boolean, val id: String = SyncCore.newId())
 
-    class Item(var text: String, var done: Boolean)
+    fun load(ctx: Context): MutableList<Item> =
+        SheetSync.list(ctx, "todo").map { Item(it.title, it.done, it.id) }.toMutableList()
 
-    fun load(ctx: Context): MutableList<Item> {
-        val s = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("items", null) ?: return mutableListOf()
-        return try {
-            val a = JSONArray(s)
-            MutableList(a.length()) { i -> a.getJSONObject(i).let { Item(it.optString("t"), it.optBoolean("d")) } }
-        } catch (_: Throwable) {
-            mutableListOf()
-        }
-    }
-
-    fun save(ctx: Context, items: List<Item>) {
-        val a = JSONArray()
-        items.forEach { a.put(JSONObject().put("t", it.text).put("d", it.done)) }
-        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString("items", a.toString()).apply()
-    }
+    fun save(ctx: Context, items: List<Item>) = SheetSync.saveTodos(ctx, items)
 
     fun toggle(ctx: Context, index: Int) {
         val l = load(ctx)

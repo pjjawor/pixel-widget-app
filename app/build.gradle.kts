@@ -92,4 +92,6 @@ dependencies {
     // testy renderujące podglądy motywów do PNG (Robolectric z natywną grafiką)
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.13")
+    // prawdziwe skrypty Apps Script (assets/sheets/*.gs) uruchamiane w testach z atrapą arkusza
+    testImplementation("org.mozilla:rhino:1.7.15")
 }

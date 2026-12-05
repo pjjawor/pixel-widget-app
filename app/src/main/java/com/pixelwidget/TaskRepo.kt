@@ -97,27 +97,17 @@ object TaskRepo {
         return localNotes(ctx)
     }
 
-    fun localNotes(ctx: Context): List<T> = try {
-        val a = JSONArray(p(ctx).getString("localNotes", "[]"))
-        List(a.length()) { i -> a.getJSONObject(i).let { T("n:$i", it.optString("t"), false, it.optLong("at"), it.optString("b")) } }
-    } catch (_: Throwable) {
-        emptyList()
-    }
+    /** Notatki w telefonie (z id, synchronizowane z Arkuszem Google, jeśli włączone). Nowe na górze. */
+    fun localNotes(ctx: Context): List<T> =
+        SheetSync.list(ctx, "note").mapIndexed { i, it -> T("n:$i", it.title, false, it.at, it.body) }
 
     fun saveLocalNote(ctx: Context, index: Int, title: String, body: String) {
-        val a = try { JSONArray(p(ctx).getString("localNotes", "[]")) } catch (_: Throwable) { JSONArray() }
-        val o = JSONObject().put("t", title).put("b", body).put("at", System.currentTimeMillis())
-        val out = JSONArray()
-        if (index < 0) out.put(o)
-        for (i in 0 until a.length()) out.put(if (i == index) o else a.getJSONObject(i))
-        p(ctx).edit().putString("localNotes", out.toString()).apply()
+        val id = if (index >= 0) SheetSync.list(ctx, "note").getOrNull(index)?.id else null
+        SheetSync.saveNote(ctx, id, title, body)
     }
 
     fun deleteLocalNote(ctx: Context, index: Int) {
-        val a = try { JSONArray(p(ctx).getString("localNotes", "[]")) } catch (_: Throwable) { JSONArray() }
-        val out = JSONArray()
-        for (i in 0 until a.length()) if (i != index) out.put(a.getJSONObject(i))
-        p(ctx).edit().putString("localNotes", out.toString()).apply()
+        SheetSync.list(ctx, "note").getOrNull(index)?.let { SheetSync.deleteNote(ctx, it.id) }
     }
 
     /** Wysyła notatkę do Google Tasks (lista „Notatki”) w tle. */
