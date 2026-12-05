@@ -125,6 +125,8 @@ class ScreenRecActivity : Activity() {
             val sub = when (a.first) {
                 "system_mic" -> "Filmy, gry, aplikacje i Twój głos. Echo z głośnika jest usuwane — najczyściej w słuchawkach"
                 "system" -> "Tylko to, co gra w telefonie — bez mikrofonu, bez szumów z otoczenia"
+                "videocall" -> if (CallEngine.paired(this)) "WhatsApp, Messenger, Meet: Twój głos i głos rozmówcy (przez moduł nagrywania rozmów)"
+                    else "Wymaga skonfigurowania „Nagrywania rozmów” (jednorazowe parowanie)"
                 "mic" -> "Tylko Twój głos (i to, co słychać z głośnika)"
                 else -> "Sam obraz"
             }
@@ -135,10 +137,15 @@ class ScreenRecActivity : Activity() {
             }))
         }
         root.addView(ac, ui.lp(6))
-        if (ScreenRecPrefs.usesSystem(mode)) root.addView(ui.explain(
+        if (mode == "videocall") {
+            root.addView(ui.explain(if (CallEngine.paired(this))
+                "Do wideorozmów: dźwięk rozmowy pobieram tak jak przy nagrywaniu rozmów (proces pomocniczy), więc słychać obie strony — także w aplikacjach, które blokują zwykłe nagrywanie. Gdy proces pomocniczy nie działa, nagram zwykły dźwięk telefonu i mikrofon."
+                else "Najpierw sparuj „Nagrywanie rozmów” (Narzędzia → Nagrywanie rozmów → kreator). Do tego czasu nagram zwykły dźwięk telefonu i mikrofon.", Ui.DIM), ui.lp(6))
+            if (!CallEngine.paired(this)) root.addView(ui.button("Skonfiguruj nagrywanie rozmów ›") { startActivity(Intent(this, CallRecActivity::class.java)) }, ui.lp(6))
+        } else if (ScreenRecPrefs.usesSystem(mode)) root.addView(ui.explain(
             "Dźwięk telefonu obejmuje filmy, muzykę, gry i większość aplikacji. Android nie pozwala zwykłym aplikacjom nagrać głosu rozmówcy " +
                 "w WhatsAppie, Messengerze czy Meet ani dźwięku aplikacji, które blokują nagrywanie (np. niektóre serwisy z filmami). " +
-                "Pełne nagrywanie rozmów przyjdzie z narzędziem „Nagrywanie rozmów” (tryb z debugowaniem bezprzewodowym)."
+                "Do wideorozmów wybierz „Wideorozmowa (Ty + rozmówca)”."
         ), ui.lp(6))
 
         // ustawienia

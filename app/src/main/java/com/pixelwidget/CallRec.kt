@@ -58,6 +58,9 @@ object CallRecPrefs {
     fun skipContacts(ctx: Context): Set<String> = p(ctx).getStringSet("skip", emptySet()) ?: emptySet()
     /** Strategia dla zwykłych rozmów wybrana autotestem: "call" (obie strony), "updown", "mic". */
     fun gsmStrategy(ctx: Context) = p(ctx).getString("gsm", "call")!!
+    /** „Zawsze nagrywaj”: wpisy „Nazwa|numer” — rozmowy z tymi osobami nagrywają się same, w każdym trybie. */
+    fun always(ctx: Context): Set<String> = p(ctx).getStringSet("always", emptySet()) ?: emptySet()
+    fun digits9(n: String) = n.filter { it.isDigit() }.takeLast(9)
 
     fun set(ctx: Context, k: String, v: Any) {
         val e = p(ctx).edit()
@@ -94,7 +97,38 @@ object CallRec {
     fun statusChanged(@Suppress("UNUSED_PARAMETER") ctx: Context) { for (l in listeners) main.post { try { l() } catch (_: Throwable) {} } }
 
     /** Bieżąca rozmowa (wykryta), nawet jeśli nie nagrywamy. */
-    class Call(val kind: String, val app: String, val pkg: String?, val number: String?, val incoming: Boolean, val startedAt: Long)
+    class Call(val kind: String, val app: String, val pkg: String?, val number: String?, val incoming: Boolean, val startedAt: Long) {
+        /** Rozmówca w komunikatorze (z powiadomienia połączenia), gdy znany. */
+        @Volatile var peer: String? = null
+    }
+
+    /** Ostatnie powiadomienie połączenia z komunikatora: (pakiet, nazwa rozmówcy, kiedy). */
+    @Volatile private var lastPeer: Triple<String, String, Long>? = null
+
+    /** Z MediaListener: powiadomienie kategorii „połączenie” z komunikatora (WhatsApp/Messenger pokazują w nim nazwę rozmówcy). */
+    fun voipNotification(ctx: Context, pkg: String, title: String?) {
+        if (title.isNullOrBlank() || pkg !in VOIP_APPS) return
+        lastPeer = Triple(pkg, title.trim(), System.currentTimeMillis())
+        val c = call ?: return
+        if (c.kind == "voip" && c.pkg == pkg && c.peer == null) {
+            c.peer = title.trim()
+            statusChanged(ctx)
+            if (session == null && alwaysRecord(ctx, c) && CallEngine.paired(ctx)) { cancel(ctx, NID_ASK); start(ctx) }
+        }
+    }
+
+    /** Czy to rozmowa z osobą z listy „Zawsze nagrywaj” (numer albo nazwa z komunikatora). */
+    fun alwaysRecord(ctx: Context, c: Call): Boolean {
+        val list = CallRecPrefs.always(ctx)
+        if (list.isEmpty()) return false
+        val num = c.number?.let { CallRecPrefs.digits9(it) }?.takeIf { it.length >= 6 }
+        val names = listOfNotNull(c.peer, c.number?.let { contactName(ctx, it) }).map { it.lowercase() }
+        return list.any { e ->
+            val name = e.substringBefore('|').trim().lowercase()
+            val n = CallRecPrefs.digits9(e.substringAfter('|', ""))
+            (num != null && n.length >= 6 && n == num) || (name.isNotEmpty() && names.any { it == name || it.startsWith("$name ") || name.startsWith("$it ") })
+        }
+    }
 
     @Volatile var call: Call? = null
         private set
@@ -110,6 +144,8 @@ object CallRec {
     private var ringing = false
 
     fun enabled(ctx: Context) = CallRecPrefs.mode(ctx) != "off" && CallEngine.paired(ctx)
+    /** Czy nasłuch rozmów jest aktywny (dla strażnika modułów). */
+    fun listening() = phoneRcv != null
 
     /** Rejestruje nasłuch (w usłudze działającej w tle — KeepAliveService). */
     fun register(ctx: Context) {
@@ -232,7 +268,14 @@ object CallRec {
         call = c
         bubbleDismissed = false
         idleTicks = 0
+        if (c.kind == "voip") lastPeer?.let { (pkg, name, at) -> if (pkg == c.pkg && System.currentTimeMillis() - at < 90_000L) c.peer = name }
         statusChanged(ctx)
+        // „Zawsze nagrywaj” wygrywa z trybem (także „wyłączone”) i z wyłączonymi źródłami
+        if (CallEngine.paired(ctx) && alwaysRecord(ctx, c)) {
+            start(ctx)
+            if (CallRecPrefs.bubble(ctx)) main.post { showBubble(ctx) }
+            return
+        }
         if (!enabled(ctx) || !allowed(ctx, c)) return
         when (CallRecPrefs.mode(ctx)) {
             "auto" -> start(ctx)
@@ -324,7 +367,7 @@ object CallRec {
 
         private fun baseName(): String {
             val df = SimpleDateFormat("yyyy-MM-dd HH-mm", Locale.US).format(Date(startedAt))
-            val who = call.number?.let { contactName(ctx, it) ?: it } ?: if (call.kind == "voip") call.app else "Rozmowa"
+            val who = call.number?.let { contactName(ctx, it) ?: it } ?: call.peer?.let { "${it} ${call.app}" } ?: if (call.kind == "voip") call.app else "Rozmowa"
             val dir = when { call.kind == "manual" -> ""; call.incoming -> " (przychodząca)"; call.kind == "phone" -> " (wychodząca)"; else -> " (${call.app})" }
             return ("$who $df$dir").replace(Regex("[\\\\/:*?\"<>|]"), "_")
         }
@@ -431,7 +474,7 @@ object CallRec {
 
     private fun openPi(ctx: Context) = PendingIntent.getActivity(ctx, 0, Intent(ctx, CallRecActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
 
-    private fun who(ctx: Context, c: Call) = c.number?.let { contactName(ctx, it) ?: it } ?: c.app
+    private fun who(ctx: Context, c: Call) = c.number?.let { contactName(ctx, it) ?: it } ?: c.peer?.let { "$it (${c.app})" } ?: c.app
 
     private fun askNotif(ctx: Context, c: Call) {
         channel(ctx)

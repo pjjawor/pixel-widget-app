@@ -164,6 +164,36 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
             root.postDelayed({ again() }, 4000)
         })
 
+        // --- moduły Pixel Widget: własne usługi aplikacji (w tle, sprawdzane razem z aplikacjami) ---
+        root.addView(sub("Moduły Pixel Widget"))
+        root.addView(switchRow("Pilnuj też modułów aplikacji (naprawiaj same)", AppGuard.modulesOn(a)) { AppGuard.setModulesOn(a, it) })
+        val modBox = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(modBox)
+        modBox.addView(note("Sprawdzam…"))
+        Thread {
+            val mods = try { AppGuard.modules(a) } catch (_: Throwable) { emptyList() }
+            a.runOnUiThread {
+                modBox.removeAllViews()
+                for (m in mods) {
+                    val row = LinearLayout(a).apply {
+                        orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(8), dp(6), dp(8))
+                        background = GradientDrawable().apply { setColor(Color.parseColor("#2A2140")); cornerRadius = dp(12).toFloat() }
+                    }
+                    val col = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+                    col.addView(TextView(a).apply { text = m.name; textSize = 15f; setTextColor(Color.WHITE) })
+                    val (word, c) = when (m.ok) { true -> "Działa" to "#6EE7A0"; false -> "Nie działa" to "#FF7A8A"; null -> "—" to "#B8A9CC" }
+                    col.addView(TextView(a).apply { text = (if (m.ok != null) "● $word · " else "") + m.why; textSize = 12.5f; setTextColor(Color.parseColor(c)) })
+                    row.addView(col, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                    if (m.ok == false && m.fix != null) row.addView(TextView(a).apply {
+                        text = "↻"; textSize = 20f; setTextColor(Color.parseColor("#FF8FB8")); setPadding(dp(12), dp(6), dp(12), dp(6))
+                        contentDescription = "Napraw"
+                        setOnClickListener { Thread { try { m.fix.invoke(a.applicationContext) } catch (_: Throwable) {}; a.runOnUiThread { root.postDelayed({ again() }, 1500) } }.start() }
+                    })
+                    modBox.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(6) })
+                }
+            }
+        }.start()
+
         // --- zachowanie ---
         root.addView(sub("Kiedy uruchamiać"))
         val modes = listOf("auto" to "Sam, przy zgaszonym ekranie", "notify" to "Tylko powiadomienie z przyciskiem „Uruchom”")

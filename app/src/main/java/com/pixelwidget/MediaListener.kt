@@ -78,6 +78,10 @@ class MediaListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         recount()
         if (sbn != null) try { AppGuard.notificationPosted(applicationContext, sbn) } catch (_: Throwable) {}
+        // rozmowa w komunikatorze: nazwa rozmówcy z powiadomienia połączenia (do „Zawsze nagrywaj”)
+        if (sbn != null && sbn.notification?.category == android.app.Notification.CATEGORY_CALL) try {
+            CallRec.voipNotification(applicationContext, sbn.packageName, sbn.notification.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString())
+        } catch (_: Throwable) {}
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) = recount()

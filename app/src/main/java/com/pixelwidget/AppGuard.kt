@@ -65,6 +65,8 @@ object AppGuard {
     }
     /** "auto" = uruchamiaj sam, "notify" = tylko powiadomienie */
     fun mode(ctx: Context) = p(ctx).getString("mode", "auto")!!
+    fun modulesOn(ctx: Context) = p(ctx).getBoolean("modules", true)
+    fun setModulesOn(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("modules", on).apply()
     fun setMode(ctx: Context, m: String) = p(ctx).edit().putString("mode", m).apply()
     /** Gdy przy zgaszonym ekranie się nie uda: uruchom zaraz po odblokowaniu (krótkie mignięcie). */
     /** Zamknięta (np. przesunięciem z ostatnich), a ty jesteś na ekranie głównym → uruchom od razu i wróć. */
@@ -296,6 +298,57 @@ object AppGuard {
     }
 
     /** Wołane z alarmu co minutę: przy zgaszonym ekranie co minutę, przy włączonym co ~2 minuty. */
+    // ---------- moduły Pixel Widget (własne usługi aplikacji) ----------
+
+    /** Stan modułu: ok = true/false, null = nie dotyczy (wyłączony przez użytkownika). [fix] — naprawa (w tle). */
+    class Module(val id: String, val name: String, val ok: Boolean?, val why: String, val fix: ((Context) -> Unit)?)
+
+    fun modules(ctx: Context): List<Module> {
+        val app = ctx.applicationContext
+        val out = ArrayList<Module>()
+        out += Module("service", "Usługa w tle (zegar, widgety)", KeepAliveService.running,
+            if (KeepAliveService.running) "działa" else "zatrzymana przez system", { c -> Updater.startService(c) })
+        out += Module("callwatch", "Wykrywanie rozmów", if (!CallEngine.paired(app)) null else CallRec.listening(),
+            when { !CallEngine.paired(app) -> "nagrywanie rozmów nie jest skonfigurowane"; CallRec.listening() -> "nasłuchuje"; else -> "nie nasłuchuje" },
+            { c -> CallRec.register(c) })
+        if (CallEngine.paired(app)) {
+            val alive = try { CallEngine.alive(app) } catch (_: Throwable) { false }
+            out += Module("callhelper", "Nagrywanie rozmów — proces pomocniczy", alive,
+                if (alive) "połączony" else "rozłączony (po restarcie trzeba Wi‑Fi albo „Połącz”)", { c -> CallEngine.ensure(c) })
+        }
+        if (MediaListener.declared(app)) {
+            val allowed = MediaListener.allowed(app)
+            val conn = MediaListener.instance != null
+            val rebind: (Context) -> Unit = { c -> try { android.service.notification.NotificationListenerService.requestRebind(android.content.ComponentName(c, MediaListener::class.java)) } catch (_: Throwable) {} }
+            out += Module("notif", "Dostęp do powiadomień", if (!allowed) false else conn,
+                when { !allowed -> "brak zgody — włącz w ustawieniach"; conn -> "połączony"; else -> "rozłączony przez system" },
+                if (allowed) rebind else null)
+        }
+        val rec = listOfNotNull(
+            if (ScreenRecService.state != ScreenRecService.State.IDLE) "ekran" else null,
+            if (DictService.recording) "dyktafon" else null,
+            if (CallRec.session != null) "rozmowa" else null,
+        )
+        out += Module("rec", "Nagrywanie", null, if (rec.isEmpty()) "nic się teraz nie nagrywa" else "trwa: " + rec.joinToString(", "), null)
+        return out
+    }
+
+    /** Naprawia zepsute moduły (wołane przy każdym sprawdzeniu strażnika). */
+    fun healModules(ctx: Context) {
+        val app = ctx.applicationContext
+        Thread {
+            for (m in try { modules(app) } catch (_: Throwable) { emptyList() }) {
+                if (m.ok == false && m.fix != null) {
+                    val k = "modfix_${m.id}"
+                    if (System.currentTimeMillis() - p(app).getLong(k, 0L) < 5 * 60_000L) continue
+                    p(app).edit().putLong(k, System.currentTimeMillis()).apply()
+                    note(app, "Moduł „${m.name}”: ${m.why} → naprawiam")
+                    try { m.fix.invoke(app) } catch (_: Throwable) {}
+                }
+            }
+        }.start()
+    }
+
     fun tick(ctx: Context) {
         if (!enabled(ctx)) return
         // usługa w tle odbiera zgaszenie ekranu i odblokowanie — jeśli system ją zamknął, uruchom ponownie
@@ -316,6 +369,7 @@ object AppGuard {
         val app = ctx.applicationContext
         if (!enabled(app)) { GuardWidget.update(app, null); return emptyList() }
         lastCheck = SystemClock.elapsedRealtime()
+        if (modulesOn(app)) healModules(app)
         val pr = p(app)
         val now = System.currentTimeMillis()
         val all = watched(app).filter { installed(app, it) }.map { it to status(app, it) }

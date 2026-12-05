@@ -36,7 +36,7 @@ object ScreenRecPrefs {
     private fun p(ctx: Context) = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
 
     /** Dźwięk: telefon + mikrofon / tylko telefon / tylko mikrofon / bez dźwięku. */
-    val AUDIO = listOf("system_mic" to "Telefon + mikrofon", "system" to "Tylko dźwięk telefonu", "mic" to "Tylko mikrofon", "none" to "Bez dźwięku")
+    val AUDIO = listOf("system_mic" to "Telefon + mikrofon", "videocall" to "Wideorozmowa (Ty + rozmówca)", "system" to "Tylko dźwięk telefonu", "mic" to "Tylko mikrofon", "none" to "Bez dźwięku")
     val RES = listOf("native" to "Pełna", "1080" to "1080p", "720" to "720p")
     val QUALITY = listOf("high" to "Wysoka", "normal" to "Normalna", "small" to "Mały plik")
 
@@ -54,8 +54,9 @@ object ScreenRecPrefs {
         e.apply()
     }
 
-    fun usesMic(mode: String) = mode == "system_mic" || mode == "mic"
-    fun usesSystem(mode: String) = mode == "system_mic" || mode == "system"
+    // „wideorozmowa”: dźwięk z procesu pomocniczego (jak przy nagrywaniu rozmów); gdy niedostępny — zwykły telefon + mikrofon
+    fun usesMic(mode: String) = mode == "system_mic" || mode == "mic" || mode == "videocall"
+    fun usesSystem(mode: String) = mode == "system_mic" || mode == "system" || mode == "videocall"
 }
 
 /**
@@ -90,6 +91,11 @@ class ScreenRecording(
     private var audio: MediaCodec? = null
     private var sysRec: AudioRecord? = null
     private var micRec: AudioRecord? = null
+    /** Wideorozmowa: Twój mikrofon (L) + dźwięk rozmowy z komunikatora (P) z procesu pomocniczego. */
+    private var helper: CallEngine.Stream? = null
+    /** Tryb wideorozmowy przełączony na zwykły dźwięk (proces pomocniczy niedostępny). */
+    var helperFallback: String? = null
+        private set
 
     private val lock = Object()
     private var videoTrack = -1
@@ -187,11 +193,17 @@ class ScreenRecording(
         v.start()
         video = v
         // --- dźwięk ---
-        val wantSys = ScreenRecPrefs.usesSystem(audioMode) && Build.VERSION.SDK_INT >= 29
-        val wantMic = ScreenRecPrefs.usesMic(audioMode)
+        if (audioMode == "videocall") {
+            // komunikatory blokują zwykłe nagrywanie dźwięku rozmowy — proces pomocniczy (powłoka) ma do niego dostęp
+            helper = try { if (CallEngine.paired(ctx) && CallEngine.ensure(ctx)) CallEngine.stream(ctx, "mic", "play", sampleRate) else null } catch (_: Throwable) { null }
+            if (helper == null) helperFallback = if (!CallEngine.paired(ctx)) "Wideorozmowa wymaga skonfigurowania „Nagrywania rozmów” — nagrywam zwykły dźwięk"
+                else "Proces pomocniczy niedostępny (${CallEngine.lastError ?: "brak połączenia"}) — nagrywam zwykły dźwięk"
+        }
+        val wantSys = helper == null && ScreenRecPrefs.usesSystem(audioMode) && Build.VERSION.SDK_INT >= 29
+        val wantMic = helper == null && ScreenRecPrefs.usesMic(audioMode)
         if (wantSys) sysRec = try { buildSystemRecord() } catch (t: Throwable) { null }
         if (wantMic) micRec = try { buildMicRecord(echoCancel = sysRec != null) } catch (t: Throwable) { null }
-        if (sysRec != null || micRec != null) {
+        if (sysRec != null || micRec != null || helper != null) {
             val af = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sampleRate, 2).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
                 setInteger(MediaFormat.KEY_BIT_RATE, 160_000)
@@ -210,7 +222,7 @@ class ScreenRecording(
         if (audio != null) {
             sysRec?.startRecording()
             micRec?.startRecording()
-            aThread = Thread({ audioLoop() }, "rec-audio").apply { start() }
+            aThread = Thread({ if (helper != null) helperLoop() else audioLoop() }, "rec-audio").apply { start() }
         }
     }
 
@@ -396,16 +408,87 @@ class ScreenRecording(
         }
     }
 
+    /** Dźwięk z procesu pomocniczego: stereo 16 bit (L = Ty, P = rozmówca) → miks na oba kanały → AAC. */
+    private fun helperLoop() {
+        val a = audio ?: return
+        val st = helper ?: return
+        val frames = 1024
+        val inBuf = ByteArray(frames * 4)
+        val out = ShortArray(frames * 2)
+        val info = MediaCodec.BufferInfo()
+        var eosSent = false
+        try {
+            while (true) {
+                if (!eosSent) {
+                    var got = 0
+                    try {
+                        while (got < inBuf.size && running) {
+                            val n = st.input.read(inBuf, got, inBuf.size - got)
+                            if (n < 0) break
+                            got += n
+                        }
+                    } catch (_: Throwable) { if (running) Thread.sleep(5) }
+                    val n = got / 4
+                    if (n > 0 && !paused && running) {
+                        for (i in 0 until n) {
+                            val l = (inBuf[i * 4].toInt() and 0xFF) or (inBuf[i * 4 + 1].toInt() shl 8)
+                            val r = if (st.channels == 2) (inBuf[i * 4 + 2].toInt() and 0xFF) or (inBuf[i * 4 + 3].toInt() shl 8) else 0
+                            val v = (l + r).coerceIn(-32768, 32767).toShort()
+                            out[i * 2] = v; out[i * 2 + 1] = v
+                        }
+                        val durUs = n * 1_000_000L / sampleRate
+                        var pts = nowUs() - durUs - baseUs - pausedUs
+                        if (pts <= lastAudioPts) pts = lastAudioPts + 1
+                        lastAudioPts = pts
+                        val inIdx = a.dequeueInputBuffer(10_000)
+                        if (inIdx >= 0) {
+                            val ib = a.getInputBuffer(inIdx)!!
+                            ib.clear()
+                            ib.order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer().put(out, 0, n * 2)
+                            a.queueInputBuffer(inIdx, 0, n * 4, max(0, pts), 0)
+                        }
+                    } else if (n == 0) Thread.sleep(5)
+                    if (!running) {
+                        val inIdx = a.dequeueInputBuffer(10_000)
+                        if (inIdx >= 0) { a.queueInputBuffer(inIdx, 0, 0, max(0, lastAudioPts + 1), MediaCodec.BUFFER_FLAG_END_OF_STREAM); eosSent = true }
+                    }
+                }
+                while (true) {
+                    val idx = a.dequeueOutputBuffer(info, if (eosSent) 10_000 else 0)
+                    if (idx == MediaCodec.INFO_TRY_AGAIN_LATER) break
+                    if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                        synchronized(lock) { audioTrack = muxer.addTrack(a.outputFormat); maybeStartMuxer() }
+                        continue
+                    }
+                    if (idx < 0) continue
+                    val buf = a.getOutputBuffer(idx)
+                    val eos = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
+                    val config = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0
+                    if (buf != null && info.size > 0 && !config) synchronized(lock) {
+                        if (muxerStarted) { muxer.writeSampleData(audioTrack, buf, info); bytesWritten += info.size }
+                    }
+                    a.releaseOutputBuffer(idx, false)
+                    if (eos) return
+                }
+            }
+        } catch (t: Throwable) {
+            if (running) error = "dźwięk rozmowy: ${t.message}"
+        }
+    }
+
     /** Kończy nagranie i zapisuje plik. Zwraca true, gdy powstał film. */
     fun stop(): Boolean {
         if (!running) return false
         if (paused) resume()
         running = false
         try { video?.signalEndOfInputStream() } catch (_: Throwable) {}
+        // odblokuj czytanie z procesu pomocniczego (helperLoop czeka na dane)
+        try { helper?.socket?.shutdownInput() } catch (_: Throwable) {}
         try { vThread?.join(3000) } catch (_: Throwable) {}
         try { aThread?.join(3000) } catch (_: Throwable) {}
         try { display?.release() } catch (_: Throwable) {}
         for (r in listOf(sysRec, micRec)) try { r?.stop(); r?.release() } catch (_: Throwable) {}
+        try { helper?.socket?.close() } catch (_: Throwable) {}
         for (c in listOf(video, audio)) try { c?.stop(); c?.release() } catch (_: Throwable) {}
         var ok = false
         synchronized(lock) {
@@ -423,6 +506,6 @@ class ScreenRecording(
     }
 
     /** Czy dźwięk telefonu faktycznie jest nagrywany (Android 10+). */
-    val hasSystemAudio get() = sysRec != null
-    val hasMic get() = micRec != null
+    val hasSystemAudio get() = sysRec != null || helper != null
+    val hasMic get() = micRec != null || helper != null
 }

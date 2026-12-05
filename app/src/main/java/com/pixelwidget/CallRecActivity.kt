@@ -23,6 +23,8 @@ import java.util.Locale
 
 /** Narzędzie „Nagrywanie rozmów”: konfiguracja trybu pełnego, reguły, autotest i nagrania. */
 class CallRecActivity : Activity() {
+    private val REQ_PICK = 61
+
     private lateinit var ui: Ui
     private lateinit var root: LinearLayout
     private val h = Handler(Looper.getMainLooper())
@@ -44,6 +46,23 @@ class CallRecActivity : Activity() {
         optsOpen = intent.getBooleanExtra("settings", false)
         wizardOpen = !CallEngine.paired(this)
         build()
+    }
+
+    @Deprecated("startActivityForResult — wystarcza")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQ_PICK || resultCode != RESULT_OK) return
+        val uri = data?.data ?: return
+        try {
+            contentResolver.query(uri, arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { c ->
+                if (c.moveToFirst()) {
+                    val name = (c.getString(0) ?: "").replace('|', ' ').trim(); val num = c.getString(1) ?: ""
+                    CallRecPrefs.set(this, "always", CallRecPrefs.always(this) + "$name|$num")
+                    Toaster.show(this, "Rozmowy z: $name będą zawsze nagrywane")
+                    build()
+                }
+            }
+        } catch (_: Throwable) { Toaster.show(this, "Nie udało się odczytać kontaktu") }
     }
 
     override fun onResume() {
@@ -296,6 +315,35 @@ class CallRecActivity : Activity() {
         if (!hasContacts || !hasLog) c.addView(ui.button("👤 Nazwy kontaktów w nazwach plików") {
             requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.READ_CALL_LOG), 52)
         }, ui.lp(10))
+        // „Zawsze nagrywaj” — osoby, z którymi każda rozmowa ma być nagrana (także w trybie „pytaj” i „wyłączone”)
+        val always = CallRecPrefs.always(this)
+        c.addView(ui.text("Zawsze nagrywaj rozmowy z" + if (always.isNotEmpty()) " (${always.size})" else "", 14f, Ui.FG, true), ui.lp(12))
+        c.addView(ui.hint("Nagrywa się samo, nawet gdy tryb to „Pytaj” albo „Wyłączone”. Zwykłe rozmowy — po numerze; WhatsApp/Messenger — po nazwie z powiadomienia połączenia (wymaga dostępu do powiadomień)."), ui.lp(2))
+        for (e in always.sortedBy { it.lowercase() }) {
+            val name = e.substringBefore('|'); val num = e.substringAfter('|', "")
+            c.addView(ui.row("⏺", name.ifEmpty { num }, num.takeIf { name.isNotEmpty() && it.isNotEmpty() }, "✕", {
+                CallRecPrefs.set(this, "always", always - e); build()
+            }))
+        }
+        val ab = ui.hbox()
+        ab.addView(ui.button("👤 Z kontaktów") {
+            try { startActivityForResult(Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), REQ_PICK) }
+            catch (_: Throwable) { Toaster.show(this, "Brak aplikacji kontaktów") }
+        }, ui.weight())
+        ab.addView(ui.button("+ Numer lub nazwa") {
+            val n = EditText(this).apply { hint = "Nazwa (jak w WhatsAppie / kontaktach)" }
+            val e = EditText(this).apply { hint = "Numer (opcjonalnie)"; inputType = android.text.InputType.TYPE_CLASS_PHONE }
+            AlertDialog.Builder(this).setTitle("Zawsze nagrywaj")
+                .setView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0); addView(n, LinearLayout.LayoutParams(-1, -2)); addView(e, LinearLayout.LayoutParams(-1, -2)) })
+                .setPositiveButton("Dodaj") { _, _ ->
+                    val nm = n.text.toString().replace('|', ' ').trim(); val v = e.text.toString().trim()
+                    if (nm.isNotEmpty() || v.isNotEmpty()) { CallRecPrefs.set(this, "always", always + "$nm|$v"); build() }
+                }.setNegativeButton("Anuluj", null).show()
+        }, ui.weight(1f, 8))
+        c.addView(ab, ui.lp(6))
+        if (always.isNotEmpty() && MediaListener.declared(this) && !MediaListener.allowed(this)) c.addView(ui.button("🔔 Włącz dostęp do powiadomień (nazwy w komunikatorach)") {
+            try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Throwable) {}
+        }, ui.lp(6))
         val skip = CallRecPrefs.skipContacts(this)
         c.addView(ui.text("Nie nagrywaj numerów" + if (skip.isNotEmpty()) " (${skip.size})" else "", 14f, Ui.DIM), ui.lp(10))
         for (n in skip) c.addView(ui.row("", n, null, "✕", { CallRecPrefs.set(this, "skip", skip - n); build() }))

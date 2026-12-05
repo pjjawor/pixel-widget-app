@@ -157,7 +157,8 @@ class ScreenRecService : Service() {
         }
         rec = r
         state = State.RECORDING
-        lastError = if (ScreenRecPrefs.usesSystem(ScreenRecPrefs.audio(this)) && !r.hasSystemAudio) "Dźwięk telefonu niedostępny — nagrywam bez niego"
+        lastError = if (r.helperFallback != null) r.helperFallback
+            else if (ScreenRecPrefs.usesSystem(ScreenRecPrefs.audio(this)) && !r.hasSystemAudio) "Dźwięk telefonu niedostępny — nagrywam bez niego"
             else if (ScreenRecPrefs.usesMic(ScreenRecPrefs.audio(this)) && !r.hasMic) "Mikrofon niedostępny (brak zgody albo zajęty)" else null
         if (ScreenRecPrefs.stopOnScreenOff(this)) {
             val rcv = object : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { worker.post { finish() } } }
