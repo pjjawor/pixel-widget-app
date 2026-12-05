@@ -42,3 +42,9 @@ function __sheet(name) { var s = __ss.sheets[name]; return s ? JSON.stringify(s.
 function __edit(name, row, col, value) { var s = __ss.sheets[name]; s.getRange(row, col).setValue(value); onEdit({ range: s.getRange(row, col) }); }
 function __setRow(name, row, values) { var s = __ss.sheets[name] || __ssApi.insertSheet(name); s.getRange(row, 1, 1, values.length).setValues([values]); }
 function __setRowJson(name, row, json) { __setRow(name, row, JSON.parse(json)); }
+function __getQuery(qs) {
+  var p = {};
+  String(qs || '').split('&').forEach(function (kv) { if (!kv) return; var i = kv.indexOf('='); p[decodeURIComponent(i < 0 ? kv : kv.substring(0, i))] = i < 0 ? '' : decodeURIComponent(kv.substring(i + 1).replace(/\+/g, ' ')); });
+  return doGet({ parameter: p }).getContent();
+}
+function __insertRowAt(name, row, json) { var s = __ss.sheets[name]; s.data.splice(row - 1, 0, JSON.parse(json)); }

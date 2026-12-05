@@ -88,6 +88,144 @@ class ScannerActivity : Activity() {
         setContentView(sv)
         build()
         if (intent.getBooleanExtra("quick", false)) scan()
+        // spis z arkusza: pobierz przy otwarciu, jeśli starszy niż 30 min (zaległe zmiany idą najpierw)
+        if (Inventory.enabled(this) && System.currentTimeMillis() - Inventory.fetchedAt(this) > 30 * 60_000L) refreshSheet(quiet = true)
+    }
+
+    // ---------- spis z Arkusza Google ----------
+
+    private var sheetBusy = false
+
+    private fun refreshSheet(quiet: Boolean = false) {
+        if (sheetBusy) return
+        sheetBusy = true
+        if (!quiet) Toaster.show(this, "Pobieram spis z arkusza…")
+        Thread {
+            val e = Inventory.fetch(applicationContext)
+            runOnUiThread {
+                sheetBusy = false
+                if (isFinishing) return@runOnUiThread
+                if (!quiet || e != null) Toaster.show(this, e ?: "Spis pobrany: ${Inventory.items(this).size} pozycji")
+                build()
+            }
+        }.start()
+    }
+
+    private fun sheetPart() {
+        if (!Inventory.enabled(this)) {
+            root.addView(ui.link("📊 Połącz ze spisem w Arkuszu Google ›", Ui.ACCENT) { sheetSetup() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL }, ui.lp(10))
+            return
+        }
+        val c = ui.card(12)
+        val n = Inventory.items(this).size
+        val at = Inventory.fetchedAt(this)
+        val pend = Inventory.pending(this)
+        val top = ui.hbox()
+        top.addView(ui.text("📊 Spis z arkusza: $n poz.", 16f, Ui.FG, true), ui.weight())
+        top.addView(ui.link(if (sheetBusy) "…" else "↻ Odśwież", Ui.ACCENT) { refreshSheet() })
+        c.addView(top)
+        c.addView(ui.hint((if (at > 0) "Pobrano " + android.text.format.DateFormat.format("d.MM HH:mm", at) else "Jeszcze nie pobrano") +
+            (if (pend > 0) " · ⏳ $pend zmian czeka na wysłanie" else "") +
+            (Inventory.lastError(this)?.let { "\n⚠ $it" } ?: "")))
+        val cols = Inventory.columns(this)
+        if (cols.isNotEmpty()) c.addView(ui.hint("Kolumny: " + listOf("barcode" to "kod", "pn" to "PN", "legacy" to "stary kod", "name" to "nazwa", "owner" to "osoba", "location" to "lokalizacja")
+            .mapNotNull { (k, l) -> cols[k]?.let { "$l = „$it”" } }.joinToString(", "), Ui.DIM, 12f))
+        c.addView(ui.link("Ustawienia arkusza ›", Ui.DIM) { sheetSetup() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        root.addView(c, ui.lp(10))
+    }
+
+    private fun sheetSetup() {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(6), ui.dp(20), 0) }
+        box.addView(ui.hint("1. Otwórz arkusz ze spisem → Rozszerzenia → Apps Script → wklej skrypt (przycisk niżej) → Zapisz.\n" +
+            "2. Wdróż → Nowe wdrożenie → Aplikacja internetowa; „Wykonuj jako: Ja”, „Kto ma dostęp: Każdy”.\n3. Wklej adres wdrożenia poniżej.\n" +
+            "Kolumny rozpoznam po nagłówkach (Kod, PN, Stary kod/KRZ, Nazwa, Wartość, Właściciel, Lokalizacja, Uwagi, Status). Lista osób: karta „Pracownicy”."))
+        box.addView(ui.button("📋 Skopiuj skrypt (z Twoim kluczem)") {
+            getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Apps Script", Inventory.script(this)))
+            Toaster.show(this, "Skrypt skopiowany")
+        }, ui.lp(8))
+        val e = EditText(this).apply { hint = "https://script.google.com/macros/s/…/exec"; setText(Inventory.url(this@ScannerActivity)); setSingleLine(); setTextColor(Ui.FG); setHintTextColor(Ui.DIM) }
+        box.addView(e, ui.lp(8))
+        AlertDialog.Builder(this).setTitle("Spis z Arkusza Google").setView(ScrollView(this).apply { addView(box) })
+            .setPositiveButton("Połącz") { _, _ ->
+                val u = e.text.toString().trim()
+                if (u.isEmpty()) { Inventory.setUrl(this, ""); build(); return@setPositiveButton }
+                Toaster.show(this, "Sprawdzam adres…")
+                Thread {
+                    val err = Inventory.test(applicationContext, u)
+                    if (err == null) Inventory.setUrl(applicationContext, u)
+                    runOnUiThread { if (err != null) Toaster.show(this, err) else refreshSheet() }
+                }.start()
+            }
+            .setNeutralButton("Odłącz") { _, _ -> Inventory.setUrl(this, ""); build() }
+            .setNegativeButton("Anuluj", null).show()
+    }
+
+    /** Karta pozycji ze spisu: szczegóły i zmiany wysyłane do arkusza. */
+    private fun sheetCard(it: Inventory.Item) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(22), ui.dp(4), ui.dp(22), ui.dp(4)) }
+        fun line(l: String, v: String) { if (v.isNotBlank()) box.addView(ui.text("$l: $v", 15f, Ui.FG, lines = 3), ui.lp(4)) }
+        line("PN", it.pn); line("Kod", it.barcode); line("Stary kod", it.legacy); line("Wartość", it.value)
+        line("Osoba", it.owner); line("Lokalizacja", it.location); line("Status", it.status); line("Uwagi", it.notes)
+        if (it.disposal) box.addView(ui.text("🗑 Oznaczone do kasacji", 15f, Ui.ORANGE, true), ui.lp(6))
+        var dlg: AlertDialog? = null
+        fun act(label: String, f: () -> Unit) = box.addView(ui.button(label) { dlg?.dismiss(); f() }, ui.lp(8))
+        act("👤 Przekaż innej osobie") { pickPerson(it) }
+        act("📍 Zmień lokalizację") {
+            ask("Lokalizacja", it.location.ifBlank { Assets.lastRoom(this) }, false) { v -> Assets.setLastRoom(this, v); Inventory.change(this, it, "location", v); done(it) }
+        }
+        act("📝 Uwagi") { ask("Uwagi", it.notes, true) { v -> Inventory.change(this, it, "notes", v); done(it) } }
+        if (!it.disposal) act("🗑 Do kasacji") {
+            AlertDialog.Builder(this).setTitle("Oznaczyć do kasacji?").setMessage(it.title)
+                .setPositiveButton("Do kasacji") { _, _ -> Inventory.change(this, it, "status", "do kasacji"); done(it) }.setNegativeButton("Anuluj", null).show()
+        } else act("↩ Cofnij kasację") { Inventory.change(this, it, "status", ""); done(it) }
+        act("➕ Dodaj do mojego spisu w telefonie") {
+            edit(newAsset(it.barcode.ifBlank { it.pn }).apply { inv = it.pn; name = it.name; room = it.location; notes = it.notes })
+        }
+        dlg = AlertDialog.Builder(this).setTitle(it.title).setView(ScrollView(this).apply { addView(box) })
+            .setNegativeButton("Zamknij", null).show()
+    }
+
+    private fun done(it: Inventory.Item) {
+        Toaster.show(this, if (Inventory.pending(this) > 0) "Zapisano — wyślę do arkusza" else "Zapisano w arkuszu")
+        build()
+        if (Assets.batch(this)) scan() else Inventory.items(this).firstOrNull { x -> x.row == it.row && x.pn == it.pn }?.let { x -> sheetCard(x) }
+    }
+
+    private fun ask(title: String, value: String, multi: Boolean, ok: (String) -> Unit) {
+        val e = EditText(this).apply { setText(value); setTextColor(Ui.FG); if (multi) { minLines = 3 } else setSingleLine() }
+        AlertDialog.Builder(this).setTitle(title)
+            .setView(LinearLayout(this).apply { setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0); addView(e, LinearLayout.LayoutParams(-1, -2)) })
+            .setPositiveButton("Zapisz") { _, _ -> ok(e.text.toString().trim()) }.setNegativeButton("Anuluj", null).show()
+    }
+
+    /** Przekazanie: lista osób (karta „Pracownicy” + właściciele ze spisu) z wyszukiwaniem, albo wpisana ręcznie. */
+    private fun pickPerson(it: Inventory.Item) {
+        val all = Inventory.people(this)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(6), ui.dp(20), 0) }
+        box.addView(ui.hint("Teraz: ${it.owner.ifBlank { "—" }}"))
+        val q = EditText(this).apply { hint = "Szukaj albo wpisz imię i nazwisko"; setSingleLine(); setTextColor(Ui.FG); setHintTextColor(Ui.DIM) }
+        box.addView(q, ui.lp(6))
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        box.addView(list)
+        var dlg: AlertDialog? = null
+        fun choose(name: String) {
+            dlg?.dismiss()
+            AlertDialog.Builder(this).setTitle("Przekazać?").setMessage("${it.title}\n\n${it.owner.ifBlank { "—" }}  →  $name")
+                .setPositiveButton("Przekaż") { _, _ -> Inventory.change(this, it, "owner", name); done(it) }.setNegativeButton("Anuluj", null).show()
+        }
+        fun fill(t: String) {
+            list.removeAllViews()
+            val f = all.filter { p -> t.isBlank() || p.lowercase().contains(t.lowercase()) }.filter { p -> !p.equals(it.owner, true) }.take(30)
+            for (p in f) list.addView(ui.row("👤", p, null, null, { choose(p) }))
+            if (t.isNotBlank() && f.none { p -> p.equals(t.trim(), true) }) list.addView(ui.row("➕", "„${t.trim()}”", "osoba spoza listy", null, { choose(t.trim()) }))
+        }
+        q.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { fill(s.toString()) }
+        })
+        fill("")
+        dlg = AlertDialog.Builder(this).setTitle("Przekaż: ${it.title}").setView(ScrollView(this).apply { addView(box) }).setNegativeButton("Anuluj", null).show()
     }
 
     private fun build() {
@@ -100,6 +238,7 @@ class ScannerActivity : Activity() {
         r.addView(ui.button("📷  Skanuj kod", true) { scan() }, ui.weight(1.4f))
         r.addView(ui.button("+ Ręcznie") { edit(newAsset("")) }, ui.weight(1f, 8))
         root.addView(r, ui.lp(14))
+        sheetPart()
         root.addView(Switch(this).apply {
             text = "Inwentaryzacja: po zapisaniu od razu skanuj następny"; isChecked = Assets.batch(this@ScannerActivity); setTextColor(Ui.FG); textSize = 15f
             setPadding(ui.dp(4), ui.dp(10), ui.dp(4), ui.dp(4))
@@ -138,6 +277,22 @@ class ScannerActivity : Activity() {
         val box = listBox ?: return
         box.removeAllViews()
         val q = query.trim().lowercase()
+        // najpierw wyniki ze spisu w arkuszu
+        if (q.isNotEmpty() && Inventory.enabled(this)) {
+            val hits = Inventory.lookup(this, query).ifEmpty { Inventory.search(this, query, 40) }
+            if (hits.isNotEmpty()) {
+                val sc = ui.card(6)
+                for ((i, it) in hits.withIndex()) {
+                    if (i > 0) sc.addView(ui.divider())
+                    sc.addView(ui.row(if (it.disposal) "🗑" else "📊", it.title,
+                        listOf(it.pn.takeIf { s -> s.isNotBlank() }?.let { s -> "PN $s" }, it.owner.takeIf { s -> s.isNotBlank() }, it.location.takeIf { s -> s.isNotBlank() }).filterNotNull().joinToString(" · "),
+                        "›", { sheetCard(it) }))
+                }
+                box.addView(ui.hint("W arkuszu (${hits.size})"))
+                box.addView(sc, ui.lp(4))
+                box.addView(ui.hint("W telefonie"), ui.lp(10))
+            }
+        }
         val list = Assets.all(this).filter { q.isEmpty() || listOf(it.code, it.inv, it.name, it.room, it.notes).any { f -> f.lowercase().contains(q) } }
         if (list.isEmpty()) { box.addView(ui.hint(if (q.isEmpty()) "Brak pozycji. Zeskanuj kod kreskowy lub QR z naklejki inwentarzowej." else "Nic nie pasuje.")); return }
         val c = ui.card(6)
@@ -182,6 +337,19 @@ class ScannerActivity : Activity() {
 
     private fun onCode(code: String, bc: Barcode) {
         if (code.isBlank()) return
+        if (Inventory.enabled(this)) {
+            val hits = Inventory.lookup(this, code)
+            when {
+                hits.size == 1 -> { sheetCard(hits[0]); return }
+                hits.size > 1 -> {
+                    AlertDialog.Builder(this).setTitle("Kilka pozycji z kodem $code")
+                        .setItems(hits.map { "${it.title} · ${it.pn.ifBlank { it.barcode }}" + if (it.owner.isNotBlank()) " · ${it.owner}" else "" }.toTypedArray()) { _, w -> sheetCard(hits[w]) }
+                        .setNegativeButton("Anuluj", null).show()
+                    return
+                }
+                Inventory.items(this).isNotEmpty() -> Toaster.show(this, "Kodu $code nie ma w arkuszu")
+            }
+        }
         val existing = Assets.byCode(this, code)
         if (existing != null) { Toaster.show(this, "Znaleziono w spisie"); edit(existing); return }
         // QR z adresem / tekstem: zapytaj, czy to sprzęt
