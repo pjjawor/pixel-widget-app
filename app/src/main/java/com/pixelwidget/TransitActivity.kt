@@ -1030,7 +1030,7 @@ class TransitActivity : Activity() {
             c.addView(strip)
             c.addView(ui.text("z: ${stopLabel(net, net.patStop(first.pat, first.board))}" + if (j.transfers > 0) " · ${trLabel(j.transfers)}" else "", 13f, Ui.DIM, lines = 1))
         }
-        if (Ztm.liveCanceled(net, rides.firstOrNull()?.trip ?: -1)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
+        if (rides.isNotEmpty() && Ztm.liveCanceled(net, rides.first().trip)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
         riskText(r, j)?.let { c.addView(ui.text(it, 13f, Ui.ORANGE, true), ui.lp(2)) }
         // 3) „Wyjdź o …” — przytrzymaj: kroki po kolei
         if (opts.showLeave && rides.isNotEmpty()) {

@@ -16,22 +16,28 @@ import kotlin.random.Random
 
 /** Prawdziwy skrypt Apps Script (assets/sheets, pliki .gs) w Rhino, z arkuszem w pamięci. */
 class Gas(scriptPath: String, key: String) {
-    private val cx = org.mozilla.javascript.Context.enter().apply { optimizationLevel = -1; languageVersion = org.mozilla.javascript.Context.VERSION_ES6 }
-    private val scope = cx.initStandardObjects()
-    init {
-        val mock = javaClass.classLoader!!.getResource("gas_mock.js")!!.readText()
-        cx.evaluateString(scope, mock, "gas_mock.js", 1, null)
-        val f = listOf(File(scriptPath), File("app/$scriptPath")).first { it.exists() }
-        cx.evaluateString(scope, f.readText().replace("__KLUCZ__", key), f.name, 1, null)
+    private val scope: org.mozilla.javascript.Scriptable
+    private fun <T> js(f: (org.mozilla.javascript.Context) -> T): T {
+        // każde wywołanie we własnym kontekście bieżącego wątku (synchronizacja w tle działa na innym wątku)
+        val cx = org.mozilla.javascript.Context.enter()
+        try { cx.optimizationLevel = -1; cx.languageVersion = org.mozilla.javascript.Context.VERSION_ES6; return f(cx) }
+        finally { org.mozilla.javascript.Context.exit() }
     }
-    fun call(name: String, vararg args: Any?): String? {
+    init {
+        scope = js { cx -> cx.initStandardObjects() }
+        val mock = javaClass.classLoader!!.getResource("gas_mock.js")!!.readText()
+        js { cx -> cx.evaluateString(scope, mock, "gas_mock.js", 1, null) }
+        val f = listOf(File(scriptPath), File("app/$scriptPath")).first { it.exists() }
+        js { cx -> cx.evaluateString(scope, f.readText().replace("__KLUCZ__", key), f.name, 1, null) }
+    }
+    @Synchronized fun call(name: String, vararg args: Any?): String? = js { cx ->
         val fn = scope.get(name, scope) as org.mozilla.javascript.Function
         val r = fn.call(cx, scope, scope, args)
-        return if (r == null || r is org.mozilla.javascript.Undefined) null else org.mozilla.javascript.Context.toString(r)
+        if (r == null || r is org.mozilla.javascript.Undefined) null else org.mozilla.javascript.Context.toString(r)
     }
     fun post(body: String): String = call("__post", body)!!
     fun sheet(name: String): JSONArray? = call("__sheet", name)?.let { JSONArray(it) }
-    fun close() = org.mozilla.javascript.Context.exit()
+    fun close() {}
 }
 
 @RunWith(RobolectricTestRunner::class)

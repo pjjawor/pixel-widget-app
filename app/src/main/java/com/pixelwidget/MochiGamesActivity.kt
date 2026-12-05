@@ -145,6 +145,8 @@ class MochiGamesActivity : Activity() {
 
         fun start() {
             if (running) return
+            // testy (Robolectric): zegar stoi, a pętla klatek bez opóźnienia kręciłaby się bez końca
+            if (android.os.Build.FINGERPRINT == "robolectric") return
             running = true; last = 0L
             Choreographer.getInstance().postFrameCallback(this)
         }
