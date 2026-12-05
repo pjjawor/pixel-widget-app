@@ -123,7 +123,7 @@ class ScreenRecActivity : Activity() {
         for ((i, a) in ScreenRecPrefs.AUDIO.withIndex()) {
             if (i > 0) ac.addView(ui.divider())
             val sub = when (a.first) {
-                "system_mic" -> "Filmy, gry, aplikacje i Twój głos — np. komentarz do tego, co widać"
+                "system_mic" -> "Filmy, gry, aplikacje i Twój głos. Echo z głośnika jest usuwane — najczyściej w słuchawkach"
                 "system" -> "Tylko to, co gra w telefonie — bez mikrofonu, bez szumów z otoczenia"
                 "mic" -> "Tylko Twój głos (i to, co słychać z głośnika)"
                 else -> "Sam obraz"

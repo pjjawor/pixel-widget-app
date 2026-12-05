@@ -142,11 +142,13 @@ class DictService : Service() {
         running = false
         try { thread?.join(3000) } catch (_: Throwable) {}
         val f = file
-        val ok = f?.close() ?: false
+        file = null
+        val ok = try { f?.close() ?: false } catch (t: Throwable) { lastError = "Błąd zapisu: ${t.message}"; false }
         if (ok && f != null) {
             lastSaved = f.displayName
+            lastError = null
             DictPrefs.setMarks(this, f.displayName, marks.toList())
-        }
+        } else if (lastError == null) lastError = if (elapsedMs < 1000) "Nagranie było krótsze niż sekunda" else "Nie udało się zapisać pliku"
         recording = false; paused = false
         stopForeground(STOP_FOREGROUND_REMOVE)
         stopSelf()

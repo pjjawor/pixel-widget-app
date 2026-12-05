@@ -190,7 +190,7 @@ class ScreenRecording(
         val wantSys = ScreenRecPrefs.usesSystem(audioMode) && Build.VERSION.SDK_INT >= 29
         val wantMic = ScreenRecPrefs.usesMic(audioMode)
         if (wantSys) sysRec = try { buildSystemRecord() } catch (t: Throwable) { null }
-        if (wantMic) micRec = try { buildMicRecord() } catch (t: Throwable) { null }
+        if (wantMic) micRec = try { buildMicRecord(echoCancel = sysRec != null) } catch (t: Throwable) { null }
         if (sysRec != null || micRec != null) {
             val af = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, sampleRate, 2).apply {
                 setInteger(MediaFormat.KEY_AAC_PROFILE, MediaCodecInfo.CodecProfileLevel.AACObjectLC)
@@ -229,10 +229,18 @@ class ScreenRecording(
     }
 
     @SuppressLint("MissingPermission")
-    private fun buildMicRecord(): AudioRecord? {
+    private fun buildMicRecord(echoCancel: Boolean): AudioRecord? {
         val min = AudioRecord.getMinBufferSize(sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val r = AudioRecord(MediaRecorder.AudioSource.MIC, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(min, 2048) * 4)
-        return if (r.state == AudioRecord.STATE_INITIALIZED) r else { r.release(); null }
+        // Dźwięk telefonu nagrywamy bezpośrednio, więc to, co mikrofon słyszy z głośnika, dałoby echo (podwójny dźwięk).
+        // Źródło „komunikacja głosowa” ma wbudowane usuwanie echa z głośnika; dokładamy też systemowe efekty AEC/NS.
+        val src = if (echoCancel) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
+        val r = AudioRecord(src, sampleRate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, max(min, 2048) * 4)
+        if (r.state != AudioRecord.STATE_INITIALIZED) { r.release(); return null }
+        if (echoCancel) {
+            try { if (android.media.audiofx.AcousticEchoCanceler.isAvailable()) android.media.audiofx.AcousticEchoCanceler.create(r.audioSessionId)?.enabled = true } catch (_: Throwable) {}
+            try { if (android.media.audiofx.NoiseSuppressor.isAvailable()) android.media.audiofx.NoiseSuppressor.create(r.audioSessionId)?.enabled = true } catch (_: Throwable) {}
+        }
+        return r
     }
 
     private fun nowUs() = System.nanoTime() / 1000L
@@ -312,6 +320,7 @@ class ScreenRecording(
         val sysBuf = ShortArray(frames * 2)
         val micBuf = ShortArray(frames)
         val out = ShortArray(frames * 2)
+        var micGain = 1f
         val info = MediaCodec.BufferInfo()
         var eosSent = false
         try {
@@ -330,10 +339,16 @@ class ScreenRecording(
                         n = max(0, nSys / 2)
                     } else n = 0
                     if (n > 0 && !paused) {
+                        // poziomy: jeśli telefon gra głośno, a mikrofon jest dużo cichszy — to echo z głośnika, nie głos
+                        var sysPeak = 0; var micPeak = 0
+                        if (sys != null) for (i in 0 until minOf(n * 2, max(0, nSys))) sysPeak = max(sysPeak, kotlin.math.abs(sysBuf[i].toInt()))
+                        for (i in 0 until minOf(n, max(0, nMic))) micPeak = max(micPeak, kotlin.math.abs(micBuf[i].toInt()))
+                        val target = if (sys != null && sysPeak > 2500 && micPeak < sysPeak / 2) 0.2f else 1f
+                        micGain += (target - micGain) * (if (target < micGain) 0.6f else 0.08f)
                         for (i in 0 until n) {
                             val s0 = if (sys != null && i * 2 + 1 < nSys) sysBuf[i * 2].toInt() else 0
                             val s1 = if (sys != null && i * 2 + 1 < nSys) sysBuf[i * 2 + 1].toInt() else 0
-                            val m = if (i < nMic) micBuf[i].toInt() else 0
+                            val m = if (i < nMic) (micBuf[i] * micGain).toInt() else 0
                             out[i * 2] = (s0 + m).coerceIn(-32768, 32767).toShort()
                             out[i * 2 + 1] = (s1 + m).coerceIn(-32768, 32767).toShort()
                         }

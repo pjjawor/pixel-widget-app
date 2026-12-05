@@ -53,13 +53,22 @@ class DictActivity : Activity() {
         if (intent.getBooleanExtra(EXTRA_QUICK, false) && !DictService.recording) startRec()
     }
 
-    override fun onResume() { super.onResume(); build(); h.post(tick) }
+    override fun onResume() { super.onResume(); items = null; wasRecording = DictService.recording; build(); h.post(tick) }
     override fun onPause() { super.onPause(); h.removeCallbacks(tick) }
 
     private var wasRecording = false
     private val tick = object : Runnable {
         override fun run() {
-            if (DictService.recording != wasRecording) { wasRecording = DictService.recording; build() }
+            if (DictService.recording != wasRecording) {
+                val justSaved = wasRecording && !DictService.recording
+                wasRecording = DictService.recording
+                items = null   // lista nagrań od nowa (nowy plik)
+                build()
+                if (justSaved) {
+                    val s = DictService.lastSaved
+                    Toaster.show(this@DictActivity, if (s != null && DictService.lastError == null) "Zapisano: ${s.substringBeforeLast('.')}" else "Nie zapisano: ${DictService.lastError ?: "błąd zapisu"}")
+                }
+            }
             timer?.text = fmt(DictService.elapsedMs)
             wave?.invalidate()
             h.postDelayed(this, 100)
@@ -133,9 +142,12 @@ class DictActivity : Activity() {
             r.addView(ui.button(if (DictService.paused) "▶ Wznów" else "❚❚ Pauza", DictService.paused) {
                 DictService.send(this, if (DictService.paused) DictService.ACTION_RESUME else DictService.ACTION_PAUSE); h.postDelayed({ build() }, 150)
             }, ui.weight())
-            r.addView(ui.button("🔖") { DictService.send(this, DictService.ACTION_MARK); h.postDelayed({ build() }, 150) }, LinearLayout.LayoutParams(ui.dp(64), -2).apply { leftMargin = ui.dp(8) })
+            r.addView(ui.button("🔖 Znacznik") {
+                DictService.send(this, DictService.ACTION_MARK); Toaster.show(this, "Znacznik w ${fmt(DictService.elapsedMs)}"); h.postDelayed({ build() }, 150)
+            }, ui.weight(1f, 8))
             r.addView(ui.button("■ Zapisz", !DictService.paused) { DictService.send(this, DictService.ACTION_STOP); h.postDelayed({ build() }, 600) }, ui.weight(1f, 8))
             card.addView(r, ui.lp(12))
+            card.addView(ui.hint("Znacznik zapamiętuje ważny moment nagrania — zobaczysz go przy pliku na liście.").apply { gravity = Gravity.CENTER }, ui.lp(6))
         }
         root.addView(card, ui.lp(14))
         DictService.lastError?.let { root.addView(ui.hint("⚠ $it", 0xFFFFC043.toInt()), ui.lp(6)) }
