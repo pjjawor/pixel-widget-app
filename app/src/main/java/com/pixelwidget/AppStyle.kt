@@ -66,7 +66,40 @@ object AppStyle {
      * Tapeta w stylu motywu: gradient z koloru tła ku akcentowi i rozsypane ozdoby motywu
      * (w pixel arcie — duże „piksele”). Wolny środek ekranu (ikony i widgety zostają czytelne).
      */
-    fun wallpaper(th: ThemeSpec, w: Int, h: Int, seed: Int = 7): Bitmap {
+    /**
+     * Ustawienia tapety. Domyślnie spokojnie: przyciemniona, lekko przygaszona, mało ozdób i tylko u góry
+     * (pod ikonami i dokiem nic nie ma, więc ekran główny nie wygląda na zaśmiecony).
+     */
+    data class WallOpts(
+        val dim: Float = 0.45f,        // 0 = bez zmian, 1 = prawie czarna
+        val sat: Float = 0.7f,         // 0 = szarości, 1 = kolory motywu, 1.5 = mocniejsze
+        val density: Float = 0.3f,     // ile ozdób (0..1)
+        val size: Float = 0.8f,        // wielkość ozdób (0.5..2)
+        val opacity: Float = 0.35f,    // krycie ozdób (0.05..1)
+        val zone: String = "top",      // top / sides / scatter / none
+        val glow: Boolean = true,      // miękkie poświaty (motywy nowoczesne)
+        val seed: Int = 7,
+    ) {
+        companion object {
+            val ZONES = listOf("top" to "Góra", "sides" to "Boki", "scatter" to "Rozproszone", "none" to "Bez ozdób")
+        }
+    }
+
+    private fun wp(ctx: Context) = ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE)
+    fun wallOpts(ctx: Context): WallOpts {
+        val p = wp(ctx); val d = WallOpts()
+        return WallOpts(p.getFloat("wall_dim", d.dim), p.getFloat("wall_sat", d.sat), p.getFloat("wall_density", d.density),
+            p.getFloat("wall_size", d.size), p.getFloat("wall_opacity", d.opacity), p.getString("wall_zone", d.zone) ?: d.zone,
+            p.getBoolean("wall_glow", d.glow), p.getInt("wall_seed", d.seed))
+    }
+    fun saveWallOpts(ctx: Context, o: WallOpts) {
+        wp(ctx).edit().putFloat("wall_dim", o.dim).putFloat("wall_sat", o.sat).putFloat("wall_density", o.density).putFloat("wall_size", o.size)
+            .putFloat("wall_opacity", o.opacity).putString("wall_zone", o.zone).putBoolean("wall_glow", o.glow).putInt("wall_seed", o.seed).apply()
+    }
+
+    fun wallpaper(th: ThemeSpec, w: Int, h: Int, seed: Int = 7): Bitmap = wallpaper(th, w, h, WallOpts(seed = seed))
+
+    fun wallpaper(th: ThemeSpec, w: Int, h: Int, o: WallOpts): Bitmap {
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         val c = Canvas(b)
         var base = (th.bg and 0x00FFFFFF) or (0xFF shl 24)
@@ -86,64 +119,94 @@ object AppStyle {
             Deco.STARS -> listOf(Sprites.STAR)
             Deco.PIXELS, Deco.NONE -> emptyList()
         }
-        val rnd = Random(seed)
-        val unit = max(4, w / 90)   // jeden „piksel” ozdoby
+        val rnd = Random(o.seed)
+        val unit = max(3, (w / 110f * o.size.coerceIn(0.4f, 2.5f)).toInt())   // jeden „piksel” ozdoby
         val sp = Paint().apply { isAntiAlias = false }
-        if (sprites.isEmpty() || !th.pixel) {
-            // nowoczesne / bez ozdób: miękkie poświaty
-            for (i in 0 until 5) {
-                val r = w * (0.25f + rnd.nextFloat() * 0.3f)
-                val x = rnd.nextFloat() * w
-                val y = if (i % 2 == 0) rnd.nextFloat() * h * 0.3f else h * (0.7f + rnd.nextFloat() * 0.3f)
-                val col = if (i % 2 == 0) th.accent else th.accent2
-                p.shader = android.graphics.RadialGradient(x, y, r, intArrayOf((col and 0x00FFFFFF) or (0x55 shl 24), col and 0x00FFFFFF), null, Shader.TileMode.CLAMP)
-                c.drawCircle(x, y, r, p)
+        val alpha = (o.opacity.coerceIn(0.05f, 1f) * 255).toInt()
+        // gdzie wolno stawiać ozdoby (y, x) — środek i dół (ikony, dok) zostają czyste
+        fun spot(sw: Int, sh: Int): Pair<Int, Int> = when (o.zone) {
+            "sides" -> {
+                val edge = (w * 0.12f).toInt().coerceAtLeast(sw + unit)
+                val x = if (rnd.nextBoolean()) rnd.nextInt(max(1, edge - sw)) else w - edge + rnd.nextInt(max(1, edge - sw))
+                x to rnd.nextInt(max(1, (h * 0.8f).toInt() - sh))
             }
-            p.shader = null
-            if (th.deco == Deco.PIXELS || (th.pixel && sprites.isEmpty())) {
-                // siatka pikseli (Game Boy)
-                val g = unit * 3
-                p.color = (th.accent and 0x00FFFFFF) or (0x26 shl 24)
-                var y = 0
-                while (y < h) { var x = (y / g % 2) * g; while (x < w) { c.drawRect(x.toFloat(), y.toFloat(), (x + unit).toFloat(), (y + unit).toFloat(), p); x += g * 2 }; y += g }
-            }
-            return b
+            "scatter" -> rnd.nextInt(max(1, w - sw)) to rnd.nextInt(max(1, (h * 0.85f).toInt() - sh))
+            else -> rnd.nextInt(max(1, w - sw)) to rnd.nextInt(max(1, (h * 0.2f).toInt() - sh / 2).coerceAtLeast(1))
         }
-        // ozdoby: gęściej przy górnej i dolnej krawędzi, środek wolny
-        val pal = mapOf('a' to th.accent, 'b' to th.accent2, 't' to th.text, 'k' to base, 'w' to mix(th.text, Color.WHITE, 0.5f), 'y' to th.accent2, 'r' to th.accent)
-        val n = 26
-        var placed = 0
-        var tries = 0
-        val boxes = ArrayList<android.graphics.RectF>()
-        while (placed < n && tries < 400) {
-            tries++
-            val s = sprites[rnd.nextInt(sprites.size)]
-            val scale = unit * (if (rnd.nextFloat() < 0.25f) 2 else 1)
-            val sw = s.w * scale
-            val sh = s.h * scale
-            val x = rnd.nextInt(max(1, w - sw))
-            val band = rnd.nextFloat()
-            val y = if (band < 0.5f) rnd.nextInt(max(1, (h * 0.28f).toInt())) else (h * 0.72f).toInt() + rnd.nextInt(max(1, (h * 0.28f).toInt() - sh))
-            val r = android.graphics.RectF(x - unit * 2f, y - unit * 2f, x + sw + unit * 2f, y + sh + unit * 2f)
-            if (boxes.any { android.graphics.RectF.intersects(it, r) }) continue
-            boxes.add(r)
-            val bmp = Bitmap.createBitmap(s.w, s.h, Bitmap.Config.ARGB_8888)
-            Sprites.draw(Canvas(bmp), s, 0, 0, pal, sp)
-            sp.alpha = 110 + rnd.nextInt(110)
-            c.drawBitmap(Bitmap.createScaledBitmap(bmp, sw, sh, false), x.toFloat(), y.toFloat(), sp)
-            sp.alpha = 255
-            placed++
+        if (o.zone != "none") {
+            if (sprites.isEmpty() || !th.pixel) {
+                // nowoczesne / bez ozdób: miękkie poświaty
+                if (o.glow) for (i in 0 until 4) {
+                    val r = w * (0.25f + rnd.nextFloat() * 0.3f)
+                    val (x, y0) = spot(1, 1)
+                    val col = if (i % 2 == 0) th.accent else th.accent2
+                    val ga = (0x55 * o.opacity.coerceIn(0.05f, 1f) * 2f).toInt().coerceIn(8, 0x66)
+                    p.shader = android.graphics.RadialGradient(x.toFloat(), y0.toFloat(), r, intArrayOf((col and 0x00FFFFFF) or (ga shl 24), col and 0x00FFFFFF), null, Shader.TileMode.CLAMP)
+                    c.drawCircle(x.toFloat(), y0.toFloat(), r, p)
+                }
+                p.shader = null
+                if (th.deco == Deco.PIXELS || (th.pixel && sprites.isEmpty())) {
+                    // siatka pikseli (Game Boy) — tylko w wybranej strefie
+                    val g = unit * 3
+                    p.color = (th.accent and 0x00FFFFFF) or ((alpha * 0.4f).toInt().coerceIn(6, 255) shl 24)
+                    val yMax = when (o.zone) { "top" -> (h * 0.2f).toInt(); else -> (h * 0.85f).toInt() }
+                    var y = 0
+                    while (y < yMax) {
+                        var x = (y / g % 2) * g
+                        while (x < w) {
+                            val inSide = o.zone != "sides" || x < w * 0.12f || x > w * 0.88f
+                            if (inSide && rnd.nextFloat() < 0.3f + o.density) c.drawRect(x.toFloat(), y.toFloat(), (x + unit).toFloat(), (y + unit).toFloat(), p)
+                            x += g * 2
+                        }
+                        y += g
+                    }
+                }
+            } else {
+                val pal = mapOf('a' to th.accent, 'b' to th.accent2, 't' to th.text, 'k' to base, 'w' to mix(th.text, Color.WHITE, 0.5f), 'y' to th.accent2, 'r' to th.accent)
+                val n = (4 + o.density.coerceIn(0f, 1f) * 30).toInt()
+                var placed = 0
+                var tries = 0
+                val boxes = ArrayList<android.graphics.RectF>()
+                while (placed < n && tries < 500) {
+                    tries++
+                    val s = sprites[rnd.nextInt(sprites.size)]
+                    val scale = unit * (if (rnd.nextFloat() < 0.2f) 2 else 1)
+                    val sw = s.w * scale
+                    val sh = s.h * scale
+                    val (x, y) = spot(sw, sh)
+                    val r = android.graphics.RectF(x - unit * 2f, y - unit * 2f, x + sw + unit * 2f, y + sh + unit * 2f)
+                    if (boxes.any { android.graphics.RectF.intersects(it, r) }) continue
+                    boxes.add(r)
+                    val bmp = Bitmap.createBitmap(s.w, s.h, Bitmap.Config.ARGB_8888)
+                    Sprites.draw(Canvas(bmp), s, 0, 0, pal, sp)
+                    sp.alpha = (alpha * (0.6f + rnd.nextFloat() * 0.4f)).toInt()
+                    c.drawBitmap(Bitmap.createScaledBitmap(bmp, sw, sh, false), x.toFloat(), y.toFloat(), sp)
+                    sp.alpha = 255
+                    placed++
+                }
+            }
+        }
+        // nasycenie i przyciemnienie na całości
+        if (o.sat != 1f || o.dim > 0f) {
+            val out = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+            val oc = Canvas(out)
+            val cm = android.graphics.ColorMatrix().apply { setSaturation(o.sat.coerceIn(0f, 2f)) }
+            val k = 1f - o.dim.coerceIn(0f, 0.95f) * 0.9f
+            cm.postConcat(android.graphics.ColorMatrix().apply { setScale(k, k, k, 1f) })
+            oc.drawBitmap(b, 0f, 0f, Paint().apply { colorFilter = android.graphics.ColorMatrixColorFilter(cm) })
+            b.recycle()
+            return out
         }
         return b
     }
 
     /** Ustawia tapetę: [which] = WallpaperManager.FLAG_SYSTEM / FLAG_LOCK / oba. */
-    fun setWallpaper(ctx: Context, th: ThemeSpec, which: Int): Boolean = try {
+    fun setWallpaper(ctx: Context, th: ThemeSpec, which: Int, o: WallOpts = wallOpts(ctx)): Boolean = try {
         val wm = WallpaperManager.getInstance(ctx)
         val dm = ctx.resources.displayMetrics
         val w = max(dm.widthPixels, wm.desiredMinimumWidth.coerceAtMost(dm.widthPixels * 2))
         val h = max(dm.heightPixels, wm.desiredMinimumHeight.coerceAtMost(dm.heightPixels * 2))
-        wm.setBitmap(wallpaper(th, dm.widthPixels.coerceAtLeast(w / 2), max(dm.heightPixels, h / 2)), null, true, which)
+        wm.setBitmap(wallpaper(th, dm.widthPixels.coerceAtLeast(w / 2), max(dm.heightPixels, h / 2), o), null, true, which)
         true
     } catch (_: Throwable) { false }
 }

@@ -138,12 +138,12 @@ object Tools {
     }
 
     /** Ikona-widget 1×1 (kafelek) z narzędziem — wygląda jak ikona, bez znaczka; działa na każdym launcherze. */
-    fun pinWidget(ctx: Context, id: String): Boolean {
+    fun pinWidget(ctx: Context, id: String, label: Boolean = true): Boolean {
         val am = AppWidgetManager.getInstance(ctx)
         if (Build.VERSION.SDK_INT < 26 || !am.isRequestPinAppWidgetSupported) return false
         val cb = PendingIntent.getBroadcast(
             ctx, id.hashCode(),
-            Intent(ctx, ToolPinReceiver::class.java).putExtra("tool", id),
+            Intent(ctx, ToolPinReceiver::class.java).putExtra("tool", id).putExtra("label", label),
             PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
         )
         return try {
@@ -202,7 +202,7 @@ class ToolPinReceiver : BroadcastReceiver() {
         if (id <= 0) return
         // najpierw wzór rodzaju (żeby nie nadpisał naszego kafelka), potem nasz kafelek
         WidgetMemory.adopt(ctx, id, WidgetKind.TILE)
-        Tiles.save(ctx, id, listOf(Tile(if (tool.id == "mochi") "mochi" else "mi:" + tool.glyph, "tool:" + tool.id, tool.name)))
+        Tiles.save(ctx, id, listOf(Tile(if (tool.id == "mochi") "mochi" else "mi:" + tool.glyph, "tool:" + tool.id, tool.name, showLabel = i.getBooleanExtra("label", true))))
         Updater.updateAll(ctx)
     }
 }

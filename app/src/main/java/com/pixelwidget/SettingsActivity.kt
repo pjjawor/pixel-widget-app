@@ -1370,7 +1370,8 @@ class SettingsActivity : Activity() {
                 if (si.component?.className == SettingsActivity::class.java.name) goPage(si.getStringExtra("open") ?: return@opt)
                 else try { startActivity(si) } catch (_: Throwable) {}
             }
-        opt("Ikona na ekranie głównym (polecane)") { addToolWidget(t) }
+        opt("Ikona z podpisem na ekranie głównym (polecane)") { addToolWidget(t, true) }
+        opt("Ikona bez podpisu") { addToolWidget(t, false) }
         opt("Skrót systemowy na ekranie głównym") { addToolShortcut(t) }
         if (t.ready) {
             val fav = t.id in Tools.favorites(this)
@@ -1384,8 +1385,8 @@ class SettingsActivity : Activity() {
             .show()
     }
 
-    private fun addToolWidget(t: Tools.Tool) {
-        if (Tools.pinWidget(this, t.id)) {
+    private fun addToolWidget(t: Tools.Tool, label: Boolean = true) {
+        if (Tools.pinWidget(this, t.id, label)) {
             Toaster.show(this, "Potwierdź dodanie — ikona pojawi się na ekranie głównym")
         } else {
             AlertDialog.Builder(this).setTitle("Dodaj ręcznie")
@@ -1495,7 +1496,7 @@ class SettingsActivity : Activity() {
     // ---------- ikona aplikacji i tapeta ----------
 
     private var wallTheme: String? = null
-    private var wallSeed = 7
+    private var wallOpts: AppStyle.WallOpts? = null
 
     private fun stylePart(root: LinearLayout) {
         root.addView(ui.header("Ikona aplikacji"))
@@ -1532,11 +1533,11 @@ class SettingsActivity : Activity() {
 
         root.addView(ui.header("Tapeta w stylu motywu"))
         val th = Themes.byId(wallTheme ?: cfg.themeId)
+        var wo = wallOpts ?: AppStyle.wallOpts(this).also { wallOpts = it }
         val dm = resources.displayMetrics
         val pw = dp(150)
         val ph = (pw * dm.heightPixels.toFloat() / dm.widthPixels).toInt()
         val prev = ImageView(this).apply {
-            setImageBitmap(AppStyle.wallpaper(th, dm.widthPixels / 3, dm.heightPixels / 3, wallSeed))
             scaleType = ImageView.ScaleType.FIT_XY
             background = ui.rounded(Ui.CARD, 12, Ui.LINE)
             clipToOutline = true
@@ -1544,12 +1545,25 @@ class SettingsActivity : Activity() {
                 override fun getOutline(v: View, o: android.graphics.Outline) { o.setRoundRect(0, 0, v.width, v.height, dp(12).toFloat()) }
             }
         }
+        // podgląd na żywo: renderowanie w tle, ostatnia zmiana wygrywa
+        var gen = 0
+        fun redraw() {
+            val my = ++gen
+            val o = wo
+            Thread {
+                val bmp = try { AppStyle.wallpaper(th, dm.widthPixels / 3, dm.heightPixels / 3, o) } catch (_: Throwable) { null }
+                runOnUiThread { if (my == gen && bmp != null) prev.setImageBitmap(bmp) }
+            }.start()
+        }
+        fun change(f: (AppStyle.WallOpts) -> AppStyle.WallOpts) { wo = f(wo); wallOpts = wo; AppStyle.saveWallOpts(this, wo); redraw() }
+        redraw()
         val pr = ui.hbox()
         pr.addView(prev, LinearLayout.LayoutParams(pw, ph))
         val side = ui.vbox().apply { setPadding(dp(12), 0, 0, 0) }
         side.addView(ui.text(th.name, 15f, Ui.FG, true))
-        side.addView(ui.hint("Ozdoby przy górnej i dolnej krawędzi — środek zostaje spokojny pod ikony i widgety."), ui.lp(4))
-        side.addView(ui.button("🎲 Inny układ") { wallSeed++; build() }, ui.lp(8))
+        side.addView(ui.hint("Podgląd zmienia się na żywo. Domyślnie spokojnie: ciemniej, mało ozdób, tylko u góry — pod ikonami i dokiem pusto."), ui.lp(4))
+        side.addView(ui.button("🎲 Losuj układ") { change { it.copy(seed = it.seed + 1) } }, ui.lp(8))
+        side.addView(ui.button("↺ Domyślne") { wo = AppStyle.WallOpts(); wallOpts = wo; AppStyle.saveWallOpts(this, wo); build() }, ui.lp(6))
         pr.addView(side, ui.weight())
         root.addView(pr, ui.lp(6))
         val themes = Themes.all.map { t -> ui.chip(t.name.substringBefore(" ("), t.id == th.id, false) { wallTheme = t.id; build() } }
@@ -1558,15 +1572,47 @@ class SettingsActivity : Activity() {
         for (ch in themes) chipBox.addView(ch, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { rightMargin = dp(6) })
         sc.addView(chipBox)
         root.addView(sc, ui.lp(8))
+        root.addView(ui.hint("Gdzie ozdoby"), ui.lp(10))
+        val zones = AppStyle.WallOpts.ZONES
+        root.addView(ui.segmented(zones.map { it.second }, zones.indexOfFirst { it.first == wo.zone }.coerceAtLeast(0)) { i -> change { it.copy(zone = zones[i].first) } }, ui.lp(4))
+        fun slider(label: String, value: Float, min: Float, max: Float, fmt: (Float) -> String, set: (AppStyle.WallOpts, Float) -> AppStyle.WallOpts) {
+            val t = ui.hint("$label: ${fmt(value)}")
+            root.addView(t, ui.lp(8))
+            root.addView(SeekBar(this).apply {
+                this.max = 100
+                progress = (((value - min) / (max - min)) * 100).toInt().coerceIn(0, 100)
+                setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                    override fun onProgressChanged(sb: SeekBar?, p: Int, fromUser: Boolean) {
+                        if (!fromUser) return
+                        val v = min + (max - min) * p / 100f
+                        t.text = "$label: ${fmt(v)}"
+                        change { set(it, v) }
+                    }
+                    override fun onStartTrackingTouch(sb: SeekBar?) {}
+                    override fun onStopTrackingTouch(sb: SeekBar?) {}
+                })
+            }, ui.lp(2))
+        }
+        val pct = { v: Float -> "${(v * 100).toInt()}%" }
+        slider("Przyciemnienie", wo.dim, 0f, 0.9f, pct) { o, v -> o.copy(dim = v) }
+        slider("Nasycenie kolorów", wo.sat, 0f, 1.6f, pct) { o, v -> o.copy(sat = v) }
+        slider("Ilość ozdób", wo.density, 0f, 1f, pct) { o, v -> o.copy(density = v) }
+        slider("Wielkość ozdób", wo.size, 0.5f, 2f, { "×%.1f".format(it) }) { o, v -> o.copy(size = v) }
+        slider("Widoczność ozdób", wo.opacity, 0.05f, 1f, pct) { o, v -> o.copy(opacity = v) }
+        root.addView(Switch(this).apply {
+            text = "Miękkie poświaty (motywy nowoczesne)"; isChecked = wo.glow; setTextColor(Ui.FG)
+            setOnCheckedChangeListener { _, on -> change { it.copy(glow = on) } }
+        }, ui.lp(8))
         val br = ui.hbox()
         fun setW(which: Int, label: String) {
             Toaster.show(this, "Ustawiam tapetę…")
-            Thread { val ok = AppStyle.setWallpaper(this, th, which); runOnUiThread { Toaster.show(this, if (ok) "Tapeta ustawiona: $label" else "Nie udało się ustawić tapety") } }.start()
+            val o = wo
+            Thread { val ok = AppStyle.setWallpaper(this, th, which, o); runOnUiThread { Toaster.show(this, if (ok) "Tapeta ustawiona: $label" else "Nie udało się ustawić tapety") } }.start()
         }
         br.addView(ui.button("Ekran główny") { setW(android.app.WallpaperManager.FLAG_SYSTEM, "ekran główny") }.apply { textSize = 13f }, ui.weight())
         br.addView(ui.button("Blokada") { setW(android.app.WallpaperManager.FLAG_LOCK, "ekran blokady") }.apply { textSize = 13f }, ui.weight(1f, 6))
         br.addView(ui.button("Oba", true) { setW(android.app.WallpaperManager.FLAG_SYSTEM or android.app.WallpaperManager.FLAG_LOCK, "oba ekrany") }.apply { textSize = 13f }, ui.weight(1f, 6))
-        root.addView(br, ui.lp(8))
+        root.addView(br, ui.lp(10))
 
         root.addView(ui.header("Skróty narzędzi"))
         root.addView(ui.hint("Ikony narzędzi (na ekranie i w menu ikony aplikacji) zawsze mają styl motywu z „Wygląd nowych widgetów”. Ikony-widgety przejmują motyw swojego kafelka."))

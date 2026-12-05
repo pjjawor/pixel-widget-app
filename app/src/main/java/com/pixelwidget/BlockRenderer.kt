@@ -1111,6 +1111,28 @@ object BlockRenderer {
         val th = h / rows
         val out = HashMap<Pair<Int, Int>, Tile>()
         var i = 0
+        // pojedyncza ikona narzędzia/aplikacji: wygląda jak zwykła ikona — kafelek, a pod nim podpis (jak w launcherze)
+        val single = list.size == 1 || (rows * cols == 1)
+        if (single && list.isNotEmpty() && list[0].showLabel && list[0].label.isNotBlank() && w >= g.dp(40f) && h >= g.dp(48f)) {
+            val t = list[0]
+            val ls = g.dp(11.5f).coerceAtMost(h * 0.16f)
+            val s = min(w * 0.78f, h - g.cap(ls) * 2.6f - g.dp(4f))
+            val bx = x + (w - s) / 2
+            val by = y + (h - s - g.cap(ls) * 2.4f) / 2
+            val fill = if (t.color != 0) t.color else g.withAlpha(cfg.textColor, if (g.lum(cfg.bgColor) < 0.5f) 26 else 40)
+            g.card(bx, by, s, s, fill, if (g.pixel) cfg.accentColor else null, if (g.pixel) 0f else s * (0.22f + cfg.radius * 0.03f))
+            val iconS = s * 0.62f
+            val fg = if (t.color != 0) (if (g.lum(t.color) > 0.6f) 0xFF1A1420.toInt() else 0xFFFFFFFF.toInt()) else cfg.textColor
+            val appIcon = if (t.icon == "app") Tiles.appIcon(ctx, t.action) else null
+            g.icon(ctx, t.icon, bx + (s - iconS) / 2, by + (s - iconS) / 2, iconS, if (t.color != 0) fg else cfg.accentColor, appIcon)
+            val txt = g.ellipsize(t.label, ls, w - g.dp(2f))
+            val ty = by + s + g.cap(ls) * 0.9f
+            // cień pod podpisem, żeby był czytelny na każdej tapecie (jak podpisy ikon w launcherze)
+            g.text(txt, x + w / 2 + g.dp(0.8f), ty + g.dp(0.8f), ls, 0x99000000.toInt(), Paint.Align.CENTER)
+            g.text(txt, x + w / 2, ty, ls, 0xFFFFFFFF.toInt(), Paint.Align.CENTER)
+            for (rr in 0 until b.h) for (cc in 0 until b.w) out[(b.x + cc) to (b.y + rr)] = t
+            return out
+        }
         for (r in 0 until rows) for (c in 0 until cols) {
             val t = list.getOrNull(i++) ?: continue
             val tx = x + c * tw
