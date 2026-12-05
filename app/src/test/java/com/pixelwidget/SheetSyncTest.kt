@@ -14,7 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import java.io.File
 import kotlin.random.Random
 
-/** Prawdziwy skrypt Apps Script (assets/sheets/*.gs) w Rhino, z arkuszem w pamięci. */
+/** Prawdziwy skrypt Apps Script (assets/sheets, pliki .gs) w Rhino, z arkuszem w pamięci. */
 class Gas(scriptPath: String, key: String) {
     private val cx = org.mozilla.javascript.Context.enter().apply { optimizationLevel = -1; languageVersion = org.mozilla.javascript.Context.VERSION_ES6 }
     private val scope = cx.initStandardObjects()
