@@ -702,6 +702,62 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         }
         root.addView(button("Edytuj zadania") { a.startActivity(Intent(a, TodoActivity::class.java)) })
         root.addView(button("Nowa notatka") { a.startActivity(Intent(a, NoteActivity::class.java)) })
+        sheetSection(root)
+    }
+
+    /** Arkusz Google (Apps Script): notatki i zadania z telefonu w arkuszu i z powrotem, także bez internetu. */
+    private fun sheetSection(root: LinearLayout) {
+        root.addView(header("Arkusz Google (notatki i zadania)"))
+        val on = SheetSync.enabled(a)
+        if (on) {
+            val last = SheetSync.lastSync(a)
+            val pend = SheetSync.pendingCount(a)
+            val err = SheetSync.lastError(a)
+            root.addView(note(
+                (if (last > 0) "✓ Ostatnia synchronizacja: " + android.text.format.DateFormat.format("d.MM HH:mm", last) else "Jeszcze nie zsynchronizowano") +
+                    (if (pend > 0) " · w kolejce: $pend zmian (wyślę, gdy będzie internet)" else " · wszystko wysłane") +
+                    (if (err != null) "\n⚠ $err" else "")))
+            root.addView(button("Synchronizuj teraz") {
+                Toast.makeText(a, "Synchronizuję…", Toast.LENGTH_SHORT).show()
+                Thread {
+                    val e = SheetSync.syncNow(a.applicationContext)
+                    a.runOnUiThread { Toast.makeText(a, e ?: "Gotowe — arkusz i telefon są zgodne", Toast.LENGTH_LONG).show(); changed() }
+                }.start()
+            })
+            root.addView(button("Skopiuj skrypt jeszcze raz") { copyScript() })
+            root.addView(button("Odłącz arkusz") {
+                AlertDialog.Builder(a).setTitle("Odłączyć arkusz?").setMessage("Notatki i zadania zostaną w telefonie i w arkuszu, ale przestaną się synchronizować.")
+                    .setPositiveButton("Odłącz") { _, _ -> SheetSync.setUrl(a, ""); changed() }.setNegativeButton("Anuluj", null).show()
+            })
+        } else {
+            root.addView(note("Notatki i zadania z telefonu trafią do Twojego arkusza (karty „Zadania” i „Notatki”) i wrócą z niego — także zmiany wpisane w arkuszu. " +
+                "Bez internetu wszystko działa normalnie, a zmiany wyślą się później. Szybkie zmiany na kilku urządzeniach nie nadpisują się nawzajem."))
+            root.addView(note("1. Utwórz pusty arkusz w Dysku Google.\n2. Rozszerzenia → Apps Script → wklej skrypt (przycisk niżej) → Zapisz.\n" +
+                "3. Wdróż → Nowe wdrożenie → Aplikacja internetowa; „Wykonuj jako: Ja”, „Kto ma dostęp: Każdy” → Wdróż → zezwól.\n4. Skopiuj adres aplikacji internetowej i wklej go tutaj."))
+            root.addView(button("1) Skopiuj skrypt (z Twoim kluczem)") { copyScript() })
+            root.addView(button("2) Wklej adres wdrożenia…") {
+                val e = android.widget.EditText(a).apply { hint = "https://script.google.com/macros/s/…/exec"; setSingleLine() }
+                val clip = (a.getSystemService(android.content.ClipboardManager::class.java))?.primaryClip?.getItemAt(0)?.text?.toString().orEmpty()
+                if (clip.startsWith("https://script.google.com/")) e.setText(clip)
+                AlertDialog.Builder(a).setTitle("Adres aplikacji internetowej").setView(LinearLayout(a).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(e, LinearLayout.LayoutParams(-1, -2)) })
+                    .setPositiveButton("Połącz") { _, _ ->
+                        val u = e.text.toString().trim()
+                        if (!u.startsWith("https://script.google.com/")) { Toast.makeText(a, "To nie wygląda na adres Apps Script (…/exec)", Toast.LENGTH_LONG).show(); return@setPositiveButton }
+                        Toast.makeText(a, "Sprawdzam adres…", Toast.LENGTH_SHORT).show()
+                        Thread {
+                            val err = SheetSync.test(a.applicationContext, u)
+                            if (err == null) { SheetSync.setUrl(a.applicationContext, u); SheetSync.syncNow(a.applicationContext) }
+                            a.runOnUiThread { Toast.makeText(a, err ?: "Połączono z arkuszem ✓", Toast.LENGTH_LONG).show(); changed() }
+                        }.start()
+                    }.setNegativeButton("Anuluj", null).show()
+            })
+        }
+    }
+
+    private fun copyScript() {
+        val s = SheetSync.script(a)
+        a.getSystemService(android.content.ClipboardManager::class.java)?.setPrimaryClip(android.content.ClipData.newPlainText("Apps Script", s))
+        Toast.makeText(a, "Skrypt skopiowany — wklej go w Apps Script", Toast.LENGTH_LONG).show()
     }
 
     // ---------- Bluetooth ----------

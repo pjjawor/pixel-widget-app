@@ -23,6 +23,8 @@ class NoteActivity : Activity() {
         super.onCreate(savedInstanceState)
         val index = intent.getIntExtra(EXTRA_INDEX, -1)
         val existing = if (index >= 0) TaskRepo.localNotes(this).getOrNull(index) else null
+        // id ustalone przy otwarciu — zmiany z arkusza w międzyczasie nie przesuną nas na inną notatkę
+        val noteId = if (index >= 0) SheetSync.list(this, "note").getOrNull(index)?.id else null
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(20), dp(16), dp(16))
@@ -45,7 +47,7 @@ class NoteActivity : Activity() {
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.END }
         if (existing != null) row.addView(Button(this).apply {
             text = "Usuń"; isAllCaps = false
-            setOnClickListener { TaskRepo.deleteLocalNote(this@NoteActivity, index); Updater.updateAll(this@NoteActivity); finish() }
+            setOnClickListener { noteId?.let { SheetSync.deleteNote(this@NoteActivity, it) }; Updater.updateAll(this@NoteActivity); finish() }
         })
         if (keep) row.addView(Button(this).apply {
             text = "Do Keep"; isAllCaps = false
@@ -63,7 +65,7 @@ class NoteActivity : Activity() {
                 val b = body.text.toString().trim()
                 if (t.isEmpty() && b.isEmpty()) { finish(); return@setOnClickListener }
                 if (t.isEmpty()) t = b.lineSequence().first().take(40)
-                TaskRepo.saveLocalNote(this@NoteActivity, index, t, b)
+                SheetSync.saveNote(this@NoteActivity, noteId, t, b, origTitle = existing?.title, origBody = existing?.notes)
                 if (google && existing == null) TaskRepo.pushNoteToGoogle(applicationContext, t, b)
                 Updater.updateAll(this@NoteActivity)
                 if (keep && existing == null) {

@@ -282,12 +282,16 @@ object SheetSync {
         c.reorder("todo", items.map { it.id }, now, q)
     }
 
-    fun saveNote(ctx: Context, id: String?, title: String, body: String, top: Boolean = true): String {
+    /**
+     * Zapis notatki. [origTitle]/[origBody] — wartości z chwili otwarcia: zapisujemy tylko pola, które użytkownik zmienił,
+     * więc zmiana treści na innym urządzeniu w tym czasie nie zostanie nadpisana starą wersją.
+     */
+    fun saveNote(ctx: Context, id: String?, title: String, body: String, top: Boolean = true, origTitle: String? = null, origBody: String? = null): String {
         val nid = id ?: SyncCore.newId()
         edit(ctx) { c, now, q ->
             val isNew = c.rec("note", nid) == null
-            c.set("note", nid, "title", title, now, q)
-            c.set("note", nid, "body", body, now, q)
+            if (isNew || origTitle == null || title != origTitle) c.set("note", nid, "title", title, now, q)
+            if (isNew || origBody == null || body != origBody) c.set("note", nid, "body", body, now, q)
             if (isNew) {
                 val first = c.list("note").filter { it.id != nid }.minOfOrNull { it.order }
                 c.set("note", nid, "order", SyncCore.fmt(if (first == null) 0.0 else if (top) first - 1 else first + 1), now, q)
@@ -328,9 +332,18 @@ object SheetSync {
         pending = exec.schedule({ syncNow(app) }, delayMs, TimeUnit.MILLISECONDS)
     }
 
+    /** Z minutowego alarmu: zaległe zmiany po minucie od ostatniej próby, a co 10 min — pobranie zmian z arkusza. */
+    fun periodic(ctx: Context) {
+        if (!enabled(ctx)) return
+        val now = System.currentTimeMillis()
+        val last = p(ctx).getLong("lastTry", 0L)
+        if ((pendingCount(ctx) > 0 && now - last > 60_000L) || now - last > 10 * 60_000L) schedule(ctx, 0)
+    }
+
     /** Synchronizacja (blokuje; wołać w tle). Zwraca null albo opis błędu. */
     fun syncNow(ctx: Context): String? {
         if (!enabled(ctx)) return "Synchronizacja wyłączona"
+        p(ctx).edit().putLong("lastTry", System.currentTimeMillis()).apply()
         var rounds = 0
         while (rounds++ < 5) {
             val (reqTxt, sent) = synchronized(lock) { val c = core(ctx); c.request(key(ctx)).toString() to c.queue.size.coerceAtMost(400) }

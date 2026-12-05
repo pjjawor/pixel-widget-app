@@ -50,7 +50,7 @@ class TodoActivity : Activity() {
         fun doAdd() {
             val t = input.text.toString().trim()
             if (t.isEmpty()) return
-            items.add(0, Todo.Item(t, false))
+            Todo.add(this, t)
             input.setText("")
             changed()
         }
@@ -63,7 +63,7 @@ class TodoActivity : Activity() {
         root.addView(list)
         root.addView(Button(this).apply {
             text = "Usuń zrobione"; isAllCaps = false
-            setOnClickListener { items.removeAll { it.done }; changed() }
+            setOnClickListener { for (it in items.filter { x -> x.done }) Todo.delete(this@TodoActivity, it.id); changed() }
         })
         root.addView(Button(this).apply {
             text = "Gotowe"; isAllCaps = false
@@ -106,8 +106,9 @@ class TodoActivity : Activity() {
         Thread { TaskRepo.sync(applicationContext); runOnUiThread { if (!isFinishing) fill() } }.start()
     }
 
+    /** Po każdej zmianie: lista od nowa z magazynu (z ewentualnymi zmianami z arkusza). */
     private fun changed() {
-        Todo.save(this, items)
+        items = Todo.load(this)
         rebuild()
         Updater.updateAll(this)
     }
@@ -125,23 +126,27 @@ class TodoActivity : Activity() {
                 text = it.text
                 setTextColor(if (it.done) Color.parseColor("#8A7C9C") else Color.WHITE)
                 paintFlags = if (it.done) paintFlags or Paint.STRIKE_THRU_TEXT_FLAG else paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
-                setOnClickListener { _ -> items[i].done = !items[i].done; changed() }
+                setOnClickListener { _ -> Todo.setDone(this@TodoActivity, it.id, !it.done); changed() }
             }
             row.addView(cb, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
             if (i > 0) row.addView(Button(this).apply {
                 text = "↑"; minWidth = 0; minimumWidth = dp(44)
-                setOnClickListener { _ -> val x = items.removeAt(i); items.add(i - 1, x); changed() }
+                setOnClickListener { _ -> Todo.move(this@TodoActivity, it.id, -1); changed() }
             })
             row.addView(Button(this).apply {
                 text = "✕"; minWidth = 0; minimumWidth = dp(44)
-                setOnClickListener { _ -> items.removeAt(i); changed() }
+                setOnClickListener { _ -> Todo.delete(this@TodoActivity, it.id); changed() }
             })
             list.addView(row)
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        SheetSync.schedule(this, 0)   // świeże zmiany z arkusza (lista odświeży się przy następnym otwarciu)
+    }
+
     override fun onPause() {
-        if (!(TaskRepo.googleTasks(this) && TaskRepo.signedIn(this))) Todo.save(this, items)
         Updater.updateAll(this)
         super.onPause()
     }

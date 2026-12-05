@@ -10,6 +10,8 @@ class TickReceiver : BroadcastReceiver() {
         // pierwsze uruchomienie po aktualizacji aplikacji: przeładuj wszystkie widgety
         try { if (Updater.reloadIfUpdated(context)) { Updater.scheduleTick(context); return } } catch (_: Throwable) {}
         try { AppGuard.tick(context) } catch (_: Throwable) {}
+        // arkusz: zaległe zmiany co minutę (gdy wróci internet), nowości z arkusza co 10 min
+        try { SheetSync.periodic(context) } catch (_: Throwable) {}
         if (!Updater.hasWidgets(context)) {
             if (AppGuard.enabled(context)) Updater.scheduleTick(context)
             return

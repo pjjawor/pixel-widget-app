@@ -85,9 +85,7 @@ object TaskRepo {
                 Updater.updateAll(ctx)
             }.start()
         } else {
-            val l = Todo.load(ctx)
-            l.add(0, Todo.Item(title, false))
-            Todo.save(ctx, l)
+            Todo.add(ctx, title)
         }
     }
 
