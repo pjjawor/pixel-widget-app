@@ -9,8 +9,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.LocalSocket
-import android.net.LocalSocketAddress
 import android.os.Build
 import android.provider.Settings
 import com.pixelwidget.shell.AdbManager
@@ -46,14 +44,50 @@ object CallEngine {
     } catch (_: Throwable) { 1 }
 
     fun paired(ctx: Context) = p(ctx).getBoolean("paired", false)
+    private const val LOG = "/data/local/tmp/pixelwidget-rec.log"
+    @Volatile var lastGrant: String? = null
+
+    /** Ręczne połączenie (IP:port z ekranu „Debugowanie bezprzewodowe”), gdy wykrywanie w sieci zawodzi. */
+    fun connectManual(ctx: Context, host: String, port: Int): Boolean = try {
+        manager(ctx).connect(host, port)
+    } catch (t: Throwable) { lastError = "Połączenie $host:$port: ${t.javaClass.simpleName} ${t.message ?: ""}"; false }
+
+    /** Krok po kroku: co działa, a co nie (do pokazania użytkownikowi). */
+    fun diagnose(ctx: Context): String {
+        val sb = StringBuilder()
+        fun line(ok: Boolean?, t: String) { sb.append(when (ok) { true -> "✓ "; false -> "✗ "; null -> "• " }).append(t).append('\n') }
+        val cr = ctx.contentResolver
+        val dev = try { Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1 } catch (_: Throwable) { false }
+        line(dev, "Opcje programisty")
+        val wifiAdb = try { Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1 } catch (_: Throwable) { false }
+        line(wifiAdb, "Debugowanie bezprzewodowe" + if (!wifiAdb) " — wyłączone" else "")
+        line(paired(ctx), "Sparowano z aplikacją")
+        line(canWriteSecure(ctx), "Samodzielne włączanie po restarcie (uprawnienie)")
+        val conn = connect(ctx, 10000)
+        line(conn, "Połączenie z debugowaniem" + if (!conn) " — ${lastError ?: ""}" else "")
+        if (conn) {
+            val id = shell(ctx, "id", 5000)?.trim().orEmpty()
+            line(id.contains("uid=2000"), "Polecenie jako shell: " + id.take(60))
+            val ok = startDaemon(ctx)
+            lastGrant?.let { g -> if (g.contains("Exception")) line(false, "Nadawanie uprawnień: " + g.lines().firstOrNull { it.contains("Exception") }?.take(120)) }
+            line(ok, "Proces pomocniczy" + if (!ok) " — ${lastError ?: ""}" else " działa")
+            if (ok) for (src in listOf("call", "mic", "play")) {
+                val p = probe(ctx, src)
+                line(p?.ok, "Źródło „$src”" + (p?.err?.let { " — $it" } ?: ""))
+            }
+        }
+        return sb.toString().trim()
+    }
     fun canWriteSecure(ctx: Context) = ctx.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED
     @Volatile var lastError: String? = null
 
     // ---------- rozmowa z procesem pomocniczym ----------
 
-    private fun open(ctx: Context): Pair<LocalSocket, Pair<InputStream, OutputStream>>? = try {
-        val s = LocalSocket()
-        s.connect(LocalSocketAddress(CallDaemon.SOCKET, LocalSocketAddress.Namespace.ABSTRACT))
+    @Suppress("UNUSED_PARAMETER")
+    private fun open(ctx: Context): Pair<java.net.Socket, Pair<InputStream, OutputStream>>? = try {
+        val s = java.net.Socket()
+        s.connect(java.net.InetSocketAddress("127.0.0.1", CallDaemon.PORT), 1500)
+        s.tcpNoDelay = true
         s.soTimeout = 4000
         s to (s.inputStream to s.outputStream)
     } catch (_: Throwable) { null }
@@ -99,7 +133,7 @@ object CallEngine {
     }
 
     /** Strumień PCM stereo z procesu pomocniczego; zamknięcie gniazda kończy nagrywanie. */
-    class Stream(val socket: LocalSocket, val input: InputStream, val channels: Int)
+    class Stream(val socket: java.net.Socket, val input: InputStream, val channels: Int)
 
     fun stream(ctx: Context, left: String, right: String, rate: Int): Stream? {
         val (s, io) = open(ctx) ?: return null
@@ -172,16 +206,19 @@ object CallEngine {
         val tok = token(ctx)
         val ver = version(ctx)
         val pkg = ctx.packageName
-        val cmd = "pm grant $pkg android.permission.WRITE_SECURE_SETTINGS 2>/dev/null; " +
-            "pm grant $pkg android.permission.READ_PHONE_STATE 2>/dev/null; " +
-            "appops set $pkg PROJECT_MEDIA allow 2>/dev/null; " +
-            "CLASSPATH='$apk' setsid nohup app_process /system/bin ${CallDaemon::class.java.name} $tok $ver </dev/null >/dev/null 2>&1 &"
+        val grants = shell(ctx, "pm grant $pkg android.permission.WRITE_SECURE_SETTINGS 2>&1; pm grant $pkg android.permission.READ_PHONE_STATE 2>&1; appops set $pkg PROJECT_MEDIA allow 2>&1; echo OK", 8000)
+            ?: run { lastError = "Brak połączenia z debugowaniem: ${lastError ?: "?"}"; return false }
+        lastGrant = grants.trim()
+        val cmd = "CLASSPATH='$apk' setsid nohup app_process /system/bin ${CallDaemon::class.java.name} $tok $ver </dev/null >$LOG 2>&1 &"
         shell(ctx, cmd, 6000) ?: return false
-        for (i in 0 until 30) {
+        for (i in 0 until 40) {
             Thread.sleep(200)
             if (alive(ctx)) { p(ctx).edit().putBoolean("paired", true).putLong("startedAt", System.currentTimeMillis()).apply(); return true }
         }
-        lastError = "Proces pomocniczy nie wystartował (Xiaomi: włącz „Debugowanie USB (ustawienia zabezpieczeń)”)"
+        val log = shell(ctx, "tail -n 15 $LOG 2>&1; echo; ps -A -o PID,NAME 2>/dev/null | grep -i app_process | head -3", 5000)?.trim().orEmpty()
+        lastError = "Proces pomocniczy nie odpowiada." +
+            (if (grants.contains("SecurityException")) " Xiaomi: włącz „Debugowanie USB (ustawienia zabezpieczeń)” i spróbuj ponownie." else "") +
+            (if (log.isNotEmpty()) "\nLog: " + log.take(600) else "")
         return false
     }
 

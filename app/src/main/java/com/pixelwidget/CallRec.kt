@@ -49,6 +49,8 @@ object CallRecPrefs {
     fun whatsapp(ctx: Context) = p(ctx).getBoolean("src_whatsapp", true)
     fun messenger(ctx: Context) = p(ctx).getBoolean("src_messenger", true)
     fun otherVoip(ctx: Context) = p(ctx).getBoolean("src_other", true)
+    /** Przeglądarki (Meet / Messenger w Chrome) — domyślnie wyłączone: dyktowanie głosowe też włącza „tryb rozmowy”. */
+    fun browsers(ctx: Context) = p(ctx).getBoolean("src_browser", false)
     fun format(ctx: Context) = p(ctx).getString("format", "m4a")!!
     fun split(ctx: Context) = p(ctx).getBoolean("split", false)
     fun bubble(ctx: Context) = p(ctx).getBoolean("bubble", true)
@@ -170,11 +172,23 @@ object CallRec {
         }
     }
 
+    /** Komunikatory, w których „tryb rozmowy” oznacza naprawdę rozmowę (nie dyktowanie, nie notatkę głosową). */
+    private val VOIP_APPS = setOf(
+        "com.whatsapp", "com.whatsapp.w4b", "com.facebook.orca", "com.facebook.mlite", "org.telegram.messenger", "org.thoughtcrime.securesms",
+        "com.viber.voip", "com.skype.raider", "com.microsoft.teams", "com.google.android.apps.tachyon", "com.google.android.apps.meetings",
+        "us.zoom.videomeetings", "com.discord", "com.instagram.android", "com.facebook.katana", "com.snapchat.android", "jp.naver.line.android",
+        "com.slack", "com.cisco.webex.meetings", "com.wire",
+    )
+    private val BROWSERS = setOf("com.android.chrome", "com.chrome.beta", "org.mozilla.firefox", "com.microsoft.emmx", "com.brave.browser",
+        "com.opera.browser", "com.sec.android.app.sbrowser", "com.mi.globalbrowser", "com.vivaldi.browser")
+
     private fun onAudioMode(ctx: Context, mode: Int) {
         if (mode == AudioManager.MODE_IN_COMMUNICATION) {
             if (call != null) return
             val pkg = foregroundApp(ctx)
             if (pkg == ctx.packageName) return
+            // tylko komunikatory (i przeglądarki, jeśli włączone) — dyktowanie w Chrome czy klawiaturze to nie rozmowa
+            if (pkg !in VOIP_APPS && !(pkg in BROWSERS && CallRecPrefs.browsers(ctx))) return
             val name = appName(ctx, pkg)
             callStarted(ctx, Call("voip", name, pkg, null, false, System.currentTimeMillis()))
         } else if (mode == AudioManager.MODE_NORMAL && call?.kind == "voip") {

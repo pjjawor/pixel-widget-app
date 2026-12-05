@@ -1,8 +1,9 @@
 package com.pixelwidget.shell;
 
 import android.media.AudioRecord;
-import android.net.LocalServerSocket;
-import android.net.LocalSocket;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import android.os.Build;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -26,7 +27,11 @@ import java.nio.charset.StandardCharsets;
  *   token\nEXIT\n                         → kończy proces
  */
 public final class CallDaemon {
-    public static final String SOCKET = "pixelwidget.callrec";
+    /**
+     * Port TCP na 127.0.0.1. (Gniazda uniksowe procesu „shell” są dla aplikacji zablokowane przez SELinux —
+     * połączenie TCP z localhost jest dozwolone; dostęp chroni losowy token.)
+     */
+    public static final int PORT = 47253;
 
     private static String token;
     private static int version;
@@ -50,19 +55,19 @@ public final class CallDaemon {
         } catch (Throwable t) {
             System.err.println("init: " + t);
         }
-        LocalServerSocket server;
+        ServerSocket server;
         try {
-            server = new LocalServerSocket(SOCKET);
+            server = new ServerSocket(PORT, 8, InetAddress.getByName("127.0.0.1"));
         } catch (Throwable t) {
             // już działa inna kopia
             System.err.println("socket: " + t);
             return;
         }
-        final LocalServerSocket srv = server;
+        final ServerSocket srv = server;
         Thread acceptor = new Thread(() -> {
             while (true) {
                 try {
-                    final LocalSocket s = srv.accept();
+                    final Socket s = srv.accept();
                     new Thread(() -> handle(s), "client").start();
                 } catch (Throwable t) {
                     SystemClock.sleep(200);
@@ -92,7 +97,7 @@ public final class CallDaemon {
         return c == -1 && sb.length() == 0 ? null : sb.toString();
     }
 
-    private static void handle(LocalSocket s) {
+    private static void handle(Socket s) {
         try {
             java.io.InputStream in = s.getInputStream();
             OutputStream out = s.getOutputStream();
@@ -204,7 +209,7 @@ public final class CallDaemon {
      * Strumień PCM 16-bit stereo: lewy kanał = [l], prawy = [r] (albo kopia lewego). Tempo nadaje lewe źródło,
      * prawe czytane bez czekania (brakujące próbki = cisza). Kończy się, gdy aplikacja zamknie gniazdo.
      */
-    private static void record(LocalSocket s, java.io.InputStream in, OutputStream out, String l, String r, int rate) throws Exception {
+    private static void record(Socket s, java.io.InputStream in, OutputStream out, String l, String r, int rate) throws Exception {
         Src a = null;
         Src b = null;
         try {

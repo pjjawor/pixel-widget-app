@@ -129,8 +129,10 @@ class CallRecActivity : Activity() {
         ec.addView(ui.text(status, 16f, if (engineOk == true) 0xFF6BD68A.toInt() else Ui.FG, true))
         if (paired && engineOk == false && busy == null) {
             ec.addView(ui.hint(if (CallEngine.canWriteSecure(this)) "Połączę się sam, gdy telefon będzie w sieci Wi‑Fi. Możesz też teraz:" else "Włącz debugowanie bezprzewodowe i dotknij „Połącz”."), ui.lp(4))
-            ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this)) null else CallEngine.lastError } }, ui.lp(8))
+            ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this)) "✓ Połączono" else "✗ " + (CallEngine.lastError ?: "Nie udało się") + "\n\nDotknij „Diagnostyka”, żeby zobaczyć, który krok nie działa." } }, ui.lp(8))
+            ec.addView(ui.button("⌨ Połącz ręcznie (IP i port z ekranu debugowania)") { manualConnect() }, ui.lp(6))
         }
+        if (paired && busy == null) ec.addView(ui.button("🔧 Diagnostyka (krok po kroku)") { bg("Sprawdzam po kolei…") { CallEngine.diagnose(this) } }, ui.lp(6))
         if (engineOk == true && busy == null) {
             ec.addView(ui.button("🧪 Autotest") { bg("Testuję źródła dźwięku…") { CallRec.selfTest(this) } }, ui.lp(8))
         }
@@ -156,6 +158,7 @@ class CallRecActivity : Activity() {
         src.addView(sw("WhatsApp", CallRecPrefs.whatsapp(this)) { CallRecPrefs.set(this, "src_whatsapp", it) })
         src.addView(sw("Messenger", CallRecPrefs.messenger(this)) { CallRecPrefs.set(this, "src_messenger", it) })
         src.addView(sw("Inne komunikatory (Telegram, Signal, Meet, Teams…)", CallRecPrefs.otherVoip(this)) { CallRecPrefs.set(this, "src_other", it) })
+        src.addView(sw("Rozmowy w przeglądarce (Meet, Messenger w Chrome) — uwaga: także dyktowanie głosem", CallRecPrefs.browsers(this)) { CallRecPrefs.set(this, "src_browser", it) })
         root.addView(src, ui.lp(8))
 
         // --- ustawienia ---
@@ -183,6 +186,23 @@ class CallRecActivity : Activity() {
         bar("Ty / rozmowa", s.levelL)
         if (s.call.kind == "voip" || CallRecPrefs.gsmStrategy(this) == "updown") bar("Rozmówca", s.levelR)
         return box
+    }
+
+    /** Gdy automatyczne wykrywanie portu nie działa: „Debugowanie bezprzewodowe” → „Adres IP i port”. */
+    private fun manualConnect() {
+        val e = EditText(this).apply { hint = "np. 192.168.1.23:41567"; inputType = android.text.InputType.TYPE_CLASS_TEXT }
+        AlertDialog.Builder(this).setTitle("Adres IP i port")
+            .setMessage("Opcje programisty → Debugowanie bezprzewodowe → „Adres IP i port” (u góry ekranu). Przepisz go tutaj.")
+            .setView(LinearLayout(this).apply { setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0); addView(e, LinearLayout.LayoutParams(-1, -2)) })
+            .setPositiveButton("Połącz") { _, _ ->
+                val t = e.text.toString().trim()
+                val host = t.substringBeforeLast(':').ifEmpty { "127.0.0.1" }
+                val port = t.substringAfterLast(':').toIntOrNull()
+                if (port == null) { Toaster.show(this, "Wpisz adres w formie IP:port"); return@setPositiveButton }
+                bg("Łączę z $host:$port…") {
+                    if (CallEngine.connectManual(this, host, port) && CallEngine.startDaemon(this)) "✓ Połączono i uruchomiono" else "✗ " + (CallEngine.lastError ?: "Nie udało się")
+                }
+            }.setNegativeButton("Anuluj", null).show()
     }
 
     private fun fmt(ms: Long): String { val t = ms / 1000; return if (t >= 3600) "%d:%02d:%02d".format(t / 3600, t / 60 % 60, t % 60) else "%d:%02d".format(t / 60, t % 60) }
