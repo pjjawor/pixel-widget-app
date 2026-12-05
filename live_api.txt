@@ -1,0 +1,179 @@
+OK   Pogoda widgetu: 0.4°C, Pochmurno, godzin 13, dni 5, AQI 55
+OK   Szczegóły pogody: godzin 72, dni 16, trend 46, powietrze 48
+OK   Ciekawostki (Wikipedia): 3 nowe: Obrona Caro-Kann
+OK   Tego dnia (Wikipedia): 42 wydarzeń, np. 5 grudnia 1349
+OK   Wiadomości (RSS): 30 nagłówków: IMGW ostrzega przed gołoledzią. Alerty dla 11 województw
+OK   Poznań: Google News: Poznań: 108: Muzycy z zespołu reprezentacyjnego amerykańskiej 1. Dywizji 
+OK   Poznań: epoznan.pl: 20: 7-letni bohater z podpoznańskiej miejscowości. "Wykazał się 
+OK   Poznań: Radio Poznań: 100: Kolejarze potrzebują więcej czasu. Prace na obwodnicy Poznan
+OK   Poznań: Głos Wielkopolski: 10: Dom Lecha Wałęsy w Gdańsku przyciąga uwagę. Tak wygląda posi
+OK   Kursy walut (NBP): € 4,45 zł ▲ · $ 4,12 zł ▲ · £ 5,32 zł · CHF 4,82 zł ▼
+OK   Imieniny: Gerald, Krystyna, Pęcisława
+OK   RSS google (Google News – Polska): 30: IMGW ostrzega przed gołoledzią. Alerty dla 11 województw
+OK   RSS google_tech (Google News – technologia): 54: Panika na rynku kryptowalut. W ciągu doby zlikwidowano miliardy
+OK   RSS google_sci (Google News – nauka): 70: "Cierpienie" AI. Uznany ekspert: nie jesteśmy sobie w stanie tego wyob
+OK   RSS rmf (RMF24): 50: Jarosław Kaczyński zapowiada zmiany. „Czas na zrobienie z tym porządku
+OK   RSS bankier (Bankier.pl (gospodarka)): 44: Rozwój Plus zagłosuje za odrzuceniem obywatelskiego projektu zmiana w 
+OK   ZTM rozkład: pobrany i przeczytany w 5 s, przystanków: 3358
+OK   ZTM wyszukiwanie: Rondo Kaponiera: RKAP01 kier. Wichrowa / Kiekrz PKM / Starzyny/Rynkowa (219, 258) | RKAP02 kier. Poznań Główny / Łużycka / Garbary PKM (148, 159, 163, 169, 177, 212, 219, 222, 258) | RKAP05 kier. Poznań Główny (148, 159, 168, 216, 219, 226, 258) | RKAP06 kier. Poznań Główny / Port Lotniczy Ławica / Strzeszyn PKM (148, 159, 168, 216, 219, 226, 258) | RKAP45 kier. Górczyn PKM / Starołęka PKM / Unii Lubelskiej (12, 14, 201) | RKAP46 kier. Os. Sobieskiego (12, 14, 201) | RKAP71 kier. Unii Lubelskiej / Franowo / Junikowo (3, 4, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 218, 222, 223, 224) | RKAP72 kier. Os. Sobieskiego / Ogrody / Piątkowska (3, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 216, 218, 222, 223, 224, 226) | RKAP73 kier. Unii Lubelskiej / Starołęka PKM / Piątkowska (3, 9, 13, 15, 24, 163, 169, 201) | RKAP74 kier. Junikowo / Ogrody / Górczyn PKM (9, 13, 15, 24, 163, 169, 201)
+OK   ZTM indeks: kursów przez przystanek: 10517 (2 s)
+OK   ZTM na żywo: kursów: 333, pojazdów: 333, pasuje do rozkładu: 89
+     id z rozkładu: [1_5573380^N+, 1_5573382^N+, 1_5573384^N+], id na żywo: [3_5094719^R, 3_5538833^+, 3_5560705^N+]
+OK   ZTM odjazdy: 12, na żywo: 12, z pozycją pojazdu: 12
+     [diag] teraz lokalnie: 16:37
+     [diag] dzień 20261205 (back=0): kursów aktywnych 0, odjazdów z przystanku 0, max godz. null, po 24:00: 0, 0–4: 0
+     [diag] dzień 20261204 (back=1): kursów aktywnych 0, odjazdów z przystanku 0, max godz. null, po 24:00: 0, 0–4: 0
+     [diag] serwisy: 1:[20261208, 20261209, 20261210]…20261217, 3:[20261212, 20261219]…20261219, 5:[20261207, 20261214]…20261214, 7:[20261211, 20261218]…20261218, 9:[20261213, 20261220]…20261220
+     13 → Starołęka PKM: teraz [na żywo] · 0 przyst., 74 m
+        rozkład[11:750@16:33 12:85@16:35 13:1768@16:37 14:1704@16:39] sched=15:37 rt[delay=null 13: aD=42 aT=null dD=null dT=null] veh[seq=13 stop= st=2 ts=15:36:38]
+     11 → Unii Lubelskiej: teraz [na żywo] · 1 przyst., 244 m
+        rozkład[10:8@16:35 11:1766@16:37 12:1769@16:38 13:86@16:41] sched=15:38 rt[delay=null 11: aD=-3 aT=null dD=null dT=null] veh[seq=11 stop= st=2 ts=15:36:46]
+     14 → Górczyn PKM: teraz [na żywo] · 1 przyst., 584 m
+        rozkład[5:15@16:34 6:1682@16:37 7:3282@16:38 8:1680@16:40] sched=15:38 rt[delay=null 6: aD=5 aT=null dD=null dT=null] veh[seq=6 stop= st=2 ts=15:36:46]
+     13 → Junikowo: 2 min (+2 min) [na żywo] · 1 przyst., 512 m
+        rozkład[18:174@16:34 19:1705@16:35 20:1767@16:37 21:84@16:39] sched=15:37 rt[delay=null 19: aD=148 aT=null dD=null dT=null] veh[seq=19 stop= st=2 ts=15:36:38]
+     18 → Ogrody: 2 min (+3 min) [na żywo] · 0 przyst., 445 m
+        rozkład[17:1715@16:32 18:87@16:34 19:1770@16:37 20:4@16:38] sched=15:37 rt[delay=null 19: aD=170 aT=null dD=null dT=null] veh[seq=19 stop= st=2 ts=15:36:46]
+     9 → Ogrody: 2 min (+1 min) [na żywo] · 2 przyst., 774 m
+        rozkład[24:1717@16:36 25:1687@16:37 26:1767@16:39 27:1691@16:40] sched=15:39 rt[delay=null 24: aD=66 aT=null dD=null dT=null] veh[seq=24 stop= st=2 ts=15:36:43]
+     163 → Górczyn PKM: 3 min (+2 min) [na żywo] · 1 przyst., 740 m
+        rozkład[4:1435@16:35 5:800@16:37 6:1767@16:39 7:84@16:41] sched=15:39 rt[delay=null 5: aD=97 aT=null dD=null dT=null] veh[seq=5 stop= st=2 ts=15:36:43]
+     18 → Franowo: 3 min [na żywo] · 1 przyst., 708 m
+        rozkład[3:64@16:37 4:1766@16:40 5:1769@16:41 6:86@16:44] sched=15:41 rt[delay=null 4: aD=-20 aT=null dD=null dT=null] veh[seq=4 stop= st=2 ts=15:36:46]
+     3 → Unii Lubelskiej: 3 min [na żywo] · 2 przyst., 871 m
+        rozkład[14:8@16:37 15:1766@16:39 16:1769@16:40 17:1768@16:41] sched=15:40 rt[delay=null 14: aD=41 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=15:36:46]
+     3 → Unii Lubelskiej: 4 min [na żywo] · 3 przyst., 979 m
+        rozkład[15:1766@16:39 16:1769@16:40 17:1768@16:41 18:1704@16:43] sched=15:41 rt[delay=null 14: aD=41 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=15:36:46]
+     10 → Błażeja: 4 min (+2 min) [na żywo] · 1 przyst., 756 m
+        rozkład[9:89@16:35 10:87@16:37 11:1770@16:40 12:5@16:41] sched=15:40 rt[delay=null 10: aD=104 aT=null dD=null dT=null] veh[seq=10 stop= st=2 ts=15:36:46]
+     12 → Os. Sobieskiego: 5 min (-1 min) [na żywo] · 2 przyst., 1341 m
+        rozkład[15:88@16:40 16:1681@16:42 17:3283@16:44 18:1683@16:45] sched=15:44 rt[delay=null 15: aD=-87 aT=null dD=null dT=null] veh[seq=15 stop= st=2 ts=15:36:43]
+OK   ZTM sieć: przystanków 3358, wzorców 1225, kursów 51238, postojów 1196501, przejść 16456, plik 11169 kB, wczytanie 17 ms
+     Rondo Kaponiera → Os. Sobieskiego
+       optymalne (65 ms): 6 wyn.
+         16:44→16:55 (11 min, przes. 0): [12] Rondo Kaponiera 16:44→Os. Sobieskiego 16:55
+         16:46→16:58 (12 min, przes. 0): [15] Rondo Kaponiera 16:46→Os. Sobieskiego 16:58
+         16:51→17:02 (11 min, przes. 0): [14] Rondo Kaponiera 16:51→Os. Sobieskiego 17:02
+       tylko tramwaje (26 ms): 6 wyn.
+         16:44→16:55 (11 min, przes. 0): [12] Rondo Kaponiera 16:44→Os. Sobieskiego 16:55
+         16:46→16:58 (12 min, przes. 0): [15] Rondo Kaponiera 16:46→Os. Sobieskiego 16:58
+         16:51→17:02 (11 min, przes. 0): [14] Rondo Kaponiera 16:51→Os. Sobieskiego 17:02
+       tylko autobusy (34 ms): 5 wyn.
+         16:45→17:19 (34 min, przes. 1): [168] Rondo Kaponiera 16:45→Słowiańska 16:57  🚶2 [190] Słowiańska 17:01→Os. Sobieskiego 17:19
+         16:50→17:22 (31 min, przes. 1): 🚶5 [171] Zamek 16:56→Połabska 17:11  🚶2 [174] Połabska 17:09→Os. Sobieskiego 17:22
+         17:05→17:33 (28 min, przes. 1): [168] Rondo Kaponiera 17:05→Trójpole 17:22  [193] Trójpole 17:20→Os. Sobieskiego 17:33
+       bez przesiadek (10 ms): 6 wyn.
+         16:44→16:55 (11 min, przes. 0): [12] Rondo Kaponiera 16:44→Os. Sobieskiego 16:55
+         16:46→16:58 (12 min, przes. 0): [15] Rondo Kaponiera 16:46→Os. Sobieskiego 16:58
+         16:51→17:02 (11 min, przes. 0): [14] Rondo Kaponiera 16:51→Os. Sobieskiego 17:02
+       mało przesiadek (35 ms): 6 wyn.
+         16:44→16:55 (11 min, przes. 0): [12] Rondo Kaponiera 16:44→Os. Sobieskiego 16:55
+         16:46→16:58 (12 min, przes. 0): [15] Rondo Kaponiera 16:46→Os. Sobieskiego 16:58
+         16:51→17:02 (11 min, przes. 0): [14] Rondo Kaponiera 16:51→Os. Sobieskiego 17:02
+       przyjazd do +60 min (33 ms): 5 wyn.
+         17:01→17:13 (12 min, przes. 0): [15] Rondo Kaponiera 17:01→Os. Sobieskiego 17:13
+         17:06→17:17 (11 min, przes. 0): [14] Rondo Kaponiera 17:06→Os. Sobieskiego 17:17
+         17:14→17:25 (11 min, przes. 0): [12] Rondo Kaponiera 17:14→Os. Sobieskiego 17:25
+     Poznań Główny → Franowo
+       optymalne (31 ms): 6 wyn.
+         16:46→17:07 (21 min, przes. 0): [18] Poznań Główny 16:46→Franowo 17:07
+         17:01→17:22 (21 min, przes. 0): [18] Poznań Główny 17:01→Franowo 17:22
+         17:16→17:37 (21 min, przes. 0): [18] Poznań Główny 17:16→Franowo 17:37
+       tylko tramwaje (19 ms): 6 wyn.
+         16:46→17:07 (21 min, przes. 0): [18] Poznań Główny 16:46→Franowo 17:07
+         17:01→17:22 (21 min, przes. 0): [18] Poznań Główny 17:01→Franowo 17:22
+         17:16→17:37 (21 min, przes. 0): [18] Poznań Główny 17:16→Franowo 17:37
+       tylko autobusy (30 ms): 4 wyn.
+         16:52→18:15 (83 min, przes. 2): [171] Poznań Główny 16:52→Połabska 17:11  🚶7 [174] Wiktoria 17:29→Rondo Rataje 17:51  🚶2 [166] Rondo Rataje 17:56→Franowo 18:15
+         17:04→18:22 (78 min, przes. 2): [168] Poznań Główny 17:04→Aleje Solidarności 17:20  🚶1 [183] Aleje Solidarności 17:28→Rondo Śródka 17:44  [184] Rondo Śródka 18:04→Szwajcarska Centrum Handlowe 18:16  🚶7
+         17:32→18:58 (86 min, przes. 2): [171] Poznań Główny 17:32→Połabska 17:51  [174] Połabska 17:53→Rondo Rataje 18:13  🚶2 [166] Rondo Rataje 18:38→Franowo 18:58
+       bez przesiadek (10 ms): 6 wyn.
+         16:46→17:07 (21 min, przes. 0): [18] Poznań Główny 16:46→Franowo 17:07
+         17:01→17:22 (21 min, przes. 0): [18] Poznań Główny 17:01→Franowo 17:22
+         17:16→17:37 (21 min, przes. 0): [18] Poznań Główny 17:16→Franowo 17:37
+       mało przesiadek (29 ms): 6 wyn.
+         16:46→17:07 (21 min, przes. 0): [18] Poznań Główny 16:46→Franowo 17:07
+         17:01→17:22 (21 min, przes. 0): [18] Poznań Główny 17:01→Franowo 17:22
+         17:16→17:37 (21 min, przes. 0): [18] Poznań Główny 17:16→Franowo 17:37
+       przyjazd do +60 min (38 ms): 3 wyn.
+         16:46→17:07 (21 min, przes. 0): [18] Poznań Główny 16:46→Franowo 17:07
+         17:01→17:22 (21 min, przes. 0): [18] Poznań Główny 17:01→Franowo 17:22
+         17:16→17:37 (21 min, przes. 0): [18] Poznań Główny 17:16→Franowo 17:37
+     Rondo Rataje → Ławica
+       optymalne (41 ms): 4 wyn.
+         16:39→17:26 (47 min, przes. 2): [18] Rondo Rataje 16:39→Poznań Główny 16:47  🚶4 [159] Poznań Główny 16:53→Port Lotniczy Ławica 17:17  [148] Port Lotniczy Ławica 17:19→Ławica 17:26
+         16:51→17:38 (47 min, przes. 1): [6] Rondo Rataje 16:51→Bałtyk 17:03  [177] Bałtyk 17:16→Ławica 17:38
+         16:54→17:38 (44 min, przes. 1): [18] Rondo Rataje 16:54→Most Dworcowy 17:04  🚶5 [177] Bałtyk 17:16→Ławica 17:38
+       tylko tramwaje (2 ms): 0 wyn.
+       tylko autobusy (34 ms): 3 wyn.
+         16:48→18:04 (76 min, przes. 2): [174] Rondo Rataje 16:48→Garbary PKM 17:00  🚶2 [163] Garbary PKM 17:08→Rondo Kaponiera 17:19  🚶2 [148] Rondo Kaponiera 17:26→Ławica 18:04
+         17:08→18:08 (60 min, przes. 2): [174] Rondo Rataje 17:08→Garbary PKM 17:20  🚶2 [163] Garbary PKM 17:28→Bałtyk 17:41  [177] Bałtyk 17:46→Ławica 18:08
+         17:28→18:37 (69 min, przes. 2): [174] Rondo Rataje 17:28→Garbary PKM 17:40  🚶2 [163] Garbary PKM 17:48→Bałtyk 18:01  [177] Bałtyk 18:16→Ławica 18:37
+       bez przesiadek (1 ms): 0 wyn.
+       mało przesiadek (44 ms): 4 wyn.
+         16:53→17:38 (45 min, przes. 1): [13] Rondo Rataje 16:53→Bałtyk 17:09  [177] Bałtyk 17:16→Ławica 17:38
+         16:54→17:38 (44 min, przes. 1): [18] Rondo Rataje 16:54→Most Dworcowy 17:04  🚶5 [177] Bałtyk 17:16→Ławica 17:38
+         17:06→17:51 (45 min, przes. 1): [6] Rondo Rataje 17:06→Junikowo 17:34  🚶1 [177] Junikowo 17:40→Ławica 17:51
+       przyjazd do +60 min (135 ms): 1 wyn.
+         16:39→17:26 (47 min, przes. 2): [18] Rondo Rataje 16:39→Poznań Główny 16:47  🚶4 [159] Poznań Główny 16:53→Port Lotniczy Ławica 17:17  [148] Port Lotniczy Ławica 17:19→Ławica 17:26
+     Garbary PKM → Junikowo
+       optymalne (31 ms): 6 wyn.
+         16:48→17:19 (31 min, przes. 1): [163] Garbary PKM 16:48→Bałtyk 17:01  [6] Bałtyk 17:03→Junikowo 17:19
+         16:50→17:25 (35 min, przes. 1): [190] Garbary PKM 16:50→Pl. Bernardyński 16:55  🚶1 [13] Pl. Bernardyński 16:58→Junikowo 17:25
+         16:51→17:31 (40 min, przes. 1): [190] Garbary PKM 16:51→Słowiańska 17:01  🚶1 [15] Słowiańska 17:08→Junikowo 17:31
+       tylko tramwaje (0 ms): 0 wyn.
+       tylko autobusy (26 ms): 6 wyn.
+         16:48→17:48 (60 min, przes. 1): [163] Garbary PKM 16:48→Bałtyk 17:01  [177] Bałtyk 17:16→Junikowo 17:48
+         17:28→18:18 (50 min, przes. 1): [163] Garbary PKM 17:28→Bałtyk 17:41  [177] Bałtyk 17:46→Junikowo 18:18
+         17:48→18:47 (59 min, przes. 1): [163] Garbary PKM 17:48→Bałtyk 18:01  [177] Bałtyk 18:16→Junikowo 18:47
+       bez przesiadek (0 ms): 0 wyn.
+       mało przesiadek (34 ms): 6 wyn.
+         16:40→17:19 (39 min, przes. 1): [174] Garbary PKM 16:40→AWF 16:48  🚶2 [6] AWF 16:55→Junikowo 17:19
+         16:48→17:25 (37 min, przes. 1): [163] Garbary PKM 16:48→Zamek 16:57  🚶3 [13] Zamek 17:05→Junikowo 17:25
+         16:51→17:31 (40 min, przes. 1): [190] Garbary PKM 16:51→Słowiańska 17:01  🚶1 [15] Słowiańska 17:08→Junikowo 17:31
+       przyjazd do +60 min (75 ms): 4 wyn.
+         16:48→17:19 (31 min, przes. 1): [163] Garbary PKM 16:48→Bałtyk 17:01  [6] Bałtyk 17:03→Junikowo 17:19
+         16:50→17:25 (35 min, przes. 1): [190] Garbary PKM 16:50→Pl. Bernardyński 16:55  🚶1 [13] Pl. Bernardyński 16:58→Junikowo 17:25
+         16:51→17:31 (40 min, przes. 1): [190] Garbary PKM 16:51→Słowiańska 17:01  🚶1 [15] Słowiańska 17:08→Junikowo 17:31
+OK   Planer połączeń: 24 zapytań, średnio 32 ms
+OK   W pobliżu: Rondo Kaponiera 53 m, Most Teatralny 170 m, Bałtyk 269 m, Zamek 282 m · odjazdy: 13→Starołęka PKM 0 min●, 11→Unii Lubelskiej 0 min●, 14→Górczyn PKM 0 min●, 13→Junikowo 2 min●, 18→Ogrody 2 min●, 9→Ogrody 2 min●
+OK   Adresy (Photon): Stary Browar (Pasaż), Półwiejska 42, Stare Miasto, Poznań (52.4024,16.9253) | Stary Browar (Atrium), Półwiejska 42, Stare Miasto, Poznań (52.4014,16.9279) | Bloch Optyk Stary Browar, Półwiejska 42, Stare Miasto, Poznań (52.4011,16.9277)
+       adres → przystanek: 16:45→17:10 (24 min, przes. 0): 🚶7 [12] Wierzbięcice 16:52→Os. Sobieskiego 17:10 || 16:54→17:22 (27 min, przes. 0): 🚶12 [16] Aleje Marcinkowskiego 17:06→Os. Sobieskiego 17:22
+OK   Rozkład przystanku: Rondo Kaponiera, 148→Poznań Główny: 163 kursów, pierwszy 4:51
+OK   Podglądy Komunikacji: transit_plan/journey/nearby/stop/table/pick.png
+OK   Poznań: Google News: Poznań: 108: Muzycy z zespołu reprezentacyjnego amerykańskiej 1. Dywizji 
+WARN Poznań: Google News: Wielkopolska: HTTP 429
+OK   Poznań: epoznan.pl: 20: 7-letni bohater z podpoznańskiej miejscowości. "Wykazał się 
+OK   Poznań: Radio Poznań: 100: Kolejarze potrzebują więcej czasu. Prace na obwodnicy Poznan
+OK   Poznań: Głos Wielkopolski: 10: Dom Lecha Wałęsy w Gdańsku przyciąga uwagę. Tak wygląda posi
+OK   Poznań: TVP3 Poznań: 100: Nie żyje legenda polskiej mody. Pochodził z Wielkopolski
+OK   Poznań: poznan.pl (miasto): 100: Weekend w Poznaniu - Aktualności | Info
+OK   Poznań: Poznań Nasze Miasto: 100: Pojawił się nowy komunikat RSO (04.12.2026 09:35). Dowiedz s
+OK   Poznań: tenPoznań: 19: Świąteczny tramwaj w Poznaniu. Od 6 grudnia pojedzie na lini
+OK   Wiadomości z Poznania: 40 po scaleniu; najnowsze: 7-letni bohater z podpoznańskiej miejscowości. "Wykazał się ogromną od (epoznan.pl)
+
+--- Mochi mówi (kolejne tematy) ---
+[weather] Słońce: Jutro wschód słońca ok. 7:45.
+[events] Plan dnia: Dziś w kalendarzu już nic — luz ♥
+[phone] Bateria: Bateria 64%.
+[holidays] Imieniny: Dziś imieniny: Gerald, Krystyna, Pęcisława
+[facts] Ciekawostka: Jeleń (województwo pomorskie): Jeleń (województwo pomorskie): Jeleń – wieś kociewska w Polsce, położona w województwie pomorskim, w powiecie tczewskim, w gminie Gniew. Ma status sołectwa
+[history] Urodzeni 5 grudnia 1972: Þórhallur Dan Jóhannsson, islandzki piłkarz
+[news] Wiadomości Onet: Potężny atak rakietowy Rosji na Ukrainę. Są ofiary śmiertelne. Zełenski zabrał głos
+[poznan] Poznań: Duża strata mieszkanki naszego regionu. Nakłonili ją do wzięcia kredytu
+[rates] Kursy NBP: € 4,45 zł ▲ · $ 4,12 zł ▲ · £ 5,32 zł · CHF 4,82 zł ▼
+[mochi] Mochi: Nuda… pobujaj telefonem! :D
+[hour] 16:00: Jest 16:00. Napij się wody ♥
+[events] Plan dnia: Dziś w kalendarzu już nic — luz ♥
+[phone] Bateria: Bateria 64%.
+[holidays] Jutro: Jutro Mikołajki!
+
+Historia: 42, ciekawostki: 3, wiadomości: 20, kursy: € 4,45 zł ▲, $ 4,12 zł ▲, £ 5,32 zł, CHF 4,82 zł ▼, imieniny: Gerald, Krystyna, Pęcisława
+  • 5 grudnia 1349: Około 500 Żydów oskarżanych o wywołanie epidemii czarnej śmierci zginęło w trwającym do 7 grudnia pogromie w Norymberdze.
+  • 5 grudnia 1909: Korporacje akademickie Konwent Polonia i Arkonia podpisały kartel wieczysty.
+  • Urodzeni 5 grudnia 1990: Montee Ball, amerykański futbolista
+  • 5 grudnia 1813: Wojna o niepodległość Wenezueli: wojska Simóna Bolívara pokonały Hiszpanów w bitwie pod Araure.
+  • 5 grudnia 1916: Zwodowano amerykański niszczyciel USS „Allen”.
+  • Obrona Caro-Kann: Obrona Caro-Kann – półotwarty debiut szachowy. Powstaje po posunięciach:e4 c6 i jest uważany za jeden z bardziej stabilnych w teorii szachów.
+  • Engelbert Siebler: Engelbert Siebler – niemiecki duchowny rzymskokatolicki, biskup pomocniczy Monachium i Fryzyngi w latach 1986–2012.
+  • Jeleń (województwo pomorskie): Jeleń – wieś kociewska w Polsce, położona w województwie pomorskim, w powiecie tczewskim, w gminie Gniew. Ma status sołectwa
