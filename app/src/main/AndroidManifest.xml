@@ -463,6 +463,12 @@
             android:taskAffinity="com.pixelwidget.transit" />
 
         <activity
+            android:name=".MochiGamesActivity"
+            android:exported="false"
+            android:label="Gry z Mochi"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+
+        <activity
             android:name=".VehicleMapActivity"
             android:exported="false"
             android:label="Mapa ZTM na żywo"

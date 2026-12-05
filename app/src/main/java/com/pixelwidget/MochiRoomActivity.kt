@@ -52,6 +52,7 @@ class MochiRoomActivity : Activity(), SensorEventListener {
         b("Jedzenie") { room.food() }
         b("Światło") { room.night = !room.night }
         b("Garderoba") { Editors(this, 0) { room.reloadLook() }.wardrobe() }
+        b("Gry") { startActivity(android.content.Intent(this, MochiGamesActivity::class.java)) }
         root.addView(bar)
         setContentView(root)
         sm = getSystemService(Context.SENSOR_SERVICE) as? SensorManager
