@@ -198,6 +198,7 @@ class ScreenRecActivity : Activity() {
             } catch (_: Throwable) {}
         }, ui.lp(10))
         c.addView(sw("Zakończ po wyłączeniu ekranu", ScreenRecPrefs.stopOnScreenOff(this)) { ScreenRecPrefs.set(this, "screenOff", it) })
+        c.addView(sw("Po nagraniu zamień mowę na tekst (w tle, wymaga Androida 13+)", ScreenRecPrefs.autoText(this)) { ScreenRecPrefs.set(this, "autoText", it) })
         c.addView(ui.hint("Pływający przycisk widać na nagraniu — przeciągnij go w róg albo steruj z powiadomienia. Szybki start: kafelek „Nagraj ekran” w szybkich ustawieniach."), ui.lp(6))
         root.addView(c, ui.lp(6))
     }
@@ -239,11 +240,12 @@ class ScreenRecActivity : Activity() {
                 val df = SimpleDateFormat("d MMM, HH:mm", Locale("pl"))
                 for ((i, it) in items.withIndex()) {
                     if (i > 0) c.addView(ui.divider())
-                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + fmt(it.durMs) else "") + " · " + "%.1f MB".format(it.size / 1_048_576.0)
+                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + fmt(it.durMs) else "") + " · " + "%.1f MB".format(it.size / 1_048_576.0) +
+                        RecordingsUi.meta(it.name, Transcriber.get(this, it.name))
                     c.addView(ui.row("🎬", it.name.removeSuffix(".mp4"), sub, "▶", { play(it.uri) }, { itemMenu(it) }))
                 }
                 box.addView(c)
-                box.addView(ui.hint("Przytrzymaj nagranie: udostępnij albo usuń."), ui.lp(4))
+                box.addView(ui.hint("Przytrzymaj nagranie: zamień mowę na tekst, udostępnij albo usuń."), ui.lp(4))
             }
         }.start()
     }
@@ -254,9 +256,14 @@ class ScreenRecActivity : Activity() {
     }
 
     private fun itemMenu(it: Item) {
+        val tx = Transcriber.get(this, it.name)
+        val items = arrayListOf("Odtwórz", "Udostępnij", "Usuń", if (tx == null) "Zamień mowę na tekst" else "Zamień na tekst jeszcze raz")
+        if (tx != null) items += "Pokaż tekst"
         android.app.AlertDialog.Builder(this).setTitle(it.name)
-            .setItems(arrayOf("Odtwórz", "Udostępnij", "Usuń")) { _, w ->
+            .setItems(items.toTypedArray()) { _, w ->
                 when (w) {
+                    3 -> TranscribeUi.transcribe(this, it.uri, it.name, false) { build() }
+                    4 -> if (tx != null) TranscribeUi.show(this, it.name, tx)
                     0 -> play(it.uri)
                     1 -> try {
                         startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, it.uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Udostępnij nagranie"))

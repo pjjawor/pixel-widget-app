@@ -187,6 +187,7 @@ class ScreenRecService : Service() {
         if (ok) {
             lastSaved = r?.uri ?: r?.file?.let { Uri.fromFile(it) }
             doneNotif(r!!, lastSaved)
+            lastSaved?.let { u -> if (ScreenRecPrefs.autoText(this) && r.hasMic) Transcriber.enqueue(applicationContext, u, r.displayName) }
         } else if (was == State.RECORDING || was == State.PAUSED) {
             lastError = r?.error ?: "Nagranie było puste — nic nie zapisano"
         }

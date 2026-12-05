@@ -302,6 +302,7 @@ class CallRecActivity : Activity() {
         }, ui.lp(6))
         c.addView(ui.hint("M4A otwiera się wszędzie (także na Macu i iPhonie). Opus — najmniejsze pliki. WAV — bez kompresji, do obróbki."), ui.lp(4))
         c.addView(sw("Osobne kanały: Ty (lewy) / rozmówca (prawy)", CallRecPrefs.split(this)) { CallRecPrefs.set(this, "split", it) }, ui.lp(8))
+        c.addView(sw("Po rozmowie zamień na tekst (w tle; przy osobnych kanałach — z podziałem Ty / rozmówca)", CallRecPrefs.autoText(this)) { CallRecPrefs.set(this, "autoText", it) })
         c.addView(sw("Pływający przycisk podczas rozmowy (dotknij: nagraj/pauza, przytrzymaj: zakończ)", CallRecPrefs.bubble(this)) {
             CallRecPrefs.set(this, "bubble", it)
             if (it && !Settings.canDrawOverlays(this)) try { startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Throwable) {}
@@ -373,11 +374,12 @@ class CallRecActivity : Activity() {
                     val marks = meta?.optJSONArray("marks")?.let { a -> (0 until a.length()).map { k -> a.optLong(k) } }.orEmpty()
                     val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + fmt(it.durMs) else "") + " · %.1f MB".format(it.size / 1_048_576.0) +
                         (if (marks.isNotEmpty()) " · 🔖 " + marks.joinToString(", ") { s -> "%d:%02d".format(s / 60, s % 60) } else "") +
-                        (meta?.optString("note")?.takeIf { n -> n.isNotEmpty() }?.let { n -> "\n⚠ $n" } ?: "")
+                        (meta?.optString("note")?.takeIf { n -> n.isNotEmpty() }?.let { n -> "\n⚠ $n" } ?: "") +
+                        RecordingsUi.meta(it.name, Transcriber.get(this, it.name))
                     c.addView(ui.row(if (meta?.optString("kind") == "voip") "💬" else "📞", it.name.substringBeforeLast('.'), sub, "▶", { play(it) }, { itemMenu(it) }))
                 }
                 box.addView(c)
-                box.addView(ui.hint("Przytrzymaj nagranie: udostępnij albo usuń."), ui.lp(4))
+                box.addView(ui.hint("Przytrzymaj nagranie: zamień na tekst, udostępnij albo usuń. Szukanie we wszystkich tekstach: Dyktafon → 🔍."), ui.lp(4))
             }
         }.start()
     }
@@ -389,10 +391,17 @@ class CallRecActivity : Activity() {
     }
 
     private fun itemMenu(it: AudioFile.Item) {
+        val tx = Transcriber.get(this, it.name)
+        val items = arrayListOf("Odtwórz", "Udostępnij", "Usuń", if (tx == null) "Zamień na tekst" else "Zamień na tekst jeszcze raz")
+        if (tx != null) items += "Pokaż tekst"
         AlertDialog.Builder(this).setTitle(it.name)
-            .setItems(arrayOf("Odtwórz", "Udostępnij", "Usuń", "Zamień na tekst (w Dyktafonie)")) { _, w ->
+            .setItems(items.toTypedArray()) { _, w ->
                 when (w) {
-                    3 -> startActivity(Intent(this, DictActivity::class.java))
+                    3 -> Thread {
+                        val two = Transcriber.channels(this, it.uri) == 2
+                        runOnUiThread { TranscribeUi.transcribe(this, it.uri, it.name, two) { build() } }
+                    }.start()
+                    4 -> if (tx != null) TranscribeUi.show(this, it.name, tx)
                     0 -> play(it)
                     1 -> try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("audio/*").putExtra(Intent.EXTRA_STREAM, it.uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Udostępnij nagranie")) } catch (_: Throwable) {}
                     2 -> AlertDialog.Builder(this).setTitle("Usunąć nagranie?").setMessage(it.name)

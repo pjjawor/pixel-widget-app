@@ -34,7 +34,61 @@ object Transcriber {
     /**
      * Uruchamia transkrypcję (wywołać na wątku UI). [onProgress] dostaje dotychczasowy tekst, [onDone] — wynik albo błąd.
      */
-    fun run(ctx: Context, uri: Uri, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
+    fun run(ctx: Context, uri: Uri, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? = run(ctx, uri, -1, onProgress, onDone)
+
+    /** Liczba kanałów dźwięku w pliku (2 = np. rozmowa nagrana osobno: Ty / rozmówca). */
+    fun channels(ctx: Context, uri: Uri): Int = try {
+        val ex = MediaExtractor(); ex.setDataSource(ctx, uri, null)
+        var ch = 1
+        for (t in 0 until ex.trackCount) { val f = ex.getTrackFormat(t); if (f.getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true) { ch = f.getInteger(MediaFormat.KEY_CHANNEL_COUNT); break } }
+        ex.release(); ch
+    } catch (_: Throwable) { 1 }
+
+    /**
+     * Pełna transkrypcja. [split] — plik stereo „Ty (lewy) / rozmówca (prawy)”: każda strona osobno, z podpisami.
+     */
+    fun runFull(ctx: Context, uri: Uri, split: Boolean, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
+        if (!split) return run(ctx, uri, -1, onProgress, onDone)
+        var cur: Job? = null
+        var cancelled = false
+        cur = run(ctx, uri, 0, { p -> onProgress("Ty: $p") }) { me, err1 ->
+            if (cancelled) { onDone(null, "Przerwano"); return@run }
+            cur = run(ctx, uri, 1, { p -> onProgress("Ty: ${me ?: "—"}\n\nRozmówca: $p") }) { other, err2 ->
+                if (me == null && other == null) onDone(null, err1 ?: err2)
+                else onDone("🗣 Ty:\n${me ?: "(nic nie rozpoznano)"}\n\n👤 Rozmówca:\n${other ?: "(nic nie rozpoznano)"}", null)
+            }
+        }
+        return Job { cancelled = true; cur?.cancel?.invoke() }
+    }
+
+    // ---------- kolejka w tle (automatycznie po nagraniu) ----------
+
+    private class Task(val uri: Uri, val name: String, val split: Boolean)
+    private val queue = java.util.ArrayDeque<Task>()
+    private var busy = false
+    private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+
+    /** Dopisuje nagranie do kolejki transkrypcji w tle (po kolei, jedno naraz). Wynik trafia do wspólnych tekstów. */
+    fun enqueue(ctx: Context, uri: Uri, name: String, split: Boolean = false) {
+        if (!supported(ctx)) return
+        val app = ctx.applicationContext
+        main.post {
+            queue.add(Task(uri, name, split))
+            if (!busy) next(app)
+        }
+    }
+
+    private fun next(app: Context) {
+        val t = queue.poll() ?: run { busy = false; return }
+        busy = true
+        val job = runFull(app, t.uri, t.split, {}) { text, _ ->
+            if (text != null) set(app, t.name, text)
+            main.post { next(app) }
+        }
+        if (job == null) main.post { next(app) }
+    }
+
+    fun run(ctx: Context, uri: Uri, channel: Int, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
         if (Build.VERSION.SDK_INT < 33) { onDone(null, "Transkrypcja wymaga Androida 13 lub nowszego"); return null }
         val pipe = ParcelFileDescriptor.createPipe()
         val read = pipe[0]
@@ -43,7 +97,7 @@ object Transcriber {
         // dekodowanie w tle → potok
         val dec = Thread {
             try {
-                FileOutputStream(write.fileDescriptor).use { out -> decode(ctx, uri, out) { stopped.get() } }
+                FileOutputStream(write.fileDescriptor).use { out -> decode(ctx, uri, out, channel) { stopped.get() } }
             } catch (_: Throwable) {
             } finally { try { write.close() } catch (_: Throwable) {} }
         }
@@ -102,7 +156,7 @@ object Transcriber {
     }
 
     /** Dekoduje plik do PCM 16 kHz mono 16-bit. */
-    private fun decode(ctx: Context, uri: Uri, out: FileOutputStream, stop: () -> Boolean) {
+    private fun decode(ctx: Context, uri: Uri, out: FileOutputStream, channel: Int, stop: () -> Boolean) {
         val ex = MediaExtractor()
         ex.setDataSource(ctx, uri, null)
         var track = -1
@@ -127,8 +181,8 @@ object Transcriber {
             while (pos < frames) {
                 val i = pos.toInt()
                 var v = 0
-                for (c in 0 until ch) v += pcm[i * ch + c].toInt()
-                v /= ch
+                if (channel in 0 until ch && ch > 1) v = pcm[i * ch + channel].toInt()
+                else { for (c in 0 until ch) v += pcm[i * ch + c].toInt(); v /= ch }
                 outBuf.write(v and 0xFF); outBuf.write((v shr 8) and 0xFF)
                 pos += s
             }

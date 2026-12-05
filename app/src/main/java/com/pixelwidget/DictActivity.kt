@@ -198,7 +198,8 @@ class DictActivity : Activity() {
         val loaded = items
         if (loaded == null) {
             Thread {
-                val all = AudioFile.list(this, DictService.FOLDER) + AudioFile.list(this, CallRec.FOLDER)
+                // wspólne wyszukiwanie: dyktafon, rozmowy i nagrania ekranu (po nazwie i po tekście)
+                val all = AudioFile.list(this, DictService.FOLDER) + AudioFile.list(this, CallRec.FOLDER) + AudioFile.videos(this)
                 runOnUiThread { items = all.sortedByDescending { it.date }; fillList() }
             }.start()
             return
@@ -216,14 +217,15 @@ class DictActivity : Activity() {
             val marks = DictPrefs.marks(this, it.name)
             val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + fmt(it.durMs) else "") +
                 (if (marks.isNotEmpty()) " · 🔖 " + marks.joinToString(" ") { m -> fmt(m) } else "") + RecordingsUi.meta(it.name, tx)
-            c.addView(ui.row(if (it.uri.toString().contains("Rozmowy") || it.name.contains("(")) "📞" else "🎙", it.name.substringBeforeLast('.'), sub, "▶", { play(it) }, { menu(it) }))
+            val icon = when { it.name.endsWith(".mp4") && it.uri.toString().contains("video") -> "🎬"; it.uri.toString().contains("Rozmowy") || it.name.contains("(") -> "📞"; else -> "🎙" }
+            c.addView(ui.row(icon, it.name.substringBeforeLast('.'), sub, "▶", { play(it) }, { menu(it) }))
         }
         box.addView(c)
-        box.addView(ui.hint("Przytrzymaj nagranie: zamień na tekst, kopiuj, udostępnij, usuń. Wyszukiwanie obejmuje też nagrane rozmowy."), ui.lp(4))
+        box.addView(ui.hint("Przytrzymaj nagranie: zamień na tekst, kopiuj, udostępnij, usuń. Wyszukiwanie obejmuje też nagrane rozmowy i nagrania ekranu."), ui.lp(4))
     }
 
     private fun play(it: AudioFile.Item) {
-        val mime = when { it.name.endsWith(".ogg") -> "audio/ogg"; it.name.endsWith(".wav") -> "audio/wav"; else -> "audio/mp4" }
+        val mime = when { it.name.endsWith(".ogg") -> "audio/ogg"; it.name.endsWith(".wav") -> "audio/wav"; it.uri.toString().contains("video") -> "video/mp4"; else -> "audio/mp4" }
         try { startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(it.uri, mime).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) } catch (_: Throwable) { Toaster.show(this, "Brak odtwarzacza") }
     }
 
@@ -244,29 +246,14 @@ class DictActivity : Activity() {
         AlertDialog.Builder(this).setTitle(it.name.substringBeforeLast('.')).setItems(opts.map { p -> p.first }.toTypedArray()) { _, w -> opts[w].second() }.show()
     }
 
-    private fun showText(name: String, tx: String) {
-        val tv = TextView(this).apply { text = tx; textSize = 16f; setTextIsSelectable(true); setPadding(ui.dp(22), ui.dp(12), ui.dp(22), ui.dp(4)) }
-        AlertDialog.Builder(this).setTitle(name.substringBeforeLast('.')).setView(ScrollView(this).apply { addView(tv) })
-            .setPositiveButton("Kopiuj") { _, _ ->
-                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Notatka", tx)); Toaster.show(this, "Skopiowano")
-            }
-            .setNeutralButton("Udostępnij") { _, _ -> try { startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, tx), "Udostępnij tekst")) } catch (_: Throwable) {} }
-            .setNegativeButton("Zamknij", null).show()
-    }
+    private fun showText(name: String, tx: String) = TranscribeUi.show(this, name, tx)
 
     private fun transcribe(it: AudioFile.Item) {
-        if (!Transcriber.supported(this)) { Toaster.show(this, "Transkrypcja wymaga Androida 13+ i usługi rozpoznawania mowy"); return }
-        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(arrayOf(android.Manifest.permission.RECORD_AUDIO), 62); return }
-        val tv = TextView(this).apply { text = "Rozpoznaję mowę…"; textSize = 15f; setPadding(ui.dp(22), ui.dp(12), ui.dp(22), ui.dp(4)) }
-        var job: Transcriber.Job? = null
-        val dlg = AlertDialog.Builder(this).setTitle("Zamieniam na tekst").setView(ScrollView(this).apply { addView(tv) })
-            .setNegativeButton("Przerwij") { _, _ -> job?.cancel?.invoke() }.setCancelable(false).show()
-        job = Transcriber.run(this, it.uri, { partial -> runOnUiThread { tv.text = partial } }) { text, err ->
-            runOnUiThread {
-                try { dlg.dismiss() } catch (_: Throwable) {}
-                if (text != null) { Transcriber.set(this, it.name, text); showText(it.name, text); fillList() }
-                else Toaster.show(this, err ?: "Nie udało się")
-            }
-        }
+        // rozmowa z osobnymi kanałami (Ty / rozmówca) → podpisane strony
+        val split = it.uri.toString().contains("Rozmowy") || it.name.contains("(")
+        Thread {
+            val two = split && Transcriber.channels(this, it.uri) == 2
+            runOnUiThread { TranscribeUi.transcribe(this, it.uri, it.name, two) { fillList() } }
+        }.start()
     }
 }

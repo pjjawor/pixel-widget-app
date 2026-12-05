@@ -58,6 +58,8 @@ object CallRecPrefs {
     fun skipContacts(ctx: Context): Set<String> = p(ctx).getStringSet("skip", emptySet()) ?: emptySet()
     /** Strategia dla zwykłych rozmów wybrana autotestem: "call" (obie strony), "updown", "mic". */
     fun gsmStrategy(ctx: Context) = p(ctx).getString("gsm", "call")!!
+    /** Po rozmowie od razu zamień na tekst (w tle). */
+    fun autoText(ctx: Context) = p(ctx).getBoolean("autoText", false)
     /** „Zawsze nagrywaj”: wpisy „Nazwa|numer” — rozmowy z tymi osobami nagrywają się same, w każdym trybie. */
     fun always(ctx: Context): Set<String> = p(ctx).getStringSet("always", emptySet()) ?: emptySet()
     fun digits9(n: String) = n.filter { it.isDigit() }.takeLast(9)
@@ -325,6 +327,7 @@ object CallRec {
             val ok = s.finish()
             cancel(ctx, NID)
             if (ok) doneNotif(ctx, s)
+            if (ok && CallRecPrefs.autoText(ctx)) s.file2?.let { f -> f.uri?.let { u -> Transcriber.enqueue(ctx, u, f.displayName, split = f.channels == 2) } }
             AudioFile.prune(ctx, FOLDER, CallRecPrefs.keepDays(ctx))
             statusChanged(ctx)
         }.start()

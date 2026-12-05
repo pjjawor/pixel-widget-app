@@ -47,6 +47,8 @@ object ScreenRecPrefs {
     fun countdown(ctx: Context) = p(ctx).getInt("countdown", 3)
     fun bubble(ctx: Context) = p(ctx).getBoolean("bubble", true)
     fun stopOnScreenOff(ctx: Context) = p(ctx).getBoolean("screenOff", false)
+    /** Po zapisaniu od razu zamień mowę na tekst (w tle). */
+    fun autoText(ctx: Context) = p(ctx).getBoolean("autoText", false)
 
     fun set(ctx: Context, k: String, v: Any) {
         val e = p(ctx).edit()

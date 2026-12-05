@@ -154,9 +154,7 @@ class DictService : Service() {
         stopSelf()
         if (ok && f != null && DictPrefs.autoTranscribe(this) && Transcriber.supported(this)) {
             val u = f.uri
-            if (u != null) android.os.Handler(mainLooper).post {
-                Transcriber.run(applicationContext, u, {}) { text, _ -> if (text != null) Transcriber.set(applicationContext, f.displayName, text) }
-            }
+            if (u != null) Transcriber.enqueue(applicationContext, u, f.displayName)
         }
     }
 

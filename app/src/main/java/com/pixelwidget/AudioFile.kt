@@ -50,6 +50,21 @@ class AudioFile(private val ctx: Context, val format: String, val rate: Int, val
             return out
         }
 
+        /** Nagrania ekranu (Filmy/PixelWidget) — do wspólnego wyszukiwania w tekstach nagrań. */
+        fun videos(ctx: Context, limit: Int = 60): List<Item> {
+            val out = ArrayList<Item>()
+            if (Build.VERSION.SDK_INT >= 29) try {
+                ctx.contentResolver.query(MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+                    arrayOf(MediaStore.Video.Media._ID, MediaStore.Video.Media.DISPLAY_NAME, MediaStore.Video.Media.DATE_ADDED, MediaStore.Video.Media.DURATION, MediaStore.Video.Media.SIZE),
+                    "${MediaStore.Video.Media.RELATIVE_PATH} LIKE ?", arrayOf("Movies/PixelWidget%"), "${MediaStore.Video.Media.DATE_ADDED} DESC")?.use { c ->
+                    while (c.moveToNext() && out.size < limit) out.add(Item(
+                        android.content.ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, c.getLong(0)),
+                        c.getString(1) ?: "", c.getLong(2) * 1000, c.getLong(3), c.getLong(4)))
+                }
+            } catch (_: Throwable) {}
+            return out
+        }
+
         fun delete(ctx: Context, u: Uri) {
             try { if (u.scheme == "file") File(u.path!!).delete() else ctx.contentResolver.delete(u, null, null) } catch (_: Throwable) {}
         }
