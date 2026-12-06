@@ -40,8 +40,9 @@ import kotlin.math.abs
 object CallRecPrefs {
     private const val P = "pixelwidget_callrec"
     private fun p(ctx: Context) = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
+    fun flag(ctx: Context, k: String) = p(ctx).getBoolean(k, false)
 
-    val MODES = listOf("auto" to "Automatycznie", "ask" to "Pytaj przy rozmowie", "off" to "Wyłączone")
+    val MODES = listOf("off" to "Tylko wybrane osoby", "ask" to "Pytaj przy każdej", "auto" to "Nagrywaj wszystkie")
     val KEEP = listOf(0 to "Nigdy", 7 to "7 dni", 30 to "30 dni", 90 to "90 dni", 365 to "Rok")
 
     fun mode(ctx: Context) = p(ctx).getString("mode", "ask")!!
@@ -63,6 +64,15 @@ object CallRecPrefs {
     /** „Zawsze nagrywaj”: wpisy „Nazwa|numer” — rozmowy z tymi osobami nagrywają się same, w każdym trybie. */
     fun always(ctx: Context): Set<String> = p(ctx).getStringSet("always", emptySet()) ?: emptySet()
     fun digits9(n: String) = n.filter { it.isDigit() }.takeLast(9)
+    /** Wpis listy: „Nazwa|numer|tryb” (tryb: auto = nagrywaj sam, ask = zapytaj). Stare wpisy bez trybu = auto. */
+    fun entryName(e: String) = e.split('|').getOrElse(0) { "" }
+    fun entryNumber(e: String) = e.split('|').getOrElse(1) { "" }
+    fun entryMode(e: String) = e.split('|').getOrElse(2) { "auto" }.ifBlank { "auto" }
+    fun entry(name: String, number: String, mode: String) = "${name.replace('|', ' ').trim()}|${number.replace('|', ' ').trim()}|$mode"
+    /** Po restarcie: przypomnij o Wi‑Fi (jedno dotknięcie) i uruchom nagrywanie samo, gdy tylko złapie sieć. */
+    fun bootWifi(ctx: Context) = p(ctx).getBoolean("bootWifi", true)
+    /** Po uruchomieniu wyłącz Wi‑Fi z powrotem, jeśli było wyłączone. */
+    fun wifiOffAfter(ctx: Context) = p(ctx).getBoolean("wifiOffAfter", true)
 
     fun set(ctx: Context, k: String, v: Any) {
         val e = p(ctx).edit()
@@ -115,22 +125,29 @@ object CallRec {
         if (c.kind == "voip" && c.pkg == pkg && c.peer == null) {
             c.peer = title.trim()
             statusChanged(ctx)
-            if (session == null && alwaysRecord(ctx, c) && CallEngine.paired(ctx)) { cancel(ctx, NID_ASK); start(ctx) }
+            val e = if (session == null && CallEngine.paired(ctx)) listed(ctx, c) else null
+            if (e != null) { if (CallRecPrefs.entryMode(e) == "auto") { cancel(ctx, NID_ASK); start(ctx) } else askNotif(ctx, c, e) }
         }
     }
 
-    /** Czy to rozmowa z osobą z listy „Zawsze nagrywaj” (numer albo nazwa z komunikatora). */
-    fun alwaysRecord(ctx: Context, c: Call): Boolean {
+    /** Wpis z listy wybranych osób pasujący do rozmowy (numer albo nazwa z kontaktów / komunikatora) albo null. */
+    fun listed(ctx: Context, c: Call): String? {
         val list = CallRecPrefs.always(ctx)
-        if (list.isEmpty()) return false
+        if (list.isEmpty()) return null
         val num = c.number?.let { CallRecPrefs.digits9(it) }?.takeIf { it.length >= 6 }
         val names = listOfNotNull(c.peer, c.number?.let { contactName(ctx, it) }).map { it.lowercase() }
-        return list.any { e ->
-            val name = e.substringBefore('|').trim().lowercase()
-            val n = CallRecPrefs.digits9(e.substringAfter('|', ""))
+        return list.firstOrNull { e ->
+            val name = CallRecPrefs.entryName(e).trim().lowercase()
+            val n = CallRecPrefs.digits9(CallRecPrefs.entryNumber(e))
             (num != null && n.length >= 6 && n == num) || (name.isNotEmpty() && names.any { it == name || it.startsWith("$name ") || name.startsWith("$it ") })
         }
     }
+
+    /** Czy rozmowa z tą osobą ma się nagrać sama (wpis w trybie „auto”). */
+    fun alwaysRecord(ctx: Context, c: Call): Boolean = listed(ctx, c)?.let { CallRecPrefs.entryMode(it) == "auto" } == true
+
+    /** Proces pomocniczy potrzebny: tryb inny niż „tylko wybrane” albo lista wybranych niepusta. */
+    fun needsEngine(ctx: Context) = CallEngine.paired(ctx) && (CallRecPrefs.mode(ctx) != "off" || CallRecPrefs.always(ctx).isNotEmpty())
 
     @Volatile var call: Call? = null
         private set
@@ -171,12 +188,12 @@ object CallRec {
             } catch (_: Throwable) {}
         }
         // po restarcie / aktualizacji: proces pomocniczy w gotowości (i ponownie, gdy pojawi się Wi‑Fi)
-        if (enabled(app)) Thread { try { CallEngine.ensure(app) } catch (_: Throwable) {} }.start()
+        if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
         if (wifiCb == null) try {
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             val cb = object : android.net.ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: android.net.Network) {
-                    if (enabled(app)) Thread { try { Thread.sleep(3000); CallEngine.ensure(app) } catch (_: Throwable) {} }.start()
+                    if (needsEngine(app)) Thread { try { Thread.sleep(3000); if (CallEngine.ensure(app)) engineReady(app) } catch (_: Throwable) {} }.start()
                 }
             }
             cm.registerNetworkCallback(android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(), cb)
@@ -185,6 +202,42 @@ object CallRec {
     }
 
     private var wifiCb: android.net.ConnectivityManager.NetworkCallback? = null
+    private const val NID_WIFI = 7409
+
+    /**
+     * Po restarcie proces pomocniczy nie działa, a Android nie pozwala aplikacji samej włączyć Wi‑Fi.
+     * Dlatego: powiadomienie z jednym przyciskiem (panel Wi‑Fi) — po połączeniu z dowolną siecią uruchomię się sam,
+     * a potem (jeśli Wi‑Fi było wyłączone) wyłączę je z powrotem.
+     */
+    fun wifiReminder(ctx: Context) {
+        if (!CallRecPrefs.bootWifi(ctx) || !needsEngine(ctx)) return
+        val wm = try { ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) } catch (_: Throwable) { null }
+        val wifiOn = try { wm?.isWifiEnabled == true } catch (_: Throwable) { false }
+        CallRecPrefs.set(ctx, "wifiWasOff", !wifiOn)
+        channel(ctx)
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val panel = if (Build.VERSION.SDK_INT >= 29) Intent(android.provider.Settings.Panel.ACTION_WIFI) else Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
+        val pi = PendingIntent.getActivity(ctx, 7409, panel.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+        val n = Notification.Builder(ctx, CH)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("Nagrywanie rozmów czeka na Wi‑Fi")
+            .setContentText(if (wifiOn) "Połącz się z dowolną siecią Wi‑Fi (może być bez internetu) — uruchomię się sam." else "Włącz na chwilę Wi‑Fi — uruchomię się sam" + if (CallRecPrefs.wifiOffAfter(ctx)) " i wyłączę je z powrotem." else ".")
+            .setStyle(Notification.BigTextStyle().bigText("Po restarcie telefonu nagrywanie obu stron potrzebuje raz połączenia z dowolną siecią Wi‑Fi (np. domową, w pracy albo hotspotem z innego telefonu). Potem działa bez Wi‑Fi do następnego restartu."))
+            .setContentIntent(pi)
+            .addAction(Notification.Action.Builder(null, "Włącz Wi‑Fi", pi).build())
+            .setOnlyAlertOnce(true)
+            .build()
+        try { ctx.getSystemService(NotificationManager::class.java).notify(NID_WIFI, n) } catch (_: Throwable) {}
+    }
+
+    /** Proces pomocniczy działa: zdejmij przypomnienie, a jeśli to my prosiliśmy o Wi‑Fi — wyłącz je z powrotem. */
+    private fun engineReady(ctx: Context) {
+        cancel(ctx, NID_WIFI)
+        if (CallRecPrefs.flag(ctx, "wifiWasOff")) {
+            CallRecPrefs.set(ctx, "wifiWasOff", false)
+            if (CallRecPrefs.wifiOffAfter(ctx)) try { CallEngine.shell(ctx, "svc wifi disable", 5000) } catch (_: Throwable) {}
+        }
+    }
 
     fun unregister(ctx: Context) {
         phoneRcv?.let { try { ctx.applicationContext.unregisterReceiver(it) } catch (_: Throwable) {} }
@@ -272,9 +325,10 @@ object CallRec {
         idleTicks = 0
         if (c.kind == "voip") lastPeer?.let { (pkg, name, at) -> if (pkg == c.pkg && System.currentTimeMillis() - at < 90_000L) c.peer = name }
         statusChanged(ctx)
-        // „Zawsze nagrywaj” wygrywa z trybem (także „wyłączone”) i z wyłączonymi źródłami
-        if (CallEngine.paired(ctx) && alwaysRecord(ctx, c)) {
-            start(ctx)
+        // wybrane osoby wygrywają z trybem i ze źródłami: „auto” — nagrywa samo, „pytaj” — jedno pytanie (reszta rozmów bez pytań)
+        val listedEntry = if (CallEngine.paired(ctx)) listed(ctx, c) else null
+        if (listedEntry != null) {
+            if (CallRecPrefs.entryMode(listedEntry) == "auto") start(ctx) else askNotif(ctx, c, listedEntry)
             if (CallRecPrefs.bubble(ctx)) main.post { showBubble(ctx) }
             return
         }
@@ -479,12 +533,12 @@ object CallRec {
 
     private fun who(ctx: Context, c: Call) = c.number?.let { contactName(ctx, it) ?: it } ?: c.peer?.let { "$it (${c.app})" } ?: c.app
 
-    private fun askNotif(ctx: Context, c: Call) {
+    private fun askNotif(ctx: Context, c: Call, listedEntry: String? = null) {
         channel(ctx)
         val n = Notification.Builder(ctx, CH)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Nagrać rozmowę?")
-            .setContentText("${who(ctx, c)} · ${if (c.kind == "phone") "telefon" else c.app}")
+            .setContentTitle(if (listedEntry != null) "📌 ${CallRecPrefs.entryName(listedEntry).ifBlank { who(ctx, c) }} — osoba z Twojej listy" else "Nagrać rozmowę?")
+            .setContentText(if (listedEntry != null) "Nagrać tę rozmowę? (${if (c.kind == "phone") "telefon" else c.app})" else "${who(ctx, c)} · ${if (c.kind == "phone") "telefon" else c.app}")
             .setContentIntent(openPi(ctx))
             .setOngoing(true)
             .addAction(Notification.Action.Builder(null, "● Nagrywaj", pi(ctx, ACTION_START, 1)).build())

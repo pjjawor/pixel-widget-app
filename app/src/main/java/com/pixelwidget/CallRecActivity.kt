@@ -57,7 +57,7 @@ class CallRecActivity : Activity() {
             contentResolver.query(uri, arrayOf(android.provider.ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, android.provider.ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { c ->
                 if (c.moveToFirst()) {
                     val name = (c.getString(0) ?: "").replace('|', ' ').trim(); val num = c.getString(1) ?: ""
-                    CallRecPrefs.set(this, "always", CallRecPrefs.always(this) + "$name|$num")
+                    CallRecPrefs.set(this, "always", CallRecPrefs.always(this) + CallRecPrefs.entry(name, num, "auto"))
                     Toaster.show(this, "Rozmowy z: $name będą zawsze nagrywane")
                     build()
                 }
@@ -172,8 +172,9 @@ class CallRecActivity : Activity() {
         root.addView(ui.hint(when (mode) {
             "auto" -> "Każda rozmowa z zaznaczonych źródeł nagrywa się sama."
             "ask" -> "Przy każdej rozmowie powiadomienie „Nagrać rozmowę?” z przyciskiem — i pływający przycisk „Nagraj”."
-            else -> "Nic nie nagrywa się samo. Ręcznie: przycisk w tym narzędziu podczas rozmowy."
+            else -> "Żadnych pytań przy zwykłych rozmowach. Nagrywam tylko osoby z listy niżej — same albo po jednym pytaniu, jak ustawisz przy osobie. Nagranie kończy się samo razem z rozmową."
         }), ui.lp(4))
+        peopleCard()
         val src = ui.card(6)
         src.addView(sw("Rozmowy telefoniczne", CallRecPrefs.phone(this)) { CallRecPrefs.set(this, "src_phone", it) })
         src.addView(sw("WhatsApp", CallRecPrefs.whatsapp(this)) { CallRecPrefs.set(this, "src_whatsapp", it) })
@@ -207,6 +208,53 @@ class CallRecActivity : Activity() {
         bar("Ty / rozmowa", s.levelL)
         if (s.call.kind == "voip" || CallRecPrefs.gsmStrategy(this) == "updown") bar("Rozmówca", s.levelR)
         return box
+    }
+
+    /** Wybrane osoby: każda z trybem „nagrywaj sam” albo „zapytaj”. Działa w każdym trybie (także „Tylko wybrane osoby”). */
+    private fun peopleCard() {
+        val always = CallRecPrefs.always(this)
+        val c = ui.card(12)
+        c.addView(ui.text("📌 Wybrane osoby" + if (always.isNotEmpty()) " (${always.size})" else "", 16f, Ui.FG, true))
+        c.addView(ui.hint("Dotknij osoby, żeby przełączyć: ⏺ nagrywaj sam / ❓ zapytaj (powiadomienie „osoba z Twojej listy — nagrać?”). Telefon — po numerze; WhatsApp/Messenger — po nazwie z powiadomienia połączenia."), ui.lp(2))
+        for (e in always.sortedBy { CallRecPrefs.entryName(it).lowercase() }) {
+            val name = CallRecPrefs.entryName(e); val num = CallRecPrefs.entryNumber(e); val mode = CallRecPrefs.entryMode(e)
+            c.addView(ui.row(if (mode == "auto") "⏺" else "❓", name.ifEmpty { num },
+                listOfNotNull(num.takeIf { name.isNotEmpty() && it.isNotEmpty() }, if (mode == "auto") "nagrywam sam" else "zapytam").joinToString(" · "), "⇄",
+                {
+                    CallRecPrefs.set(this, "always", always - e + CallRecPrefs.entry(name, num, if (mode == "auto") "ask" else "auto")); build()
+                },
+                {
+                    AlertDialog.Builder(this).setTitle("Usunąć z listy?").setMessage(name.ifEmpty { num })
+                        .setPositiveButton("Usuń") { _, _ -> CallRecPrefs.set(this, "always", always - e); build() }.setNegativeButton("Anuluj", null).show()
+                }))
+        }
+        if (always.isNotEmpty()) c.addView(ui.hint("Przytrzymaj osobę, żeby ją usunąć."), ui.lp(2))
+        val ab = ui.hbox()
+        ab.addView(ui.button("👤 Z kontaktów", true) {
+            try { startActivityForResult(Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), REQ_PICK) }
+            catch (_: Throwable) { Toaster.show(this, "Brak aplikacji kontaktów") }
+        }, ui.weight())
+        ab.addView(ui.button("+ Numer lub nazwa") {
+            val n = EditText(this).apply { hint = "Nazwa (jak w kontaktach / WhatsAppie)" }
+            val e = EditText(this).apply { hint = "Numer (opcjonalnie)"; inputType = android.text.InputType.TYPE_CLASS_PHONE }
+            val ask = Switch(this).apply { text = "Zapytaj zamiast nagrywać od razu"; isChecked = false }
+            AlertDialog.Builder(this).setTitle("Wybrana osoba")
+                .setView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0); addView(n, LinearLayout.LayoutParams(-1, -2)); addView(e, LinearLayout.LayoutParams(-1, -2)); addView(ask, LinearLayout.LayoutParams(-1, -2)) })
+                .setPositiveButton("Dodaj") { _, _ ->
+                    val nm = n.text.toString().trim(); val v = e.text.toString().trim()
+                    if (nm.isNotEmpty() || v.isNotEmpty()) { CallRecPrefs.set(this, "always", always + CallRecPrefs.entry(nm, v, if (ask.isChecked) "ask" else "auto")); build() }
+                }.setNegativeButton("Anuluj", null).show()
+        }, ui.weight(1f, 8))
+        c.addView(ab, ui.lp(8))
+        if (always.isNotEmpty() && MediaListener.declared(this) && !MediaListener.allowed(this)) c.addView(ui.button("🔔 Włącz dostęp do powiadomień (nazwy w komunikatorach)") {
+            try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Throwable) {}
+        }, ui.lp(6))
+        // po restarcie: Wi‑Fi
+        c.addView(ui.divider(), ui.lp(10))
+        c.addView(sw("Po restarcie: przypomnij o Wi‑Fi i uruchom się sam po połączeniu", CallRecPrefs.bootWifi(this)) { CallRecPrefs.set(this, "bootWifi", it) }, ui.lp(4))
+        c.addView(sw("Potem wyłącz Wi‑Fi z powrotem (jeśli było wyłączone)", CallRecPrefs.wifiOffAfter(this)) { CallRecPrefs.set(this, "wifiOffAfter", it) })
+        c.addView(ui.hint("Android nie pozwala aplikacjom samodzielnie włączać Wi‑Fi — dostaniesz powiadomienie z jednym przyciskiem."), ui.lp(2))
+        root.addView(c, ui.lp(10))
     }
 
     /** Gdy automatyczne wykrywanie portu nie działa: „Debugowanie bezprzewodowe” → „Adres IP i port”. */
@@ -318,35 +366,6 @@ class CallRecActivity : Activity() {
         if (!hasContacts || !hasLog) c.addView(ui.button("👤 Nazwy kontaktów w nazwach plików") {
             requestPermissions(arrayOf(android.Manifest.permission.READ_CONTACTS, android.Manifest.permission.READ_CALL_LOG), 52)
         }, ui.lp(10))
-        // „Zawsze nagrywaj” — osoby, z którymi każda rozmowa ma być nagrana (także w trybie „pytaj” i „wyłączone”)
-        val always = CallRecPrefs.always(this)
-        c.addView(ui.text("Zawsze nagrywaj rozmowy z" + if (always.isNotEmpty()) " (${always.size})" else "", 14f, Ui.FG, true), ui.lp(12))
-        c.addView(ui.hint("Nagrywa się samo, nawet gdy tryb to „Pytaj” albo „Wyłączone”. Zwykłe rozmowy — po numerze; WhatsApp/Messenger — po nazwie z powiadomienia połączenia (wymaga dostępu do powiadomień)."), ui.lp(2))
-        for (e in always.sortedBy { it.lowercase() }) {
-            val name = e.substringBefore('|'); val num = e.substringAfter('|', "")
-            c.addView(ui.row("⏺", name.ifEmpty { num }, num.takeIf { name.isNotEmpty() && it.isNotEmpty() }, "✕", {
-                CallRecPrefs.set(this, "always", always - e); build()
-            }))
-        }
-        val ab = ui.hbox()
-        ab.addView(ui.button("👤 Z kontaktów") {
-            try { startActivityForResult(Intent(Intent.ACTION_PICK, android.provider.ContactsContract.CommonDataKinds.Phone.CONTENT_URI), REQ_PICK) }
-            catch (_: Throwable) { Toaster.show(this, "Brak aplikacji kontaktów") }
-        }, ui.weight())
-        ab.addView(ui.button("+ Numer lub nazwa") {
-            val n = EditText(this).apply { hint = "Nazwa (jak w WhatsAppie / kontaktach)" }
-            val e = EditText(this).apply { hint = "Numer (opcjonalnie)"; inputType = android.text.InputType.TYPE_CLASS_PHONE }
-            AlertDialog.Builder(this).setTitle("Zawsze nagrywaj")
-                .setView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(8), ui.dp(20), 0); addView(n, LinearLayout.LayoutParams(-1, -2)); addView(e, LinearLayout.LayoutParams(-1, -2)) })
-                .setPositiveButton("Dodaj") { _, _ ->
-                    val nm = n.text.toString().replace('|', ' ').trim(); val v = e.text.toString().trim()
-                    if (nm.isNotEmpty() || v.isNotEmpty()) { CallRecPrefs.set(this, "always", always + "$nm|$v"); build() }
-                }.setNegativeButton("Anuluj", null).show()
-        }, ui.weight(1f, 8))
-        c.addView(ab, ui.lp(6))
-        if (always.isNotEmpty() && MediaListener.declared(this) && !MediaListener.allowed(this)) c.addView(ui.button("🔔 Włącz dostęp do powiadomień (nazwy w komunikatorach)") {
-            try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Throwable) {}
-        }, ui.lp(6))
         val skip = CallRecPrefs.skipContacts(this)
         c.addView(ui.text("Nie nagrywaj numerów" + if (skip.isNotEmpty()) " (${skip.size})" else "", 14f, Ui.DIM), ui.lp(10))
         for (n in skip) c.addView(ui.row("", n, null, "✕", { CallRecPrefs.set(this, "skip", skip - n); build() }))
