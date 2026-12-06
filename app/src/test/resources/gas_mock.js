@@ -48,3 +48,5 @@ function __getQuery(qs) {
   return doGet({ parameter: p }).getContent();
 }
 function __insertRowAt(name, row, json) { var s = __ss.sheets[name]; s.data.splice(row - 1, 0, JSON.parse(json)); }
+Utilities.formatDate = function (d, tz, f) { var p = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); };
+var Session = { getScriptTimeZone: function () { return 'Europe/Warsaw'; } };

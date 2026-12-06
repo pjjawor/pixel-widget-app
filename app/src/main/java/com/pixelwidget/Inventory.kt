@@ -23,16 +23,37 @@ object Inventory {
     /** Transport do testów: (url, body albo null dla GET) → odpowiedź. */
     @Volatile var transport: ((String, String?) -> String)? = null
 
+    /**
+     * Pozycja spisu. Dane z arkusza (kody, nazwa, wartość, osoba, lokalizacja) są tylko do odczytu;
+     * telefon zmienia: uwagi, akcję (zmiana miejsca / likwidacja), etap, adresata przeniesienia i nr protokołu.
+     */
     class Item(
         val row: Int, val barcode: String, val pn: String, val legacy: String, val name: String, val value: String,
         val owner: String, val location: String, val notes: String, val status: String,
+        val action: String = "", val stage: String = "", val target: String = "", val protocol: String = "", val changed: String = "",
     ) {
         val title get() = name.ifBlank { pn.ifBlank { barcode.ifBlank { legacy } } }
-        fun with(field: String, v: String) = Item(row, barcode, pn, legacy, name, value,
-            if (field == "owner") v else owner, if (field == "location") v else location,
-            if (field == "notes") v else notes, if (field == "status") v else status)
-        val disposal get() = status.lowercase().let { it.contains("kasac") || it.contains("likwid") }
+        fun with(field: String, v: String) = Item(row, barcode, pn, legacy, name, value, owner,
+            if (field == "location") v else location, if (field == "notes") v else notes, status,
+            if (field == "action") v else action, if (field == "stage") v else stage, if (field == "target") v else target,
+            if (field == "protocol") v else protocol, changed)
+        val moving get() = action.equals(MOVE, true)
+        val disposal get() = action.equals(DISPOSE, true)
+        /** Numer etapu w swojej ścieżce (0 = do zrobienia). */
+        val stageNo get() = (if (moving) MOVE_STAGES else if (disposal) DISPOSE_STAGES else emptyList()).indexOfFirst { it.equals(stage, true) }.coerceAtLeast(0)
+        val done get() = (moving && stageNo == MOVE_STAGES.size - 1) || (disposal && stageNo == DISPOSE_STAGES.size - 1)
+        fun toJson(): JSONObject = JSONObject().put("row", row).put("barcode", barcode).put("pn", pn).put("legacy", legacy).put("name", name)
+            .put("value", value).put("owner", owner).put("location", location).put("notes", notes).put("status", status)
+            .put("action", action).put("stage", stage).put("target", target).put("protocol", protocol).put("changed", changed)
     }
+
+    const val MOVE = "zmiana miejsca"
+    const val DISPOSE = "likwidacja"
+    val MOVE_STAGES = listOf("do przeniesienia", "przeniesiono")
+    val DISPOSE_STAGES = listOf("do likwidacji", "dokumenty wysłane", "zlikwidowano")
+
+    /** Wartość „450,00 zł” → 450.0 (do sum). */
+    fun amount(v: String): Double = v.replace(Regex("[\\s ]|zł|PLN", RegexOption.IGNORE_CASE), "").replace(',', '.').toDoubleOrNull() ?: 0.0
 
     class Op(val opId: String, val row: Int, val pn: String, val barcode: String, val legacy: String, val name: String,
              val field: String, val value: String, val ts: Long, val from: String)
@@ -64,7 +85,8 @@ object Inventory {
             val a = JSONArray(prefs.getString("items", "[]"))
             List(a.length()) { i -> a.getJSONObject(i).let { o ->
                 Item(o.optInt("row"), o.optString("barcode"), o.optString("pn"), o.optString("legacy"), o.optString("name"), o.optString("value"),
-                    o.optString("owner"), o.optString("location"), o.optString("notes"), o.optString("status"))
+                    o.optString("owner"), o.optString("location"), o.optString("notes"), o.optString("status"),
+                    o.optString("action"), o.optString("stage"), o.optString("target"), o.optString("protocol"), o.optString("changed"))
             } }
         } catch (_: Throwable) { emptyList() }
         cache = list; cacheOf = prefs
@@ -125,22 +147,31 @@ object Inventory {
         val t = q.trim().lowercase()
         if (t.isEmpty()) return emptyList()
         val n = norm(q)
-        return items(ctx).filter { it.name.lowercase().contains(t) || it.owner.lowercase().contains(t) || it.location.lowercase().contains(t) ||
+        return items(ctx).filter { it.name.lowercase().contains(t) || it.owner.lowercase().contains(t) || it.location.lowercase().contains(t) || it.target.lowercase().contains(t) ||
             (n.length >= 2 && (norm(it.pn).contains(n) || norm(it.barcode).contains(n) || norm(it.legacy).contains(n))) }.take(limit)
     }
 
     // ---------- zmiany ----------
 
-    /** Zmiana pola pozycji: owner (przekazanie), location, notes, status („do kasacji”). */
-    fun change(ctx: Context, it: Item, field: String, value: String) {
+    /** Zmiana jednego pola pozycji (notes, action, stage, target, protocol, location). */
+    fun change(ctx: Context, it: Item, field: String, value: String) = change(ctx, it, mapOf(field to value))
+
+    /** Kilka pól naraz (np. zmiana miejsca: akcja + etap + do kogo) — jedna wysyłka. */
+    fun change(ctx: Context, it: Item, fields: Map<String, String>) {
         synchronized(lock) {
             val q = queue(ctx)
-            val from = when (field) { "owner" -> it.owner; "location" -> it.location; "notes" -> it.notes; else -> it.status }
-            q += Op(SyncCore.newId(), it.row, it.pn, it.barcode, it.legacy, it.name, field, value, System.currentTimeMillis(), from)
+            for ((field, value) in fields) {
+                val from = when (field) { "location" -> it.location; "notes" -> it.notes; "action" -> it.action; "stage" -> it.stage; "target" -> it.target; "protocol" -> it.protocol; else -> "" }
+                if (from == value) continue
+                q += Op(SyncCore.newId(), it.row, it.pn, it.barcode, it.legacy, it.name, field, value, System.currentTimeMillis(), from)
+            }
             saveQueue(ctx, q)
         }
         exec.execute { send(ctx.applicationContext) }
     }
+
+    /** Aktualny stan pozycji (z nałożonymi zmianami z kolejki). */
+    fun fresh(ctx: Context, it: Item): Item = items(ctx).firstOrNull { x -> x.row == it.row && x.pn == it.pn && x.barcode == it.barcode } ?: it
 
     // ---------- sieć ----------
 
@@ -201,8 +232,7 @@ object Inventory {
                 if (sent.isNotEmpty()) {
                     val updated = raw(ctx).map { it0 -> var it = it0; for (o in sent) if (same(it, o)) it = it.with(o.field, o.value); it }
                     val a = JSONArray()
-                    for (it in updated) a.put(JSONObject().put("row", it.row).put("barcode", it.barcode).put("pn", it.pn).put("legacy", it.legacy).put("name", it.name)
-                        .put("value", it.value).put("owner", it.owner).put("location", it.location).put("notes", it.notes).put("status", it.status))
+                    for (it in updated) a.put(it.toJson())
                     p(ctx).edit().putString("items", a.toString()).apply()
                     cache = null
                 }

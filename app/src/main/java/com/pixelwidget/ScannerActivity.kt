@@ -87,6 +87,7 @@ class ScannerActivity : Activity() {
         // ekran: przewijana treść u góry + stały pasek na dole, pod prawym kciukiem (pole kodu i duży przycisk skanowania)
         val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
         val sv = ScrollView(this).apply { setBackgroundColor(Ui.BG); isFillViewport = true }
+        scroll = sv
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(16)) }
         sv.addView(root)
         outer.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -174,35 +175,158 @@ class ScannerActivity : Activity() {
             .setNegativeButton("Anuluj", null).show()
     }
 
-    /** Karta pozycji ze spisu: szczegóły i zmiany wysyłane do arkusza. */
-    private fun sheetCard(it: Inventory.Item) {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(22), ui.dp(4), ui.dp(22), ui.dp(4)) }
-        fun line(l: String, v: String) { if (v.isNotBlank()) box.addView(ui.text("$l: $v", 15f, Ui.FG, lines = 3), ui.lp(4)) }
-        line("PN", it.pn); line("Kod", it.barcode); line("Stary kod", it.legacy); line("Wartość", it.value)
-        line("Osoba", it.owner); line("Lokalizacja", it.location); line("Status", it.status); line("Uwagi", it.notes)
-        if (it.disposal) box.addView(ui.text("🗑 Oznaczone do kasacji", 15f, Ui.ORANGE, true), ui.lp(6))
-        var dlg: AlertDialog? = null
-        fun act(label: String, f: () -> Unit) = box.addView(ui.button(label) { dlg?.dismiss(); f() }, ui.lp(8))
-        act("👤 Przekaż innej osobie") { pickPerson(it) }
-        act("📍 Zmień lokalizację") {
-            ask("Lokalizacja", it.location.ifBlank { Assets.lastRoom(this) }, false) { v -> Assets.setLastRoom(this, v); Inventory.change(this, it, "location", v); done(it) }
-        }
-        act("📝 Uwagi") { ask("Uwagi", it.notes, true) { v -> Inventory.change(this, it, "notes", v); done(it) } }
-        if (!it.disposal) act("🗑 Do kasacji") {
-            AlertDialog.Builder(this).setTitle("Oznaczyć do kasacji?").setMessage(it.title)
-                .setPositiveButton("Do kasacji") { _, _ -> Inventory.change(this, it, "status", "do kasacji"); done(it) }.setNegativeButton("Anuluj", null).show()
-        } else act("↩ Cofnij kasację") { Inventory.change(this, it, "status", ""); done(it) }
-        act("➕ Dodaj do mojego spisu w telefonie") {
-            edit(newAsset(it.barcode.ifBlank { it.pn }).apply { inv = it.pn; name = it.name; room = it.location; notes = it.notes })
-        }
-        dlg = AlertDialog.Builder(this).setTitle(it.title).setView(ScrollView(this).apply { addView(box) })
-            .setNegativeButton("Zamknij", null).show()
+    // ---------- karta pozycji na ekranie (nie w okienku) ----------
+
+    /** Pozycja ze spisu pokazana u góry ekranu (po zeskanowaniu / wpisaniu kodu / dotknięciu na liście). */
+    private var current: Inventory.Item? = null
+    /** Rozwinięte pole „Do kogo?” przy zmianie miejsca. */
+    private var pickingTarget = false
+    /** Lista pod kartą: spis (wyszukiwanie) / przeniesienia / likwidacja / osoby. */
+    private var view = "spis"
+    private val openPeople = HashSet<String>()
+    private var scroll: ScrollView? = null
+
+    private fun show(it: Inventory.Item) {
+        current = Inventory.fresh(this, it); pickingTarget = false
+        hideKeyboard(); build(); scroll?.post { scroll?.smoothScrollTo(0, 0) }
     }
 
-    private fun done(it: Inventory.Item) {
+    /** Szare pole tylko do odczytu: etykieta nad wartością. */
+    private fun ro(grid: LinearLayout, label: String, value: String, wide: Boolean = false) {
+        if (value.isBlank()) return
+        val cell = ui.vbox().apply { setPadding(ui.dp(10), ui.dp(6), ui.dp(10), ui.dp(6)); background = ui.rounded(Ui.CARD2, 10) }
+        cell.addView(ui.text(label, 11.5f, Ui.DIM))
+        cell.addView(ui.text(value, 15f, 0xFFB8B0C8.toInt(), lines = if (wide) 3 else 2))
+        grid.addView(cell, LinearLayout.LayoutParams(-1, -2).apply { topMargin = ui.dp(6) })
+    }
+
+    private fun itemPanel(it0: Inventory.Item) {
+        val it = Inventory.fresh(this, it0)
+        current = it
+        val c = ui.card(14)
+        val top = ui.hbox().apply { gravity = Gravity.CENTER_VERTICAL }
+        top.addView(ui.text(it.title, 19f, Ui.FG, true, 3), ui.weight())
+        top.addView(TextView(this).apply {
+            text = "✕"; textSize = 20f; setTextColor(Ui.DIM); setPadding(ui.dp(12), 0, ui.dp(4), 0); contentDescription = "Zamknij"
+            setOnClickListener { current = null; build() }
+        })
+        c.addView(top)
+        // dane ze spisu — stałe, szare
+        val g1 = ui.hbox(); val left = ui.vbox(); val right = ui.vbox()
+        ro(left, "Osoba", it.owner); ro(left, "Wartość", it.value); ro(left, "Lokalizacja", it.location)
+        ro(right, "PN", it.pn); ro(right, "Kod kreskowy", it.barcode); ro(right, "Stary kod", it.legacy)
+        g1.addView(left, ui.weight()); g1.addView(right, ui.weight(1f, 8))
+        c.addView(g1)
+        if (it.status.isNotBlank()) ro(c, "Status w spisie", it.status)
+        // akcja: zmiana miejsca / likwidacja, z etapami
+        c.addView(ui.text("Do zrobienia", 13f, Ui.DIM), ui.lp(14))
+        when {
+            it.moving -> actionBox(c, it, "🔀 Zmiana miejsca → ${it.target.ifBlank { "?" }}", Inventory.MOVE_STAGES)
+            it.disposal -> actionBox(c, it, "🗑 Likwidacja", Inventory.DISPOSE_STAGES)
+            else -> {
+                val r = ui.hbox()
+                r.addView(ui.button("🔀 Zmiana miejsca") { pickingTarget = !pickingTarget; build() }, ui.weight())
+                r.addView(ui.button("🗑 Do likwidacji") {
+                    Inventory.change(this, it, mapOf("action" to Inventory.DISPOSE, "stage" to Inventory.DISPOSE_STAGES[0]))
+                    saved(); build()
+                }, ui.weight(1f, 8))
+                c.addView(r, ui.lp(6))
+            }
+        }
+        if (pickingTarget) targetPicker(c, it)
+        // uwagi — zawsze na wierzchu, zapis jednym dotknięciem
+        c.addView(ui.text("Uwagi", 13f, Ui.DIM), ui.lp(14))
+        val nr = ui.hbox().apply { gravity = Gravity.CENTER_VERTICAL }
+        val note = EditText(this).apply {
+            setText(it.notes); hint = "np. uszkodzony zasilacz, brak naklejki…"; setTextColor(Ui.FG); setHintTextColor(Ui.DIM); textSize = 15f
+            minLines = 1; maxLines = 4; background = ui.rounded(Ui.BG, 12, Ui.LINE); setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10))
+        }
+        nr.addView(note, ui.weight())
+        nr.addView(ui.button("Zapisz") {
+            val v = note.text.toString().trim()
+            if (v != it.notes) { Inventory.change(this, it, "notes", v); saved() }
+            hideKeyboard(); build()
+        }, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = ui.dp(8) })
+        c.addView(nr, ui.lp(4))
+        if (it.changed.isNotBlank()) c.addView(ui.hint("Ostatnia zmiana etapu: ${it.changed}", Ui.DIM, 12f), ui.lp(8))
+        root.addView(c, ui.lp(10))
+    }
+
+    /** Etapy jako kroki; przycisk następnego kroku; zmiana adresata; anulowanie. */
+    private fun actionBox(c: LinearLayout, it: Inventory.Item, title: String, stages: List<String>) {
+        val box = ui.vbox().apply { setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10)); background = ui.rounded(Ui.CARD2, 12) }
+        box.addView(ui.text(title, 16f, if (it.done) 0xFF6BD68A.toInt() else Ui.ACCENT, true, 2))
+        val steps = ui.hbox().apply { setPadding(0, ui.dp(8), 0, ui.dp(2)) }
+        for ((i, st) in stages.withIndex()) {
+            val on = i <= it.stageNo
+            steps.addView(ui.text((if (i < it.stageNo || it.done) "✓ " else if (i == it.stageNo) "● " else "○ ") + st, 12.5f,
+                if (on) Ui.FG else Ui.DIM, i == it.stageNo, 2), ui.weight())
+        }
+        box.addView(steps)
+        if (it.disposal && it.protocol.isNotBlank()) box.addView(ui.hint("Nr protokołu: ${it.protocol}"), ui.lp(2))
+        val next = stages.getOrNull(it.stageNo + 1)
+        val r = ui.hbox()
+        if (next != null) r.addView(ui.button(when (next) {
+            "przeniesiono" -> "✓ Przeniesiono"; "dokumenty wysłane" -> "📨 Dokumenty wysłane"; "zlikwidowano" -> "✓ Zlikwidowano"; else -> next
+        }, true) {
+            if (next == "dokumenty wysłane") ask("Nr protokołu (opcjonalnie)", it.protocol, false) { v ->
+                Inventory.change(this, it, mapOf("stage" to next, "protocol" to v)); saved(); build()
+            } else { Inventory.change(this, it, "stage", next); saved(); build() }
+        }, ui.weight())
+        if (it.stageNo > 0) r.addView(ui.button("↩ Cofnij etap") { Inventory.change(this, it, "stage", stages[it.stageNo - 1]); saved(); build() }, ui.weight(if (next != null) 0.8f else 1f, 8))
+        box.addView(r, ui.lp(8))
+        val r2 = ui.hbox()
+        if (it.moving && !it.done) r2.addView(ui.link("Zmień osobę", Ui.ACCENT) { pickingTarget = true; build() })
+        r2.addView(View(this), ui.weight())
+        r2.addView(ui.link("Anuluj " + (if (it.moving) "przeniesienie" else "likwidację"), Ui.DIM) {
+            AlertDialog.Builder(this).setTitle("Anulować?").setMessage(it.title)
+                .setPositiveButton("Anuluj ${if (it.moving) "przeniesienie" else "likwidację"}") { _, _ ->
+                    Inventory.change(this, it, mapOf("action" to "", "stage" to "", "target" to "", "protocol" to "")); saved(); build()
+                }.setNegativeButton("Nie", null).show()
+        })
+        box.addView(r2, ui.lp(4))
+        c.addView(box, ui.lp(6))
+    }
+
+    /** „Do kogo?” na tym samym ekranie: pole + podpowiedzi z listy osób; zapis ustawia zmianę miejsca. */
+    private fun targetPicker(c: LinearLayout, it: Inventory.Item) {
+        val box = ui.vbox().apply { setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10)); background = ui.rounded(Ui.CARD2, 12) }
+        box.addView(ui.text("Do kogo przenieść?", 15f, Ui.FG, true))
+        val e = EditText(this).apply {
+            hint = "Imię i nazwisko"; setText(it.target); setSingleLine(); setTextColor(Ui.FG); setHintTextColor(Ui.DIM)
+            background = ui.rounded(Ui.BG, 12, Ui.LINE); setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(10))
+        }
+        box.addView(e, ui.lp(6))
+        val sug = ui.vbox()
+        box.addView(sug)
+        val people = Inventory.people(this)
+        fun apply(name: String) {
+            if (name.isBlank()) { Toaster.show(this, "Wpisz osobę"); return }
+            Inventory.change(this, it, mapOf("action" to Inventory.MOVE, "stage" to (if (it.moving) it.stage.ifBlank { Inventory.MOVE_STAGES[0] } else Inventory.MOVE_STAGES[0]), "target" to name.trim()))
+            pickingTarget = false; hideKeyboard(); saved(); build()
+        }
+        fun fill(t: String) {
+            sug.removeAllViews()
+            val f = people.filter { p -> !p.equals(it.owner, true) && (t.isBlank() || p.lowercase().contains(t.trim().lowercase())) }.take(6)
+            for (p in f) sug.addView(ui.row("👤", p, null, null, { apply(p) }))
+            if (t.isNotBlank() && f.none { p -> p.equals(t.trim(), true) }) sug.addView(ui.row("➕", "„${t.trim()}”", "osoba spoza listy", null, { apply(t) }))
+        }
+        e.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) { fill(s.toString()) }
+        })
+        e.imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_DONE
+        e.setOnEditorActionListener { v, _, _ -> apply(v.text.toString()); true }
+        fill(it.target)
+        box.addView(ui.link("Anuluj", Ui.DIM) { pickingTarget = false; build() }.apply { gravity = Gravity.END or Gravity.CENTER_VERTICAL }, ui.lp(4))
+        c.addView(box, ui.lp(8))
+    }
+
+    private fun saved() {
         Toaster.show(this, if (Inventory.pending(this) > 0) "Zapisano — wyślę do arkusza" else "Zapisano w arkuszu")
-        build()
-        if (Assets.batch(this)) scan() else Inventory.items(this).firstOrNull { x -> x.row == it.row && x.pn == it.pn }?.let { x -> sheetCard(x) }
+        // po chwili odśwież (wysyłka w tle mogła się już zakończyć)
+        root.postDelayed({ if (!isFinishing) build() }, 2500)
     }
 
     private fun ask(title: String, value: String, multi: Boolean, ok: (String) -> Unit) {
@@ -212,34 +336,57 @@ class ScannerActivity : Activity() {
             .setPositiveButton("Zapisz") { _, _ -> ok(e.text.toString().trim()) }.setNegativeButton("Anuluj", null).show()
     }
 
-    /** Przekazanie: lista osób (karta „Pracownicy” + właściciele ze spisu) z wyszukiwaniem, albo wpisana ręcznie. */
-    private fun pickPerson(it: Inventory.Item) {
-        val all = Inventory.people(this)
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(20), ui.dp(6), ui.dp(20), 0) }
-        box.addView(ui.hint("Teraz: ${it.owner.ifBlank { "—" }}"))
-        val q = EditText(this).apply { hint = "Szukaj albo wpisz imię i nazwisko"; setSingleLine(); setTextColor(Ui.FG); setHintTextColor(Ui.DIM) }
-        box.addView(q, ui.lp(6))
-        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        box.addView(list)
-        var dlg: AlertDialog? = null
-        fun choose(name: String) {
-            dlg?.dismiss()
-            AlertDialog.Builder(this).setTitle("Przekazać?").setMessage("${it.title}\n\n${it.owner.ifBlank { "—" }}  →  $name")
-                .setPositiveButton("Przekaż") { _, _ -> Inventory.change(this, it, "owner", name); done(it) }.setNegativeButton("Anuluj", null).show()
+    // ---------- listy: przeniesienia, likwidacja, osoby ----------
+
+    private fun sheetRow(box: LinearLayout, it: Inventory.Item, sub: String) {
+        box.addView(ui.row(if (it.disposal) "🗑" else if (it.moving) "🔀" else "📦", it.title, sub, "›", { show(it) }))
+    }
+
+    private fun matches(it: Inventory.Item, q: String): Boolean {
+        if (q.isBlank()) return true
+        val t = q.trim().lowercase(); val n = Inventory.norm(q)
+        return listOf(it.name, it.owner, it.target, it.location, it.notes).any { f -> f.lowercase().contains(t) } ||
+            (n.length >= 2 && listOf(it.pn, it.barcode, it.legacy).any { f -> Inventory.norm(f).contains(n) })
+    }
+
+    private fun stageList(box: LinearLayout, items: List<Inventory.Item>, stages: List<String>, sub: (Inventory.Item) -> String) {
+        if (items.isEmpty()) { box.addView(ui.hint("Nic tu nie ma.")); return }
+        for ((si, st) in stages.withIndex()) {
+            val l = items.filter { it.stageNo == si }
+            if (l.isEmpty()) continue
+            val sum = l.sumOf { Inventory.amount(it.value) }
+            box.addView(ui.hint("${st.replaceFirstChar { it.uppercase() }} (${l.size})" + if (sum > 0) " · " + "%,.2f zł".format(Locale("pl"), sum) else ""), ui.lp(10))
+            val c = ui.card(6)
+            for ((i, it) in l.withIndex()) { if (i > 0) c.addView(ui.divider()); sheetRow(c, it, sub(it)) }
+            box.addView(c, ui.lp(4))
         }
-        fun fill(t: String) {
-            list.removeAllViews()
-            val f = all.filter { p -> t.isBlank() || p.lowercase().contains(t.lowercase()) }.filter { p -> !p.equals(it.owner, true) }.take(30)
-            for (p in f) list.addView(ui.row("👤", p, null, null, { choose(p) }))
-            if (t.isNotBlank() && f.none { p -> p.equals(t.trim(), true) }) list.addView(ui.row("➕", "„${t.trim()}”", "osoba spoza listy", null, { choose(t.trim()) }))
+    }
+
+    private fun peopleList(box: LinearLayout, all: List<Inventory.Item>) {
+        val names = (all.map { it.owner } + all.filter { it.moving && !it.done }.map { it.target }).map { it.trim() }.filter { it.isNotEmpty() }.distinct().sortedWith(compareBy(java.text.Collator.getInstance(Locale("pl"))) { it })
+        val q = query.trim().lowercase()
+        val c = ui.card(6)
+        var n = 0
+        for (p in names) {
+            if (q.isNotEmpty() && !p.lowercase().contains(q)) continue
+            val mine = all.filter { it.owner.equals(p, true) }
+            val out = mine.filter { (it.moving || it.disposal) && !it.done }
+            val incoming = all.filter { it.moving && !it.done && it.target.equals(p, true) }
+            if (n++ > 0) c.addView(ui.divider())
+            val open = p in openPeople
+            c.addView(ui.row(if (open) "▾" else "👤", p,
+                listOfNotNull("${mine.size} poz.", out.size.takeIf { it > 0 }?.let { "do zrobienia: $it" }, incoming.size.takeIf { it > 0 }?.let { "przyjdzie: $it" }).joinToString(" · "),
+                null, { if (!openPeople.remove(p)) openPeople += p; fill() }))
+            if (open) {
+                for (it in mine) sheetRow(c, it, when {
+                    it.moving -> (if (it.done) "✓ przeniesiono do " else "→ do przeniesienia: ") + it.target
+                    it.disposal -> "🗑 " + it.stage.ifBlank { "do likwidacji" }
+                    else -> listOf(it.pn, it.location).filter { s -> s.isNotBlank() }.joinToString(" · ")
+                })
+                for (it in incoming) sheetRow(c, it, "← przyjdzie od: ${it.owner}")
+            }
         }
-        q.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-            override fun afterTextChanged(s: Editable?) { fill(s.toString()) }
-        })
-        fill("")
-        dlg = AlertDialog.Builder(this).setTitle("Przekaż: ${it.title}").setView(ScrollView(this).apply { addView(box) }).setNegativeButton("Anuluj", null).show()
+        if (n == 0) box.addView(ui.hint("Brak osób.")) else box.addView(c, ui.lp(4))
     }
 
     private fun build() {
@@ -248,15 +395,22 @@ class ScannerActivity : Activity() {
         head.addView(ImageView(this).apply { setImageBitmap(Tools.icon(this@ScannerActivity, "scanner", Tools.theme(this@ScannerActivity), ui.dp(44), false)) }, LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)))
         head.addView(ui.title("Skaner sprzętu").apply { setPadding(ui.dp(12), 0, 0, 0) }, ui.weight())
         root.addView(head)
-        root.addView(ui.hint("Kod wpisujesz albo skanujesz na dole ekranu, pod kciukiem."), ui.lp(6))
+        // zeskanowana / wybrana pozycja ze spisu — od razu na ekranie
+        current?.let { itemPanel(it) }
+        if (current == null) root.addView(ui.hint("Wpisz albo zeskanuj kod na dole ekranu (pod kciukiem) — karta pozycji pokaże się tutaj."), ui.lp(6))
         sheetPart()
-        root.addView(Switch(this).apply {
-            text = "Inwentaryzacja: po zapisaniu od razu skanuj następny"; isChecked = Assets.batch(this@ScannerActivity); setTextColor(Ui.FG); textSize = 15f
-            setPadding(ui.dp(4), ui.dp(10), ui.dp(4), ui.dp(4))
-            setOnCheckedChangeListener { _, v -> Assets.setBatch(this@ScannerActivity, v) }
-        }, ui.lp(6))
+        // listy: wyszukiwanie / przeniesienia / likwidacja / osoby
         val all = Assets.all(this)
-        root.addView(ui.header("Sprzęt (${all.size})"))
+        val sheet = if (Inventory.enabled(this)) Inventory.items(this) else emptyList()
+        if (sheet.isNotEmpty()) {
+            val nMove = sheet.count { it.moving && !it.done }
+            val nDisp = sheet.count { it.disposal && !it.done }
+            val views = listOf("spis" to "Szukaj", "przen" to "Przeniesienia" + if (nMove > 0) " $nMove" else "", "likw" to "Likwidacja" + if (nDisp > 0) " $nDisp" else "", "osoby" to "Osoby")
+            root.addView(ui.segmented(views.map { it.second }, views.indexOfFirst { it.first == view }.coerceAtLeast(0)) { i -> view = views[i].first; build() }, ui.lp(14))
+        } else {
+            view = "spis"
+            root.addView(ui.header("Sprzęt w telefonie (${all.size})"))
+        }
         listBox = ui.vbox()
         root.addView(listBox, ui.lp(8))
         fill()
@@ -278,6 +432,17 @@ class ScannerActivity : Activity() {
         val box = listBox ?: return
         box.removeAllViews()
         val q = query.trim().lowercase()
+        if (view != "spis" && Inventory.enabled(this)) {
+            val sheet = Inventory.items(this).filter { matches(it, query) }
+            when (view) {
+                "przen" -> stageList(box, sheet.filter { it.moving }, Inventory.MOVE_STAGES) { "${it.owner.ifBlank { "?" }} → ${it.target.ifBlank { "?" }}" + if (it.pn.isNotBlank()) " · PN ${it.pn}" else "" }
+                "likw" -> stageList(box, sheet.filter { it.disposal }, Inventory.DISPOSE_STAGES) {
+                    listOf(it.owner, it.value, it.protocol.takeIf { p -> p.isNotBlank() }?.let { p -> "prot. $p" }, it.pn.takeIf { p -> p.isNotBlank() }?.let { p -> "PN $p" }).filter { s -> !s.isNullOrBlank() }.joinToString(" · ")
+                }
+                "osoby" -> peopleList(box, Inventory.items(this))
+            }
+            return
+        }
         // najpierw wyniki ze spisu w arkuszu
         if (q.isNotEmpty() && Inventory.enabled(this)) {
             val hits = Inventory.lookup(this, query).ifEmpty { Inventory.search(this, query, 40) }
@@ -287,7 +452,7 @@ class ScannerActivity : Activity() {
                     if (i > 0) sc.addView(ui.divider())
                     sc.addView(ui.row(if (it.disposal) "🗑" else "📊", it.title,
                         listOf(it.pn.takeIf { s -> s.isNotBlank() }?.let { s -> "PN $s" }, it.owner.takeIf { s -> s.isNotBlank() }, it.location.takeIf { s -> s.isNotBlank() }).filterNotNull().joinToString(" · "),
-                        "›", { sheetCard(it) }))
+                        "›", { show(it) }))
                 }
                 box.addView(ui.hint("W arkuszu (${hits.size})"))
                 box.addView(sc, ui.lp(4))
@@ -407,10 +572,10 @@ class ScannerActivity : Activity() {
         if (Inventory.enabled(this)) {
             val hits = Inventory.lookup(this, code)
             when {
-                hits.size == 1 -> { sheetCard(hits[0]); return }
+                hits.size == 1 -> { show(hits[0]); return }
                 hits.size > 1 -> {
                     AlertDialog.Builder(this).setTitle("Kilka pozycji z kodem $code")
-                        .setItems(hits.map { "${it.title} · ${it.pn.ifBlank { it.barcode }}" + if (it.owner.isNotBlank()) " · ${it.owner}" else "" }.toTypedArray()) { _, w -> sheetCard(hits[w]) }
+                        .setItems(hits.map { "${it.title} · ${it.pn.ifBlank { it.barcode }}" + if (it.owner.isNotBlank()) " · ${it.owner}" else "" }.toTypedArray()) { _, w -> show(hits[w]) }
                         .setNegativeButton("Anuluj", null).show()
                     return
                 }

@@ -66,36 +66,63 @@ class InventoryTest {
         assertEquals(1, Inventory.search(ctx, "nowak").size)
     }
 
-    @Test fun changesReachSheetOnceAndCreateColumns() {
+    private fun tab(name: String): List<List<String>> {
+        val a = gas.sheet(name) ?: return emptyList()
+        return (0 until a.length()).map { r -> a.getJSONArray(r).let { row -> (0 until row.length()).map { row.optString(it) } } }
+    }
+
+    @Test fun changesReachSheetOnceAndBuildSummaries() {
         Inventory.fetch(ctx)
         val chair = Inventory.lookup(ctx, "UAM/123").single()
+        val mon = Inventory.lookup(ctx, "UAM/124").single()
         offline = true
-        Inventory.change(ctx, chair, "owner", "Piotr Jaworski")
-        Inventory.change(ctx, chair, "location", "Sala 112")
-        Inventory.change(ctx, chair, "status", "do kasacji")
+        // zmiana miejsca: do kogo; likwidacja; uwaga — bez sieci
+        Inventory.change(ctx, chair, mapOf("action" to Inventory.MOVE, "stage" to Inventory.MOVE_STAGES[0], "target" to "Piotr Jaworski"))
+        Inventory.change(ctx, mon, mapOf("action" to Inventory.DISPOSE, "stage" to Inventory.DISPOSE_STAGES[0]))
+        Inventory.change(ctx, mon, "notes", "pęknięta matryca")
         Thread.sleep(300)
-        // bez sieci: zmiany widać od razu w telefonie, czekają w kolejce
-        assertEquals(3, Inventory.pending(ctx))
+        assertEquals(6, Inventory.pending(ctx))
         val local = Inventory.lookup(ctx, "UAM/123").single()
-        assertEquals("Piotr Jaworski", local.owner); assertEquals("Sala 112", local.location); assertTrue(local.disposal)
+        assertTrue(local.moving); assertEquals("Piotr Jaworski", local.target); assertEquals("Jan Kowalski", local.owner)
+        assertTrue(Inventory.lookup(ctx, "UAM/124").single().disposal)
         offline = false
         assertEquals(null, Inventory.send(ctx))
         assertEquals(0, Inventory.pending(ctx))
-        val sheet = gas.sheet("Sprzęt")!!
-        val head = sheet.getJSONArray(0)
-        val hs = (0 until head.length()).map { head.optString(it) }
-        assertTrue(hs.contains("Lokalizacja")); assertTrue(hs.contains("Status"))
-        val r = sheet.getJSONArray(1)
-        assertEquals("Piotr Jaworski", r.optString(6))
-        assertEquals("Sala 112", r.optString(hs.indexOf("Lokalizacja")))
-        assertEquals("do kasacji", r.optString(hs.indexOf("Status")))
-        val log = gas.sheet("Zmiany z telefonu")!!
-        assertEquals(4, log.length())
-        assertEquals("Jan Kowalski", log.getJSONArray(1).optString(9))   // „było”
-        // po ponownym pobraniu stan z arkusza zgadza się z telefonem
+        // kolumny telefonu dopisane, dane spisu nietknięte
+        val sheet = tab("Sprzęt")
+        val hs = sheet[0]
+        for (h in listOf("Akcja", "Etap", "Przenieść do", "Uwagi", "Data zmiany")) assertTrue("brak kolumny $h: $hs", hs.contains(h))
+        assertEquals("Jan Kowalski", sheet[1][6])
+        assertEquals("Piotr Jaworski", sheet[1][hs.indexOf("Przenieść do")])
+        assertEquals("do przeniesienia", sheet[1][hs.indexOf("Etap")])
+        assertTrue(sheet[1][hs.indexOf("Data zmiany")].isNotBlank())
+        assertEquals("pęknięta matryca", sheet[2][hs.indexOf("Uwagi")])
+        // zestawienia
+        val przen = tab("Przeniesienia")
+        assertTrue(przen.any { it.contains("Krzesło obrotowe") && it.contains("Piotr Jaworski") && it.contains("Jan Kowalski") })
+        val likw = tab("Likwidacja")
+        assertTrue(likw[0][0].contains("do likwidacji: 1 (899,00 zł)"))
+        assertTrue(likw.any { it.contains("Monitor Dell P2419H") })
+        val osoby = tab("Osoby")
+        assertTrue(osoby.any { it[0] == "Jan Kowalski" && it.any { c -> c.startsWith("→ przenieść do: Piotr Jaworski") } })
+        assertTrue(osoby.any { it[0] == "Piotr Jaworski" && it.any { c -> c.startsWith("← przyjdzie od: Jan Kowalski") } })
+        assertTrue(osoby.any { it[0] == "Anna Nowak" && it.any { c -> c.startsWith("🗑") } })
+        // telefon nie zmienia danych spisu (osoba) — skrypt odrzuca
+        val bad = org.json.JSONObject(gas.post(org.json.JSONObject().put("key", key).put("ops", JSONArray().put(org.json.JSONObject()
+            .put("opId", "x1").put("row", 2).put("pn", "UAM/123").put("field", "owner").put("value", "Ktoś"))).toString()))
+        assertEquals(false, bad.getJSONArray("results").getJSONObject(0).getBoolean("ok"))
+        assertEquals("Jan Kowalski", tab("Sprzęt")[1][6])
+        // dalsze etapy i dziennik
         assertEquals(null, Inventory.fetch(ctx))
-        val fresh = Inventory.lookup(ctx, "UAM/123").single()
-        assertEquals("Sala 112", fresh.location); assertEquals("Piotr Jaworski", fresh.owner)
+        val mon2 = Inventory.lookup(ctx, "UAM/124").single()
+        Inventory.change(ctx, mon2, mapOf("stage" to "dokumenty wysłane", "protocol" to "12/2026"))
+        Thread.sleep(300); Inventory.send(ctx)
+        assertTrue(tab("Likwidacja").any { it.contains("dokumenty wysłane") && it.contains("12/2026") })
+        assertTrue(tab("Zmiany z telefonu").size >= 8)
+        assertEquals(null, Inventory.fetch(ctx))
+        val fresh = Inventory.lookup(ctx, "UAM/124").single()
+        assertEquals(1, fresh.stageNo); assertEquals("12/2026", fresh.protocol)
+        assertTrue(Inventory.people(ctx).contains("Piotr Jaworski"))
     }
 
     @Test fun resendIsIdempotentAndFindsMovedRows() {
