@@ -551,12 +551,17 @@ class ScannerActivity : Activity() {
         }
         row.addView(clear, LinearLayout.LayoutParams(ui.dp(40), ui.dp(48)))
         val scanBtn = TextView(this).apply {
-            text = "📷"; textSize = 26f; gravity = Gravity.CENTER; contentDescription = "Skanuj kod"
+            // ikona z podpisem (sama ikona bywa niejasna)
+            text = android.text.SpannableString("📷\nSkanuj").apply {
+                setSpan(android.text.style.RelativeSizeSpan(0.45f), 3, length, 0)
+                setSpan(android.text.style.StyleSpan(android.graphics.Typeface.BOLD), 3, length, 0)
+            }
+            textSize = 24f; gravity = Gravity.CENTER; contentDescription = "Skanuj kod"; setTextColor(Ui.ON_ACCENT); setLineSpacing(0f, 0.9f)
             background = android.graphics.drawable.GradientDrawable().apply { setColor(Ui.ACCENT); cornerRadius = ui.dp(32).toFloat() }
             elevation = ui.dp(4).toFloat()
             setOnClickListener { hideKeyboard(); scan() }
         }
-        row.addView(scanBtn, LinearLayout.LayoutParams(ui.dp(64), ui.dp(64)).apply { leftMargin = ui.dp(4) })
+        row.addView(scanBtn, LinearLayout.LayoutParams(ui.dp(68), ui.dp(68)).apply { leftMargin = ui.dp(4) })
         d.addView(row)
         return d
     }

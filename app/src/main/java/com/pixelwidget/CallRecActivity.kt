@@ -135,7 +135,7 @@ class CallRecActivity : Activity() {
         CallRec.lastNote?.let { root.addView(ui.hint("⚠ $it", 0xFFFFC043.toInt()), ui.lp(8)) }
 
         // --- silnik ---
-        root.addView(ui.header("Tryb pełny"))
+        root.addView(ui.header("Stan nagrywania"))
         val ec = ui.card(14)
         val paired = CallEngine.paired(this)
         val status = when {
@@ -151,9 +151,14 @@ class CallRecActivity : Activity() {
                 else "Włącz debugowanie bezprzewodowe (potrzebne dowolne Wi‑Fi) i dotknij „Połącz”. ") +
                 "Potem Wi‑Fi możesz wyłączyć — nagrywanie działa do następnego restartu."), ui.lp(4))
             ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this)) "✓ Połączono" else "✗ " + (CallEngine.lastError ?: "Nie udało się") + "\n\nDotknij „Diagnostyka”, żeby zobaczyć, który krok nie działa." } }, ui.lp(8))
-            ec.addView(ui.button("⌨ Połącz ręcznie (IP i port z ekranu debugowania)") { manualConnect() }, ui.lp(6))
         }
-        if (paired && busy == null) ec.addView(ui.button("🔧 Diagnostyka (krok po kroku)") { bg("Sprawdzam po kolei…") { CallEngine.diagnose(this) } }, ui.lp(6))
+        // jedna akcja główna, pozostałe jako lżejsze przyciski obok siebie
+        if (paired && busy == null) {
+            val r = ui.hbox()
+            if (engineOk == false) r.addView(ui.link("⌨ Połącz ręcznie", Ui.FG) { manualConnect() }.apply { background = ui.touchBg(Ui.CARD2, 14) }, ui.weight())
+            r.addView(ui.link("🔧 Diagnostyka", Ui.FG) { bg("Sprawdzam po kolei…") { CallEngine.diagnose(this) } }.apply { background = ui.touchBg(Ui.CARD2, 14) }, ui.weight(1f, if (engineOk == false) 8 else 0))
+            ec.addView(r, ui.lp(8))
+        }
         if (engineOk == true && busy == null) {
             ec.addView(ui.button("🧪 Autotest") { bg("Testuję źródła dźwięku…") { CallRec.selfTest(this) } }, ui.lp(8))
         }

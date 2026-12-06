@@ -510,7 +510,7 @@ class SettingsActivity : Activity() {
                 for (d in opts) {
                     val e = byId[d.entry]!!
                     if (!first) c.addView(ui.divider()); first = false
-                    c.addView(ui.row("", d.title, "${e.group} › ${e.title}", "›", { openEntry(e) }))
+                    c.addView(ui.row(e.icon, d.title, "${e.group} › ${e.title}", "›", { openEntry(e) }))
                 }
             }
             if (!any) body.addView(ui.hint("Nic nie pasuje do „$query”. Spróbuj innego słowa, np. „tapeta”, „przystanki”, „Wi‑Fi”."), ui.lp(8))

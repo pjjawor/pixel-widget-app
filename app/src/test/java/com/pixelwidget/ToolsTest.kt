@@ -167,7 +167,7 @@ class ToolsTest {
             Asset("a1", "UAM-001234", "UAM-001234", "Monitor Dell P2419H", "s. 107", "ok", "", "", System.currentTimeMillis()),
             Asset("a2", "590123412345", "IT/22/17", "Drukarka HP M404", "s. 012", "repair", "zacina papier; \"pilne\"", "", System.currentTimeMillis()),
         ))
-        screen(ScannerActivity::class.java, "scanner", "Skanuj kod", "Monitor Dell P2419H", "Do naprawy")
+        screen(ScannerActivity::class.java, "scanner", "zeskanuj kod", "Monitor Dell P2419H", "Do naprawy")
         val csv = Assets.csv(Assets.all(app))
         assertTrue(csv.startsWith("\uFEFFData;Kod;Nr inwentarzowy"))
         assertTrue("cudzysłowy w CSV", csv.contains("\"zacina papier; \"\"pilne\"\"\""))

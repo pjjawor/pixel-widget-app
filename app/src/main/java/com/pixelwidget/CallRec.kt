@@ -431,7 +431,7 @@ object CallRec {
 
         private fun run() {
             if (!CallEngine.ensure(ctx)) {
-                lastNote = "Tryb pełny nie działa — " + (CallEngine.lastError ?: "otwórz narzędzie „Nagrywanie rozmów” i dotknij „Połącz”")
+                lastNote = "Nagrywanie obu stron nie działa — " + (CallEngine.lastError ?: "otwórz narzędzie „Nagrywanie rozmów” i dotknij „Połącz”")
                 running = false
                 main.post { CallRec.stop(ctx) }
                 return
@@ -687,7 +687,7 @@ object CallRec {
      * (czy słychać obie strony) — i wybiera najlepszą strategię dla zwykłych rozmów.
      */
     fun selfTest(ctx: Context): String {
-        if (!CallEngine.ensure(ctx)) return "Tryb pełny nie działa: ${CallEngine.lastError ?: "połącz ponownie"}"
+        if (!CallEngine.ensure(ctx)) return "Nagrywanie obu stron nie działa: ${CallEngine.lastError ?: "połącz ponownie"}"
         val inCall = call?.kind == "phone"
         val res = listOf("call", "up", "down", "mic", "play").mapNotNull { CallEngine.probe(ctx, it) }
         val by = res.associateBy { it.src }
