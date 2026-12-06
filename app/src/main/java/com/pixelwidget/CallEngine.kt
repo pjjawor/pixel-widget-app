@@ -90,7 +90,8 @@ object CallEngine {
         s.tcpNoDelay = true
         s.soTimeout = 4000
         s to (s.inputStream to s.outputStream)
-    } catch (_: Throwable) { null }
+    } catch (t: Throwable) { lastConnErr = "${t.javaClass.simpleName}: ${t.message ?: ""}"; null }
+    @Volatile var lastConnErr: String? = null
 
     private fun line(i: InputStream): String? {
         val sb = StringBuilder()
@@ -209,16 +210,27 @@ object CallEngine {
         val grants = shell(ctx, "pm grant $pkg android.permission.WRITE_SECURE_SETTINGS 2>&1; pm grant $pkg android.permission.READ_PHONE_STATE 2>&1; appops set $pkg PROJECT_MEDIA allow 2>&1; echo OK", 8000)
             ?: run { lastError = "Brak połączenia z debugowaniem: ${lastError ?: "?"}"; return false }
         lastGrant = grants.trim()
-        val cmd = "CLASSPATH='$apk' setsid nohup app_process /system/bin ${CallDaemon::class.java.name} $tok $ver </dev/null >$LOG 2>&1 &"
+        // stare / zawieszone kopie procesu (np. z poprzedniej wersji) zajmują port albo nie odpowiadają
+        val cls = CallDaemon::class.java.name
+        // wzorzec z [n] nie pasuje do wiersza polecenia samej powłoki, która go wykonuje
+        val pat = cls.dropLast(1) + "[" + cls.last() + "]"
+        shell(ctx, "for p in \$(ps -A -o PID,ARGS 2>/dev/null | grep '$pat' | awk '{print \$1}'); do kill -9 \$p; done; true", 5000)
+        Thread.sleep(300)
+        val cmd = "S=; command -v setsid >/dev/null && S=setsid; CLASSPATH='$apk' \$S nohup app_process /system/bin $cls $tok $ver </dev/null >$LOG 2>&1 &"
         shell(ctx, cmd, 6000) ?: return false
-        for (i in 0 until 40) {
+        for (i in 0 until 50) {
             Thread.sleep(200)
             if (alive(ctx)) { p(ctx).edit().putBoolean("paired", true).putLong("startedAt", System.currentTimeMillis()).apply(); KeepAliveService.refresh(ctx); return true }
         }
-        val log = shell(ctx, "tail -n 15 $LOG 2>&1; echo; ps -A -o PID,NAME 2>/dev/null | grep -i app_process | head -3", 5000)?.trim().orEmpty()
+        val log = shell(ctx, "tail -n 12 $LOG 2>&1; echo '--'; ps -A -o PID,ARGS 2>/dev/null | grep '$pat' | head -3", 5000)?.trim().orEmpty()
+        // czy proces odpowiada od strony powłoki? (rozróżnia: proces nie działa / aplikacja nie może się połączyć)
+        val fromShell = shell(ctx, "printf '%s\\nPING\\n' '$tok' | timeout 3 nc 127.0.0.1 ${CallDaemon.PORT} 2>&1 | head -2", 6000)?.trim().orEmpty()
         lastError = "Proces pomocniczy nie odpowiada." +
+            (if (fromShell.startsWith("OK")) " Proces działa, ale aplikacja nie może się z nim połączyć (${lastConnErr ?: "?"}) — sprawdź, czy Pixel Widget nie ma zablokowanej sieci (Xiaomi: Ustawienia aplikacji → Ograniczenia sieci / Oszczędzanie baterii: Bez ograniczeń)." else "") +
             (if (grants.contains("SecurityException")) " Xiaomi: włącz „Debugowanie USB (ustawienia zabezpieczeń)” i spróbuj ponownie." else "") +
-            (if (log.isNotEmpty()) "\nLog: " + log.take(600) else "")
+            "\nAplikacja→proces: ${lastConnErr ?: "brak odpowiedzi"}" +
+            "\nPowłoka→proces: ${fromShell.ifEmpty { "brak odpowiedzi" }.take(120)}" +
+            (if (log.isNotEmpty()) "\nLog:\n" + log.take(700) else "")
         return false
     }
 

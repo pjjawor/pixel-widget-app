@@ -39,6 +39,15 @@ public final class CallDaemon {
     private CallDaemon() {
     }
 
+    /** Stan przygotowania środowiska (ActivityThread / kontekst) — robione w tle, żeby nie blokować gniazda. */
+    private static volatile String initState = "pending";
+    private static final Object initLock = new Object();
+
+    static void log(String m) {
+        System.out.println(SystemClock.uptimeMillis() + " " + m);
+        System.out.flush();
+    }
+
     public static void main(String[] args) {
         if (args.length < 1) {
             System.err.println("brak tokenu");
@@ -46,23 +55,19 @@ public final class CallDaemon {
         }
         token = args[0];
         version = args.length > 1 ? parse(args[1]) : 0;
-        try {
-            Looper.prepareMainLooper();
-        } catch (Throwable ignored) {
-        }
-        try {
-            ShellEnv.init();
-        } catch (Throwable t) {
-            System.err.println("init: " + t);
-        }
+        log("start pid=" + android.os.Process.myPid() + " uid=" + android.os.Process.myUid() + " sdk=" + Build.VERSION.SDK_INT + " v=" + version);
+        // Najpierw gniazdo: aplikacja od razu widzi, że proces żyje (nawet gdy przygotowanie dźwięku trwa / zawiedzie).
         ServerSocket server;
         try {
-            server = new ServerSocket(PORT, 8, InetAddress.getByName("127.0.0.1"));
+            server = new ServerSocket();
+            server.setReuseAddress(true);
+            server.bind(new java.net.InetSocketAddress(InetAddress.getByName("127.0.0.1"), PORT), 8);
         } catch (Throwable t) {
             // już działa inna kopia
-            System.err.println("socket: " + t);
+            log("socket: " + t);
             return;
         }
+        log("listen 127.0.0.1:" + PORT);
         final ServerSocket srv = server;
         Thread acceptor = new Thread(() -> {
             while (true) {
@@ -76,7 +81,48 @@ public final class CallDaemon {
         }, "accept");
         acceptor.setDaemon(true);
         acceptor.start();
-        Looper.loop();
+        try {
+            Looper.prepareMainLooper();
+        } catch (Throwable t) {
+            log("looper: " + t);
+        }
+        Thread init = new Thread(CallDaemon::doInit, "init");
+        init.setDaemon(true);
+        init.start();
+        try {
+            Looper.loop();
+        } catch (Throwable t) {
+            log("loop: " + t);
+        }
+        // pętla nie powinna się skończyć; gdyby jednak — trzymaj proces przy życiu dla gniazda
+        while (true) SystemClock.sleep(60_000);
+    }
+
+    private static void doInit() {
+        try {
+            ShellEnv.init();
+            initState = "ok";
+            log("init ok");
+        } catch (Throwable t) {
+            initState = "err:" + t.getClass().getSimpleName();
+            log("init: " + t);
+        }
+        synchronized (initLock) {
+            initLock.notifyAll();
+        }
+    }
+
+    /** Czeka (najwyżej kilka sekund) na przygotowanie środowiska przed otwarciem źródła dźwięku. */
+    private static void awaitInit() {
+        long end = SystemClock.uptimeMillis() + 8000;
+        synchronized (initLock) {
+            while (initState.equals("pending") && SystemClock.uptimeMillis() < end) {
+                try {
+                    initLock.wait(250);
+                } catch (InterruptedException ignored) {
+                }
+            }
+        }
     }
 
     private static int parse(String s) {
@@ -114,7 +160,7 @@ public final class CallDaemon {
             String[] p = cmd.trim().split(" ");
             switch (p[0]) {
                 case "PING":
-                    out.write(("OK " + version + " " + android.os.Process.myUid() + " " + Build.VERSION.SDK_INT + "\n").getBytes(StandardCharsets.UTF_8));
+                    out.write(("OK " + version + " " + android.os.Process.myUid() + " " + Build.VERSION.SDK_INT + " " + initState + "\n").getBytes(StandardCharsets.UTF_8));
                     break;
                 case "PROBE":
                     out.write((probe(p.length > 1 ? p[1] : "call") + "\n").getBytes(StandardCharsets.UTF_8));
@@ -166,6 +212,7 @@ public final class CallDaemon {
     }
 
     private static Src open(String name, int rate) throws Exception {
+        awaitInit();
         if (name.equals("play")) {
             if (Build.VERSION.SDK_INT < 33) throw new UnsupportedOperationException("Android 13+");
             return new Src(ShellEnv.playback(rate), true, true);
