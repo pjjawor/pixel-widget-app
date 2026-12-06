@@ -140,14 +140,16 @@ class CallRecActivity : Activity() {
         val paired = CallEngine.paired(this)
         val status = when {
             busy != null -> "⏳ $busy"
-            engineOk == true -> "✓ Działa — nagrywam obie strony rozmowy"
+            engineOk == true -> "✓ Działa — nagrywam obie strony rozmowy (do restartu telefonu, Wi‑Fi już niepotrzebne)"
             !paired -> "Nie skonfigurowano"
             engineOk == null -> "Sprawdzam…"
-            else -> "Rozłączony (np. po restarcie albo bez Wi‑Fi)"
+            else -> "Nie działa — zwykle po restarcie telefonu"
         }
         ec.addView(ui.text(status, 16f, if (engineOk == true) 0xFF6BD68A.toInt() else Ui.FG, true))
         if (paired && engineOk == false && busy == null) {
-            ec.addView(ui.hint(if (CallEngine.canWriteSecure(this)) "Połączę się sam, gdy telefon będzie w sieci Wi‑Fi. Możesz też teraz:" else "Włącz debugowanie bezprzewodowe i dotknij „Połącz”."), ui.lp(4))
+            ec.addView(ui.hint((if (CallEngine.canWriteSecure(this)) "Po restarcie wystarczy raz połączyć się z dowolnym Wi‑Fi (może być bez internetu, np. hotspot z drugiego telefonu) — uruchomię się sam. "
+                else "Włącz debugowanie bezprzewodowe (potrzebne dowolne Wi‑Fi) i dotknij „Połącz”. ") +
+                "Potem Wi‑Fi możesz wyłączyć — nagrywanie działa do następnego restartu."), ui.lp(4))
             ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this)) "✓ Połączono" else "✗ " + (CallEngine.lastError ?: "Nie udało się") + "\n\nDotknij „Diagnostyka”, żeby zobaczyć, który krok nie działa." } }, ui.lp(8))
             ec.addView(ui.button("⌨ Połącz ręcznie (IP i port z ekranu debugowania)") { manualConnect() }, ui.lp(6))
         }

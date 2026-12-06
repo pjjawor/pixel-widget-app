@@ -14,6 +14,8 @@ import android.provider.MediaStore
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.View
+import android.widget.TextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -82,10 +84,22 @@ class ScannerActivity : Activity() {
         super.onCreate(savedInstanceState)
         ui = Ui(this)
         try { window.statusBarColor = Ui.BG; window.navigationBarColor = Ui.BG } catch (_: Throwable) {}
+        // ekran: przewijana treść u góry + stały pasek na dole, pod prawym kciukiem (pole kodu i duży przycisk skanowania)
+        val outer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(Ui.BG) }
         val sv = ScrollView(this).apply { setBackgroundColor(Ui.BG); isFillViewport = true }
-        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(28)) }
+        root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(18), ui.dp(16), ui.dp(16)) }
         sv.addView(root)
-        setContentView(sv)
+        outer.addView(sv, LinearLayout.LayoutParams(-1, 0, 1f))
+        outer.addView(dock(), LinearLayout.LayoutParams(-1, -2))
+        // pasek zawsze nad klawiaturą i paskiem nawigacji
+        window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
+        outer.setOnApplyWindowInsetsListener { v, ins ->
+            val bottom = if (android.os.Build.VERSION.SDK_INT >= 30)
+                ins.getInsets(android.view.WindowInsets.Type.ime() or android.view.WindowInsets.Type.navigationBars()).bottom
+            else @Suppress("DEPRECATION") ins.systemWindowInsetBottom
+            v.setPadding(0, 0, 0, bottom); ins
+        }
+        setContentView(outer)
         build()
         if (intent.getBooleanExtra("quick", false)) scan()
         // spis z arkusza: pobierz przy otwarciu, jeśli starszy niż 30 min (zaległe zmiany idą najpierw)
@@ -234,10 +248,7 @@ class ScannerActivity : Activity() {
         head.addView(ImageView(this).apply { setImageBitmap(Tools.icon(this@ScannerActivity, "scanner", Tools.theme(this@ScannerActivity), ui.dp(44), false)) }, LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)))
         head.addView(ui.title("Skaner sprzętu").apply { setPadding(ui.dp(12), 0, 0, 0) }, ui.weight())
         root.addView(head)
-        val r = ui.hbox()
-        r.addView(ui.button("📷  Skanuj kod", true) { scan() }, ui.weight(1.4f))
-        r.addView(ui.button("+ Ręcznie") { edit(newAsset("")) }, ui.weight(1f, 8))
-        root.addView(r, ui.lp(14))
+        root.addView(ui.hint("Kod wpisujesz albo skanujesz na dole ekranu, pod kciukiem."), ui.lp(6))
         sheetPart()
         root.addView(Switch(this).apply {
             text = "Inwentaryzacja: po zapisaniu od razu skanuj następny"; isChecked = Assets.batch(this@ScannerActivity); setTextColor(Ui.FG); textSize = 15f
@@ -246,16 +257,6 @@ class ScannerActivity : Activity() {
         }, ui.lp(6))
         val all = Assets.all(this)
         root.addView(ui.header("Sprzęt (${all.size})"))
-        val search = EditText(this).apply {
-            hint = "Szukaj: kod, numer, nazwa, sala…"; setText(query); setTextColor(Ui.FG); setHintTextColor(Ui.DIM); textSize = 15f; setSingleLine()
-            background = ui.rounded(Ui.CARD, 12); setPadding(ui.dp(14), ui.dp(10), ui.dp(14), ui.dp(10))
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-                override fun afterTextChanged(s: Editable?) { query = s.toString(); fill() }
-            })
-        }
-        root.addView(search, ui.lp(4))
         listBox = ui.vbox()
         root.addView(listBox, ui.lp(8))
         fill()
@@ -335,7 +336,73 @@ class ScannerActivity : Activity() {
         }
     }
 
-    private fun onCode(code: String, bc: Barcode) {
+    /**
+     * Dolny pasek: jedno pole na wszystko (kod kreskowy, PN, stary kod typu KRZ-1235, nazwa) — pisanie od razu filtruje
+     * listę, „Szukaj” na klawiaturze otwiera pozycję; po prawej duży przycisk skanowania (prawy kciuk), obok „+” i seria.
+     */
+    private var codeField: EditText? = null
+
+    private fun dock(): View {
+        val d = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(ui.dp(12), ui.dp(10), ui.dp(12), ui.dp(12))
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Ui.CARD); cornerRadii = floatArrayOf(ui.dp(22).toFloat(), ui.dp(22).toFloat(), ui.dp(22).toFloat(), ui.dp(22).toFloat(), 0f, 0f, 0f, 0f)
+            }
+            elevation = ui.dp(8).toFloat()
+        }
+        // rząd 1: seria + „ręcznie” (po lewej, rzadziej używane)
+        val top = ui.hbox()
+        top.addView(Switch(this).apply {
+            text = "Seria: po zapisie skanuj dalej"; isChecked = Assets.batch(this@ScannerActivity); setTextColor(Ui.DIM); textSize = 13f
+            setOnCheckedChangeListener { _, v -> Assets.setBatch(this@ScannerActivity, v) }
+        }, ui.weight())
+        top.addView(ui.link("+ Bez kodu", Ui.ACCENT) { edit(newAsset("")) })
+        d.addView(top)
+        // rząd 2: pole kodu (szerokie) + duży przycisk skanowania po prawej
+        val row = ui.hbox().apply { gravity = Gravity.CENTER_VERTICAL; setPadding(0, ui.dp(8), 0, 0) }
+        val e = EditText(this).apply {
+            hint = "Wpisz kod, PN albo stary kod…"; setText(query); setTextColor(Ui.FG); setHintTextColor(Ui.DIM); textSize = 16f; setSingleLine()
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS or android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH
+            background = ui.rounded(Ui.BG, 16, Ui.LINE); setPadding(ui.dp(14), ui.dp(12), ui.dp(14), ui.dp(12))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+                override fun afterTextChanged(s: Editable?) { query = s.toString(); fill() }
+            })
+            setOnEditorActionListener { v, _, _ ->
+                val t = v.text.toString().trim()
+                if (t.isNotEmpty()) { hideKeyboard(); onTyped(t) }
+                true
+            }
+        }
+        codeField = e
+        row.addView(e, ui.weight())
+        val clear = TextView(this).apply {
+            text = "✕"; textSize = 18f; setTextColor(Ui.DIM); gravity = Gravity.CENTER; contentDescription = "Wyczyść"
+            setOnClickListener { e.setText(""); hideKeyboard() }
+        }
+        row.addView(clear, LinearLayout.LayoutParams(ui.dp(40), ui.dp(48)))
+        val scanBtn = TextView(this).apply {
+            text = "📷"; textSize = 26f; gravity = Gravity.CENTER; contentDescription = "Skanuj kod"
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(Ui.ACCENT); cornerRadius = ui.dp(32).toFloat() }
+            elevation = ui.dp(4).toFloat()
+            setOnClickListener { hideKeyboard(); scan() }
+        }
+        row.addView(scanBtn, LinearLayout.LayoutParams(ui.dp(64), ui.dp(64)).apply { leftMargin = ui.dp(4) })
+        d.addView(row)
+        return d
+    }
+
+    private fun hideKeyboard() {
+        try { getSystemService(android.view.inputmethod.InputMethodManager::class.java).hideSoftInputFromWindow(codeField?.windowToken, 0) } catch (_: Throwable) {}
+    }
+
+    /** Kod wpisany ręcznie i zatwierdzony: jak zeskanowany (arkusz → telefon → nowa pozycja). */
+    private fun onTyped(code: String) = onCode(code, null)
+
+    private fun onCode(code: String, bc: Barcode?) {
         if (code.isBlank()) return
         if (Inventory.enabled(this)) {
             val hits = Inventory.lookup(this, code)
@@ -353,7 +420,7 @@ class ScannerActivity : Activity() {
         val existing = Assets.byCode(this, code)
         if (existing != null) { Toaster.show(this, "Znaleziono w spisie"); edit(existing); return }
         // QR z adresem / tekstem: zapytaj, czy to sprzęt
-        if (bc.valueType == Barcode.TYPE_URL || bc.valueType == Barcode.TYPE_WIFI || bc.valueType == Barcode.TYPE_CONTACT_INFO) {
+        if (bc != null && (bc.valueType == Barcode.TYPE_URL || bc.valueType == Barcode.TYPE_WIFI || bc.valueType == Barcode.TYPE_CONTACT_INFO)) {
             AlertDialog.Builder(this).setTitle("Zeskanowano").setMessage(code)
                 .setPositiveButton("Dodaj jako sprzęt") { _, _ -> edit(newAsset(code)) }
                 .setNeutralButton(if (bc.valueType == Barcode.TYPE_URL) "Otwórz" else "Kopiuj") { _, _ ->
