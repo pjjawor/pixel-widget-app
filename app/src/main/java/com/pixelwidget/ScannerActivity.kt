@@ -103,6 +103,7 @@ class ScannerActivity : Activity() {
         setContentView(outer)
         build()
         if (intent.getBooleanExtra("quick", false)) scan()
+        if (intent.getBooleanExtra("settings", false)) sheetSetup()
         // spis z arkusza: pobierz przy otwarciu, jeśli starszy niż 30 min (zaległe zmiany idą najpierw)
         if (Inventory.enabled(this) && System.currentTimeMillis() - Inventory.fetchedAt(this) > 30 * 60_000L) refreshSheet(quiet = true)
     }

@@ -212,7 +212,7 @@ class SettingsActivity : Activity() {
             }, lp(top = 16))
         }
         sectionsInit = true
-        if (k != null || page == null) top.addView(button("Gotowe") { finish() }, lp(top = 12))
+        if (k != null) top.addView(button("Gotowe") { finish() }, lp(top = 12))
         scroll.post { scroll.scrollTo(0, keepScroll) }
     }
 
@@ -223,8 +223,16 @@ class SettingsActivity : Activity() {
     private var page: String? = null
     private var query = ""
 
+    /**
+     * Pozycja przeglądu ustawień. [listed] = widoczna na przeglądzie (ukryte nadal działają jako cel skrótów).
+     * [open] — zamiast podstrony otwiera inny ekran (ustawienia narzędzia przy samym narzędziu).
+     */
     private class Entry(val id: String, val group: String, val icon: String, val title: String, val keywords: String,
-                        val value: () -> String?, val fill: (LinearLayout) -> Unit)
+                        val value: () -> String?, val listed: Boolean = true, val open: (() -> Unit)? = null,
+                        val fill: (LinearLayout) -> Unit = {})
+
+    /** Pojedyncze ustawienie wewnątrz podstrony — tylko dla wyszukiwarki (wynik pokazuje ścieżkę). */
+    private class Deep(val title: String, val entry: String, val keywords: String = "")
 
     private fun ed() = Editors(this, 0) { changed(); build() }.also { it.headers = false }
 
@@ -244,45 +252,112 @@ class SettingsActivity : Activity() {
         packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
     } catch (_: Throwable) { null }
 
+    /** Ustawienia narzędzia otwierane przy samym narzędziu (kontekstowo), z przeglądu — jednym dotknięciem. */
+    private fun toolSettings(id: String): () -> Unit = {
+        Tools.settingsIntent(this, id)?.let { i -> try { startActivity(i) } catch (_: Throwable) { Toaster.show(this, "Nie udało się otworzyć") } }
+    }
+
+    private fun callRecValue(): String {
+        val mode = CallRecPrefs.MODES.firstOrNull { it.first == CallRecPrefs.mode(this) }?.second ?: ""
+        val n = CallRecPrefs.always(this).size
+        return when {
+            !CallEngine.paired(this) -> "nieskonfigurowane"
+            else -> mode + (if (n > 0) " · osoby: $n" else "")
+        }
+    }
+
+    // Kolejność grup: najczęściej zmieniane u góry, system i kopia na dole (wytyczne Androida).
     private fun entries(): List<Entry> = listOf(
-        Entry("widgets", "Widgety", "📱", "Twoje widgety", "edytuj dodaj ekran główny panel zegar",
+        Entry("widgets", "Widgety", "📱", "Widgety na ekranie", "edytuj dodaj ekran główny panel zegar twoje widgety",
             { val n = Updater.all(this).size; if (n == 0) "brak na ekranie głównym" else "$n na ekranie głównym" }) { homeSection(it) },
-        Entry("look", "Widgety", "🎨", "Wygląd nowych widgetów", "motyw kolory czcionka font styl",
+        Entry("clock", "Widgety", "⏰", "Dotknięcie zegara", "budzik alarm aplikacja zegara",
+            { "otwiera: " + if (cfg.clockApp.isEmpty()) "zegar systemowy" else appLabel(cfg.clockApp) ?: cfg.clockApp }) { clockAppPart(it) },
+        Entry("refresh", "Widgety", "⟳", "Odśwież wszystkie widgety", "przeładuj napraw błąd nie działa",
+            { "gdy któryś widget się nie aktualizuje" }, open = {
+                val n = Updater.reloadAll(this)
+                val errs = Updater.all(this).count { (id, _) -> getSharedPreferences(Config.PREFS, MODE_PRIVATE).contains("render_err_$id") }
+                Toaster.show(this, if (n == 0) "Nie ma jeszcze widgetów na ekranie głównym" else "Odświeżono widgety: $n" + if (errs > 0) " (błędy: $errs — raport w „Strażnik aplikacji”)" else "")
+            }),
+
+        Entry("look", "Wygląd", "🎨", "Wygląd nowych widgetów", "motyw kolory czcionka font styl",
             { Themes.byId(cfg.themeId).name }) {
-            it.addView(note("Tak będą wyglądać nowo dodane widgety. Każdy widget ustawisz potem osobno (trybik w rogu widgetu albo „Twoje widgety”)."))
+            it.addView(ui.explain("Tak będą wyglądać nowo dodane widgety. Każdy widget ustawisz potem osobno (trybik w rogu widgetu albo „Widgety na ekranie”)."))
             previewPart(it); themePart(it); fontPart(it); colorsPart(it)
         },
-        Entry("location", "Dane", "🌤", "Lokalizacja i pogoda", "miasto gps pogoda wschód zachód",
-            { if (cfg.autoLocation) "Automatycznie · ${cfg.city}" else cfg.city }) { locationPart(it) },
-        Entry("transit", "Dane", "🚏", "Komunikacja ZTM i wiadomości z Poznania", "odjazdy przystanki tramwaj autobus trasa połączenia rss",
-            { val g = Ztm.groups(this).size; (if (g > 0) "$g przyst. · " else "") + (if (Ztm.hasNet(this)) "wyszukiwarka gotowa" else if (Ztm.hasStatic(this)) "rozkład pobrany" else "rozkład niepobrany") }) { ed().poznanSection(it) },
-        Entry("calendar", "Dane", "📅", "Kalendarze", "google microsoft outlook wydarzenia plan dnia",
+        Entry("style", "Wygląd", "🖼", "Ikona aplikacji i tapeta", "ikona motyw tapeta wallpaper launcher skróty",
+            { val c = AppStyle.currentIcon(this); (if (c.isEmpty()) "ikona domyślna" else "ikona: " + Themes.byId(c).name.substringBefore(" (")) }) { stylePart(it) },
+
+        Entry("location", "Dane w widgetach", "🌤", "Lokalizacja i pogoda", "miasto gps pogoda wschód zachód",
+            { if (cfg.autoLocation) "automatycznie · ${cfg.city}" else cfg.city }) { locationPart(it) },
+        Entry("calendar", "Dane w widgetach", "📅", "Kalendarze", "google microsoft outlook wydarzenia plan dnia",
             { if (granted(Manifest.permission.READ_CALENDAR)) "dostęp włączony" else "brak dostępu" }) { ed().calendarSection(it) },
-        Entry("tasks", "Dane", "✅", "Zadania i notatki", "google tasks keep lista",
-            { null }) { ed().tasksSection(it) },
-        Entry("bt", "Dane", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
-            { null }) { ed().bluetoothSection(it) },
-        Entry("news", "Dane", "📰", "Widget wiadomości", "rss nagłówki źródło tematy ukryj",
+        Entry("transit", "Dane w widgetach", "🚏", "Komunikacja miejska ZTM", "odjazdy przystanki tramwaj autobus trasa połączenia rozkład poznań",
+            { val g = Ztm.groups(this).size; (if (g > 0) "przystanki: $g · " else "") + (if (Ztm.hasNet(this)) "wyszukiwarka gotowa" else if (Ztm.hasStatic(this)) "rozkład pobrany" else "rozkład niepobrany") }) { ed().poznanSection(it) },
+        Entry("news", "Dane w widgetach", "📰", "Wiadomości", "rss nagłówki źródło tematy ukryj poznań lokalne",
             { (NetFacts.NEWS_SOURCES.firstOrNull { it.first == NetFacts.newsSource(this) }?.second ?: "Google News") + " · " + arrayOf("1 linia", "2 linie", "3 linie")[NetFacts.wLines(this) - 1] }) { ed().newsSection(it) },
-        Entry("mochi", "Mochi", "🐱", "Mochi", "szafa karmienie maskotka",
-            { null }) { ed().mochiSection(it) },
-        Entry("talk", "Mochi", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",
-            { "wiadomości, ciekawostki, internet" }) { ed().talkSection(it) },
-        Entry("sync", "System", "💾", "Kopia ustawień", "kopia zapasowa eksport import plik nowy telefon przenieś",
-            { "eksport i import do pliku" }) { syncPart(it) },
-        Entry("style", "System", "🖼", "Ikona aplikacji i tapeta", "ikona motyw tapeta wallpaper launcher skróty",
-            { val c = AppStyle.currentIcon(this); if (c.isEmpty()) "ikona domyślna" else "ikona: " + Themes.byId(c).name.substringBefore(" (") }) { stylePart(it) },
-        Entry("clock", "System", "⏰", "Aplikacja zegara", "budzik alarm dotknięcie zegara",
-            { if (cfg.clockApp.isEmpty()) "systemowa" else appLabel(cfg.clockApp) ?: cfg.clockApp }) { clockAppPart(it) },
-        Entry("guard", "System", "🛡", "Strażnik aplikacji", "sync zegarek uruchamianie aplikacji w tle",
-            { if (AppGuard.enabled(this)) "włączony" else "wyłączony" }) { ed().guardSection(it) },
-        Entry("background", "System", "🔋", "Działanie w tle", "xiaomi autostart bateria usługa niezawodny",
+        Entry("bt", "Dane w widgetach", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
+            { null }) { ed().bluetoothSection(it) },
+
+        Entry("callrec_s", "Narzędzia", "📞", "Nagrywanie rozmów", "rozmowy telefon whatsapp messenger osoby lista wifi restart transkrypcja",
+            { callRecValue() }, open = toolSettings("callrec")),
+        Entry("screenrec_s", "Narzędzia", "🎬", "Nagrywanie ekranu", "dźwięk mikrofon jakość rozdzielczość skróty powiadomienie wideorozmowa",
+            { ScreenRecPrefs.AUDIO.firstOrNull { it.first == ScreenRecPrefs.audio(this) }?.second }, open = toolSettings("screenrec")),
+        Entry("recorder_s", "Narzędzia", "🎙", "Dyktafon", "notatki głosowe transkrypcja tekst",
+            { "notatki głosowe, zamiana na tekst" }, open = toolSettings("recorder")),
+        Entry("tasks", "Narzędzia", "✅", "Zadania i notatki", "google tasks keep lista arkusz synchronizacja sheets",
+            { if (SheetSync.enabled(this)) "synchronizacja z Arkuszem włączona" else "tylko na telefonie" }) { ed().tasksSection(it) },
+        Entry("scanner_s", "Narzędzia", "🏷", "Skaner sprzętu", "inwentaryzacja spis arkusz kody likwidacja przeniesienia",
+            { if (Inventory.enabled(this)) "spis z Arkusza połączony" else "spis z Arkusza niepołączony" }, open = {
+                try { startActivity(Intent(this, ScannerActivity::class.java).putExtra("settings", true)) } catch (_: Throwable) {}
+            }),
+        Entry("mochi", "Narzędzia", "🐱", "Mochi", "szafa karmienie maskotka mówi dymek wiadomości ciekawostki",
+            { "szafa, karmienie, o czym mówi" }) { root ->
+            root.addView(ui.header("Szafa i karmienie")); ed().mochiSection(root)
+            root.addView(ui.header("Mochi mówi")); ed().talkSection(root)
+        },
+        Entry("talk", "Narzędzia", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",
+            { null }, listed = false) { ed().talkSection(it) },
+
+        Entry("background", "Telefon", "🔋", "Działanie w tle", "xiaomi autostart bateria usługa niezawodny powiadomienie",
             { if (cfg.keepAlive) "tryb niezawodny" else "standardowe" }) { backgroundPart(it) },
-        Entry("perms", "System", "🔐", "Uprawnienia", "zgody lokalizacja kalendarz powiadomienia kroki",
+        Entry("perms", "Telefon", "🔐", "Uprawnienia", "zgody lokalizacja kalendarz powiadomienia kroki",
             { val m = missingPermissions(); if (m == 0) "wszystkie przyznane" else "brakuje: $m" }) { permissionsPart(it) },
-        Entry("update", "System", "⬆", "Aktualizacja aplikacji", "update wersja github nowa pobierz zainstaluj",
+        Entry("guard", "Telefon", "🛡", "Strażnik aplikacji", "sync zegarek uruchamianie aplikacji w tle moduły",
+            { if (AppGuard.enabled(this)) "włączony" else "wyłączony" }) { ed().guardSection(it) },
+
+        Entry("sync", "Kopia i aktualizacja", "💾", "Kopia ustawień", "kopia zapasowa eksport import plik nowy telefon przenieś",
+            { "eksport i import do pliku" }) { syncPart(it) },
+        Entry("update", "Kopia i aktualizacja", "⬆", "Aktualizacja", "update wersja github nowa pobierz zainstaluj",
             { if (AppUpdate.knownNewer(this)) "jest nowa wersja!" else "wersja " + AppUpdate.shortSha(AppUpdate.currentSha(this)) }) { updatePart(it) },
     )
+
+    /** Indeks wyszukiwarki: pojedyncze ustawienia z podstron (wynik prowadzi na właściwą podstronę). */
+    private val deep = listOf(
+        Deep("Motyw", "look", "kolory styl goth kawaii pixel"), Deep("Czcionka", "look", "font krój"), Deep("Kolory", "look", "akcent tło tekst"),
+        Deep("Ikona aplikacji", "style", "launcher"), Deep("Tapeta w stylu motywu", "style", "wallpaper tło ekranu gwiazdki"),
+        Deep("Skróty narzędzi w menu ikony", "style", "przytrzymanie ikony aplikacji"),
+        Deep("Miasto", "location", "gps lokalizacja"), Deep("Automatyczna lokalizacja", "location", "gps"),
+        Deep("Przystanki w widgecie", "transit", "odjazdy ulubione"), Deep("Pobierz rozkład", "transit", "gtfs dane"),
+        Deep("Wiadomości z Poznania", "news", "lokalne źródła"), Deep("Liczba linii nagłówka", "news", "rozmiar"),
+        Deep("Synchronizacja z Arkuszem Google", "tasks", "sheets skrypt notatki zadania"),
+        Deep("Szafa Mochi", "mochi", "ubranka wygląd"), Deep("Karmienie Mochi", "mochi", "jedzenie"), Deep("O czym mówi Mochi", "mochi", "dymek tematy"),
+        Deep("Autostart (Xiaomi)", "background", "uruchamianie"), Deep("Oszczędzanie baterii", "background", "optymalizacja bez ograniczeń"),
+        Deep("Tryb niezawodny", "background", "powiadomienie usługa"),
+        Deep("Uprawnienie do lokalizacji", "perms"), Deep("Uprawnienie do kalendarza", "perms"), Deep("Dostęp do powiadomień", "perms", "muzyka media"),
+        Deep("Moduły Pixel Widget", "guard", "widgety usługi"), Deep("Raport błędów widgetów", "guard"),
+        Deep("Lista osób do nagrywania", "callrec_s", "kontakty numery wybrane"), Deep("Wi‑Fi po restarcie", "callrec_s", "debugowanie połączenie"),
+        Deep("Tryb nagrywania rozmów", "callrec_s", "pytaj automatycznie"), Deep("Diagnostyka nagrywania", "callrec_s", "test"),
+        Deep("Skróty w powiadomieniu", "screenrec_s", "pauza stop"), Deep("Dźwięk nagrania ekranu", "screenrec_s", "mikrofon wideorozmowa"),
+        Deep("Automatyczna transkrypcja", "recorder_s", "zamiana na tekst"),
+        Deep("Spis z Arkusza Google", "scanner_s", "inwentarz skrypt adres"),
+        Deep("Eksport ustawień do pliku", "sync"), Deep("Wczytaj ustawienia z pliku", "sync", "import"),
+    )
+
+    private fun openEntry(e: Entry) {
+        query = ""
+        if (e.open != null) { e.open.invoke(); return }
+        page = e.id; build(); scroll.post { scroll.scrollTo(0, 0) }
+    }
 
     // ---------- aktualizacja z GitHuba ----------
 
@@ -342,73 +417,129 @@ class SettingsActivity : Activity() {
         }.start()
     }
 
-    private fun norm(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").replace('ł', 'l')
+    private fun norm(t: String) = java.text.Normalizer.normalize(t.lowercase(), java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").replace('ł', 'l').replace(Regex("[-‐‑]"), "")
 
+    private fun matches(q: String, vararg parts: String): Boolean {
+        val words = norm(parts.joinToString(" ")).split(' ', ',', '·', '(', ')', '/')
+        return q.split(' ').filter { it.isNotEmpty() }.all { w -> words.any { it.startsWith(w) } || norm(parts.first()).contains(w) }
+    }
+
+    /**
+     * Przegląd: wyszukiwarka na górze, ostrzeżenia tylko gdy trzeba, siatka narzędzi, potem ustawienia w grupach
+     * (nazwa + bieżąca wartość pod spodem; wszystko jednym dotknięciem — płasko zamiast głęboko).
+     */
     private fun buildHub(top: LinearLayout) {
         top.addView(ui.title("Pixel Widget"))
-        top.addView(ui.hint("Narzędzia i ustawienia. Wygląd pojedynczego widgetu zmienisz trybikiem w jego rogu."))
-        if (AppUpdate.knownNewer(this)) {
-            top.addView(ui.button("⬆ Jest nowa wersja aplikacji — zainstaluj", true) { page = "update"; build(); scroll.post { scroll.scrollTo(0, 0) } }, ui.lp(12))
-        } else checkUpdateQuietly()
-        toolsGrid(top)
-        top.addView(ui.link("⟳ Odśwież wszystkie widgety", Ui.DIM) {
-            val n = Updater.reloadAll(this)
-            val errs = Updater.all(this).count { (id, _) -> getSharedPreferences(Config.PREFS, MODE_PRIVATE).contains("render_err_$id") }
-            Toaster.show(this, if (n == 0) "Nie ma jeszcze widgetów na ekranie głównym" else "Odświeżono widgety: $n" + if (errs > 0) " (błędy: $errs — raport w „Strażnik aplikacji”)" else "")
-        }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; textSize = 13f }, ui.lp(2))
-        // wyszukiwanie w ustawieniach
-        val list = ui.vbox()
         val et = EditText(this).apply {
-            hint = "🔍 Szukaj w ustawieniach"
+            hint = "🔍 Szukaj narzędzi i ustawień"
             setText(query); setSelection(query.length)
             setTextColor(Ui.FG); setHintTextColor(Ui.DIM); textSize = 16f; isSingleLine = true
-            background = ui.rounded(Ui.CARD, 14, Ui.LINE)
-            setPadding(dp(14), dp(12), dp(14), dp(12))
+            imeOptions = EditorInfo.IME_ACTION_SEARCH
+            minHeight = dp(52)
+            background = ui.rounded(Ui.CARD, 26, Ui.LINE)
+            setPadding(dp(18), dp(12), dp(18), dp(12))
         }
+        top.addView(et, ui.lp(12))
+        // stan, który wymaga uwagi (zamiast chować go w podstronach)
+        val alerts = ui.vbox()
+        top.addView(alerts)
+        fun alert(text: String, sub: String, onClick: () -> Unit) {
+            val c = ui.hbox().apply {
+                background = ui.touchBg(Ui.CARD2, 16); minimumHeight = dp(56); setPadding(dp(14), dp(10), dp(14), dp(10))
+                setOnClickListener { ui.tick(it); onClick() }
+            }
+            val mid = ui.vbox()
+            mid.addView(ui.text(text, 15f, Ui.FG, true))
+            mid.addView(ui.text(sub, 13f, Ui.DIM, lines = 2))
+            c.addView(mid, ui.weight())
+            c.addView(ui.text("›", 22f, Ui.ACCENT, true))
+            alerts.addView(c, ui.lp(10))
+        }
+        if (AppUpdate.knownNewer(this)) alert("⬆ Jest nowa wersja aplikacji", "Dotknij, żeby pobrać i zainstalować") { goPage("update") }
+        else checkUpdateQuietly()
+        val miss = missingPermissions()
+        if (miss > 0) alert("🔐 Brakuje uprawnień: $miss", "Część widgetów może nie mieć danych — dotknij, żeby przyznać") { goPage("perms") }
+
+        val body = ui.vbox()
+        top.addView(body)
         fun render() {
-            list.removeAllViews()
+            body.removeAllViews()
             val q = norm(query.trim())
             val all = entries()
-            // wyszukiwanie obejmuje też narzędzia
-            if (q.isNotEmpty()) {
-                val tools = Tools.ALL.filter { t -> norm(t.name + " " + t.desc).split(' ', ',').any { w -> w.startsWith(q) } || norm(t.name).contains(q) }
-                if (tools.isNotEmpty()) {
-                    list.addView(ui.header("Narzędzia"))
-                    val c = ui.card(6).also { list.addView(it) }
-                    for ((i, t) in tools.withIndex()) {
-                        if (i > 0) c.addView(ui.divider())
-                        c.addView(ui.row("", t.name, t.desc + if (t.ready) "" else " (wkrótce)", "›", { query = ""; openTool(t) }, { toolMenu(t) }))
-                    }
+            if (q.isEmpty()) {
+                toolsGrid(body)
+                body.addView(ui.header("Ustawienia"), ui.lp(6))
+                var group = ""
+                var card: LinearLayout? = null
+                for (e in all.filter { it.listed }) {
+                    if (e.group != group || card == null) {
+                        group = e.group
+                        body.addView(ui.text(group, 13f, Ui.DIM, true).apply { setPadding(dp(4), dp(14), dp(4), dp(6)) })
+                        card = ui.card(6).also { body.addView(it) }
+                    } else card.addView(ui.divider())
+                    val v = try { e.value() } catch (_: Throwable) { null }
+                    card.addView(ui.row(e.icon, e.title, v, "›", { openEntry(e) }))
+                }
+                body.addView(ui.hint("Wygląd jednego widgetu zmienisz trybikiem w jego rogu. Ustawienia narzędzia są też przy samym narzędziu (przytrzymaj jego ikonę).", Ui.DIM, 12f), ui.lp(10))
+                return
+            }
+            // ---- wyniki wyszukiwania: narzędzia, ustawienia, pojedyncze opcje (ze ścieżką) ----
+            var any = false
+            val tools = Tools.ALL.filter { t -> t.hub && matches(q, t.name, t.desc) }
+            if (tools.isNotEmpty()) {
+                any = true
+                body.addView(ui.header("Narzędzia"))
+                val c = ui.card(6).also { body.addView(it) }
+                for ((i, t) in tools.withIndex()) {
+                    if (i > 0) c.addView(ui.divider())
+                    c.addView(ui.row("", t.name, t.desc, "›", { query = ""; openTool(t) }, { toolMenu(t) }))
                 }
             }
-            val shown = if (q.isEmpty()) all else all.filter { e -> norm(e.title + " " + e.keywords + " " + e.group).split(' ').any { w -> w.startsWith(q) } || norm(e.title).contains(q) }
-            if (shown.isEmpty()) { list.addView(ui.hint("Nic nie pasuje do „$query”.")); return }
-            var group = ""
-            var card: LinearLayout? = null
-            for (e in shown) {
-                if (e.group != group || card == null) {
-                    group = e.group
-                    list.addView(ui.header(when (group) { "Dane" -> "Dane i usługi"; else -> group }))
-                    card = ui.card(6).also { list.addView(it) }
-                } else card.addView(ui.divider())
-                val v = try { e.value() } catch (_: Throwable) { null }
-                card.addView(ui.row(e.icon, e.title, v, "›", { page = e.id; query = ""; build(); scroll.post { scroll.scrollTo(0, 0) } }))
+            val shown = all.filter { e -> matches(q, e.title, e.keywords, e.group) }
+            val byId = all.associateBy { it.id }
+            val opts = deep.filter { d -> matches(q, d.title, d.keywords) && byId[d.entry] != null && shown.none { it.id == d.entry && norm(it.title) == norm(d.title) } }
+            if (shown.isNotEmpty() || opts.isNotEmpty()) {
+                any = true
+                body.addView(ui.header("Ustawienia"))
+                val c = ui.card(6).also { body.addView(it) }
+                var first = true
+                for (e in shown) {
+                    if (!first) c.addView(ui.divider()); first = false
+                    c.addView(ui.row(e.icon, e.title, e.group, "›", { openEntry(e) }))
+                }
+                for (d in opts) {
+                    val e = byId[d.entry]!!
+                    if (!first) c.addView(ui.divider()); first = false
+                    c.addView(ui.row("", d.title, "${e.group} › ${e.title}", "›", { openEntry(e) }))
+                }
             }
+            if (!any) body.addView(ui.hint("Nic nie pasuje do „$query”. Spróbuj innego słowa, np. „tapeta”, „przystanki”, „Wi‑Fi”."), ui.lp(8))
         }
         et.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun afterTextChanged(s: Editable?) { query = s?.toString() ?: ""; render() }
         })
-        top.addView(et, ui.lp(14))
-        top.addView(list)
         render()
     }
 
+    /** Pasek podstrony: strzałka wstecz (48 dp) i tytuł zgodny z nazwą pozycji na przeglądzie. */
+    private fun pageBar(top: LinearLayout, title: String, back: () -> Unit) {
+        val bar = ui.hbox()
+        bar.addView(TextView(this).apply {
+            text = "←"; textSize = 24f; setTextColor(Ui.FG); gravity = Gravity.CENTER
+            contentDescription = "Wstecz"
+            background = ui.touchBg(Color.TRANSPARENT, 24)
+            setOnClickListener { ui.tick(it); back() }
+        }, LinearLayout.LayoutParams(dp(48), dp(48)))
+        bar.addView(ui.title(title).apply { textSize = 22f; setPadding(dp(6), 0, 0, 0); maxLines = 2 }, ui.weight())
+        top.addView(bar)
+    }
+
     private fun buildPage(top: LinearLayout, e: Entry) {
-        top.addView(ui.link("‹ Ustawienia") { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
-        top.addView(ui.title("${e.icon} ${e.title}"))
-        val body = ui.vbox()
+        top.setPadding(dp(12), dp(12), dp(16), dp(32))
+        pageBar(top, e.title) { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }
+        val body = ui.vbox().apply { setPadding(dp(4), 0, 0, 0) }
         e.fill(body)
         top.addView(body, ui.lp(4))
     }
@@ -1324,7 +1455,7 @@ class SettingsActivity : Activity() {
         val cols = 4
         val size = dp(50)
         var row: LinearLayout? = null
-        val tools = Tools.ALL
+        val tools = Tools.ALL.filter { it.hub }
         for ((i, t) in tools.withIndex()) {
             if (i % cols == 0) { row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }; top.addView(row, ui.lp(if (i == 0) 4 else 2)) }
             val cell = LinearLayout(this).apply {
@@ -1347,7 +1478,7 @@ class SettingsActivity : Activity() {
         }
         val rem = tools.size % cols
         if (rem != 0) repeat(cols - rem) { row!!.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
-        top.addView(ui.hint("Przytrzymaj narzędzie: jego ustawienia, ikona na ekranie głównym, menu ikony aplikacji.", Ui.DIM, 12f), ui.lp(2))
+        top.addView(ui.hint("Przytrzymaj ikonę: ustawienia narzędzia, ikona na ekranie głównym.", Ui.DIM, 12f), ui.lp(2))
     }
 
     private fun goPage(p: String) { page = p; query = ""; build(); scroll.post { scroll.scrollTo(0, 0) } }
@@ -1414,7 +1545,7 @@ class SettingsActivity : Activity() {
 
     /** Strona narzędzia w przygotowaniu: co będzie umiało. */
     private fun buildToolPage(top: LinearLayout, t: Tools.Tool) {
-        top.addView(ui.link("‹ Narzędzia") { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
+        pageBar(top, t.name) { page = null; build(); scroll.post { scroll.scrollTo(0, 0) } }
         val head = ui.hbox()
         head.addView(ImageView(this).apply { setImageBitmap(toolIcon(t, dp(56))) }, LinearLayout.LayoutParams(dp(56), dp(56)))
         head.addView(ui.title(t.name).apply { setPadding(dp(14), 0, 0, 0) }, ui.weight())

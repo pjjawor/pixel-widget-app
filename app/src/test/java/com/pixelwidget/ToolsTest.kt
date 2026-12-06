@@ -104,6 +104,20 @@ class ToolsTest {
         val t = texts(hub)
         assertTrue("brak siatki narzędzi", t.contains("Narzędzia") && t.contains("Nagrywanie rozmów") && t.contains("Trasa i odjazdy"))
         shot(hub, "tools_hub.png", 2340)
+        // przegląd: grupy ustawień z wartościami, bez duplikatów narzędzi-ustawień w siatce
+        assertTrue("brak grup", listOf("Widgety", "Wygląd", "Dane w widgetach", "Telefon", "Kopia i aktualizacja").all { it in t })
+        assertEquals("Kopia ustawień tylko raz", 1, t.count { it == "Kopia ustawień" })
+        shot(hub, "settings_hub_full.png")
+        // wyszukiwarka: pojedyncze opcje ze ścieżką
+        fun find(v: View): android.widget.EditText? = if (v is android.widget.EditText) v else if (v is ViewGroup) (0 until v.childCount).firstNotNullOfOrNull { find(v.getChildAt(it)) } else null
+        val et = find(hub)!!
+        et.setText("tapeta")
+        val st = texts(hub)
+        assertTrue("brak wyniku: $st", st.contains("Tapeta w stylu motywu") && st.contains("Wygląd › Ikona aplikacji i tapeta"))
+        shot(hub, "settings_search.png")
+        et.setText("wifi")
+        assertTrue("brak „Wi‑Fi po restarcie”", texts(hub).any { it.startsWith("Wi") && it.contains("restarcie") })
+        et.setText("")
         val callrec = Robolectric.buildActivity(CallRecActivity::class.java, Intent(app, CallRecActivity::class.java)).setup().get()
         val crRoot = (callrec.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
         val ct = texts(crRoot)

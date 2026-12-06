@@ -24,23 +24,25 @@ object Tools {
     /**
      * [page] = podstrona ustawień narzędzia (SettingsActivity), [ready] = false → zapowiedź („wkrótce”).
      */
-    class Tool(val id: String, val name: String, val glyph: String, val desc: String, val ready: Boolean, val page: String?)
+    class Tool(val id: String, val name: String, val glyph: String, val desc: String, val ready: Boolean, val page: String?,
+               /** widoczne w siatce narzędzi (false = to ustawienie, dostępne w „Ustawieniach”, a jako ikona/skrót dalej działa) */
+               val hub: Boolean = true)
 
     val ALL: List<Tool> = listOf(
         Tool("transit", "Trasa i odjazdy", "directions_bus", "Skąd → dokąd, odjazdy z przystanków, rozkład dnia", true, "transit"),
-        Tool("weather", "Pogoda", "wb_cloudy", "Prognoza godzinowa, opady, ciekawostki pogodowe", true, "location"),
         Tool("map", "Mapa pojazdów", "map", "Tramwaje i autobusy ZTM na żywo", true, "transit"),
-        Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec"),
-        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec"),
-        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", true, "recorder"),
-        Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", true, null),
-        Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, zdjęcia, CSV", true, null),
-        Tool("notes", "Notatka", "edit_note", "Szybka notatka", true, "tasks"),
+        Tool("weather", "Pogoda", "wb_cloudy", "Prognoza godzinowa, opady, ciekawostki pogodowe", true, "location"),
         Tool("todo", "Zadania", "checklist", "Lista zadań", true, "tasks"),
+        Tool("notes", "Notatka", "edit_note", "Szybka notatka", true, "tasks"),
+        Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, zdjęcia, CSV", true, null),
+        Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", true, null),
+        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec"),
+        Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec"),
+        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", true, "recorder"),
         Tool("mochi", "Pokój Mochi", "pets", "Zabawa z Mochi", true, "mochi"),
-        Tool("guard", "Strażnik aplikacji", "shield", "Pilnuje, żeby Sync i aplikacja zegarka działały", true, "guard"),
-        Tool("sync", "Kopia ustawień", "backup", "Eksport i import ustawień do pliku — np. na nowy telefon", true, "sync"),
-        Tool("style", "Ikona i tapeta", "palette", "Ikona aplikacji i tapeta w stylu motywu", true, "style"),
+        Tool("guard", "Strażnik aplikacji", "shield", "Pilnuje, żeby Sync i aplikacja zegarka działały", true, "guard", hub = false),
+        Tool("sync", "Kopia ustawień", "backup", "Eksport i import ustawień do pliku — np. na nowy telefon", true, "sync", hub = false),
+        Tool("style", "Ikona i tapeta", "palette", "Ikona aplikacji i tapeta w stylu motywu", true, "style", hub = false),
     )
 
     fun byId(id: String): Tool? = ALL.firstOrNull { it.id == id }
@@ -72,6 +74,7 @@ object Tools {
         if (id == "screenrec") return Intent(ctx, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
         if (id == "callrec") return Intent(ctx, CallRecActivity::class.java).putExtra("settings", true)
         if (id == "recorder") return Intent(ctx, DictActivity::class.java).putExtra("settings", true)
+        if (id == "scanner") return Intent(ctx, ScannerActivity::class.java).putExtra("settings", true)
         val p = byId(id)?.page ?: return null
         return Intent(ctx, SettingsActivity::class.java).putExtra("open", p).setAction(Intent.ACTION_VIEW)
     }
