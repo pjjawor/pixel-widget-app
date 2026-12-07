@@ -86,9 +86,9 @@ public final class CallDaemon {
         } catch (Throwable t) {
             log("looper: " + t);
         }
-        Thread init = new Thread(CallDaemon::doInit, "init");
-        init.setDaemon(true);
-        init.start();
+        // ActivityThread (i jego Handler) musi powstać w wątku z pętlą — w głównym, ale dopiero po otwarciu gniazda,
+        // żeby ewentualne zawieszenie nie blokowało połączenia z aplikacją.
+        new android.os.Handler(Looper.getMainLooper()).post(CallDaemon::doInit);
         try {
             Looper.loop();
         } catch (Throwable t) {
@@ -104,8 +104,10 @@ public final class CallDaemon {
             initState = "ok";
             log("init ok");
         } catch (Throwable t) {
-            initState = "err:" + t.getClass().getSimpleName();
+            Throwable c = t instanceof java.lang.reflect.InvocationTargetException && t.getCause() != null ? t.getCause() : t;
+            initState = ("err:" + c.getClass().getSimpleName() + ":" + c.getMessage()).replace(' ', '_').replace('\n', '_');
             log("init: " + t);
+            t.printStackTrace(System.out);
         }
         synchronized (initLock) {
             initLock.notifyAll();
@@ -217,6 +219,7 @@ public final class CallDaemon {
             if (Build.VERSION.SDK_INT < 33) throw new UnsupportedOperationException("Android 13+");
             return new Src(ShellEnv.playback(rate), true, true);
         }
+        if (!initState.equals("ok")) throw new IllegalStateException("Przygotowanie_dźwięku:_" + initState);
         int source = ShellEnv.sourceOf(name);
         if (source < 0) throw new IllegalArgumentException(name);
         return new Src(ShellEnv.direct(source, rate), false, false);

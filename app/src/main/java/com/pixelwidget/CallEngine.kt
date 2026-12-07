@@ -71,6 +71,12 @@ object CallEngine {
             val ok = startDaemon(ctx)
             lastGrant?.let { g -> if (g.contains("Exception")) line(false, "Nadawanie uprawnień: " + g.lines().firstOrNull { it.contains("Exception") }?.take(120)) }
             line(ok, "Proces pomocniczy" + if (!ok) " — ${lastError ?: ""}" else " działa")
+            if (ok) {
+                for (i in 0 until 40) { alive(ctx); if (initState != "pending") break; Thread.sleep(250) }
+                val st = initState ?: "?"
+                line(st == "ok", "Przygotowanie dźwięku" + if (st == "ok") "" else " — $st")
+                if (st != "ok") shell(ctx, "tail -n 25 $LOG 2>&1", 5000)?.trim()?.takeIf { it.isNotEmpty() }?.let { sb.append("Log:\n").append(it.take(1500)).append('\n') }
+            }
             if (ok) for (src in listOf("call", "mic", "play")) {
                 val p = probe(ctx, src)
                 line(p?.ok, "Źródło „$src”" + (p?.err?.let { " — $it" } ?: ""))
@@ -119,8 +125,12 @@ object CallEngine {
     fun alive(ctx: Context): Boolean {
         val r = command(ctx, "PING", 1500) ?: return false
         val parts = r.split(" ")
+        initState = parts.getOrNull(4)?.replace('_', ' ')
         return parts.firstOrNull() == "OK" && parts.getOrNull(1)?.toIntOrNull() == version(ctx)
     }
+
+    /** Stan przygotowania dźwięku w procesie pomocniczym („ok”, „pending”, „err:…”) z ostatniego PING. */
+    @Volatile var initState: String? = null
 
     fun running(ctx: Context): Boolean = command(ctx, "PING", 1500)?.startsWith("OK") == true
 

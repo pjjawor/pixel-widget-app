@@ -140,6 +140,7 @@ class CallRecActivity : Activity() {
         val paired = CallEngine.paired(this)
         val status = when {
             busy != null -> "⏳ $busy"
+            engineOk == true && CallEngine.initState?.startsWith("err") == true -> "⚠ Połączono, ale nie mogę przygotować dźwięku — dotknij „Diagnostyka” i wyślij mi wynik"
             engineOk == true -> "✓ Działa — nagrywam obie strony rozmowy (do restartu telefonu, Wi‑Fi już niepotrzebne)"
             !paired -> "Nie skonfigurowano"
             engineOk == null -> "Sprawdzam…"

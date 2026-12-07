@@ -693,7 +693,7 @@ object CallRec {
         val by = res.associateBy { it.src }
         val sb = StringBuilder()
         fun lab(s: String) = when (s) { "call" -> "Rozmowa (obie strony)"; "up" -> "Twój głos (sieć)"; "down" -> "Rozmówca (sieć)"; "mic" -> "Mikrofon"; else -> "Dźwięk komunikatorów" }
-        for (p in res) sb.append(if (p.ok) "✓ " else "✗ ").append(lab(p.src)).append(if (p.ok && inCall) " · poziom ${p.rms}" else "").append(if (!p.ok) " (${p.err?.take(40)})" else "").append('\n')
+        for (p in res) sb.append(if (p.ok) "✓ " else "✗ ").append(lab(p.src)).append(if (p.ok && inCall) " · poziom ${p.rms}" else "").append(if (!p.ok) " (${p.err?.replace('_', ' ')?.take(160)})" else "").append('\n')
         if (inCall) {
             val strat = when {
                 (by["call"]?.ok == true) && (by["call"]?.rms ?: 0) > 30 -> "call"
