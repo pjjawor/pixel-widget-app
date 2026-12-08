@@ -27,8 +27,11 @@ import kotlin.math.sqrt
 /**
  * Pokój Mochi: pełna fizyka w 60 klatkach na sekundę.
  *  - grawitacja z akcelerometru: przechyl telefon, a Mochi spadnie na ścianę, sufit albo podłogę,
- *  - złap Mochi palcem i rzuć nim (odbija się od ścian, „ała!” przy mocnym uderzeniu),
- *  - dotknięcie = głaskanie, potrząśnięcie telefonem = zawroty głowy,
+ *  - złap Mochi palcem i rzuć nim albo potrząśnij telefonem — dla Mochi to frajda („jupi!”, „nyaha!”),
+ *    przy mocnych odbiciach telefon lekko wibruje; kilka odbić z rzędu = COMBO, a od 4 — TURBO:
+ *    Mochi przez chwilę sama skacze po ścianach i robi salta (jak w Icy Tower), w tle serduszka/gwiazdki
+ *    i światła w kolorze motywu,
+ *  - dotknięcie = głaskanie, bardzo długie trzęsienie = wesołe zawroty głowy,
  *  - piłka do zabawy (Mochi ją goni i kopie), jedzenie do miski, światło (Mochi śpi po ciemku).
  */
 class MochiRoomActivity : Activity(), SensorEventListener {
@@ -83,8 +86,8 @@ class MochiRoomActivity : Activity(), SensorEventListener {
             val now = System.currentTimeMillis()
             shakes.add(now)
             shakes.removeAll { now - it > 900 }
-            if (shakes.size >= 4) { room.dizzy(); shakes.clear() }
-            room.jolt(-ax * 6f, ay * 6f)
+            if (shakes.size >= 4) { room.party(); shakes.clear() }
+            room.jolt(-ax * 6f, ay * 6f, abs(mag - 9.81f))
         }
     }
 
@@ -121,6 +124,81 @@ class MochiRoomActivity : Activity(), SensorEventListener {
         private var eatUntil = 0L
         private var rot = 0f
 
+        // ---- frajda: combo, turbo, salta, cząsteczki ----
+        private var combo = 0
+        private var lastHit = 0L
+        private var comboShowUntil = 0L
+        private var turboUntil = 0L
+        private var spin = 0f
+        private var spinDir = 1f
+        private var happyUntil = 0L
+        private var lastBuzz = 0L
+        private var shakeCount = 0
+        private var shakeWindow = 0L
+        private val parts = ArrayList<FloatArray>()   // x, y, vx, vy, życie(s), rodzaj, kolor
+        private val rng = java.util.Random()
+        private val happyWords = listOf("jupi!", "nyaha!", "wiii!", "juhuu!", "hihi!", "jeszcze!", "hop!", "boing!", "nyan~", "wheee!")
+        private fun happy() = happyWords[rng.nextInt(happyWords.size)]
+        private fun turbo(now: Long) = now < turboUntil
+
+        private val vib: android.os.Vibrator? by lazy {
+            try {
+                if (android.os.Build.VERSION.SDK_INT >= 31) (context.getSystemService(android.os.VibratorManager::class.java))?.defaultVibrator
+                else @Suppress("DEPRECATION") (context.getSystemService(Context.VIBRATOR_SERVICE) as? android.os.Vibrator)
+            } catch (_: Throwable) { null }
+        }
+
+        /** Krótka, lekka wibracja (siła 0..1); nie częściej niż co 70 ms. */
+        private fun buzz(strength: Float, ms: Long = 18) {
+            val now = System.currentTimeMillis()
+            if (now - lastBuzz < 70) return
+            lastBuzz = now
+            try {
+                val v = vib ?: return
+                val amp = (30 + strength.coerceIn(0f, 1f) * 170).toInt()
+                if (v.hasAmplitudeControl()) v.vibrate(android.os.VibrationEffect.createOneShot(ms, amp))
+                else if (strength > 0.5f) v.vibrate(android.os.VibrationEffect.createPredefined(android.os.VibrationEffect.EFFECT_TICK))
+            } catch (_: Throwable) {}
+        }
+
+        /** Kolory cząsteczek zależne od motywu (goth: gwiazdki w akcencie i fiolecie, reszta: serduszka). */
+        private fun partColor(): Int {
+            val goth = cfg.goth()
+            val pal = if (goth) intArrayOf(cfg.accentColor, 0xFFB98BFF.toInt(), 0xFFE8E0FF.toInt())
+                      else intArrayOf(0xFFFF5FA2.toInt(), 0xFFFF8FB8.toInt(), cfg.accentColor, 0xFFFFE066.toInt())
+            return pal[rng.nextInt(pal.size)]
+        }
+
+        private fun burst(x: Float, y: Float, n: Int, up: Boolean = false) {
+            val goth = cfg.goth()
+            repeat(n) {
+                val a = rng.nextFloat() * 6.283f
+                val sp = 20f + rng.nextFloat() * 50f
+                val kind = if (goth) (if (rng.nextInt(3) == 0) 2f else 1f) else (if (rng.nextInt(3) == 0) 2f else 0f)  // 0 serce, 1 gwiazdka, 2 iskra
+                parts += floatArrayOf(x, y, kotlin.math.cos(a) * sp, if (up) -abs(kotlin.math.sin(a) * sp) - 15f else kotlin.math.sin(a) * sp, 0.9f + rng.nextFloat() * 0.6f, kind, partColor().toFloat())
+            }
+            if (parts.size > 140) repeat(parts.size - 140) { parts.removeAt(0) }
+        }
+
+        /** Odbicie od ściany: combo, wibracja, okrzyk radości; od 4 odbić z rzędu — TURBO. */
+        private fun bounced(now: Long, impact: Float, x: Float, y: Float) {
+            combo = if (now - lastHit < 1300) combo + 1 else 1
+            lastHit = now
+            buzz(min(1f, impact / 420f), if (impact > 300f) 26 else 14)
+            burst(x, y, if (turbo(now)) 5 else 3)
+            if (combo >= 2) comboShowUntil = now + 1100
+            if (combo >= 4 && !turbo(now)) {
+                turboUntil = now + 3600
+                spinDir = if (vx >= 0) 1f else -1f
+                say(listOf("TURBO!", "SUPER!", "JUHUUU!", "SALTO!")[rng.nextInt(4)], 1200)
+                buzz(1f, 40)
+                burst(mx, my - 10f, 16, up = true)
+            } else if (turbo(now)) {
+                turboUntil = min(now + 7000, turboUntil + 350)   // każde odbicie przedłuża zabawę
+                if (combo % 3 == 0) say("COMBO ×$combo!", 700)
+            } else if (impact > 140f && now > bubbleUntil - 600) say(happy(), 800)
+        }
+
         // piłka i jedzenie
         private var ball: FloatArray? = null   // x, y, vx, vy
         private var foodY = -1f
@@ -141,8 +219,23 @@ class MochiRoomActivity : Activity(), SensorEventListener {
         fun stop() { running = false }
 
         fun say(s: String, ms: Long = 1800) { bubble = s; bubbleUntil = System.currentTimeMillis() + ms }
-        fun dizzy() { dizzyUntil = System.currentTimeMillis() + 5000; say("@_@", 2500) }
-        fun jolt(ix: Float, iy: Float) { if (!held) { vx += ix; vy -= abs(iy) } }
+        fun dizzy() { dizzyUntil = System.currentTimeMillis() + 3000; say("kręci mi się… hihi ✨", 2200) }
+
+        /** Potrząsanie: zabawa (dużo potrząsania z rzędu → wesołe zawroty głowy, nigdy „ała”). */
+        fun party() {
+            val now = System.currentTimeMillis()
+            if (now - shakeWindow > 4000) { shakeWindow = now; shakeCount = 0 }
+            shakeCount++
+            happyUntil = now + 1500
+            if (shakeCount >= 5 && !turbo(now)) { dizzy(); shakeCount = 0 }
+            else if (now > bubbleUntil) say(happy(), 900)
+        }
+
+        fun jolt(ix: Float, iy: Float, force: Float = 0f) {
+            if (held) return
+            vx += ix; vy -= abs(iy)
+            if (force > 14f) buzz(min(1f, (force - 11f) / 25f) * 0.6f, 12)
+        }
 
         fun spawnBall() { ball = floatArrayOf(LW * 0.7f, 20f, -30f, 0f); say("piłka!") }
         fun food() { foodY = 10f; say("jedzonko?") }
@@ -184,16 +277,37 @@ class MochiRoomActivity : Activity(), SensorEventListener {
                     val dir = if (bl[0] > mx) 1f else -1f
                     if (abs(bl[0] - mx) > 6f) vx += dir * 140f * dt
                 }
-                vx *= (1f - min(1f, 0.6f * dt))
+                val tb = turbo(now)
+                if (tb) {
+                    // TURBO: Mochi „napędzona” — mniejsza grawitacja (odjęta część), utrzymuje prędkość, kręci salta
+                    vx -= ggx * G * dt * 0.6f; vy -= ggy * G * dt * 0.6f
+                    val sp = hypot(vx, vy)
+                    if (sp < 230f) { val s2 = if (sp < 1f) 1f else sp; vx = vx / s2 * 230f; vy = vy / s2 * 230f; if (sp < 1f) { vx = 160f * spinDir; vy = -160f } }
+                    spin += 760f * spinDir * dt
+                    if (rng.nextInt(3) == 0) parts += floatArrayOf(mx, my - 10f, 0f, 0f, 0.35f, 2f, partColor().toFloat())  // smuga
+                    if (rng.nextInt(6) == 0) parts += floatArrayOf(rng.nextFloat() * LW, LH + 2f, (rng.nextFloat() - 0.5f) * 10f, -25f - rng.nextFloat() * 25f, 3f, if (cfg.goth()) 1f else 0f, partColor().toFloat())  // tło
+                } else {
+                    vx *= (1f - min(1f, 0.6f * dt))
+                    // po turbo salto dokręca się do pozycji pionowej
+                    if (spin != 0f) { val r = ((spin % 360f) + 360f) % 360f; spin = if (r < 12f || r > 348f) 0f else spin + (if (r > 180f) 1f else -1f) * 540f * dt }
+                }
                 mx += vx * dt
                 my += vy * dt
                 val impact = max(abs(vx), abs(vy))
                 var hit = false
-                if (mx < 9f) { mx = 9f; if (vx < -60f) hit = true; vx = -vx * 0.35f }
-                if (mx > LW - 9f) { mx = LW - 9f; if (vx > 60f) hit = true; vx = -vx * 0.35f }
-                if (my > floor) { my = floor; if (vy > 80f) hit = true; vy = -vy * 0.3f; vx *= 0.85f }
-                if (my < 26f) { my = 26f; if (vy < -80f) hit = true; vy = -vy * 0.3f }
-                if (hit && impact > 160f) say(listOf("ała!", "uff!", "hej!")[(now / 300 % 3).toInt()], 900)
+                val keep = if (tb) 0.96f else 0.45f   // sprężystość odbicia
+                if (mx < 9f) { mx = 9f; if (vx < -60f) hit = true; vx = -vx * keep }
+                if (mx > LW - 9f) { mx = LW - 9f; if (vx > 60f) hit = true; vx = -vx * keep }
+                if (my > floor) { my = floor; if (vy > 80f) hit = true; vy = -vy * (if (tb) 0.96f else 0.3f); if (!tb) vx *= 0.85f }
+                if (my < 26f) { my = 26f; if (vy < -80f) hit = true; vy = -vy * (if (tb) 0.96f else 0.3f) }
+                if (hit && impact > 90f) bounced(now, impact, mx, my - 10f)
+                if (!tb && turboUntil != 0L) {   // koniec turbo
+                    turboUntil = 0L; combo = 0
+                    happyUntil = now + 2200; hearts = now + 2000
+                    say(listOf("jupi! jeszcze raz!", "ale frajda!", "nyaha! ♥", "huuura!")[rng.nextInt(4)], 1800)
+                    burst(mx, my - 12f, 12, up = true)
+                    MochiState.pet(context)
+                }
             }
             // piłka
             ball?.let { bl ->
@@ -227,6 +341,15 @@ class MochiRoomActivity : Activity(), SensorEventListener {
                 }
             }
             if (eatUntil != 0L && now > eatUntil) { eatUntil = 0L; foodY = -1f }
+            // cząsteczki
+            val itp = parts.iterator()
+            while (itp.hasNext()) {
+                val q = itp.next()
+                q[0] += q[2] * dt; q[1] += q[3] * dt
+                if (q[5] != 2f) q[3] += 12f * dt else { q[2] *= 0.92f; q[3] *= 0.92f }
+                q[4] -= dt
+                if (q[4] <= 0f) itp.remove()
+            }
         }
 
         override fun onDraw(c: Canvas) {
@@ -234,6 +357,7 @@ class MochiRoomActivity : Activity(), SensorEventListener {
             val bc = Canvas(b)
             val now = System.currentTimeMillis()
             drawRoom(bc)
+            drawParty(bc, now)
             // Mochi
             val pose = Pose()
             val st = MochiState.load(context)
@@ -245,25 +369,39 @@ class MochiRoomActivity : Activity(), SensorEventListener {
             val speed = hypot(vx, vy)
             val t = ((now / 160) % 4).toInt()
             when {
-                held -> { pose.eyes = "wide"; pose.mouth = "open"; pose.arms = "both_up"; pose.dy = t % 2 }
-                now < dizzyUntil -> { pose.eyes = "dizzy"; pose.mouth = "o"; pose.tilt = if (t % 2 == 0) -1 else 1 }
+                held -> { pose.eyes = "happy"; pose.mouth = "open"; pose.arms = "both_up"; pose.dy = t % 2 }
+                turbo(now) -> { pose.eyes = "happy"; pose.mouth = "open"; pose.arms = "both_up" }
+                now < dizzyUntil -> { pose.eyes = "dizzy"; pose.mouth = "open"; pose.tilt = if (t % 2 == 0) -1 else 1 }
+                now < happyUntil -> { pose.eyes = "happy"; pose.mouth = "open"; pose.arms = if (t % 2 == 0) "both_up" else "up_l" }
                 now < eatUntil -> { pose.mouth = "chew"; pose.eyes = "happy"; pose.arms = "front" }
                 now < hearts -> { pose.eyes = "happy"; pose.mouth = "open"; pose.arms = "both_up" }
-                speed > 120f -> { pose.eyes = "wide"; pose.arms = "both_up"; pose.mouth = "open" }
+                speed > 120f -> { pose.eyes = "happy"; pose.arms = "both_up"; pose.mouth = "open" }
                 night -> { pose.eyes = "sleep"; pose.hat = "nightcap" }
                 ball != null && abs(vx) > 10f -> { pose.eyes = "happy"; pose.arms = if (t % 2 == 0) "up_l" else "up_r"; pose.dy = t % 2 }
                 else -> { if (t == 3 && (now / 640) % 5 == 0L) pose.eyes = "closed"; pose.wag = intArrayOf(-1, 0, 1, 0)[t] }
             }
             bc.save()
-            bc.rotate(rot, mx, my - 10f)
+            bc.rotate(rot + spin, mx, my - 10f)
             MochiArt.draw(bc, mx.toInt(), my.toInt(), t, pose, col)
             bc.restore()
             if (now < hearts) MochiArt.drawFx(bc, "hearts", mx.toInt(), my.toInt(), t, 4, LW, col)
             if (now < dizzyUntil) MochiArt.drawFx(bc, "stars", mx.toInt(), my.toInt(), t, 4, LW, col)
             if (night && !held) MochiArt.drawFx(bc, "zzz", mx.toInt(), my.toInt(), t, 4, LW, col)
             ball?.let { bl -> ballSprite(bc, bl[0].toInt(), bl[1].toInt()) }
+            drawParts(bc)
             if (foodY >= 0f) { p.color = 0xFFFFB36B.toInt(); bc.drawRect(LW - 18f, foodY - 2f, LW - 14f, foodY + 1f, p) }
             c.drawBitmap(b, null, RectF(0f, 0f, LW * k, LH * k), p)
+            // licznik combo (jak w Icy Tower): duży, z „wyskoczeniem” przy każdym odbiciu
+            if (combo >= 2 && now < comboShowUntil) {
+                val pop = 1f + 0.35f * max(0f, 1f - (now - lastHit) / 180f)
+                val d = resources.displayMetrics.density
+                val cp = Paint().apply { isAntiAlias = true; textAlign = Paint.Align.CENTER; typeface = android.graphics.Typeface.DEFAULT_BOLD; textSize = (26f + min(combo, 12) * 1.5f) * d * pop }
+                val txt = if (turbo(now)) "TURBO ×$combo" else "COMBO ×$combo"
+                cp.color = col.out; cp.style = Paint.Style.STROKE; cp.strokeWidth = 6f * d
+                c.drawText(txt, width / 2f, 64f * d, cp)
+                cp.style = Paint.Style.FILL; cp.color = if (turbo(now)) cfg.accentColor else Color.WHITE
+                c.drawText(txt, width / 2f, 64f * d, cp)
+            }
             // dymek w pełnej rozdzielczości
             val bb = if (now < bubbleUntil) bubble else if (night) null else null
             if (bb != null) {
@@ -282,6 +420,47 @@ class MochiRoomActivity : Activity(), SensorEventListener {
         }
 
         private fun f(cv: Canvas, x: Float, y: Float, w: Float, h: Float, color: Int) { p.color = color; cv.drawRect(x, y, x + w, y + h, p) }
+
+        private val beam = android.graphics.Path()
+
+        /** TURBO: pulsujące tło i obracające się snopy światła w kolorze akcentu motywu. */
+        private fun drawParty(cv: Canvas, now: Long) {
+            if (!turbo(now) && turboUntil == 0L) return
+            val left = (turboUntil - now).coerceAtLeast(0L)
+            val fade = min(1f, left / 500f)
+            val acc = cfg.accentColor
+            val pulse = (0.5f + 0.5f * kotlin.math.sin(now / 140.0).toFloat())
+            p.color = (acc and 0x00FFFFFF) or (((18 + 40 * pulse) * fade).toInt().coerceIn(0, 255) shl 24)
+            cv.drawRect(0f, 0f, LW.toFloat(), LH.toFloat(), p)
+            val cx = LW / 2f
+            val a0 = now / 900.0
+            for (i in 0 until 4) {
+                val a = a0 + i * Math.PI / 2
+                val l = LH * 1.4f
+                beam.reset(); beam.moveTo(cx, -4f)
+                beam.lineTo(cx + (kotlin.math.cos(a - 0.12) * l).toFloat(), -4f + (abs(kotlin.math.sin(a - 0.12)) * l).toFloat())
+                beam.lineTo(cx + (kotlin.math.cos(a + 0.12) * l).toFloat(), -4f + (abs(kotlin.math.sin(a + 0.12)) * l).toFloat())
+                beam.close()
+                p.color = (if (i % 2 == 0) acc else 0xFFFFFFFF.toInt()) and 0x00FFFFFF or ((26 * fade).toInt().coerceIn(0, 255) shl 24)
+                cv.drawPath(beam, p)
+            }
+        }
+
+        private fun drawParts(cv: Canvas) {
+            for (q in parts) {
+                val x = q[0].toInt(); val y = q[1].toInt(); val c0 = q[6].toInt()
+                val a = (min(1f, q[4] / 0.4f) * 255).toInt()
+                val c = (c0 and 0x00FFFFFF) or (a shl 24)
+                when (q[5].toInt()) {
+                    0 -> { // serduszko 5×4
+                        f(cv, x - 2f, y - 1f, 2f, 1f, c); f(cv, x + 1f, y - 1f, 2f, 1f, c)
+                        f(cv, x - 2f, y.toFloat(), 5f, 1f, c); f(cv, x - 1f, y + 1f, 3f, 1f, c); f(cv, x.toFloat(), y + 2f, 1f, 1f, c)
+                    }
+                    1 -> { f(cv, x.toFloat(), y - 2f, 1f, 5f, c); f(cv, x - 2f, y.toFloat(), 5f, 1f, c) }   // gwiazdka
+                    else -> f(cv, x.toFloat(), y.toFloat(), 1f, 1f, c)                                       // iskra
+                }
+            }
+        }
 
         private fun drawRoom(cv: Canvas) {
             val wall = if (night) 0xFF120D1F.toInt() else 0xFF2A1F3D.toInt()
@@ -355,7 +534,7 @@ class MochiRoomActivity : Activity(), SensorEventListener {
                         held = false
                         vx = touchVx.coerceIn(-500f, 500f)
                         vy = touchVy.coerceIn(-500f, 500f)
-                        if (hypot(vx, vy) > 200f) say("wiiii!", 1000)
+                        if (hypot(vx, vy) > 200f) { say("wiiii!", 1000); buzz(0.3f, 10) }
                     }
                 }
             }

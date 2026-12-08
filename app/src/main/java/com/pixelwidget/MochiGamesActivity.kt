@@ -130,6 +130,27 @@ class MochiGamesActivity : Activity() {
         // ----- Arkanoid -----
         private var board = 0f
         private var boardW = 20f
+
+        // ---- rosnąca trudność ----
+        // Krzywa wykładnicza z sufitem: każdy „stopień” to stały procent szybciej (+6–7%), więc zmiana jest
+        // odczuwalna, ale łagodna; sufit nie pozwala zrobić gry niegrywalnej. Po straconym życiu stopień spada
+        // (krótka ulga). Arkanoid: stopień co 8 zbitych klocków. Pong: stopień co punkt + przyspieszanie w wymianie.
+        private var arkTier = 0
+        private var arkBroken = 0
+        private val arkBase = 66f
+        private fun arkSpeed() = arkBase * min(2.2f, Math.pow(1.065, arkTier.toDouble()).toFloat())
+        private fun pongTier() = scoreA + scoreB
+        private fun pongServe() = 55f * min(1.7f, Math.pow(1.07, pongTier().toDouble()).toFloat())
+        private fun pongCap() = 150f * min(1.35f, Math.pow(1.04, pongTier().toDouble()).toFloat())
+        private var speedFlashUntil = 0L
+
+        /** Przeskalowanie prędkości wszystkich piłek do docelowej (bez zmiany kierunku). */
+        private fun rescaleBalls(target: Float) {
+            for (b in balls) {
+                val sp = sqrt(b[2] * b[2] + b[3] * b[3])
+                if (sp > 1f) { b[2] *= target / sp; b[3] *= target / sp }
+            }
+        }
         private var wideUntil = 0L
         private var slowUntil = 0L
         private var lives = 3
@@ -165,7 +186,7 @@ class MochiGamesActivity : Activity() {
         private fun reset() {
             balls.clear(); over = false; recordShown = false
             if (kind == "arkanoid") {
-                board = LW / 2f; lives = 3; score = 0; level = 1; buildLevel(); newBall()
+                board = LW / 2f; lives = 3; score = 0; level = 1; arkTier = 0; arkBroken = 0; buildLevel(); newBall()
             } else {
                 pA = (if (landscape) LH else LW) / 2f; pB = pA; scoreA = 0; scoreB = 0
                 serve(if (rnd.nextBoolean()) 1f else -1f)
@@ -206,14 +227,15 @@ class MochiGamesActivity : Activity() {
             val across = if (landscape) LH.toFloat() else LW.toFloat()
             if (b[2] == 0f && b[3] == 0f) {
                 if (System.currentTimeMillis() < serveAt) return
-                val sp = 55f
+                val sp = pongServe()
                 val ang = (rnd.nextFloat() - 0.5f) * 0.9f
                 if (landscape) { b[2] = sp * serveDir; b[3] = sp * ang } else { b[3] = sp * serveDir; b[2] = sp * ang }
             }
             // komputer (solo): goni przewidywane miejsce, z ograniczoną szybkością i odrobiną błędu
             if (kind == "pong1") {
                 val target = if (b[3] < 0) b[0] + (rnd.nextFloat() - 0.5f) * 4f else across / 2f
-                val maxV = 42f + scoreA * 4f
+                // komputer też przyspiesza z każdym punktem (łagodnie, z sufitem — da się wygrać)
+                val maxV = min(88f, 42f * Math.pow(1.07, pongTier().toDouble()).toFloat() + scoreA * 3f)
                 pB += (target - pB).coerceIn(-maxV * dt, maxV * dt)
             }
             pA = pA.coerceIn(padLen / 2, across - padLen / 2); pB = pB.coerceIn(padLen / 2, across - padLen / 2)
@@ -229,7 +251,7 @@ class MochiGamesActivity : Activity() {
             val lineB = 26f
             fun bounce(padCenter: Float, toward: Float) {
                 val off = ((c - padCenter) / (padLen / 2)).coerceIn(-1f, 1f)
-                val speed = min(150f, sqrt(b[2] * b[2] + b[3] * b[3]) * 1.06f + 2f)
+                val speed = min(pongCap(), sqrt(b[2] * b[2] + b[3] * b[3]) * 1.06f + 2f)
                 val vAlong = speed * 0.85f * toward
                 val vAcross = speed * 0.75f * off
                 if (landscape) { b[2] = vAlong; b[3] = vAcross } else { b[3] = vAlong; b[2] = vAcross }
@@ -250,7 +272,8 @@ class MochiGamesActivity : Activity() {
                 say((if (aWon) names.first else names.second) + " wygrywa! · dotknij", 60_000)
                 return
             }
-            say(if (forA) "Punkt: ${names.first}!" else "Punkt: ${names.second}!", 900)
+            say((if (forA) "Punkt: ${names.first}!" else "Punkt: ${names.second}!") + " · szybciej ⚡", 1000)
+            speedFlashUntil = System.currentTimeMillis() + 900
             serve(if (forA) -1f else 1f)
         }
 
@@ -281,7 +304,7 @@ class MochiGamesActivity : Activity() {
             if (!stuck) return
             stuck = false
             val b = balls.firstOrNull() ?: return
-            val sp = 70f + level * 6f
+            val sp = arkSpeed()
             b[2] = sp * (if (rnd.nextBoolean()) 0.5f else -0.5f); b[3] = -sp * 0.85f
         }
 
@@ -302,7 +325,7 @@ class MochiGamesActivity : Activity() {
                 // deska: kąt odbicia zależy od miejsca trafienia
                 if (b[3] > 0 && b[1] >= by - 2f && b[1] <= by + 2f && abs(b[0] - board) <= bw / 2 + 1.5f) {
                     val off = ((b[0] - board) / (bw / 2)).coerceIn(-1f, 1f)
-                    val sp = min(160f, sqrt(b[2] * b[2] + b[3] * b[3]) * 1.01f)
+                    val sp = arkSpeed()
                     b[2] = sp * 0.8f * off; b[3] = -sqrt(max(400f, sp * sp - b[2] * b[2]))
                     b[1] = by - 2.5f
                 }
@@ -316,7 +339,13 @@ class MochiGamesActivity : Activity() {
                     if (dx < dy) b[2] = -b[2] else b[3] = -b[3]
                     k0[4]--
                     if (k0[4] <= 0) {
-                        bricks.removeAt(i); score += 10 * level
+                        bricks.removeAt(i); score += 10 * level + 2 * arkTier
+                        arkBroken++
+                        if (arkBroken % 8 == 0 && arkSpeed() < arkBase * 2.2f) {
+                            arkTier++; rescaleBalls(arkSpeed())
+                            speedFlashUntil = now + 900
+                            if (msgUntil < now) say("Szybciej! ⚡", 800)
+                        }
                         if (rnd.nextInt(100) < 14) drops += floatArrayOf(k0[0] + k0[2] / 2f, k0[1].toFloat(), rnd.nextInt(4).toFloat())
                     } else score += 2
                     break
@@ -345,7 +374,11 @@ class MochiGamesActivity : Activity() {
                     val rec = GameScores.submit(context, "arkanoid", score)
                     recordShown = rec
                     say(if (rec) "NOWY REKORD: $score! · dotknij" else "Koniec gry · $score pkt · dotknij", 60_000)
-                } else { say("Zostało żyć: $lives"); newBall() }
+                } else {
+                    // ulga po straconym życiu: o stopień wolniej
+                    if (arkTier > 0) arkTier--
+                    say("Zostało żyć: $lives"); newBall()
+                }
             }
             if (bricks.isEmpty() && !over) { level++; say("Poziom $level!"); buildLevel(); newBall() }
         }
@@ -374,6 +407,8 @@ class MochiGamesActivity : Activity() {
             var gx = 0; while (gx < LW) { cv.drawRect(gx.toFloat(), 0f, gx + 1f, LH.toFloat(), p); gx += 8 }
             var gy = 0; while (gy < LH) { cv.drawRect(0f, gy.toFloat(), LW.toFloat(), gy + 1f, p); gy += 8 }
             val now = System.currentTimeMillis()
+            // krótki błysk w kolorze motywu, gdy gra przyspiesza
+            if (now < speedFlashUntil) { p.color = (cfg.accentColor and 0x00FFFFFF) or (((speedFlashUntil - now) * 60 / 900).toInt().coerceIn(0, 255) shl 24); cv.drawRect(0f, 0f, LW.toFloat(), LH.toFloat(), p) }
             if (kind == "arkanoid") {
                 for (k0 in bricks) { f(cv, k0[0].toFloat(), k0[1].toFloat(), k0[2].toFloat(), k0[3].toFloat(), k0[5]); if (k0[4] > 1) f(cv, k0[0] + 1f, k0[1] + 1f, k0[2] - 2f, 1f, 0xFFFFFFFF.toInt()) else f(cv, k0[0].toFloat(), k0[1] + k0[3] - 1f, k0[2].toFloat(), 1f, 0x55000000) }
                 for (d in drops) {
@@ -414,7 +449,7 @@ class MochiGamesActivity : Activity() {
                     tp.textAlign = Paint.Align.LEFT; c.drawText("♥".repeat(max(0, lives)), 10f * d, 26f * d, tp.apply { color = 0xFFFF6B8A.toInt() })
                     tp.textAlign = Paint.Align.RIGHT; tp.color = Color.WHITE; c.drawText("$score", width - 10f * d, 26f * d, tp)
                     tp.textAlign = Paint.Align.CENTER; tp.textSize = 13f * d; tp.color = 0xFFB8A9CC.toInt()
-                    c.drawText("poz. $level · rekord ${max(GameScores.best(context, "arkanoid"), if (over) score else 0)}", width / 2f, 24f * d, tp)
+                    c.drawText("poz. $level · ⚡×${"%.1f".format(arkSpeed() / arkBase)} · rekord ${max(GameScores.best(context, "arkanoid"), if (over) score else 0)}", width / 2f, 24f * d, tp)
                     if (stuck && !over) { tp.textSize = 15f * d; tp.color = Color.WHITE; c.drawText("dotknij, żeby wypuścić piłkę", width / 2f, height * 0.62f, tp) }
                 }
                 !landscape -> {

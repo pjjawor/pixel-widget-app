@@ -147,11 +147,11 @@ object MochiPhysics {
     /** Nakłada fizykę na pozę i dymek. */
     fun apply(p: Pose, now: Long): String? {
         var bubble: String? = null
-        if (now < dizzyUntil) { p.eyes = "dizzy"; p.mouth = "o"; p.tilt = if ((now / 300) % 2 == 0L) -1 else 1; bubble = "@_@" }
-        if (now < screamUntil) { p.eyes = "wide"; p.mouth = "open"; p.arms = "both_up"; bubble = "AAA!" }
+        if (now < dizzyUntil) { p.eyes = "dizzy"; p.mouth = "open"; p.tilt = if ((now / 300) % 2 == 0L) -1 else 1; bubble = "@_@ hihi" }
+        if (now < screamUntil) { p.eyes = "happy"; p.mouth = "open"; p.arms = "both_up"; bubble = "WIIII!" }
         else if (now < wheeUntil || y > 2f) { p.eyes = "happy"; p.mouth = "open"; p.arms = "both_up"; if (bubble == null) bubble = "WHEE!" }
-        if (abs(vx) > 0.5f && now >= dizzyUntil) { p.eyes = "wide"; p.arms = if (vx > 0) "up_l" else "up_r"; if (bubble == null) bubble = "uaaa~" }
-        if (squash > 0.3f) { p.dy = 1; if (bubble == null) bubble = "ała!" }
+        if (abs(vx) > 0.5f && now >= dizzyUntil) { p.eyes = "happy"; p.mouth = "open"; p.arms = if (vx > 0) "up_l" else "up_r"; if (bubble == null) bubble = "wiii~" }
+        if (squash > 0.3f) { p.dy = 1; if (bubble == null) bubble = if ((now / 700) % 2 == 0L) "boing!" else "hop!" }
         if (upside && bubble == null) bubble = "hej! odwróć!"
         return bubble
     }
