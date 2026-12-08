@@ -43,7 +43,13 @@ object Transcriber {
     /**
      * Uruchamia transkrypcję (wywołać na wątku UI). [onProgress] dostaje dotychczasowy tekst, [onDone] — wynik albo błąd.
      */
-    fun run(ctx: Context, uri: Uri, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? = run(ctx, uri, -1, onProgress, onDone)
+    fun run(ctx: Context, uri: Uri, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? = run(ctx, uri, -1, true, onProgress, onDone)
+
+    /** Błąd zwracany, gdy potrzebny byłby model na telefonie, a nie było na niego zgody ([allowLocal] = false). */
+    const val NEEDS_LOCAL = "\u0000local"
+
+    /** Czy transkrypcja teraz poszłaby słabszym modelem na telefonie (brak internetu albo wyłączona opcja „przez internet”). */
+    fun willUseLocal(ctx: Context) = !(online(ctx) && networkUp(ctx))
 
     /** Liczba kanałów dźwięku w pliku (2 = np. rozmowa nagrana osobno: Ty / rozmówca). */
     fun channels(ctx: Context, uri: Uri): Int = try {
@@ -56,13 +62,15 @@ object Transcriber {
     /**
      * Pełna transkrypcja. [split] — plik stereo „Ty (lewy) / rozmówca (prawy)”: każda strona osobno, z podpisami.
      */
-    fun runFull(ctx: Context, uri: Uri, split: Boolean, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
-        if (!split) return run(ctx, uri, -1, onProgress, onDone)
+    fun runFull(ctx: Context, uri: Uri, split: Boolean, allowLocal: Boolean, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
+        if (!split) return run(ctx, uri, -1, allowLocal, onProgress, onDone)
         var cur: Job? = null
         var cancelled = false
-        cur = run(ctx, uri, 0, { p -> onProgress("Ty: $p") }) { me, err1 ->
+        cur = run(ctx, uri, 0, allowLocal, { p -> onProgress("Ty: $p") }) { me, err1 ->
             if (cancelled) { onDone(null, "Przerwano"); return@run }
-            cur = run(ctx, uri, 1, { p -> onProgress("Ty: ${me ?: "—"}\n\nRozmówca: $p") }) { other, err2 ->
+            if (err1 == NEEDS_LOCAL) { onDone(null, NEEDS_LOCAL); return@run }
+            cur = run(ctx, uri, 1, allowLocal, { p -> onProgress("Ty: ${me ?: "—"}\n\nRozmówca: $p") }) { other, err2 ->
+                if (err2 == NEEDS_LOCAL) { onDone(null, NEEDS_LOCAL); return@run }
                 if (me == null && other == null) onDone(null, err1 ?: err2)
                 else onDone("🗣 Ty:\n${me ?: "(nic nie rozpoznano)"}\n\n👤 Rozmówca:\n${other ?: "(nic nie rozpoznano)"}", null)
             }
@@ -71,11 +79,17 @@ object Transcriber {
     }
 
     // ---------- kolejka w tle (automatycznie po nagraniu) ----------
+    // Bez internetu kolejka czeka (nie używa po cichu słabszego modelu): powiadomienie pozwala zrobić to lokalnie.
 
     private class Task(val uri: Uri, val name: String, val split: Boolean)
     private val queue = java.util.ArrayDeque<Task>()
     private var busy = false
+    private var waiting = false
+    private var localOk = false
+    private var netCb: android.net.ConnectivityManager.NetworkCallback? = null
     private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+    private const val NOTIF_WAIT = 7411
+    const val ACTION_LOCAL = "com.pixelwidget.TRANSCRIBE_LOCAL"
 
     /** Dopisuje nagranie do kolejki transkrypcji w tle (po kolei, jedno naraz). Wynik trafia do wspólnych tekstów. */
     fun enqueue(ctx: Context, uri: Uri, name: String, split: Boolean = false) {
@@ -83,30 +97,90 @@ object Transcriber {
         val app = ctx.applicationContext
         main.post {
             queue.add(Task(uri, name, split))
-            if (!busy) next(app)
+            if (!busy && !waiting) next(app)
+            else if (waiting) waitNotice(app)
         }
+    }
+
+    /** Z powiadomienia: „zrób lokalnie” dla nagrań czekających na internet. */
+    fun processLocally(ctx: Context) {
+        val app = ctx.applicationContext
+        main.post { localOk = true; stopWaiting(app); if (!busy) next(app) }
     }
 
     private fun next(app: Context) {
         val t = queue.poll()
-        if (t == null) { busy = false; return }
+        if (t == null) { busy = false; localOk = false; return }
+        if (!localOk && willUseLocal(app)) { queue.addFirst(t); busy = false; startWaiting(app); return }
         busy = true
-        val job = runFull(app, t.uri, t.split, {}) { text, _ ->
-            if (text != null) set(app, t.name, text)
-            main.post { next(app) }
+        val job = runFull(app, t.uri, t.split, localOk, {}) { text, err ->
+            main.post {
+                if (text != null) set(app, t.name, if (localOk) "⚠ Rozpoznane modelem na telefonie (bez internetu) — może zawierać błędy.\n\n$text" else text)
+                if (err == NEEDS_LOCAL) { queue.addFirst(t); busy = false; startWaiting(app) } else next(app)
+            }
         }
         if (job == null) main.post { next(app) }
     }
 
-    fun run(ctx: Context, uri: Uri, channel: Int, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
+    private fun startWaiting(app: Context) {
+        if (waiting) { waitNotice(app); return }
+        waiting = true
+        waitNotice(app)
+        try {
+            val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
+            val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onCapabilitiesChanged(n: android.net.Network, c: android.net.NetworkCapabilities) {
+                    if (c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED) && online(app))
+                        main.post { if (waiting) { stopWaiting(app); if (!busy) next(app) } }
+                }
+            }
+            cm.registerDefaultNetworkCallback(cb)
+            netCb = cb
+        } catch (_: Throwable) {}
+    }
+
+    private fun stopWaiting(app: Context) {
+        waiting = false
+        netCb?.let { try { app.getSystemService(android.net.ConnectivityManager::class.java).unregisterNetworkCallback(it) } catch (_: Throwable) {} }
+        netCb = null
+        try { app.getSystemService(android.app.NotificationManager::class.java).cancel(NOTIF_WAIT) } catch (_: Throwable) {}
+    }
+
+    private fun waitNotice(app: Context) {
+        try {
+            val nm = app.getSystemService(android.app.NotificationManager::class.java)
+            nm.createNotificationChannel(android.app.NotificationChannel("pixelwidget_transcribe", "Transkrypcja", android.app.NotificationManager.IMPORTANCE_LOW))
+            val flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+            val local = android.app.PendingIntent.getBroadcast(app, 31, Intent(app, TranscribeReceiver::class.java).setAction(ACTION_LOCAL), flags)
+            val net = android.app.PendingIntent.getActivity(app, 32, Intent(android.provider.Settings.Panel.ACTION_INTERNET_CONNECTIVITY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+            val n = android.app.Notification.Builder(app, "pixelwidget_transcribe")
+                .setSmallIcon(R.drawable.ic_notification)
+                .setContentTitle("Transkrypcja czeka na internet (${queue.size})")
+                .setStyle(android.app.Notification.BigTextStyle().bigText("Bez internetu zostałby użyty słabszy model na telefonie — tekst może mieć więcej błędów. Zamienię na tekst sam, gdy wróci internet."))
+                .setContentText("Bez internetu tekst może mieć więcej błędów")
+                .addAction(android.app.Notification.Action.Builder(null, "Włącz internet", net).build())
+                .addAction(android.app.Notification.Action.Builder(null, "Mimo to lokalnie", local).build())
+                .setOnlyAlertOnce(true)
+                .build()
+            nm.notify(NOTIF_WAIT, n)
+        } catch (_: Throwable) {}
+    }
+
+    /** [allowLocal] = false: zamiast cicho przejść na słabszy model na telefonie zwraca błąd [NEEDS_LOCAL]. */
+    fun run(ctx: Context, uri: Uri, channel: Int, allowLocal: Boolean, onProgress: (String) -> Unit, onDone: (String?, String?) -> Unit): Job? {
         if (Build.VERSION.SDK_INT < 33) { onDone(null, "Transkrypcja wymaga Androida 13 lub nowszego"); return null }
         val useOnline = online(ctx) && networkUp(ctx)
-        if (!useOnline) return runOnce(ctx, uri, channel, false, onProgress, onDone)
+        if (!useOnline) {
+            if (!allowLocal) { onDone(null, NEEDS_LOCAL); return null }
+            return runOnce(ctx, uri, channel, false, onProgress, onDone)
+        }
         // najpierw dokładniejszy model w sieci; gdy sieć zawiedzie, ponownie na telefonie
         var cur: Job? = null
         var cancelled = false
         cur = runOnce(ctx, uri, channel, true, onProgress) { text, err ->
-            if (text == null && !cancelled && err != null && err.startsWith("NET")) cur = runOnce(ctx, uri, channel, false, onProgress, onDone)
+            if (text == null && !cancelled && err != null && err.startsWith("NET")) {
+                if (allowLocal) cur = runOnce(ctx, uri, channel, false, onProgress, onDone) else onDone(null, NEEDS_LOCAL)
+            }
             else onDone(text, err?.removePrefix("NET"))
         }
         return Job { cancelled = true; cur?.cancel?.invoke() }
@@ -331,5 +405,12 @@ internal class Resampler(private val outRate: Int = 16000) {
         // miękkie ograniczenie zamiast przesterowania
         val lim = 32000f * Math.tanh((v / 32000f).toDouble()).toFloat()
         return lim.toInt().coerceIn(-32768, 32767)
+    }
+}
+
+/** Akcja z powiadomienia „Transkrypcja czeka na internet”. */
+class TranscribeReceiver : android.content.BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action == Transcriber.ACTION_LOCAL) Transcriber.processLocally(context)
     }
 }
