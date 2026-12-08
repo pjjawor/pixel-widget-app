@@ -167,6 +167,12 @@ class DictActivity : Activity() {
                 setPadding(ui.dp(4), ui.dp(12), ui.dp(4), ui.dp(4))
                 setOnCheckedChangeListener { _, v -> DictPrefs.set(this@DictActivity, "autoText", v) }
             }, ui.lp(6))
+            c.addView(Switch(this).apply {
+                text = "Dokładniejsza transkrypcja przez internet"; isChecked = Transcriber.online(this@DictActivity); setTextColor(Ui.FG); textSize = 15f
+                setPadding(ui.dp(4), ui.dp(12), ui.dp(4), ui.dp(4))
+                setOnCheckedChangeListener { _, v -> Transcriber.setOnline(this@DictActivity, v) }
+            }, ui.lp(2))
+            c.addView(ui.hint("Gdy jest internet, używa dużego modelu Google (wyraźnie mniej pomyłek niż pakiet na telefonie). Bez internetu — pakiet na telefonie. Dotyczy też nagrań rozmów i ekranu."), ui.lp(2))
             c.addView(ui.hint(when {
                 !Transcriber.supported(this) -> "Transkrypcja wymaga Androida 13+ i usługi rozpoznawania mowy (Google)."
                 Transcriber.offline(this) -> "✓ Rozpoznawanie mowy na telefonie dostępne — transkrypcja działa bez internetu (jeśli pobrany jest polski pakiet)."
