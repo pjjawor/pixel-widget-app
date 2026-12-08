@@ -179,11 +179,19 @@ object CallEngine {
         } catch (t: Throwable) {
             lastError = when {
                 t.javaClass.simpleName.contains("Pairing") -> "Telefon nie jest sparowany — przejdź kreator jeszcze raz"
-                else -> "Nie mogę połączyć z debugowaniem bezprzewodowym (Wi‑Fi włączone?): ${t.message}"
+                !wifiConnected(ctx) -> "Telefon nie jest połączony z żadną siecią Wi‑Fi. Samo włączenie Wi‑Fi nie wystarczy — połącz się z dowolną siecią (może być bez internetu, np. hotspot z drugiego telefonu), wtedy uruchomię się sam."
+                else -> "Nie mogę połączyć z debugowaniem bezprzewodowym (sprawdź, czy jest włączone w Opcjach programisty): ${t.message}"
             }
             false
         }
     }
+
+    /** Czy telefon jest połączony z jakąś siecią Wi‑Fi (debugowanie bezprzewodowe działa tylko wtedy). */
+    @Suppress("DEPRECATION")
+    fun wifiConnected(ctx: Context): Boolean = try {
+        val cm = ctx.getSystemService(android.net.ConnectivityManager::class.java)
+        cm.allNetworks.any { cm.getNetworkCapabilities(it)?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true }
+    } catch (_: Throwable) { true }
 
     /** Polecenie powłoki przez ADB; zwraca wyjście (do 64 KB). */
     fun shell(ctx: Context, cmd: String, timeoutMs: Long = 15000): String? {
