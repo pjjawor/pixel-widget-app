@@ -299,11 +299,11 @@ class SettingsActivity : Activity() {
             { null }) { ed().bluetoothSection(it) },
 
         Entry("callrec_s", "Narzędzia", "📞", "Nagrywanie rozmów", "rozmowy telefon whatsapp messenger osoby lista wifi restart transkrypcja",
-            { callRecValue() }, open = toolSettings("callrec")),
+            { "eksperymentalne · " + callRecValue() }, open = toolSettings("callrec")),
         Entry("screenrec_s", "Narzędzia", "🎬", "Nagrywanie ekranu", "dźwięk mikrofon jakość rozdzielczość skróty powiadomienie wideorozmowa",
-            { ScreenRecPrefs.AUDIO.firstOrNull { it.first == ScreenRecPrefs.audio(this) }?.second }, open = toolSettings("screenrec")),
+            { "eksperymentalne · " + (ScreenRecPrefs.AUDIO.firstOrNull { it.first == ScreenRecPrefs.audio(this) }?.second ?: "") }, open = toolSettings("screenrec")),
         Entry("recorder_s", "Narzędzia", "🎙", "Dyktafon", "notatki głosowe transkrypcja tekst",
-            { "notatki głosowe, zamiana na tekst" }, open = toolSettings("recorder")),
+            { "eksperymentalne · notatki głosowe, zamiana na tekst" }, open = toolSettings("recorder")),
         Entry("tasks", "Narzędzia", "✅", "Zadania i notatki", "google tasks keep lista arkusz synchronizacja sheets",
             { if (SheetSync.enabled(this)) "synchronizacja z Arkuszem włączona" else "tylko na telefonie" }) { ed().tasksSection(it) },
         Entry("scanner_s", "Narzędzia", "🏷", "Skaner sprzętu", "inwentaryzacja spis arkusz kody likwidacja przeniesienia",
@@ -764,6 +764,12 @@ class SettingsActivity : Activity() {
             if (it) Updater.startService(this)
             else stopService(Intent(this, KeepAliveService::class.java))
         })
+        root.addView(button("Ukryj stałe powiadomienie (usługa działa dalej)") {
+            try { startActivity(Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName)
+                .putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, KeepAliveService.CHANNEL)) } catch (_: Throwable) { openAppInfo() }
+        })
+        root.addView(note("Powiadomienie jest już ciche i zwinięte na dole listy. Po przesunięciu nie wraca. Żeby nie pojawiało się wcale: przycisk wyżej → wyłącz „Pokazuj powiadomienia”."))
         root.addView(note(
             "Widget jest wyświetlany przez launcher, więc „Wyczyść wszystko” go nie usuwa. " +
                 "Xiaomi potrafi jednak uśpić aplikację, i wtedy pogoda, bateria i Mochi odświeżają się rzadziej. " +
@@ -1474,6 +1480,7 @@ class SettingsActivity : Activity() {
                 setPadding(0, dp(4), 0, 0)
             })
             if (!t.ready) cell.addView(TextView(this).apply { text = "wkrótce"; textSize = 10f; setTextColor(Ui.ACCENT); gravity = Gravity.CENTER })
+            else if (t.beta) cell.addView(TextView(this).apply { text = "eksperymentalne"; textSize = 9.5f; setTextColor(Ui.ACCENT); gravity = Gravity.CENTER; maxLines = 1 })
             row!!.addView(cell, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         }
         val rem = tools.size % cols

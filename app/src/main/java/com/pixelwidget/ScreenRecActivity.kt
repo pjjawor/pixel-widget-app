@@ -84,6 +84,7 @@ class ScreenRecActivity : Activity() {
             LinearLayout.LayoutParams(ui.dp(44), ui.dp(44)))
         head.addView(ui.title("Nagrywanie ekranu").apply { setPadding(ui.dp(12), 0, 0, 0) }, ui.weight())
         root.addView(head)
+        root.addView(ui.hint("🧪 Funkcja eksperymentalna — w fazie testów, może jeszcze nie działać niezawodnie.", Ui.ACCENT, 13f), ui.lp(6))
 
         val st = ScreenRecService.state
         val card = ui.card(18)

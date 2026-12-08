@@ -3,8 +3,8 @@
     <string name="app_name">Pixel Widget</string>
     <string name="widget_description">Zegar, data, pogoda i bateria z motywami pixel art</string>
     <string name="channel_name">Działanie widgetu</string>
-    <string name="notif_title">Widget zegara działa</string>
-    <string name="notif_text">Dotknij, aby otworzyć ustawienia</string>
+    <string name="notif_title">Pixel Widget działa w tle</string>
+    <string name="notif_text">Odświeża widgety. Możesz to powiadomienie ukryć</string>
     <string name="w_clock_mochi">Zegar z Mochi</string>
     <string name="d_clock_mochi">Zegar z pogodą i Mochi, która mówi o pogodzie, planie dnia i ciekawostkach z internetu</string>
     <string name="w_clock">Zegar</string>

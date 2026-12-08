@@ -67,9 +67,12 @@ class KeepAliveService : Service() {
 
     private fun startAsForeground() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        val ch = NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_LOW)
+        // kanał o najniższej ważności: bez ikony na pasku stanu, zwinięty na dole listy (stary kanał usuwamy)
+        try { nm.deleteNotificationChannel(OLD_CHANNEL) } catch (_: Throwable) {}
+        val ch = NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_MIN)
         ch.setShowBadge(false)
         nm.createNotificationChannel(ch)
+        dismissed = false
 
         val n = build(this)
         if (Build.VERSION.SDK_INT >= 34) {
@@ -101,13 +104,16 @@ class KeepAliveService : Service() {
 
     companion object {
         @Volatile var running = false
-        private const val CHANNEL = "pixelwidget_keepalive"
+        /** Użytkownik przesunął powiadomienie — nie wysyłamy go ponownie (do następnego startu usługi). */
+        @Volatile var dismissed = false
+        private const val OLD_CHANNEL = "pixelwidget_keepalive"
+        const val CHANNEL = "pixelwidget_keepalive_quiet"
         private const val NOTIF_ID = 42
 
-        /** Skróty nagrywania w stałym powiadomieniu (rozwiń: Ekran / Dyktafon / Rozmowa). Domyślnie włączone. */
-        fun recShortcuts(ctx: Context) = ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).getBoolean("rec_shortcuts", true)
+        /** Skróty nagrywania w stałym powiadomieniu (rozwiń: Ekran / Dyktafon / Rozmowa). Domyślnie wyłączone (funkcje eksperymentalne). */
+        fun recShortcuts(ctx: Context) = ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).getBoolean("rec_shortcuts2", false)
         fun setRecShortcuts(ctx: Context, on: Boolean) {
-            ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).edit().putBoolean("rec_shortcuts", on).apply()
+            ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).edit().putBoolean("rec_shortcuts2", on).apply()
             refresh(ctx)
         }
 
@@ -119,6 +125,7 @@ class KeepAliveService : Service() {
                 .setContentTitle(ctx.getString(R.string.notif_title))
                 .setContentText(if (recShortcuts(ctx)) "Rozwiń, żeby zacząć nagrywanie" else ctx.getString(R.string.notif_text))
                 .setContentIntent(open)
+                .setDeleteIntent(PendingIntent.getBroadcast(ctx, 24, Intent(ctx, NotifDismissReceiver::class.java), flags))
                 .setOngoing(true)
                 .setShowWhen(false)
             if (recShortcuts(ctx)) {
@@ -136,8 +143,13 @@ class KeepAliveService : Service() {
         }
 
         fun refresh(ctx: Context) {
-            if (!running) return
+            if (!running || dismissed) return
             try { ctx.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(ctx)) } catch (_: Throwable) {}
         }
     }
+}
+
+/** Powiadomienie usługi przesunięte przez użytkownika: zapamiętaj i nie pokazuj go ponownie. */
+class NotifDismissReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) { KeepAliveService.dismissed = true }
 }

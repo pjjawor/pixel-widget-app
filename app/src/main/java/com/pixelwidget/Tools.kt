@@ -26,7 +26,9 @@ object Tools {
      */
     class Tool(val id: String, val name: String, val glyph: String, val desc: String, val ready: Boolean, val page: String?,
                /** widoczne w siatce narzędzi (false = to ustawienie, dostępne w „Ustawieniach”, a jako ikona/skrót dalej działa) */
-               val hub: Boolean = true)
+               val hub: Boolean = true,
+               /** funkcja eksperymentalna (w fazie testów) — oznaczona w siatce i na ekranie narzędzia */
+               val beta: Boolean = false)
 
     val ALL: List<Tool> = listOf(
         Tool("transit", "Trasa i odjazdy", "directions_bus", "Skąd → dokąd, odjazdy z przystanków, rozkład dnia", true, "transit"),
@@ -36,9 +38,9 @@ object Tools {
         Tool("notes", "Notatka", "edit_note", "Szybka notatka", true, "tasks"),
         Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, zdjęcia, CSV", true, null),
         Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", true, null),
-        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec"),
-        Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec"),
-        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", true, "recorder"),
+        Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec", beta = true),
+        Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec", beta = true),
+        Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", true, "recorder", beta = true),
         Tool("mochi", "Pokój Mochi", "pets", "Zabawa z Mochi", true, "mochi"),
         Tool("guard", "Strażnik aplikacji", "shield", "Pilnuje, żeby Sync i aplikacja zegarka działały", true, "guard", hub = false),
         Tool("sync", "Kopia ustawień", "backup", "Eksport i import ustawień do pliku — np. na nowy telefon", true, "sync", hub = false),
