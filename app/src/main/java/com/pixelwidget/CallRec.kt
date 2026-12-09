@@ -70,7 +70,8 @@ object CallRecPrefs {
     fun entryMode(e: String) = e.split('|').getOrElse(2) { "auto" }.ifBlank { "auto" }
     fun entry(name: String, number: String, mode: String) = "${name.replace('|', ' ').trim()}|${number.replace('|', ' ').trim()}|$mode"
     /** Po restarcie: przypomnij o Wi‑Fi (jedno dotknięcie) i uruchom nagrywanie samo, gdy tylko złapie sieć. */
-    fun bootWifi(ctx: Context) = p(ctx).getBoolean("bootWifi", true)
+    /** Powiadomienie „czeka na Wi‑Fi” — domyślnie wyłączone (samo uruchomienie po połączeniu z Wi‑Fi działa zawsze). */
+    fun bootWifi(ctx: Context) = p(ctx).getBoolean("bootWifi2", false)
     /** Po uruchomieniu wyłącz Wi‑Fi z powrotem, jeśli było wyłączone. */
     fun wifiOffAfter(ctx: Context) = p(ctx).getBoolean("wifiOffAfter", true)
 
@@ -187,6 +188,7 @@ object CallRec {
                 modeListener = l
             } catch (_: Throwable) {}
         }
+        if (!CallRecPrefs.bootWifi(app)) cancel(app, NID_WIFI)   // stare przypomnienie z poprzedniej wersji
         // po restarcie / aktualizacji: proces pomocniczy w gotowości (i ponownie, gdy pojawi się Wi‑Fi)
         if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
         if (wifiCb == null) try {
@@ -211,6 +213,11 @@ object CallRec {
      */
     fun wifiReminder(ctx: Context) {
         if (!CallRecPrefs.bootWifi(ctx) || !needsEngine(ctx)) return
+        // najwyżej raz na uruchomienie telefonu (aplikacja bywa restartowana przez system — wtedy bez powtórek)
+        val boot = try { android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT) } catch (_: Throwable) { -1 }
+        val prefs = ctx.getSharedPreferences("pixelwidget_callrec", Context.MODE_PRIVATE)
+        if (boot >= 0 && prefs.getInt("wifiRemindedBoot", -2) == boot) return
+        prefs.edit().putInt("wifiRemindedBoot", boot).apply()
         val wm = try { ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) } catch (_: Throwable) { null }
         val wifiOn = try { wm?.isWifiEnabled == true } catch (_: Throwable) { false }
         CallRecPrefs.set(ctx, "wifiWasOff", !wifiOn)
