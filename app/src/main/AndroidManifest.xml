@@ -282,7 +282,6 @@
             </intent-filter>
         </service>
         <activity android:name=".NetActivity" android:exported="false" android:label="Sieć" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".ScannerActivity" android:exported="false" android:label="Skaner sprzętu" />
         <receiver android:name=".CallRecReceiver" android:exported="false" />
         <receiver android:name=".NotifDismissReceiver" android:exported="false" />
         <receiver android:name=".TranscribeReceiver" android:exported="false" />

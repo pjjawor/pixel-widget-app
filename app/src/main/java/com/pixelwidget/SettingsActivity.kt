@@ -306,10 +306,6 @@ class SettingsActivity : Activity() {
             { "eksperymentalne · notatki głosowe, zamiana na tekst" }, open = toolSettings("recorder")),
         Entry("tasks", "Narzędzia", "✅", "Zadania i notatki", "google tasks keep lista arkusz synchronizacja sheets",
             { if (SheetSync.enabled(this)) "synchronizacja z Arkuszem włączona" else "tylko na telefonie" }) { ed().tasksSection(it) },
-        Entry("scanner_s", "Narzędzia", "🏷", "Skaner sprzętu", "inwentaryzacja spis arkusz kody likwidacja przeniesienia",
-            { if (Inventory.enabled(this)) "spis z Arkusza połączony" else "spis z Arkusza niepołączony" }, open = {
-                try { startActivity(Intent(this, ScannerActivity::class.java).putExtra("settings", true)) } catch (_: Throwable) {}
-            }),
         Entry("mochi", "Narzędzia", "🐱", "Mochi", "szafa karmienie maskotka mówi dymek wiadomości ciekawostki",
             { "szafa, karmienie, o czym mówi" }) { root ->
             root.addView(ui.header("Szafa i karmienie")); ed().mochiSection(root)
@@ -349,7 +345,6 @@ class SettingsActivity : Activity() {
         Deep("Tryb nagrywania rozmów", "callrec_s", "pytaj automatycznie"), Deep("Diagnostyka nagrywania", "callrec_s", "test"),
         Deep("Skróty w powiadomieniu", "screenrec_s", "pauza stop"), Deep("Dźwięk nagrania ekranu", "screenrec_s", "mikrofon wideorozmowa"),
         Deep("Automatyczna transkrypcja", "recorder_s", "zamiana na tekst"),
-        Deep("Spis z Arkusza Google", "scanner_s", "inwentarz skrypt adres"),
         Deep("Eksport ustawień do pliku", "sync"), Deep("Wczytaj ustawienia z pliku", "sync", "import"),
     )
 
@@ -1563,7 +1558,6 @@ class SettingsActivity : Activity() {
             "callrec" -> "Etap 3. Rozmowy telefoniczne i z komunikatorów, obie strony. Automatycznie, „pytaj przy rozmowie” albo reguły dla kontaktów. Pauza, znaczniki, nagrywanie w tle, dwie ścieżki (Ty / rozmówca), autotest telefonu. Domyślnie M4A."
             "recorder" -> "Etap 4. Notatki głosowe z pauzą i znacznikami, transkrypcja po polsku na telefonie (bez internetu), wyszukiwanie po treści — także w nagranych rozmowach."
             "net" -> "Etap 4. Adres IP i Wi‑Fi, ping, skan portów, sprawdzenie DNS, Wake‑on‑LAN dla komputerów w pracy."
-            "scanner" -> "Etap 4. Skaner kodów kreskowych i QR, karta sprzętu: numer inwentarzowy, zdjęcie, stan, uwagi; eksport do CSV."
             else -> ""
         }
         if (plan.isNotEmpty()) {

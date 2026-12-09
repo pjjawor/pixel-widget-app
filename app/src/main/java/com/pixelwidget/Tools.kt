@@ -36,7 +36,6 @@ object Tools {
         Tool("weather", "Pogoda", "wb_cloudy", "Prognoza godzinowa, opady, ciekawostki pogodowe", true, "location"),
         Tool("todo", "Zadania", "checklist", "Lista zadań", true, "tasks"),
         Tool("notes", "Notatka", "edit_note", "Szybka notatka", true, "tasks"),
-        Tool("scanner", "Skaner sprzętu", "qr_code_scanner", "Kody, numery inwentarzowe, karta sprzętu, zdjęcia, CSV", true, null),
         Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", true, null),
         Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", true, "callrec", beta = true),
         Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", true, "screenrec", beta = true),
@@ -63,7 +62,6 @@ object Tools {
             "callrec" -> Intent(ctx, CallRecActivity::class.java)
             "recorder" -> Intent(ctx, DictActivity::class.java)
             "net" -> Intent(ctx, NetActivity::class.java)
-            "scanner" -> Intent(ctx, ScannerActivity::class.java)
             else -> Intent(ctx, SettingsActivity::class.java).apply {
                 if (t?.ready == true && t.page != null) putExtra("open", t.page) else putExtra("tool", id)
             }
@@ -76,7 +74,6 @@ object Tools {
         if (id == "screenrec") return Intent(ctx, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
         if (id == "callrec") return Intent(ctx, CallRecActivity::class.java).putExtra("settings", true)
         if (id == "recorder") return Intent(ctx, DictActivity::class.java).putExtra("settings", true)
-        if (id == "scanner") return Intent(ctx, ScannerActivity::class.java).putExtra("settings", true)
         val p = byId(id)?.page ?: return null
         return Intent(ctx, SettingsActivity::class.java).putExtra("open", p).setAction(Intent.ACTION_VIEW)
     }

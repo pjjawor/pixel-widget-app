@@ -84,8 +84,6 @@ dependencies {
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("com.github.MuntashirAkon:sun-security-android:1.1")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
-    // skaner sprzętu: skaner kodów Google (bez uprawnienia do aparatu)
-    implementation("com.google.android.gms:play-services-code-scanner:16.1.0")
     // logowanie Google (Google Tasks)
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 
