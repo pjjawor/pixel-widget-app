@@ -1,0 +1,172 @@
+OK   Pogoda widgetu: 0.5°C, Pochmurno, godzin 13, dni 5, AQI 53
+OK   Szczegóły pogody: godzin 72, dni 16, trend 46, powietrze 48
+OK   Ciekawostki (Wikipedia): 3 nowe: Pustułka (zwyczajna)
+OK   Tego dnia (Wikipedia): 42 wydarzeń, np. 9 grudnia 1957
+OK   Wiadomości (RSS): 30 nagłówków: "Shahed zniszczył centrum handlowe". Przynajmniej 22 osoby r
+OK   Poznań: Google News: Poznań: 103: Lech Poznań oficjalnie ogłosił ws. przyszłości Mikaela Ishak
+OK   Poznań: epoznan.pl: 20: Policjanci szukają tej kobiety. Rozpoznajesz?
+OK   Poznań: Radio Poznań: 100: Kolejne opóźnienia w poznańskiej fabryce? Wiceminister ostrz
+OK   Poznań: Głos Wielkopolski: 11: Dom Lecha Wałęsy w Gdańsku przyciąga uwagę. Tak wygląda tera
+OK   Kursy walut (NBP): € 4,45 zł ▲ · $ 4,10 zł · £ 5,34 zł ▲ · CHF 4,79 zł ▲
+OK   Imieniny: Joachim, Wielisława, Wiesław
+OK   RSS google (Google News – Polska): 30: "Shahed zniszczył centrum handlowe". Przynajmniej 22 osoby ranne w Cze
+OK   RSS google_tech (Google News – technologia): 58: Niepokojące znalezisko nad morzem. Na plaży odkryto szczątki drona
+OK   RSS google_sci (Google News – nauka): 56: Znamy Młodzieżowe Słowo Roku 2026. Wellman miała w związku z tym ważne
+OK   RSS rmf (RMF24): 50: Trucizna na randce i w paczce. Tak Rosjanie wykorzystują niepełnoletni
+OK   RSS bankier (Bankier.pl (gospodarka)): 48: Arabia Saudyjska/ Huti zaatakowali dronem jeden z najbardziej znanych 
+OK   ZTM rozkład: pobrany i przeczytany w 5 s, przystanków: 3355
+OK   ZTM wyszukiwanie: Rondo Kaponiera: RKAP01 kier. Wichrowa / Kiekrz PKM / Starzyny/Rynkowa (219, 258) | RKAP02 kier. Poznań Główny / Łużycka / Garbary PKM (148, 159, 163, 169, 177, 212, 219, 222, 258) | RKAP05 kier. Poznań Główny (148, 159, 168, 216, 219, 226, 258) | RKAP06 kier. Poznań Główny / Port Lotniczy Ławica / Strzeszyn PKM (148, 159, 168, 216, 219, 226, 258) | RKAP45 kier. Górczyn PKM / Starołęka PKM / Unii Lubelskiej (12, 14, 201) | RKAP46 kier. Os. Sobieskiego (12, 14, 201) | RKAP71 kier. Unii Lubelskiej / Franowo / Junikowo (3, 4, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 218, 222, 223, 224) | RKAP72 kier. Os. Sobieskiego / Ogrody / Piątkowska (3, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 216, 218, 222, 223, 224, 226) | RKAP73 kier. Unii Lubelskiej / Starołęka PKM / Piątkowska (3, 9, 13, 15, 24, 33, 163, 169, 201) | RKAP74 kier. Junikowo / Ogrody / Górczyn PKM (9, 13, 15, 24, 33, 163, 169, 201)
+OK   ZTM indeks: kursów przez przystanek: 10545 (2 s)
+OK   ZTM na żywo: kursów: 219, pojazdów: 221, pasuje do rozkładu: 1
+     id z rozkładu: [1_5683703^N+, 1_5683705^N+, 1_5683707^N+], id na żywo: [1_5571829^#,N+, 1_5585974^+, 1_5587092^+]
+OK   ZTM odjazdy: 12, na żywo: 0, z pozycją pojazdu: 0
+     [diag] teraz lokalnie: 23:3
+     [diag] dzień 20261209 (back=0): kursów aktywnych 0, odjazdów z przystanku 0, max godz. null, po 24:00: 0, 0–4: 0
+     [diag] dzień 20261208 (back=1): kursów aktywnych 0, odjazdów z przystanku 0, max godz. null, po 24:00: 0, 0–4: 0
+     [diag] serwisy: 1:[20261210, 20261215, 20261216]…20261217, 3:[20261212, 20261219]…20261219, 5:[20261214]…20261214, 7:[20261211, 20261218]…20261218, 9:[20261213, 20261220]…20261220
+     169 → Os. Kopernika: 1 min [rozkład]
+        rozkład[14:1435@23:02 15:800@23:04 16:1767@23:05 17:84@23:07] sched=22:05 
+     4 → Głogowska/Hetmańska: 2 min [rozkład]
+        rozkład[8:8@23:03 9:1766@23:05 10:1769@23:06 11:86@23:08] sched=22:06 
+     168 → Poznań Główny: 2 min [rozkład]
+        rozkład[19:1435@23:01 20:800@23:03 21:803@23:06 22:811@23:07] sched=22:06 
+     15 → Franowo: 3 min [rozkład]
+        rozkład[5:15@23:03 6:1766@23:06 7:1769@23:07 8:1768@23:08] sched=22:07 
+     13 → Franowo: 4 min [rozkład]
+        rozkład[11:750@23:04 12:85@23:06 13:1768@23:08 14:1704@23:09] sched=22:08 
+     15 → Franowo: 4 min [rozkład]
+        rozkład[6:1766@23:06 7:1769@23:07 8:1768@23:08 9:1704@23:09] sched=22:08 
+     163 → Garbary PKM: 5 min [rozkład]
+        rozkład[12:756@23:06 13:751@23:07 14:806@23:09 15:1768@23:11] sched=22:09 
+     3 → Głogowska/Hetmańska: 7 min [rozkład]
+        rozkład[14:8@23:08 15:1766@23:10 16:1769@23:11 17:86@23:13] sched=22:11 
+     18 → Franowo: 7 min [rozkład]
+        rozkład[3:64@23:08 4:1766@23:10 5:1769@23:11 6:86@23:13] sched=22:11 
+     163 → Garbary PKM: 7 min [rozkład]
+        rozkład[13:751@23:07 14:806@23:09 15:1768@23:11 16:801@23:13] sched=22:11 
+     14 → Głogowska/Hetmańska: 9 min [rozkład]
+        rozkład[5:15@23:09 6:1682@23:12 7:3282@23:13 8:1680@23:15] sched=22:13 
+     159 → Port Lotniczy Ławica: 9 min [rozkład]
+        rozkład[0:810@23:12 1:802@23:13 2:84@23:16] sched=22:13 
+OK   ZTM sieć: przystanków 3355, wzorców 1194, kursów 51287, postojów 1197944, przejść 16440, plik 11171 kB, wczytanie 21 ms
+     Rondo Kaponiera → Os. Sobieskiego
+       optymalne (50 ms): 4 wyn.
+         23:31→23:41 (10 min, przes. 0): [201] Rondo Kaponiera 23:31→Os. Sobieskiego 23:41
+         00:01→00:11 (10 min, przes. 0): [201] Rondo Kaponiera 00:01→Os. Sobieskiego 00:11
+         00:31→00:41 (10 min, przes. 0): [201] Rondo Kaponiera 00:31→Os. Sobieskiego 00:41
+       tylko tramwaje (8 ms): 4 wyn.
+         23:31→23:41 (10 min, przes. 0): [201] Rondo Kaponiera 23:31→Os. Sobieskiego 23:41
+         00:01→00:11 (10 min, przes. 0): [201] Rondo Kaponiera 00:01→Os. Sobieskiego 00:11
+         00:31→00:41 (10 min, przes. 0): [201] Rondo Kaponiera 00:31→Os. Sobieskiego 00:41
+       tylko autobusy (15 ms): 4 wyn.
+         23:30→23:52 (22 min, przes. 0): [215] Rondo Kaponiera 23:30→Os. Sobieskiego 23:52
+         00:00→00:22 (22 min, przes. 0): [215] Rondo Kaponiera 00:00→Os. Sobieskiego 00:22
+         00:30→00:52 (22 min, przes. 0): [215] Rondo Kaponiera 00:30→Os. Sobieskiego 00:52
+       bez przesiadek (5 ms): 4 wyn.
+         23:31→23:41 (10 min, przes. 0): [201] Rondo Kaponiera 23:31→Os. Sobieskiego 23:41
+         00:01→00:11 (10 min, przes. 0): [201] Rondo Kaponiera 00:01→Os. Sobieskiego 00:11
+         00:31→00:41 (10 min, przes. 0): [201] Rondo Kaponiera 00:31→Os. Sobieskiego 00:41
+       mało przesiadek (17 ms): 4 wyn.
+         23:31→23:41 (10 min, przes. 0): [201] Rondo Kaponiera 23:31→Os. Sobieskiego 23:41
+         00:01→00:11 (10 min, przes. 0): [201] Rondo Kaponiera 00:01→Os. Sobieskiego 00:11
+         00:31→00:41 (10 min, przes. 0): [201] Rondo Kaponiera 00:31→Os. Sobieskiego 00:41
+       przyjazd do +60 min (4 ms): 0 wyn.
+     Poznań Główny → Franowo
+       optymalne (19 ms): 6 wyn.
+         23:04→23:24 (20 min, przes. 0): [6] Poznań Główny 23:04→Franowo 23:24
+         23:08→23:28 (20 min, przes. 0): [12] Poznań Główny 23:08→Franowo 23:28
+         23:15→23:35 (20 min, przes. 0): [18] Poznań Główny 23:15→Franowo 23:35
+       tylko tramwaje (4 ms): 4 wyn.
+         23:04→23:24 (20 min, przes. 0): [6] Poznań Główny 23:04→Franowo 23:24
+         23:08→23:28 (20 min, przes. 0): [12] Poznań Główny 23:08→Franowo 23:28
+         23:15→23:35 (20 min, przes. 0): [18] Poznań Główny 23:15→Franowo 23:35
+       tylko autobusy (15 ms): 6 wyn.
+         23:34→23:53 (19 min, przes. 0): [222] Poznań Główny 23:34→Franowo 23:53
+         23:58→00:27 (28 min, przes. 0): 🚶3 [218] Most Dworcowy 00:01→Franowo 00:27
+         00:34→00:53 (19 min, przes. 0): [222] Poznań Główny 00:34→Franowo 00:53
+       bez przesiadek (5 ms): 6 wyn.
+         23:04→23:24 (20 min, przes. 0): [6] Poznań Główny 23:04→Franowo 23:24
+         23:08→23:28 (20 min, przes. 0): [12] Poznań Główny 23:08→Franowo 23:28
+         23:15→23:35 (20 min, przes. 0): [18] Poznań Główny 23:15→Franowo 23:35
+       mało przesiadek (18 ms): 6 wyn.
+         23:04→23:24 (20 min, przes. 0): [6] Poznań Główny 23:04→Franowo 23:24
+         23:08→23:28 (20 min, przes. 0): [12] Poznań Główny 23:08→Franowo 23:28
+         23:15→23:35 (20 min, przes. 0): [18] Poznań Główny 23:15→Franowo 23:35
+       przyjazd do +60 min (2 ms): 0 wyn.
+     Rondo Rataje → Ławica
+       optymalne (22 ms): 4 wyn.
+         23:13→00:07 (54 min, przes. 1): [222] Rondo Rataje 23:13→Port Lotniczy Ławica 23:50  [222] Port Lotniczy Ławica 00:02→Ławica 00:07
+         00:13→01:07 (54 min, przes. 1): [222] Rondo Rataje 00:13→Port Lotniczy Ławica 00:50  [222] Port Lotniczy Ławica 01:02→Ławica 01:07
+         01:13→02:07 (54 min, przes. 1): [222] Rondo Rataje 01:13→Port Lotniczy Ławica 01:50  [222] Port Lotniczy Ławica 02:02→Ławica 02:07
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (18 ms): 4 wyn.
+         23:13→00:07 (54 min, przes. 1): [222] Rondo Rataje 23:13→Port Lotniczy Ławica 23:50  [222] Port Lotniczy Ławica 00:02→Ławica 00:07
+         00:13→01:07 (54 min, przes. 1): [222] Rondo Rataje 00:13→Port Lotniczy Ławica 00:50  [222] Port Lotniczy Ławica 01:02→Ławica 01:07
+         01:13→02:07 (54 min, przes. 1): [222] Rondo Rataje 01:13→Port Lotniczy Ławica 01:50  [222] Port Lotniczy Ławica 02:02→Ławica 02:07
+       bez przesiadek (1 ms): 0 wyn.
+       mało przesiadek (63 ms): 4 wyn.
+         23:13→00:07 (54 min, przes. 1): [222] Rondo Rataje 23:13→Port Lotniczy Ławica 23:50  [222] Port Lotniczy Ławica 00:02→Ławica 00:07
+         00:13→01:07 (54 min, przes. 1): [222] Rondo Rataje 00:13→Port Lotniczy Ławica 00:50  [222] Port Lotniczy Ławica 01:02→Ławica 01:07
+         01:13→02:07 (54 min, przes. 1): [222] Rondo Rataje 01:13→Port Lotniczy Ławica 01:50  [222] Port Lotniczy Ławica 02:02→Ławica 02:07
+       przyjazd do +60 min (1 ms): 0 wyn.
+     Garbary PKM → Junikowo
+       optymalne (10 ms): 6 wyn.
+         23:17→23:46 (29 min, przes. 0): [224] Garbary PKM 23:17→Junikowo 23:46
+         23:47→00:16 (29 min, przes. 0): [214] Garbary PKM 23:47→Junikowo 00:16
+         00:17→00:46 (29 min, przes. 0): [224] Garbary PKM 00:17→Junikowo 00:46
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (7 ms): 6 wyn.
+         23:17→23:46 (29 min, przes. 0): [224] Garbary PKM 23:17→Junikowo 23:46
+         23:47→00:16 (29 min, przes. 0): [214] Garbary PKM 23:47→Junikowo 00:16
+         00:17→00:46 (29 min, przes. 0): [224] Garbary PKM 00:17→Junikowo 00:46
+       bez przesiadek (2 ms): 6 wyn.
+         23:17→23:46 (29 min, przes. 0): [224] Garbary PKM 23:17→Junikowo 23:46
+         23:47→00:16 (29 min, przes. 0): [214] Garbary PKM 23:47→Junikowo 00:16
+         00:17→00:46 (29 min, przes. 0): [224] Garbary PKM 00:17→Junikowo 00:46
+       mało przesiadek (10 ms): 6 wyn.
+         23:17→23:46 (29 min, przes. 0): [224] Garbary PKM 23:17→Junikowo 23:46
+         23:47→00:16 (29 min, przes. 0): [214] Garbary PKM 23:47→Junikowo 00:16
+         00:17→00:46 (29 min, przes. 0): [224] Garbary PKM 00:17→Junikowo 00:46
+       przyjazd do +60 min (1 ms): 0 wyn.
+OK   Planer połączeń: 24 zapytań, średnio 12 ms
+OK   W pobliżu: Rondo Kaponiera 53 m, Most Teatralny 170 m, Bałtyk 269 m, Zamek 282 m · odjazdy: 169→Os. Kopernika 1 min, 4→Głogowska/Hetmańska 2 min, 168→Poznań Główny 2 min, 15→Franowo 3 min, 13→Franowo 4 min, 163→Garbary PKM 5 min
+OK   Adresy (Photon): Stary Browar (Pasaż), Półwiejska 42, Stare Miasto, Poznań (52.4024,16.9253) | Stary Browar (Atrium), Półwiejska 42, Stare Miasto, Poznań (52.4014,16.9279) | Bloch Optyk Stary Browar, Półwiejska 42, Stare Miasto, Poznań (52.4011,16.9277)
+       adres → przystanek: 23:14→23:41 (26 min, przes. 1): 🚶7 [92] Wierzbięcice 23:21→Dworzec Zachodni 23:24  [201] Dworzec Zachodni 23:27→Os. Sobieskiego 23:41 || 23:09→23:41 (31 min, przes. 0): 🚶12 [201] Gwarna 23:22→Os. Sobieskiego 23:41
+OK   Rozkład przystanku: Rondo Kaponiera, 148→Poznań Główny: 203 kursów, pierwszy 4:51
+OK   Podglądy Komunikacji: transit_plan/journey/nearby/stop/table/pick.png
+OK   Poznań: Google News: Poznań: 103: Lech Poznań oficjalnie ogłosił ws. przyszłości Mikaela Ishak
+OK   Poznań: Google News: Wielkopolska: 103: Wielkopolska ma zyskać 420 kilometrów nowych linii kolejowyc
+OK   Poznań: epoznan.pl: 20: Policjanci szukają tej kobiety. Rozpoznajesz?
+OK   Poznań: Radio Poznań: 100: Kolejne opóźnienia w poznańskiej fabryce? Wiceminister ostrz
+OK   Poznań: Głos Wielkopolski: 11: Dom Lecha Wałęsy w Gdańsku przyciąga uwagę. Tak wygląda tera
+OK   Poznań: TVP3 Poznań: 100: 43-letni pasażer wpadł w furię. Kurs po Poznaniu zakończył s
+OK   Poznań: poznan.pl (miasto): 100: Zarezerwuj wizytę w Urzędzie
+OK   Poznań: Poznań Nasze Miasto: 100: Opublikowano ostrzeżenie RSO (09.12.2026 12:22). Poznaj więc
+OK   Poznań: tenPoznań: 19: Gratowóz w Poznaniu 12 grudnia. To ostatni objazd przed 2027
+OK   Wiadomości z Poznania: 40 po scaleniu; najnowsze: Gratowóz w Poznaniu 12 grudnia. To ostatni objazd przed 2027 rokiem (tenPoznań)
+
+--- Mochi mówi (kolejne tematy) ---
+[poznan] Poznań: Od kilku dni SPP działa na kolejnych ulicach Poznania. "Pozytywne zmiany są już widoczne"
+[rates] Kursy NBP: € 4,45 zł ▲ · $ 4,10 zł · £ 5,34 zł ▲ · CHF 4,79 zł ▲
+[mochi] Mochi: Pogłaszcz mnie! (dotknij)
+[weather] Mróz: W nocy przymrozek (-3°) — skrobaczka do szyb gotowa? ❄
+[phone] Bateria: Bateria 64%.
+[holidays] Imieniny: Dziś imieniny: Joachim, Wielisława, Wiesław
+[facts] Ciekawostka: Kalamaria (gmina): Kalamaria (gmina): Kalamaria – gmina w Grecji, w administracji zdecentralizowanej Macedonia-Tracja, w regionie Macedonia Środkowa, w jednostce regionalnej Saloniki. Siedzibą jest miasto Kalamaria, które pokrywa się z granicami gminy.
+[history] Urodzeni 9 grudnia 1751: Maria Ludwika Burbon-Parmeńska, królowa Hiszpanii
+[news] Parkiet.com: Stopy procentowe w USA. Fed zdecyfował
+[poznan] Poznań: Transfery.info: Siarka Tarnobrzeg i Polonia Środa Wielkopolska z dużym zastrzykiem gotówki za ćwierćfinał Pucharu Polski
+[rates] Kursy NBP: € 4,45 zł ▲ · $ 4,10 zł · £ 5,34 zł ▲ · CHF 4,79 zł ▲
+[mochi] Mochi: Poziom 1! Głaskania: 0, posiłki: 0 ♥
+[weather] Ciekawostka: Najcieplej w tym tygodniu: piątek, 7°.
+[phone] Bateria: Bateria 64%.
+
+Historia: 42, ciekawostki: 3, wiadomości: 20, kursy: € 4,45 zł ▲, $ 4,10 zł, £ 5,34 zł ▲, CHF 4,79 zł ▲, imieniny: Joachim, Wielisława, Wiesław
+  • 9 grudnia 1957: Po 11 latach od daty produkcji odbyła się premiera filmu Dwie godziny w reżyserii Stanisława Wohla i Józefa Wyszomirskiego.
+  • 9 grudnia 1803: Kongres Stanów Zjednoczonych przyjął 12. poprawkę do Konstytucji dotyczącą sposobu wyboru władzy wykonawczej.
+  • Urodzeni 9 grudnia 1917: James Jesus Angleton, amerykański funkcjonariusz CIA
+  • 9 grudnia 1929: Aleksandros Zaimis został prezydentem Grecji.
+  • 9 grudnia 1921: Założono Polski Związek Łyżwiarski.
+  • Pustułka (zwyczajna): Pustułka, pustułka, sokół pustułka – gatunek średniej wielkości ptaka drapieżnego należącego do rodziny sokołowatych. Zamieszkuje Eurazję i Afrykę. Nie jest zagrożony wyginięciem.
+  • Żywieckie Zakłady Papiernicze „Solali”: Żywieckie Zakłady Papiernicze „Solali” – historycznie jedna z większych polskich fabryk produkujących papier.
+  • Kalamaria (gmina): Kalamaria – gmina w Grecji, w administracji zdecentralizowanej Macedonia-Tracja, w regionie Macedonia Środkowa, w jednostce regionalnej Saloniki. Siedzibą jest miasto Kalamaria, które pokrywa się z granicami gminy.
