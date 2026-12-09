@@ -140,7 +140,7 @@ class ToolsTest {
         val root = (act.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
         val t = texts(root)
         assertTrue("brak przycisku", t.contains("Nagrywaj"))
-        assertTrue("brak wyboru dźwięku", t.contains("Tylko dźwięk telefonu") && t.contains("Telefon + mikrofon"))
+        assertTrue("brak wyboru dźwięku", t.contains("Tylko dźwięk telefonu") && t.any { it.startsWith("Wszystko") })
         assertTrue("brak ustawień", t.any { it.contains("Rozdzielczość") })
         shot(root, "screenrec.png")
         assertEquals(ScreenRecActivity::class.java.name, Tools.intent(app, "screenrec").component?.className)
