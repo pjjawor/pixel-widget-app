@@ -164,6 +164,8 @@ object CallRec {
     private var ringing = false
 
     fun enabled(ctx: Context) = CallRecPrefs.mode(ctx) != "off" && CallEngine.paired(ctx)
+    /** Trwa zwykła rozmowa telefoniczna (dla nagrywania ekranu: źródła rozmowy zamiast dźwięku telefonu). */
+    fun inGsmCall() = call?.kind == "gsm"
     /** Czy nasłuch rozmów jest aktywny (dla strażnika modułów). */
     fun listening() = phoneRcv != null
 
@@ -188,7 +190,7 @@ object CallRec {
                 modeListener = l
             } catch (_: Throwable) {}
         }
-        if (!CallRecPrefs.bootWifi(app)) cancel(app, NID_WIFI)   // stare przypomnienie z poprzedniej wersji
+        cancel(app, NID_WIFI)   // stare przypomnienie z poprzednich wersji
         // po restarcie / aktualizacji: proces pomocniczy w gotowości (i ponownie, gdy pojawi się Wi‑Fi)
         if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
         if (wifiCb == null) try {
@@ -212,6 +214,9 @@ object CallRec {
      * a potem (jeśli Wi‑Fi było wyłączone) wyłączę je z powrotem.
      */
     fun wifiReminder(ctx: Context) {
+        // powiadomienie usunięte na prośbę użytkownika — stan nagrywania widać w jednym, stałym powiadomieniu aplikacji
+        cancel(ctx, NID_WIFI)
+        @Suppress("UNREACHABLE_CODE") if (true) return
         if (!CallRecPrefs.bootWifi(ctx) || !needsEngine(ctx)) return
         // najwyżej raz na uruchomienie telefonu (aplikacja bywa restartowana przez system — wtedy bez powtórek)
         val boot = try { android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT) } catch (_: Throwable) { -1 }

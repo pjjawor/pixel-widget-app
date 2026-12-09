@@ -123,11 +123,17 @@ object CallEngine {
 
     /** Proces pomocniczy działa i jest aktualny? */
     fun alive(ctx: Context): Boolean {
-        val r = command(ctx, "PING", 1500) ?: return false
-        val parts = r.split(" ")
+        val r = command(ctx, "PING", 1500)
+        val parts = r?.split(" ") ?: emptyList()
         initState = parts.getOrNull(4)?.replace('_', ' ')
-        return parts.firstOrNull() == "OK" && parts.getOrNull(1)?.toIntOrNull() == version(ctx)
+        val ok = parts.firstOrNull() == "OK" && parts.getOrNull(1)?.toIntOrNull() == version(ctx)
+        val up = ok && initState?.startsWith("err") != true
+        if (up != engineUp) { engineUp = up; KeepAliveService.refresh(ctx) }
+        return ok
     }
+
+    /** Ostatni znany stan procesu pomocniczego (do znaczników w powiadomieniu, bez łączenia się). */
+    @Volatile var engineUp = false
 
     /** Stan przygotowania dźwięku w procesie pomocniczym („ok”, „pending”, „err:…”) z ostatniego PING. */
     @Volatile var initState: String? = null

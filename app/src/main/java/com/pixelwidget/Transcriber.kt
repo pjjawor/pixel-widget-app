@@ -147,6 +147,8 @@ object Transcriber {
     }
 
     private fun waitNotice(app: Context) {
+        // bez osobnego powiadomienia (jedno stałe powiadomienie aplikacji) — kolejka po prostu czeka na internet
+        @Suppress("UNREACHABLE_CODE") if (true) return
         try {
             val nm = app.getSystemService(android.app.NotificationManager::class.java)
             nm.createNotificationChannel(android.app.NotificationChannel("pixelwidget_transcribe", "Transkrypcja", android.app.NotificationManager.IMPORTANCE_LOW))

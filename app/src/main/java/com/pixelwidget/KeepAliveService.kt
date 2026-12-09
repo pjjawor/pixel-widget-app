@@ -69,9 +69,7 @@ class KeepAliveService : Service() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         // kanał o najniższej ważności: bez ikony na pasku stanu, zwinięty na dole listy (stary kanał usuwamy)
         try { nm.deleteNotificationChannel(OLD_CHANNEL) } catch (_: Throwable) {}
-        val ch = NotificationChannel(CHANNEL, getString(R.string.channel_name), NotificationManager.IMPORTANCE_MIN)
-        ch.setShowBadge(false)
-        nm.createNotificationChannel(ch)
+        ensureChannel(this)
         dismissed = false
 
         val n = build(this)
@@ -110,39 +108,82 @@ class KeepAliveService : Service() {
         const val CHANNEL = "pixelwidget_keepalive_quiet"
         private const val NOTIF_ID = 42
 
-        /** Skróty nagrywania w stałym powiadomieniu (rozwiń: Ekran / Dyktafon / Rozmowa). Domyślnie wyłączone (funkcje eksperymentalne). */
-        fun recShortcuts(ctx: Context) = ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).getBoolean("rec_shortcuts2", false)
-        fun setRecShortcuts(ctx: Context, on: Boolean) {
-            ctx.getSharedPreferences("pixelwidget_tools", Context.MODE_PRIVATE).edit().putBoolean("rec_shortcuts2", on).apply()
-            refresh(ctx)
+        /** Kanał stałego powiadomienia (tworzony też, gdy powiadomienie wystawia usługa nagrywania). */
+        fun ensureChannel(ctx: Context) {
+            try {
+                val nm = ctx.getSystemService(NotificationManager::class.java)
+                if (nm.getNotificationChannel(CHANNEL) == null) nm.createNotificationChannel(
+                    NotificationChannel(CHANNEL, ctx.getString(R.string.channel_name), NotificationManager.IMPORTANCE_MIN).apply { setShowBadge(false) })
+            } catch (_: Throwable) {}
+        }
+
+        /** Wspólny identyfikator: to jedno powiadomienie pokazuje też trwające nagrywanie ekranu. */
+        const val SHARED_ID = 42
+
+        /** Co trafi do nagrania ekranu: Ty (mikrofon), dźwięki telefonu, rozmówca (proces pomocniczy). */
+        fun sourcesLine(ctx: Context): Pair<String, String?> {
+            val mode = ScreenRecPrefs.audio(ctx)
+            val mic = ScreenRecPrefs.usesMic(mode) && ScreenRecService.micAllowed(ctx)
+            val sys = ScreenRecPrefs.usesSystem(mode) && Build.VERSION.SDK_INT >= 29
+            val wantsPeer = ScreenRecPrefs.wantsPeer(mode)
+            val peer = wantsPeer && CallEngine.engineUp
+            fun m(ok: Boolean) = if (ok) "✓" else "✗"
+            val line = "${m(mic)} Ty   ${m(sys)} Dźwięki telefonu   ${m(peer)} Rozmówca"
+            val hint = when {
+                mode == "none" -> "Ustawiono nagrywanie bez dźwięku."
+                ScreenRecPrefs.usesMic(mode) && !ScreenRecService.micAllowed(ctx) -> "Ty: zezwól na mikrofon w ustawieniach nagrywania."
+                wantsPeer && !CallEngine.paired(ctx) -> "Rozmówca: wymaga jednorazowej konfiguracji nagrywania rozmów."
+                wantsPeer && !peer -> "Rozmówca: połącz się raz z dowolnym Wi‑Fi (po restarcie telefonu)."
+                else -> null
+            }
+            return line to hint
         }
 
         fun build(ctx: Context): Notification {
+            ensureChannel(ctx)
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            val open = PendingIntent.getActivity(ctx, 20, Intent(ctx, SettingsActivity::class.java), flags)
+            val settings = PendingIntent.getActivity(ctx, 20, Intent(ctx, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+            val (line, hint) = sourcesLine(ctx)
+            val st = ScreenRecService.state
             val b = Notification.Builder(ctx, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification)
-                .setContentTitle(ctx.getString(R.string.notif_title))
-                .setContentText(if (recShortcuts(ctx)) "Rozwiń, żeby zacząć nagrywanie" else ctx.getString(R.string.notif_text))
-                .setContentIntent(open)
-                .setDeleteIntent(PendingIntent.getBroadcast(ctx, 24, Intent(ctx, NotifDismissReceiver::class.java), flags))
+                .setContentIntent(settings)
                 .setOngoing(true)
-                .setShowWhen(false)
-            if (recShortcuts(ctx)) {
-                val screen = PendingIntent.getActivity(ctx, 21, Intent(ctx, ScreenRecActivity::class.java)
-                    .putExtra(ScreenRecActivity.EXTRA_QUICK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
-                b.addAction(Notification.Action.Builder(null, "● Ekran", screen).build())
-                val dict = Intent(ctx, DictService::class.java).setAction(DictService.ACTION_START)
-                b.addAction(Notification.Action.Builder(null, "🎙 Dyktafon", PendingIntent.getForegroundService(ctx, 22, dict, flags)).build())
-                if (CallEngine.paired(ctx)) {
-                    val call = PendingIntent.getBroadcast(ctx, 23, Intent(ctx, CallRecReceiver::class.java).setAction(CallRec.ACTION_START), flags)
-                    b.addAction(Notification.Action.Builder(null, "📞 Rozmowa", call).build())
+                .setOnlyAlertOnce(true)
+                .setDeleteIntent(PendingIntent.getBroadcast(ctx, 24, Intent(ctx, NotifDismissReceiver::class.java), flags))
+            fun svc(action: String, rc: Int) = PendingIntent.getService(ctx, rc, Intent(ctx, ScreenRecService::class.java).setAction(action), flags)
+            when (st) {
+                ScreenRecService.State.IDLE -> {
+                    val rec = PendingIntent.getActivity(ctx, 21, Intent(ctx, ScreenRecActivity::class.java)
+                        .putExtra(ScreenRecActivity.EXTRA_QUICK, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
+                    b.setContentTitle("Pixel Widget jest aktywny")
+                        .setContentText("Rozwiń, aby nagrać ekran")
+                        .setShowWhen(false)
+                        .setStyle(Notification.BigTextStyle().bigText("Nagrywanie ekranu z dźwiękiem:\n$line" + (hint?.let { "\n$it" } ?: "")))
+                        .addAction(Notification.Action.Builder(null, "⏺ Nagraj ekran", rec).build())
+                        .addAction(Notification.Action.Builder(null, "⚙ Ustawienia", settings).build())
+                }
+                else -> {
+                    val paused = st == ScreenRecService.State.PAUSED
+                    val title = when (st) { ScreenRecService.State.COUNTDOWN -> "Za chwilę start nagrywania…"; ScreenRecService.State.PAUSED -> "⏸ Nagrywanie wstrzymane"; else -> "⏺ Nagrywam ekran" }
+                    b.setContentTitle(title)
+                        .setContentText(line)
+                        .setStyle(Notification.BigTextStyle().bigText(line + (hint?.let { "\n$it" } ?: "")))
+                        .setCategory(Notification.CATEGORY_STATUS)
+                        .setVisibility(Notification.VISIBILITY_PUBLIC)
+                    if (st == ScreenRecService.State.RECORDING) b.setUsesChronometer(true).setWhen(System.currentTimeMillis() - ScreenRecService.elapsedMs()).setShowWhen(true)
+                    else b.setShowWhen(false)
+                    if (st == ScreenRecService.State.RECORDING) b.addAction(Notification.Action.Builder(null, "⏸ Pauza", svc(ScreenRecService.ACTION_PAUSE, 25)).build())
+                    if (paused) b.addAction(Notification.Action.Builder(null, "▶ Wznów", svc(ScreenRecService.ACTION_RESUME, 26)).build())
+                    b.addAction(Notification.Action.Builder(null, if (st == ScreenRecService.State.COUNTDOWN) "✕ Anuluj" else "⏹ Zatrzymaj i zapisz", svc(ScreenRecService.ACTION_STOP, 27)).build())
+                    b.addAction(Notification.Action.Builder(null, "⚙ Ustawienia", settings).build())
                 }
             }
             return b.build()
         }
 
         fun refresh(ctx: Context) {
+            if (ScreenRecService.state != ScreenRecService.State.IDLE) { try { ctx.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(ctx)) } catch (_: Throwable) {}; return }
             if (!running || dismissed) return
             try { ctx.getSystemService(NotificationManager::class.java).notify(NOTIF_ID, build(ctx)) } catch (_: Throwable) {}
         }

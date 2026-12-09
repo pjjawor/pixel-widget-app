@@ -112,7 +112,7 @@ class ScreenRecService : Service() {
         if (Build.VERSION.SDK_INT >= 29) type = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
         if (Build.VERSION.SDK_INT >= 30 && ScreenRecPrefs.usesMic(mode) && micAllowed(this)) type = type or ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
         val n = notif(text)
-        if (Build.VERSION.SDK_INT >= 29) startForeground(NID, n, type) else startForeground(NID, n)
+        if (Build.VERSION.SDK_INT >= 29) startForeground(KeepAliveService.SHARED_ID, n, type) else startForeground(KeepAliveService.SHARED_ID, n)
     }
 
     private fun start(intent: Intent) {
@@ -199,7 +199,10 @@ class ScreenRecService : Service() {
         screenOff = null
         main.post { hideBubble() }
         notifyListeners()
-        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (_: Throwable) {}
+        // wspólne powiadomienie wraca do zwykłej postaci (albo znika, gdy aplikacja nie działa w tle)
+        try { stopForeground(STOP_FOREGROUND_DETACH) } catch (_: Throwable) {}
+        if (KeepAliveService.running && !KeepAliveService.dismissed) KeepAliveService.refresh(this)
+        else try { getSystemService(NotificationManager::class.java).cancel(KeepAliveService.SHARED_ID) } catch (_: Throwable) {}
         stopSelf()
         try { TileService.requestListeningState(this, android.content.ComponentName(this, ScreenRecTileService::class.java)) } catch (_: Throwable) {}
     }
@@ -220,7 +223,10 @@ class ScreenRecService : Service() {
     private fun pi(action: String, rc: Int) = PendingIntent.getService(this, rc, Intent(this, ScreenRecService::class.java).setAction(action),
         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    private fun notif(text: String): Notification {
+    @Suppress("UNUSED_PARAMETER")
+    private fun notif(text: String): Notification = KeepAliveService.build(this)
+
+    private fun oldNotif(text: String): Notification {
         val open = PendingIntent.getActivity(this, 0, Intent(this, ScreenRecActivity::class.java), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val b = Notification.Builder(this, CH)
             .setSmallIcon(R.drawable.ic_notification)
@@ -240,7 +246,7 @@ class ScreenRecService : Service() {
     }
 
     private fun updateNotif(text: String) {
-        try { getSystemService(NotificationManager::class.java).notify(NID, notif(text)) } catch (_: Throwable) {}
+        try { getSystemService(NotificationManager::class.java).notify(KeepAliveService.SHARED_ID, notif(text)) } catch (_: Throwable) {}
     }
 
     private fun doneNotif(r: ScreenRecording, uri: Uri?) {

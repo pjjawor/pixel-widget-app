@@ -36,11 +36,13 @@ object ScreenRecPrefs {
     private fun p(ctx: Context) = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
 
     /** Dźwięk: telefon + mikrofon / tylko telefon / tylko mikrofon / bez dźwięku. */
-    val AUDIO = listOf("system_mic" to "Telefon + mikrofon", "videocall" to "Wideorozmowa (Ty + rozmówca)", "system" to "Tylko dźwięk telefonu", "mic" to "Tylko mikrofon", "none" to "Bez dźwięku")
+    val AUDIO = listOf("all" to "Wszystko: Ty, rozmówca i dźwięki telefonu", "system_mic" to "Telefon + mikrofon (bez rozmówcy)", "system" to "Tylko dźwięk telefonu", "mic" to "Tylko mikrofon", "none" to "Bez dźwięku")
     val RES = listOf("native" to "Pełna", "1080" to "1080p", "720" to "720p")
     val QUALITY = listOf("high" to "Wysoka", "normal" to "Normalna", "small" to "Mały plik")
 
-    fun audio(ctx: Context) = p(ctx).getString("audio", "system_mic")!!
+    fun audio(ctx: Context) = p(ctx).getString("audio", "all")!!.let { if (it == "videocall") "all" else it }
+    /** Czy tryb chce głosu rozmówcy (przez proces pomocniczy nagrywania rozmów). */
+    fun wantsPeer(mode: String) = mode == "all" || mode == "videocall"
     fun res(ctx: Context) = p(ctx).getString("res", "1080")!!
     fun quality(ctx: Context) = p(ctx).getString("quality", "high")!!
     fun fps(ctx: Context) = p(ctx).getInt("fps", 30)
@@ -57,8 +59,8 @@ object ScreenRecPrefs {
     }
 
     // „wideorozmowa”: dźwięk z procesu pomocniczego (jak przy nagrywaniu rozmów); gdy niedostępny — zwykły telefon + mikrofon
-    fun usesMic(mode: String) = mode == "system_mic" || mode == "mic" || mode == "videocall"
-    fun usesSystem(mode: String) = mode == "system_mic" || mode == "system" || mode == "videocall"
+    fun usesMic(mode: String) = mode == "system_mic" || mode == "mic" || wantsPeer(mode)
+    fun usesSystem(mode: String) = mode == "system_mic" || mode == "system" || wantsPeer(mode)
 }
 
 /**
@@ -195,11 +197,13 @@ class ScreenRecording(
         v.start()
         video = v
         // --- dźwięk ---
-        if (audioMode == "videocall") {
-            // komunikatory blokują zwykłe nagrywanie dźwięku rozmowy — proces pomocniczy (powłoka) ma do niego dostęp
-            helper = try { if (CallEngine.paired(ctx) && CallEngine.ensure(ctx)) CallEngine.stream(ctx, "mic", "play", sampleRate) else null } catch (_: Throwable) { null }
-            if (helper == null) helperFallback = if (!CallEngine.paired(ctx)) "Wideorozmowa wymaga skonfigurowania „Nagrywania rozmów” — nagrywam zwykły dźwięk"
-                else "Proces pomocniczy niedostępny (${CallEngine.lastError ?: "brak połączenia"}) — nagrywam zwykły dźwięk"
+        if (ScreenRecPrefs.wantsPeer(audioMode)) {
+            // komunikatory i zwykłe rozmowy blokują nagrywanie rozmówcy — proces pomocniczy (powłoka) ma do niego dostęp.
+            // W trakcie zwykłej rozmowy telefonicznej: źródła rozmowy (wg autotestu), poza nią: mikrofon + cały dźwięk telefonu.
+            val gsm = CallRec.inGsmCall()
+            val (l, r) = if (!gsm) "mic" to "play" else when (CallRecPrefs.gsmStrategy(ctx)) { "updown" -> "up" to "down"; "mic" -> "mic" to "play"; else -> "call" to "play" }
+            helper = try { if (CallEngine.paired(ctx) && CallEngine.ensure(ctx)) CallEngine.stream(ctx, l, r, sampleRate) else null } catch (_: Throwable) { null }
+            // bez procesu pomocniczego: zwykły dźwięk telefonu + mikrofon (powiadomienie pokazuje, że rozmówcy nie będzie)
         }
         val wantSys = helper == null && ScreenRecPrefs.usesSystem(audioMode) && Build.VERSION.SDK_INT >= 29
         val wantMic = helper == null && ScreenRecPrefs.usesMic(audioMode)

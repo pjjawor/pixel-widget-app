@@ -126,8 +126,8 @@ class ScreenRecActivity : Activity() {
             val sub = when (a.first) {
                 "system_mic" -> "Filmy, gry, aplikacje i Twój głos. Echo z głośnika jest usuwane — najczyściej w słuchawkach"
                 "system" -> "Tylko to, co gra w telefonie — bez mikrofonu, bez szumów z otoczenia"
-                "videocall" -> if (CallEngine.paired(this)) "WhatsApp, Messenger, Meet: Twój głos i głos rozmówcy (przez moduł nagrywania rozmów)"
-                    else "Wymaga skonfigurowania „Nagrywania rozmów” (jednorazowe parowanie)"
+                "all" -> if (CallEngine.paired(this)) "Twój głos, rozmówca (telefon, WhatsApp, Messenger, Meet) i dźwięki telefonu. Rozmówca — gdy od restartu telefon choć raz połączył się z Wi‑Fi"
+                    else "Twój głos i dźwięki telefonu. Rozmówcę dodasz po jednorazowej konfiguracji „Nagrywania rozmów”"
                 "mic" -> "Tylko Twój głos (i to, co słychać z głośnika)"
                 else -> "Sam obraz"
             }
@@ -138,15 +138,15 @@ class ScreenRecActivity : Activity() {
             }))
         }
         root.addView(ac, ui.lp(6))
-        if (mode == "videocall") {
+        if (ScreenRecPrefs.wantsPeer(mode)) {
             root.addView(ui.explain(if (CallEngine.paired(this))
-                "Do wideorozmów: dźwięk rozmowy pobieram tak jak przy nagrywaniu rozmów (proces pomocniczy), więc słychać obie strony — także w aplikacjach, które blokują zwykłe nagrywanie. Gdy proces pomocniczy nie działa, nagram zwykły dźwięk telefonu i mikrofon."
+                "Głos rozmówcy pobieram tak jak przy nagrywaniu rozmów (proces pomocniczy), więc słychać obie strony — także w aplikacjach, które blokują zwykłe nagrywanie. Gdy proces pomocniczy nie działa, nagram Twój głos i dźwięki telefonu (bez rozmówcy) — powiadomienie pokaże to znaczkiem ✗."
                 else "Najpierw sparuj „Nagrywanie rozmów” (Narzędzia → Nagrywanie rozmów → kreator). Do tego czasu nagram zwykły dźwięk telefonu i mikrofon.", Ui.DIM), ui.lp(6))
             if (!CallEngine.paired(this)) root.addView(ui.button("Skonfiguruj nagrywanie rozmów ›") { startActivity(Intent(this, CallRecActivity::class.java)) }, ui.lp(6))
         } else if (ScreenRecPrefs.usesSystem(mode)) root.addView(ui.explain(
             "Dźwięk telefonu obejmuje filmy, muzykę, gry i większość aplikacji. Android nie pozwala zwykłym aplikacjom nagrać głosu rozmówcy " +
                 "w WhatsAppie, Messengerze czy Meet ani dźwięku aplikacji, które blokują nagrywanie (np. niektóre serwisy z filmami). " +
-                "Do wideorozmów wybierz „Wideorozmowa (Ty + rozmówca)”."
+                "Żeby nagrać też rozmówcę, wybierz „Wszystko”."
         ), ui.lp(6))
 
         // ustawienia
@@ -188,9 +188,6 @@ class ScreenRecActivity : Activity() {
         val cdOpts = listOf(0, 3, 5)
         c.addView(ui.segmented(cdOpts.map { if (it == 0) "Brak" else "$it s" }, cdOpts.indexOf(ScreenRecPrefs.countdown(this)).coerceAtLeast(0)) {
             ScreenRecPrefs.set(this, "countdown", cdOpts[it]); build()
-        }, ui.lp(6))
-        c.addView(sw("Skróty w stałym powiadomieniu (rozwiń: ● Ekran, 🎙 Dyktafon, 📞 Rozmowa)", KeepAliveService.recShortcuts(this)) {
-            KeepAliveService.setRecShortcuts(this, it)
         }, ui.lp(6))
         c.addView(sw("Pływający przycisk (pauza i stop nad innymi aplikacjami)", ScreenRecPrefs.bubble(this)) {
             ScreenRecPrefs.set(this, "bubble", it)

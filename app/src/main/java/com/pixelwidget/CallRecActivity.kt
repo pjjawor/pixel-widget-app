@@ -258,8 +258,7 @@ class CallRecActivity : Activity() {
         }, ui.lp(6))
         // po restarcie: Wi‑Fi
         c.addView(ui.divider(), ui.lp(10))
-        c.addView(sw("Powiadomienie po restarcie, że nagrywanie czeka na Wi‑Fi", CallRecPrefs.bootWifi(this)) { CallRecPrefs.set(this, "bootWifi2", it) }, ui.lp(4))
-        c.addView(ui.hint("Niezależnie od tego aplikacja uruchomi nagrywanie sama, gdy telefon połączy się z dowolnym Wi‑Fi. Powiadomienie pojawia się najwyżej raz po restarcie telefonu."), ui.lp(2))
+        c.addView(ui.hint("Po restarcie telefonu aplikacja uruchomi nagrywanie sama, gdy telefon połączy się z dowolnym Wi‑Fi — bez dodatkowych powiadomień."), ui.lp(2))
         c.addView(sw("Potem wyłącz Wi‑Fi z powrotem (jeśli było wyłączone)", CallRecPrefs.wifiOffAfter(this)) { CallRecPrefs.set(this, "wifiOffAfter", it) })
         c.addView(ui.hint("Android nie pozwala aplikacjom samodzielnie włączać Wi‑Fi — dostaniesz powiadomienie z jednym przyciskiem."), ui.lp(2))
         root.addView(c, ui.lp(10))
