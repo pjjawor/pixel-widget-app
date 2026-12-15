@@ -157,7 +157,7 @@ class TransitScreenTest {
     fun homeWithRouteAndDetails() {
         prepare()
         val app = RuntimeEnvironment.getApplication()
-        Places.addRecentRoute(app, Places.Place.my(), Places.Place(Places.ADDR, "Stary Browar", "ul. Półwiejska 42", 52.4012, 16.9315))
+        Places.addRecentRoute(app, Places.Place.my(), Places.Place(Places.ADDR, "Os. Lecha 40", "Poznań", 52.3905, 16.9695))
         val act = Robolectric.buildActivity(TransitActivity::class.java, Intent(app, TransitActivity::class.java)).setup().get()
         val root = content(act)
         settle({ texts(root).any { it.startsWith("Wyjdź") || it.startsWith("Odjazd") } }, 15000L)

@@ -1251,7 +1251,10 @@ class TransitActivity : Activity() {
         fun arrow() = strip.addView(ui.text("›", 18f, Ui.DIM).apply { setPadding(dp(6), dp(2), dp(6), 0) })
         val firstWalk = j.legs.firstOrNull() as? Leg.Walk
         val walkMin = firstWalk?.let { ((it.arr - it.dep) / 60.0).roundToInt() } ?: 0
-        if (first != null && from.kind != Places.STOP && walkMin >= 1) {
+        if (first == null) {
+            item(ui.text("🚶", 16f).apply { gravity = Gravity.CENTER; minHeight = dp(26) }, "${((j.arr - j.dep) / 60.0).roundToInt()} min")
+            arrow()
+        } else if (from.kind != Places.STOP && walkMin >= 1) {
             item(ui.text("🚶", 16f).apply { gravity = Gravity.CENTER; minHeight = dp(26) }, "${lv?.let { Math.ceil(it.walkSec / 60.0).toInt() } ?: walkMin} min")
             arrow()
         }
