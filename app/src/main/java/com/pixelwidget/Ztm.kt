@@ -411,6 +411,8 @@ object Ztm {
     fun hasNet(ctx: Context) = netFile(ctx).exists()
     /** Sieć, jeśli już wczytana (bez czytania pliku — bezpieczne w wątku UI). */
     fun netCached(): TransitNet? = cachedNet
+    /** Tylko testy: sieć zbudowana w pamięci. */
+    fun setNetForTest(net: TransitNet?) { cachedNet = net }
 
     /** Sieć do wyszukiwania połączeń (wczytywana raz, ok. 5 MB). Wywoływać poza wątkiem UI. */
     fun net(ctx: Context): TransitNet? {

@@ -197,13 +197,14 @@ object BlockRenderer {
                     // zawsze świeży ekran (CLEAR_TASK), żeby nie wracał poprzedni stan wyszukiwarki
                     fun tr(): Intent = Intent(ctx, TransitActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     val nearbyI = { tr().putExtra(TransitActivity.EXTRA_NEARBY, true) }
-                    // cały widget: wyszukiwarka „Skąd → Dokąd” (ostatnia trasa)
+                    // tło widgetu i nagłówki: wyszukiwarka „Skąd → Dokąd” (ostatnia trasa)
                     setCells(b, act { tr().putExtra(TransitActivity.EXTRA_TAB, "plan") })
-                    // znacznik › na końcu wiersza (ostatnia kolumna) → ten konkretny kurs
-                    val lastCol = b.x + b.w - 1
+                    // cały wiersz odjazdu (każda kratka, którą wiersz pokrywa w większości) → ten konkretny kurs;
+                    // wcześniej tylko jedna kratka przy znaczniku ›, przez co dotknięcie często trafiało obok
                     for (r in b.y until b.y + b.h) {
-                        val cy = (r + 0.5f) * ch
-                        val row = dr.rows.firstOrNull { abs(it.mid - cy) < ch * 0.5f } ?: continue
+                        val top = r * ch; val bot = top + ch
+                        val row = dr.rows.maxByOrNull { minOf(bot, it.mid + it.h / 2) - maxOf(top, it.mid - it.h / 2) }
+                            ?.takeIf { minOf(bot, it.mid + it.h / 2) - maxOf(top, it.mid - it.h / 2) >= ch * 0.4f } ?: continue
                         val d = row.dep
                         val nd = row.net
                         val f = when {
@@ -211,7 +212,7 @@ object BlockRenderer {
                             nd != null -> act { tr().putExtra(TransitActivity.EXTRA_RIDE_TRIP, nd.trip).putExtra(TransitActivity.EXTRA_RIDE_POS, nd.pos).putExtra(TransitActivity.EXTRA_RIDE_SCHED, nd.sched) }
                             else -> continue
                         }
-                        setCell(lastCol, r, f)
+                        for (c in b.x until b.x + b.w) setCell(c, r, f)
                     }
                     // przycisk 📍 w nagłówku (prawy górny róg klocka): przystanki w pobliżu z GPS
                     if (dr.pinX >= 0f) {
@@ -887,14 +888,14 @@ object BlockRenderer {
 
     /** Wynik rysowania odjazdów: wiersze (środek, odjazd z moich przystanków albo null = „w pobliżu”) i miejsca przycisków. */
     /** Wiersz w widgecie: środek (y) i to, co otwiera znacznik › (odjazd z moich przystanków albo kurs z „w pobliżu”). */
-    private class DepRow(val mid: Float, val dep: Ztm.Departure?, val net: Planner.NetDep?)
+    private class DepRow(val mid: Float, val h: Float, val dep: Ztm.Departure?, val net: Planner.NetDep?)
     private class DepRows(val rows: List<DepRow>, val pinX: Float, val pinY: Float, val planX: Float, val nearbyDefault: Boolean)
 
     /** Wiersz odjazdu: znaczek linii, kierunek, czas (zielony = na żywo) i opóźnienie. */
     private fun depLine(g: Px, cfg: Config, x: Float, w: Float, mid: Float, s: Float, rowH: Float,
                         line: String, color: Int, tram: Boolean, head: String, wait: String, delay: String?, live: Boolean, canceled: Boolean,
                         chevron: Boolean = true) {
-        // znacznik › po prawej: „dotknij tu, żeby zobaczyć ten kurs” (reszta widgetu otwiera wyszukiwarkę)
+        // znacznik › po prawej: „dotknij wiersza, żeby zobaczyć ten kurs” (nagłówek i tło otwierają wyszukiwarkę)
         val chW = if (chevron) g.dp(14f) else 0f
         if (chevron) {
             val cs = s * 0.95f
@@ -988,7 +989,7 @@ object BlockRenderer {
                 val wait = when { m2 <= 0 -> "teraz"; m2 < 60 -> "$m2 min"; else -> android.text.format.DateFormat.format("HH:mm", d.time).toString() }
                 val dl = d.delay?.let { v -> val mm = Math.round(v / 60f); when { abs(v) < 45 -> null; mm > 0 -> "+$mm"; else -> "$mm" } }
                 depLine(g, cfg, x, w, mid, s, rowH, Planner.lineOf(net, d.pat), Planner.colorOf(net, d.pat), Planner.isTram(net, d.pat), net.patHead[d.pat], wait, dl, d.live, d.canceled)
-                out += DepRow(mid, null, d)
+                out += DepRow(mid, rowH, null, d)
                 cy += rowH
             }
             cy += g.dp(4f)
@@ -1007,7 +1008,7 @@ object BlockRenderer {
                 if (cy + rowH > y + h + g.dp(1f)) break
                 val mid = cy + rowH / 2
                 depLine(g, cfg, x, w, mid, s, rowH, d.trip.line, Ztm.lineColor(d.trip), Ztm.isTram(d.trip), d.trip.head, Ztm.fmtWait(d, now), Ztm.fmtDelay(d), d.live, d.canceled)
-                out += DepRow(mid, d, null)
+                out += DepRow(mid, rowH, d, null)
                 cy += rowH
             }
             cy += g.dp(4f)

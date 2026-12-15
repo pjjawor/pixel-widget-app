@@ -33,17 +33,43 @@ class NextAlarmTest {
         assertEquals(at(0, 15), NextAlarm.correct(at(0, 15) - 3_600_000L, "śr. 00:15"))
     }
 
+    /** Pełna noc z budzikiem 8:00: zgłoszenia 7:00 → 7:45 → 8:00 zawsze dają 8:00. */
     @Test
-    fun xiaomiEarlyWake() {
-        val h = 3_600_000L
-        // 01:11, budzik 06:53: Xiaomi zgłasza 05:53 → wczesne budzenie
-        assertEquals(true, NextAlarm.xiaomiIsEarly(at(5, 53), at(1, 11), 0L, false))
-        // ta sama zgłoszona godzina nadal po 05:00 → dalej wczesne
-        assertEquals(true, NextAlarm.xiaomiIsEarly(at(5, 53), at(5, 10), at(5, 53), true))
-        // 05:53 minęło, Xiaomi zgłasza 06:53 → prawdziwa godzina
-        assertEquals(false, NextAlarm.xiaomiIsEarly(at(6, 53), at(5, 54), at(5, 53), true))
-        // budzik ustawiony za 20 minut → prawdziwy
-        assertEquals(false, NextAlarm.xiaomiIsEarly(at(1, 31), at(1, 11), at(5, 53), true))
-        assertEquals(h, at(6, 53) - at(5, 53))
+    fun xiaomiCheckpointChain() {
+        var prev: NextAlarm.XmState? = null
+        fun step(rep: Long, now: Long): Long {
+            val r = NextAlarm.xiaomiResolve(rep, now, prev, null, emptyList()); prev = NextAlarm.XmState(rep, r); return r
+        }
+        assertEquals(at(8, 0), step(at(7, 0), at(0, 30) - 0))          // wieczorem/w nocy: punkt −60
+        assertEquals(at(8, 0), step(at(7, 0), at(5, 0)))                // to samo zgłoszenie później
+        assertEquals(at(8, 0), step(at(7, 45), at(7, 0)))               // 7:00 minęło → punkt −15 (stary błąd: 7:45)
+        assertEquals(at(8, 0), step(at(8, 0), at(7, 45)))               // ostatni kwadrans: prawdziwa godzina
+        // wariant bez punktu −15 (starsze MIUI): 7:00 → od razu 8:00
+        prev = null
+        assertEquals(at(8, 0), step(at(7, 0), at(1, 0)))
+        assertEquals(at(8, 0), step(at(8, 0), at(7, 0)))
+    }
+
+    @Test
+    fun xiaomiFreshAlarms() {
+        // zmiana budzika wieczorem z 8:00 na 8:30 (nowe zgłoszenie 7:30, daleko) → 8:30
+        val prev = NextAlarm.XmState(at(7, 0), at(8, 0))
+        assertEquals(at(8, 30), NextAlarm.xiaomiResolve(at(7, 30), at(1, 0), prev, null, emptyList()))
+        // drzemka/krótki budzik za 10 minut → prawdziwa godzina
+        assertEquals(at(1, 10), NextAlarm.xiaomiResolve(at(1, 10), at(1, 0), null, null, emptyList()))
+        // budzik za 40 minut (zgłoszenie −15 za 25 min) → +15
+        assertEquals(at(1, 40), NextAlarm.xiaomiResolve(at(1, 25), at(1, 0), null, null, emptyList()))
+        // start telefonu o 7:10 przy budziku 8:00: zgłoszenie 7:45 → 8:00
+        assertEquals(at(8, 0), NextAlarm.xiaomiResolve(at(7, 45), at(7, 10), null, null, emptyList()))
+        // niejednoznaczne: tekst zegara wskazuje prawdziwą godzinę
+        assertEquals(at(8, 25), NextAlarm.xiaomiResolve(at(7, 25), at(7, 0), null, 8 * 60 + 25, emptyList()))
+        // niejednoznaczne: znana, typowa godzina budzika
+        assertEquals(at(7, 30), NextAlarm.xiaomiResolve(at(7, 15), at(7, 1), null, null, listOf(7 * 60 + 30)))
+        // tekst równy zgłoszeniu nic nie rozstrzyga (zegar mógł wpisać punkt kontrolny)
+        assertEquals(at(8, 0), NextAlarm.xiaomiResolve(at(7, 45), at(7, 10), null, 7 * 60 + 45, emptyList()))
+        // po dzwonku: jutrzejszy budzik (zgłoszenie daleko w przyszłości) → nowy łańcuch
+        val done = NextAlarm.XmState(at(8, 0), at(8, 0))
+        val tomorrow7 = at(7, 0) + 24 * 3_600_000L
+        assertEquals(tomorrow7 + 3_600_000L, NextAlarm.xiaomiResolve(tomorrow7, at(8, 1), done, null, emptyList()))
     }
 }
