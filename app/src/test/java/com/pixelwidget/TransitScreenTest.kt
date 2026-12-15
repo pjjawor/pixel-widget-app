@@ -139,15 +139,15 @@ class TransitScreenTest {
         val app = RuntimeEnvironment.getApplication()
         val act = Robolectric.buildActivity(TransitActivity::class.java, Intent(app, TransitActivity::class.java)).setup().get()
         val root = content(act)
-        settle({ texts(root).any { it.startsWith("Fredry ·") || it.startsWith("Plac Wolności ·") } })
+        settle({ texts(root).any { it.contains("· Fredry") || it.contains("· Plac Wolności") } })
         val t = texts(root)
         assertTrue("brak „Dokąd jedziesz?”", t.contains("Dokąd jedziesz?"))
         assertTrue("brak sekcji W pobliżu", t.contains("W pobliżu"))
-        assertTrue("brak wierszy linii w pobliżu: $t", t.any { it.contains("· 🚶") })
+        assertTrue("brak wierszy linii w pobliżu: $t", t.any { it.startsWith("🚶 ") })
         assertTrue("brak moich przystanków", t.contains("Most Teatralny"))
         shot(root, "transit_home.png")
         // dotknięcie wiersza linii → przejazd z listą przystanków
-        assertTrue(clickText(root) { it.contains("· 🚶") })
+        assertTrue(clickText(root) { it.startsWith("🚶 ") })
         settle({ texts(root).any { it.contains("← tutaj") } })
         assertTrue("przejazd się nie otworzył", texts(root).any { it.contains("← tutaj") })
         shot(root, "transit_ride.png")
@@ -168,6 +168,6 @@ class TransitScreenTest {
         assertTrue(clickText(root) { it.startsWith("Wyjdź") || it.startsWith("Odjazd") })
         settle({ texts(root).any { it.startsWith("🏁 Na miejscu") } })
         assertTrue("szczegóły się nie otworzyły", texts(root).any { it.startsWith("🏁 Na miejscu") })
-        shot(root, "transit_journey.png")
+        shot(root, "transit_journey_demo.png")
     }
 }

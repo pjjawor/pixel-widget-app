@@ -510,7 +510,7 @@ class TransitActivity : Activity() {
 
     /** Odjazdy w pobliżu: każda linia i kierunek raz, z najbliższym odjazdem, na który zdążysz dojść. */
     private fun nearbySection() {
-        val head = ui.hbox()
+        val head = ui.hbox().apply { gravity = Gravity.BOTTOM }
         head.addView(ui.header("W pobliżu"), ui.weight())
         val net = Ztm.netCached()
         if (net != null && fix != null) head.addView(ui.link("Przystanki ›", Ui.DIM) { go("stops") })
@@ -563,7 +563,7 @@ class TransitActivity : Activity() {
         val mid = ui.vbox().apply { setPadding(dp(12), 0, dp(8), 0) }
         mid.addView(ui.text(r.head, 16f, if (d.canceled) Ui.DIM else Ui.FG, true, 1))
         val sub = ArrayList<String>()
-        if (showStop) sub += r.stop + " · 🚶 ${r.walkMin} min"
+        if (showStop) sub += "🚶 ${r.walkMin} min · " + r.stop
         net.stopCode[d.stop].takeIf { it.isNotEmpty() && !showStop }?.let { sub += "słupek $it" }
         if (d.canceled) sub += "odwołany"
         if (!ok) sub += "nie zdążysz dojść"
@@ -576,8 +576,13 @@ class TransitActivity : Activity() {
         val next = r.deps.drop((if (ok) r.first else 0) + 1).take(2)
         val small = ArrayList<String>()
         delayShort(d)?.let { small += it }
-        if (next.isNotEmpty()) small += "potem " + next.joinToString(", ") { n -> shortWait(n.time, now) }
-        if (small.isNotEmpty()) right.addView(ui.text(small.joinToString(" · "), 12f, if (d.live && (d.delay ?: 0) >= 90) Ui.ORANGE else Ui.DIM, lines = 1).apply { gravity = Gravity.END })
+        if (next.isNotEmpty()) {
+            val mins = next.map { ((it.time - now) / 60_000L).toInt() }
+            small += "potem " + if (mins.all { it < 60 }) mins.joinToString(", ") + " min" else next.joinToString(", ") { n -> shortWait(n.time, now) }
+        }
+        if (small.isNotEmpty()) right.addView(ui.text(small.joinToString(" · "), 12f, if (d.live && (d.delay ?: 0) >= 90) Ui.ORANGE else Ui.DIM, lines = 1).apply {
+            gravity = Gravity.END; maxWidth = dp(150)
+        })
         row.addView(right)
         return row
     }
@@ -599,7 +604,7 @@ class TransitActivity : Activity() {
     private fun myStopsSection() {
         val gs = Ztm.groups(this)
         val model = depModel
-        val head = ui.hbox()
+        val head = ui.hbox().apply { gravity = Gravity.BOTTOM }
         head.addView(ui.header("Moje przystanki"), ui.weight())
         head.addView(ui.link("+ Dodaj", Ui.ACCENT) { go("add") })
         root.addView(head, ui.lp(6))
