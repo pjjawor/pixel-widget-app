@@ -54,7 +54,7 @@ object NextAlarm {
         val f = SimpleDateFormat("EEE d.MM HH:mm", Locale("pl", "PL"))
         val shift = (fixed - info.triggerTime) / 60_000L
         lastInfo = "system: ${f.format(Date(info.triggerTime))} (${creator ?: "?"}), zegar: ${formatted ?: "—"}, pokazuję: ${f.format(Date(fixed))}" +
-            if (xiaomi) " (Xiaomi: ${if (shift == 0L) "prawdziwa godzina" else "punkt kontrolny −$shift min"})" else ""
+            if (xiaomi) " (Xiaomi: ${if (shift == 0L) "prawdziwa godzina" else "punkt kontrolny −$shift min"}; $listInfo)" else ""
         return fixed
     }
 
@@ -78,22 +78,72 @@ object NextAlarm {
      * [formattedMin] — godzina z „next_alarm_formatted” (minuty od północy), [usual] — godziny (minuty od
      * północy), które wcześniej okazały się prawdziwymi dzwonkami.
      */
-    fun xiaomiResolve(reported: Long, now: Long, prev: XmState?, formattedMin: Int?, usual: Collection<Int>): Long {
+    fun xiaomiResolve(reported: Long, now: Long, prev: XmState?, formattedMin: Int?, usual: Collection<Int>, clockList: Collection<Int> = emptyList()): Long {
         if (prev != null) {
             if (reported == prev.reported && prev.ring >= reported) return prev.ring
             // kolejny punkt kontrolny tego samego budzika: rośnie, nie przekracza dzwonka, poprzedni punkt już minął
             if (reported > prev.reported && reported <= prev.ring && now >= prev.reported - MIN) return prev.ring
         }
+        // Dzwonek to zgłoszenie, +15 min albo +60 min. Różne wersje HyperOS zgłaszają różne punkty (bywa −15 min
+        // już wieczorem), więc sam odstęp od teraz nie rozstrzyga — najpierw dowody, dopiero potem domysł.
+        val all = listOf(reported, reported + 15 * MIN, reported + 60 * MIN)
+        // 1) lista budzików z aplikacji zegara (gdy da się ją odczytać)
+        all.filter { minuteOfDay(it) in clockList }.let { if (it.size == 1) return it[0] }
+        // 2) tekst zegara wskazujący późniejszą godzinę (ten sam tekst co zgłoszenie nic nie mówi)
+        if (formattedMin != null) all.firstOrNull { it != reported && minuteOfDay(it) == formattedMin }?.let { return it }
+        // 3) godzina, która już wcześniej okazała się prawdziwa (albo którą wskazałeś w ustawieniach)
+        for (m in usual) all.firstOrNull { minuteOfDay(it) == m }?.let { return it }
+        // 4) domysł wg odstępu
         val gap = reported - now
-        val candidates = when {
-            gap > 45 * MIN -> return reported + 60 * MIN          // tylko pierwszy punkt kontrolny bywa tak daleko
-            gap > 15 * MIN -> listOf(reported + 15 * MIN, reported + 60 * MIN)
-            else -> listOf(reported, reported + 15 * MIN, reported + 60 * MIN)
+        return when {
+            gap > 45 * MIN -> reported + 60 * MIN
+            gap > 15 * MIN -> reported + 15 * MIN
+            else -> reported
         }
-        // tekst zegara wskazuje jedną z późniejszych godzin → to dzwonek (ten sam tekst co zgłoszenie nic nie mówi)
-        if (formattedMin != null) candidates.firstOrNull { it != reported && minuteOfDay(it) == formattedMin }?.let { return it }
-        candidates.firstOrNull { minuteOfDay(it) in usual }?.let { return it }
-        return candidates[0]
+    }
+
+    /** Możliwe godziny dzwonka dla bieżącego zgłoszenia Xiaomi (do wyboru w ustawieniach), null — nie Xiaomi/brak. */
+    fun xiaomiChoices(ctx: Context): Pair<Long, List<Long>>? {
+        val info = try { (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).nextAlarmClock } catch (_: Throwable) { null } ?: return null
+        val creator = try { info.showIntent?.creatorPackage } catch (_: Throwable) { null }
+        if (!isXiaomi() || !(creator == null || creator == "com.android.deskclock")) return null
+        val r = info.triggerTime
+        return get(ctx) to listOf(r, r + 15 * MIN, r + 60 * MIN)
+    }
+
+    /** Wskazana ręcznie prawdziwa godzina: obowiązuje od razu i zostaje zapamiętana na kolejne dni. */
+    fun xiaomiConfirm(ctx: Context, ring: Long) {
+        val info = try { (ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager).nextAlarmClock } catch (_: Throwable) { null } ?: return
+        val p = ctx.getSharedPreferences(Config.PREFS, Context.MODE_PRIVATE)
+        val usual = (p.getString("xmUsual", "") ?: "").split(',').mapNotNull { it.toIntOrNull() }
+        val m = minuteOfDay(ring)
+        p.edit().putLong("xmRep", info.triggerTime).putLong("xmRing", ring)
+            .putString("xmUsual", (listOf(m) + usual.filter { it != m }).take(8).joinToString(",")).apply()
+    }
+
+    /** Godziny włączonych budzików z aplikacji zegara (minuty od północy) — jeśli zegar je udostępnia. */
+    @Volatile private var listAt = 0L
+    @Volatile private var listCache: List<Int> = emptyList()
+    @Volatile var listInfo = ""
+    private fun clockList(ctx: Context): List<Int> {
+        val now = System.currentTimeMillis()
+        if (now - listAt < 5 * 60_000L) return listCache
+        listAt = now
+        val out = ArrayList<Int>()
+        listInfo = "lista budzików niedostępna"
+        for (uri in listOf("content://com.android.deskclock/alarm", "content://com.android.deskclock/alarms")) {
+            try {
+                ctx.contentResolver.query(android.net.Uri.parse(uri), null, null, null, null)?.use { c ->
+                    val h = c.getColumnIndex("hour"); val mi = c.getColumnIndex("minutes"); val en = c.getColumnIndex("enabled")
+                    if (h < 0 || mi < 0) return@use
+                    while (c.moveToNext()) if (en < 0 || c.getInt(en) != 0) out += c.getInt(h) * 60 + c.getInt(mi)
+                    listInfo = "lista budzików: ${out.size} włączonych"
+                }
+            } catch (_: Throwable) {}
+            if (out.isNotEmpty()) break
+        }
+        listCache = out.distinct()
+        return listCache
     }
 
     private fun xiaomiFix(ctx: Context, trigger: Long, formatted: String?): Long {
@@ -101,7 +151,7 @@ object NextAlarm {
         val pr = p.getLong("xmRep", 0L)
         val prev = if (pr > 0L) XmState(pr, p.getLong("xmRing", 0L)) else null
         val usual = (p.getString("xmUsual", "") ?: "").split(',').mapNotNull { it.toIntOrNull() }
-        val ring = xiaomiResolve(trigger, System.currentTimeMillis(), prev, parseMinutes(formatted), usual)
+        val ring = xiaomiResolve(trigger, System.currentTimeMillis(), prev, parseMinutes(formatted), usual, clockList(ctx))
         if (prev == null || prev.reported != trigger || prev.ring != ring) {
             val e = p.edit().putLong("xmRep", trigger).putLong("xmRing", ring)
             // łańcuch potwierdzony (kolejny punkt kontrolny trafił w tę samą godzinę) → zapamiętaj ją jako typową

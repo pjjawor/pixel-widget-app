@@ -690,6 +690,7 @@ class SettingsActivity : Activity() {
             if (Build.VERSION.SDK_INT >= 31) requestPermissions(arrayOf(Manifest.permission.BLUETOOTH_CONNECT), REQ_BT)
         })
         root.addView(switchRow("Następny budzik", cfg.showAlarm) { cfg.showAlarm = it })
+        if (cfg.showAlarm) alarmCheck()?.let { root.addView(it) }
         root.addView(switchRow("Następne wydarzenie z kalendarza", cfg.showEvent) { cfg.showEvent = it })
         root.addView(switchRow("Faza księżyca i wschód/zachód słońca", cfg.showSun) { cfg.showSun = it })
         root.addView(switchRow(if (kind == WidgetKind.CLOCK_MOCHI) "Mochi (animowana)" else "Maskotka (nastrój zależy od pory dnia i baterii)", cfg.showMascot) { cfg.showMascot = it })
@@ -836,6 +837,30 @@ class SettingsActivity : Activity() {
         background = ui.touchBg(Ui.CARD2, 14)
         layoutParams = lp(top = 6)
         setOnClickListener { onClick() }
+    }
+
+    /**
+     * Xiaomi zgłasza budzik „punktami kontrolnymi” (−60 / −15 min) i nie zawsze da się zgadnąć, który to.
+     * Jedno dotknięcie właściwej godziny naprawia ją od razu i uczy aplikację na kolejne dni.
+     */
+    private fun alarmCheck(): View? {
+        val (shown, options) = try { NextAlarm.xiaomiChoices(this) } catch (_: Throwable) { null } ?: return null
+        if (shown <= 0L) return null
+        val f = java.text.SimpleDateFormat("HH:mm", java.util.Locale("pl", "PL"))
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), dp(2), 0, dp(8)) }
+        box.addView(TextView(this).apply {
+            text = "Na widgecie: budzik ${f.format(java.util.Date(shown))}. Zła godzina? Dotknij prawdziwej:"
+            setTextColor(dim); textSize = 13f
+        })
+        box.addView(ui.chipRow(*options.distinct().map { t ->
+            ui.chip(f.format(java.util.Date(t)), t == shown) {
+                NextAlarm.xiaomiConfirm(this, t)
+                Updater.updateAll(this)
+                Toaster.show(this, "Zapamiętane: ${f.format(java.util.Date(t))}")
+                recreate()
+            }
+        }.toTypedArray()))
+        return box
     }
 
     private fun switchRow(t: String, value: Boolean, onChange: (Boolean) -> Unit): View {

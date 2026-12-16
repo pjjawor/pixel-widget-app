@@ -67,6 +67,14 @@ class NextAlarmTest {
         assertEquals(at(7, 30), NextAlarm.xiaomiResolve(at(7, 15), at(7, 1), null, null, listOf(7 * 60 + 30)))
         // tekst równy zgłoszeniu nic nie rozstrzyga (zegar mógł wpisać punkt kontrolny)
         assertEquals(at(8, 0), NextAlarm.xiaomiResolve(at(7, 45), at(7, 10), null, 7 * 60 + 45, emptyList()))
+        // HyperOS zgłasza −15 min już w nocy (budzik 6:57, zgłoszenie 6:42 o 1:25): znana godzina rozstrzyga
+        assertEquals(at(6, 57), NextAlarm.xiaomiResolve(at(6, 42), at(1, 25), null, null, listOf(6 * 60 + 57)))
+        // … tekst zegara też
+        assertEquals(at(6, 57), NextAlarm.xiaomiResolve(at(6, 42), at(1, 25), null, 6 * 60 + 57, emptyList()))
+        // … i lista budzików z aplikacji zegara
+        assertEquals(at(6, 57), NextAlarm.xiaomiResolve(at(6, 42), at(1, 25), null, null, emptyList(), listOf(6 * 60 + 57, 9 * 60)))
+        // bez żadnych wskazówek: domysł −60 min (poprzednie zachowanie)
+        assertEquals(at(7, 42), NextAlarm.xiaomiResolve(at(6, 42), at(1, 25), null, null, emptyList()))
         // po dzwonku: jutrzejszy budzik (zgłoszenie daleko w przyszłości) → nowy łańcuch
         val done = NextAlarm.XmState(at(8, 0), at(8, 0))
         val tomorrow7 = at(7, 0) + 24 * 3_600_000L
