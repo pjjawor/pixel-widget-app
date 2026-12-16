@@ -31,6 +31,7 @@ import java.io.FileOutputStream
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @org.robolectric.annotation.Config(sdk = [34], qualifiers = "xxhdpi")
 class TransitScreenTest {
+    init { java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("Europe/Warsaw")) }
     private val here = 52.4064 to 16.9252
 
     private fun net(): TransitNet {
@@ -50,8 +51,8 @@ class TransitScreenTest {
         val t16 = b.route("16", 0, 0); val t5 = b.route("5", 0, 0); val b174 = b.route("174", 3, 0); val t12 = b.route("12", 0, 0)
         var n = 0
         fun line(r: Int, path: List<String>, head: String, every: Int, gap: Int, offset: Int) {
-            var t = 4 * 3600 + offset
-            while (t < 25 * 3600) {
+            var t = offset                      // całą dobę — test nie zależy od pory uruchomienia
+            while (t < 24 * 3600) {
                 b.beginTrip("tr${n++}", r, all, head)
                 for ((i, s) in path.withIndex().reversed()) { val x = t + i * gap; b.addStopTime(b.stopIdx(s), x, x, i + 1) }
                 t += every
