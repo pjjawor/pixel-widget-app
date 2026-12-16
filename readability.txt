@@ -1,0 +1,4 @@
+Przycięte napisy: 1
+
+1 × DATE | theme
+    np. pixel_retro/day/300x300 → DATE: „listopad” (-24, -24, 29, 9)

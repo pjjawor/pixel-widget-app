@@ -1,0 +1,188 @@
+OK   Pogoda widgetu: 6.1°C, Deszcz, godzin 13, dni 5, AQI 29
+OK   Szczegóły pogody: godzin 72, dni 16, trend 46, powietrze 48
+OK   Ciekawostki (Wikipedia): 3 nowe: ArcelorMittal Poland
+OK   Tego dnia (Wikipedia): 42 wydarzeń, np. 16 grudnia 1899
+OK   Wiadomości (RSS): 29 nagłówków: Nawrocki rozmawiał z Trumpem. Kancelaria Prezydenta pokazała
+OK   Poznań: Google News: Poznań: 107: Lech Poznań kluczowe mecze zagra w styczniu. Jacek Bąk typuj
+OK   Poznań: epoznan.pl: 20: Dowódca 31. Bazy Lotnictwa Taktycznego przekazał czek na kwo
+OK   Poznań: Radio Poznań: 100: Filipińczycy wygrali festiwal rzeźby lodowej. Zobacz, jak wy
+OK   Poznań: Głos Wielkopolski: 16: Tak teraz sprawdzisz poziom witaminy B12 w organizmie. Oto s
+OK   Kursy walut (NBP): € 4,46 zł · $ 4,15 zł ▲ · £ 5,33 zł ▼ · CHF 4,79 zł ▼
+OK   Imieniny: Alina, Zdzisława
+OK   RSS google (Google News – Polska): 29: Nawrocki rozmawiał z Trumpem. Kancelaria Prezydenta pokazała zdjęcie
+OK   RSS google_tech (Google News – technologia): 58: Dane klientów wyciekły. Ubezpieczyciel zaleca zastrzeżenie PESEL
+OK   RSS google_sci (Google News – nauka): 66: Profesor kryptografii wyjaśnia, jak niebezpieczna jest AI. "Wtedy ktoś
+OK   RSS rmf (RMF24): 50: Trump na zakończeniu G20: Nie jestem ani za, ani przeciw Putinowi. Chc
+OK   RSS bankier (Bankier.pl (gospodarka)): 44: Senat bez poprawek do ustawy zamrażającej ceny gazu w 2027 r. dla gosp
+OK   ZTM rozkład: pobrany i przeczytany w 4 s, przystanków: 3357
+OK   ZTM wyszukiwanie: Rondo Kaponiera: RKAP01 kier. Wichrowa / Kiekrz PKM / Starzyny/Rynkowa (219, 258) | RKAP02 kier. Poznań Główny / Łużycka / Garbary PKM (148, 159, 163, 169, 177, 212, 219, 222, 258) | RKAP05 kier. Poznań Główny (148, 159, 168, 216, 219, 226, 258) | RKAP06 kier. Poznań Główny / Port Lotniczy Ławica / Strzeszyn PKM (148, 159, 168, 216, 219, 226, 258) | RKAP45 kier. Górczyn PKM / Starołęka PKM / Unii Lubelskiej (12, 14, 201) | RKAP46 kier. Os. Sobieskiego (12, 14, 201) | RKAP71 kier. Unii Lubelskiej / Franowo / Junikowo (3, 4, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 218, 222, 223, 224) | RKAP72 kier. Os. Sobieskiego / Ogrody / Piątkowska (3, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 216, 218, 222, 223, 224, 226) | RKAP73 kier. Unii Lubelskiej / Starołęka PKM / Piątkowska (3, 9, 13, 15, 24, 163, 169, 201) | RKAP74 kier. Junikowo / Ogrody / Górczyn PKM (9, 13, 15, 24, 163, 169, 201)
+OK   ZTM indeks: kursów przez przystanek: 10526 (2 s)
+OK   ZTM na żywo: kursów: 34, pojazdów: 34, pasuje do rozkładu: 28
+     id z rozkładu: [1_5810686^N+, 1_5810688^N+, 1_5810690^N+], id na żywo: [1_5830006^+, 1_5832623^+, 1_5831078^+]
+OK   ZTM odjazdy: 12, na żywo: 8, z pozycją pojazdu: 8
+     [diag] teraz lokalnie: 2:14
+     [diag] dzień 20261216 (back=0): kursów aktywnych 2377, odjazdów z przystanku 2890, max godz. 29, po 24:00: 194, 0–4: 15
+        219 Wichrowa 2:00 serwis=1
+        219 Wichrowa 1:59 serwis=1
+        219 Poznań Główny 1:52 serwis=1
+        219 Poznań Główny 2:36 serwis=1
+        219 Poznań Główny 1:51 serwis=1
+        219 Poznań Główny 2:37 serwis=1
+     [diag] dzień 20261215 (back=1): kursów aktywnych 2377, odjazdów z przystanku 2890, max godz. 29, po 24:00: 194, 0–4: 15
+        226 Poznań Główny 26:18 serwis=1
+        201 Unii Lubelskiej 26:24 serwis=1
+        201 Os. Sobieskiego 26:24 serwis=1
+        222 Mogileńska 26:24 serwis=1
+        226 Poznań Główny 26:25 serwis=1
+        201 Unii Lubelskiej 26:02 serwis=1
+     [diag] serwisy: 1:[20261215, 20261216, 20261217]…20261223, 3:[20261219]…20261219, 5:[20261221]…20261221, 7:[20261218]…20261218, 9:[20261220]…20261220
+     226 → Poznań Główny: 3 min [rozkład]
+        rozkład[54:64@26:16 55:2051@26:17 56:803@26:18 57:811@26:19] sched=01:18 
+     222 → Mogileńska: 9 min [na żywo] · 8 przyst., 3942 m
+        rozkład[19:756@26:21 20:751@26:22 21:806@26:24 22:1770@26:30] sched=01:24 rt[delay=null 13: aD=-15 aT=null dD=null dT=null] veh[seq=13 stop= st=2 ts=01:13:55]
+     201 → Unii Lubelskiej: 9 min [na żywo] · 7 przyst., 6301 m
+        rozkład[5:15@26:20 6:1682@26:23 7:3282@26:24 8:1680@26:26] sched=01:24 rt[delay=null 0: aD=-3 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=01:13:55]
+     201 → Os. Sobieskiego: 10 min [na żywo] · 9 przyst., 2936 m
+        rozkład[19:174@26:22 20:1705@26:23 21:1767@26:24 22:86@26:26] sched=01:24 rt[delay=null 12: aD=43 aT=null dD=null dT=null] veh[seq=12 stop= st=2 ts=01:13:48]
+     226 → Poznań Główny: 10 min [rozkład]
+        rozkład[0:810@26:24 1:802@26:25 2:1770@26:30] sched=01:25 
+     215 → Os. Dębina: 14 min (-1 min) [na żywo] · 10 przyst., 4024 m
+        rozkład[20:1435@26:22 21:1766@26:24 22:1769@26:30 23:1686@26:31] sched=01:30 rt[delay=null 12: aD=-63 aT=null dD=null dT=null] veh[seq=12 stop= st=2 ts=01:13:55]
+     218 → Franowo: 14 min (-1 min) [na żywo] · 10 przyst., 4343 m
+        rozkład[19:1438@26:22 20:1766@26:24 21:1769@26:30 22:86@26:31] sched=01:30 rt[delay=null 11: aD=-63 aT=null dD=null dT=null] veh[seq=11 stop= st=2 ts=01:13:55]
+     215 → Os. Sobieskiego: 14 min (-1 min) [na żywo] · 8 przyst., 3012 m
+        rozkład[17:1717@26:20 18:3547@26:21 19:1770@26:30 20:6@26:31] sched=01:30 rt[delay=null 11: aD=-55 aT=null dD=null dT=null] veh[seq=11 stop= st=2 ts=01:13:55]
+     223 → Mogileńska: 15 min [na żywo] · 7 przyst., 3703 m
+        rozkład[13:89@26:22 14:87@26:23 15:1770@26:30 16:6@26:31] sched=01:30 rt[delay=null 8: aD=-16 aT=null dD=null dT=null] veh[seq=8 stop= st=2 ts=01:13:55]
+     222 → Mogileńska: 15 min [na żywo] · 9 przyst., 4136 m
+        rozkład[20:751@26:22 21:806@26:24 22:1770@26:30 23:6@26:31] sched=01:30 rt[delay=null 13: aD=-15 aT=null dD=null dT=null] veh[seq=13 stop= st=2 ts=01:13:55]
+     218 → Os. Sobieskiego: 15 min [rozkład]
+        rozkład[22:89@26:22 23:87@26:23 24:1770@26:30 25:809@26:31] sched=01:30 
+     224 → Boranta: 15 min [rozkład]
+        rozkład[18:89@26:22 19:87@26:23 20:1770@26:30 21:6@26:31] sched=01:30 
+OK   ZTM sieć: przystanków 3357, wzorców 1193, kursów 51274, postojów 1196295, przejść 16478, plik 11158 kB, wczytanie 15 ms
+     Rondo Kaponiera → Os. Sobieskiego
+       optymalne (80 ms): 4 wyn.
+         02:31→02:41 (10 min, przes. 0): [201] Rondo Kaponiera 02:31→Os. Sobieskiego 02:41
+         03:01→03:11 (10 min, przes. 0): [201] Rondo Kaponiera 03:01→Os. Sobieskiego 03:11
+         03:31→03:41 (10 min, przes. 0): [201] Rondo Kaponiera 03:31→Os. Sobieskiego 03:41
+       tylko tramwaje (25 ms): 4 wyn.
+         02:31→02:41 (10 min, przes. 0): [201] Rondo Kaponiera 02:31→Os. Sobieskiego 02:41
+         03:01→03:11 (10 min, przes. 0): [201] Rondo Kaponiera 03:01→Os. Sobieskiego 03:11
+         03:31→03:41 (10 min, przes. 0): [201] Rondo Kaponiera 03:31→Os. Sobieskiego 03:41
+       tylko autobusy (33 ms): 5 wyn.
+         02:30→02:52 (22 min, przes. 0): [215] Rondo Kaponiera 02:30→Os. Sobieskiego 02:52
+         03:00→03:22 (22 min, przes. 0): [215] Rondo Kaponiera 03:00→Os. Sobieskiego 03:22
+         03:30→03:52 (22 min, przes. 0): [215] Rondo Kaponiera 03:30→Os. Sobieskiego 03:52
+       bez przesiadek (7 ms): 4 wyn.
+         02:31→02:41 (10 min, przes. 0): [201] Rondo Kaponiera 02:31→Os. Sobieskiego 02:41
+         03:01→03:11 (10 min, przes. 0): [201] Rondo Kaponiera 03:01→Os. Sobieskiego 03:11
+         03:31→03:41 (10 min, przes. 0): [201] Rondo Kaponiera 03:31→Os. Sobieskiego 03:41
+       mało przesiadek (41 ms): 4 wyn.
+         02:31→02:41 (10 min, przes. 0): [201] Rondo Kaponiera 02:31→Os. Sobieskiego 02:41
+         03:01→03:11 (10 min, przes. 0): [201] Rondo Kaponiera 03:01→Os. Sobieskiego 03:11
+         03:31→03:41 (10 min, przes. 0): [201] Rondo Kaponiera 03:31→Os. Sobieskiego 03:41
+       przyjazd do +60 min (27 ms): 2 wyn.
+         02:31→02:41 (10 min, przes. 0): [201] Rondo Kaponiera 02:31→Os. Sobieskiego 02:41
+         03:01→03:11 (10 min, przes. 0): [201] Rondo Kaponiera 03:01→Os. Sobieskiego 03:11
+     Poznań Główny → Franowo
+       optymalne (27 ms): 6 wyn.
+         02:34→02:53 (19 min, przes. 0): [222] Poznań Główny 02:34→Franowo 02:53
+         03:04→03:23 (19 min, przes. 0): [212] Poznań Główny 03:04→Franowo 03:23
+         03:34→03:53 (19 min, przes. 0): [222] Poznań Główny 03:34→Franowo 03:53
+       tylko tramwaje (15 ms): 5 wyn.
+         04:27→04:52 (24 min, przes. 0): 🚶3 [201] Most Dworcowy 04:30→Franowo 04:52
+         04:35→04:55 (20 min, przes. 0): [18] Poznań Główny 04:35→Franowo 04:55
+         04:47→05:07 (20 min, przes. 0): [18] Poznań Główny 04:47→Franowo 05:07
+       tylko autobusy (21 ms): 6 wyn.
+         02:34→02:53 (19 min, przes. 0): [222] Poznań Główny 02:34→Franowo 02:53
+         03:04→03:23 (19 min, przes. 0): [212] Poznań Główny 03:04→Franowo 03:23
+         03:34→03:53 (19 min, przes. 0): [222] Poznań Główny 03:34→Franowo 03:53
+       bez przesiadek (5 ms): 6 wyn.
+         02:34→02:53 (19 min, przes. 0): [222] Poznań Główny 02:34→Franowo 02:53
+         03:04→03:23 (19 min, przes. 0): [212] Poznań Główny 03:04→Franowo 03:23
+         03:34→03:53 (19 min, przes. 0): [222] Poznań Główny 03:34→Franowo 03:53
+       mało przesiadek (27 ms): 6 wyn.
+         02:34→02:53 (19 min, przes. 0): [222] Poznań Główny 02:34→Franowo 02:53
+         03:04→03:23 (19 min, przes. 0): [212] Poznań Główny 03:04→Franowo 03:23
+         03:34→03:53 (19 min, przes. 0): [222] Poznań Główny 03:34→Franowo 03:53
+       przyjazd do +60 min (32 ms): 1 wyn.
+         02:34→02:53 (19 min, przes. 0): [222] Poznań Główny 02:34→Franowo 02:53
+     Rondo Rataje → Ławica
+       optymalne (60 ms): 4 wyn.
+         03:13→04:07 (54 min, przes. 1): [222] Rondo Rataje 03:13→Port Lotniczy Ławica 03:50  [222] Port Lotniczy Ławica 04:02→Ławica 04:07
+         03:43→04:50 (67 min, przes. 2): [212] Rondo Rataje 03:43→Rondo Kaponiera 03:55  [214] Rondo Kaponiera 04:00→Junikowo 04:16  [177] Junikowo 04:39→Ławica 04:50
+         04:13→05:02 (49 min, przes. 1): [222] Rondo Rataje 04:13→Port Lotniczy Ławica 04:50  [148] Port Lotniczy Ławica 04:56→Ławica 05:02
+       tylko tramwaje (2 ms): 0 wyn.
+       tylko autobusy (36 ms): 5 wyn.
+         03:13→04:07 (54 min, przes. 1): [222] Rondo Rataje 03:13→Port Lotniczy Ławica 03:50  [222] Port Lotniczy Ławica 04:02→Ławica 04:07
+         03:43→04:50 (67 min, przes. 2): [212] Rondo Rataje 03:43→Rondo Kaponiera 03:55  [214] Rondo Kaponiera 04:00→Junikowo 04:16  [177] Junikowo 04:39→Ławica 04:50
+         04:13→05:02 (49 min, przes. 1): [222] Rondo Rataje 04:13→Port Lotniczy Ławica 04:50  [148] Port Lotniczy Ławica 04:56→Ławica 05:02
+       bez przesiadek (1 ms): 0 wyn.
+       mało przesiadek (53 ms): 3 wyn.
+         03:13→04:07 (54 min, przes. 1): [222] Rondo Rataje 03:13→Port Lotniczy Ławica 03:50  [222] Port Lotniczy Ławica 04:02→Ławica 04:07
+         04:13→05:02 (49 min, przes. 1): [222] Rondo Rataje 04:13→Port Lotniczy Ławica 04:50  [148] Port Lotniczy Ławica 04:56→Ławica 05:02
+         04:18→05:14 (55 min, przes. 1): 🚶5 [6] Kórnicka 04:23→Bałtyk 04:36  [177] Bałtyk 04:54→Ławica 05:14
+       przyjazd do +60 min (51 ms): 0 wyn.
+     Garbary PKM → Junikowo
+       optymalne (32 ms): 6 wyn.
+         02:17→02:46 (29 min, przes. 0): [224] Garbary PKM 02:17→Junikowo 02:46
+         02:47→03:16 (29 min, przes. 0): [214] Garbary PKM 02:47→Junikowo 03:16
+         03:17→03:46 (29 min, przes. 0): [224] Garbary PKM 03:17→Junikowo 03:46
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (24 ms): 6 wyn.
+         02:17→02:46 (29 min, przes. 0): [224] Garbary PKM 02:17→Junikowo 02:46
+         02:47→03:16 (29 min, przes. 0): [214] Garbary PKM 02:47→Junikowo 03:16
+         03:17→03:46 (29 min, przes. 0): [224] Garbary PKM 03:17→Junikowo 03:46
+       bez przesiadek (2 ms): 5 wyn.
+         02:17→02:46 (29 min, przes. 0): [224] Garbary PKM 02:17→Junikowo 02:46
+         02:47→03:16 (29 min, przes. 0): [214] Garbary PKM 02:47→Junikowo 03:16
+         03:17→03:46 (29 min, przes. 0): [224] Garbary PKM 03:17→Junikowo 03:46
+       mało przesiadek (31 ms): 6 wyn.
+         02:17→02:46 (29 min, przes. 0): [224] Garbary PKM 02:17→Junikowo 02:46
+         02:47→03:16 (29 min, przes. 0): [214] Garbary PKM 02:47→Junikowo 03:16
+         03:17→03:46 (29 min, przes. 0): [224] Garbary PKM 03:17→Junikowo 03:46
+       przyjazd do +60 min (14 ms): 1 wyn.
+         02:17→02:46 (29 min, przes. 0): [224] Garbary PKM 02:17→Junikowo 02:46
+OK   Planer połączeń: 24 zapytań, średnio 26 ms
+OK   W pobliżu: Rondo Kaponiera 53 m, Most Teatralny 170 m, Bałtyk 269 m, Zamek 282 m · odjazdy: 226→Poznań Główny 3 min, 222→Mogileńska 9 min●, 201→Unii Lubelskiej 9 min●, 201→Os. Sobieskiego 10 min●, 215→Os. Dębina 14 min●, 218→Franowo 14 min●
+OK   Adresy (Photon): Stary Browar (Pasaż), Półwiejska 42, Stare Miasto, Poznań (52.4024,16.9253) | Stary Browar (Atrium), Półwiejska 42, Stare Miasto, Poznań (52.4014,16.9279) | Bloch Optyk Stary Browar, Półwiejska 42, Stare Miasto, Poznań (52.4011,16.9277)
+       adres → przystanek: 02:39→03:11 (31 min, przes. 0): 🚶12 [201] Gwarna 02:52→Os. Sobieskiego 03:11 || 03:09→03:41 (31 min, przes. 0): 🚶12 [201] Gwarna 03:22→Os. Sobieskiego 03:41
+OK   Rozkład przystanku: Rondo Kaponiera, 148→Poznań Główny: 203 kursów, pierwszy 4:51
+OK   Podglądy Komunikacji: transit_plan/journey/nearby/stop/table/pick.png
+OK   Poznań: Google News: Poznań: 107: Lech Poznań kluczowe mecze zagra w styczniu. Jacek Bąk typuj
+OK   Poznań: Google News: Wielkopolska: 100: Nie będzie już dotacji na budowę dróg. Wielkopolska walczy o
+OK   Poznań: epoznan.pl: 20: Dowódca 31. Bazy Lotnictwa Taktycznego przekazał czek na kwo
+OK   Poznań: Radio Poznań: 100: Filipińczycy wygrali festiwal rzeźby lodowej. Zobacz, jak wy
+OK   Poznań: Głos Wielkopolski: 16: Tak teraz sprawdzisz poziom witaminy B12 w organizmie. Oto s
+OK   Poznań: TVP3 Poznań: 100: Wyniki LOTTO i Eurojackpot 15.12.2026. Padła główna wygrana?
+OK   Poznań: poznan.pl (miasto): 100: Poznań Ice Festival - znamy zwycięzców! - Aktualności | Info
+OK   Poznań: Poznań Nasze Miasto: 100: Nowy komunikat RSO został wydany (14.12.2026 12:10). Sprawdź
+OK   Poznań: tenPoznań: 19: Rodziny repatriantów zyskają dwa umeblowane lokale. Remont z
+OK   Wiadomości z Poznania: 40 po scaleniu; najnowsze: Wyniki LOTTO i Eurojackpot 15.12.2026. Padła główna wygrana? (TVP Poznań (przez TVP3 Poznań))
+
+--- Mochi mówi (kolejne tematy) ---
+[holidays] Kalendarz: Za 8 dni wolne: Wigilia.
+[facts] Ciekawostka: ArcelorMittal Poland: ArcelorMittal Poland – przedsiębiorstwo powstałe 6 maja 2002 roku jako koncern polskich hut z siedzibą w Dąbrowie Górniczej.
+[history] 16 grudnia 1332: Pretendent do tronu Szkocji Edward Balliol poniósł klęskę w bitwie pod Annan ze zwolennikami króla Dawida II Bruce’a.
+[news] PolsatNews.pl: Nowe wytyczne i ochrona WOT. Polska reaguje na katastrofę w Serbii
+[poznan] Poznań: Zielony korytarz połączy Rynek Jeżycki z Parkiem Sołackim
+[rates] Kursy NBP: € 4,46 zł · $ 4,15 zł ▲ · £ 5,33 zł ▼ · CHF 4,79 zł ▼
+[mochi] Mochi: Poziom 1! Głaskania: 0, posiłki: 0 ♥
+[weather] Ciekawostka: Najzimniej: sobota, 2°.
+[phone] Bateria: Bateria 64%.
+[holidays] Kalendarz: Za 9 dni wolne: Boże Narodzenie.
+[facts] Ciekawostka: Łaszczów (gromada): Łaszczów (gromada): Łaszczów – dawna gromada, czyli najmniejsza jednostka podziału terytorialnego Polskiej Rzeczypospolitej Ludowej w latach 1954–1972.
+[history] 16 grudnia 1943: Kampania śródziemnomorska: u wybrzeża Algierii amerykańskie niszczyciele zatopiły niemiecki okręt podwodny U-73. Zginęło 16 członków załogi, uratowano 34.
+[news] WP Wiadomości: Witkoff i Kushner jadą na Białoruś. Mają nadzorować wymianę jeńców
+[poznan] Poznań: Magazyn informacyjny: POZNAŃ: Kolumbijczycy zobowiązani do powrotu - WIELKOPOLSKA
+
+Historia: 42, ciekawostki: 3, wiadomości: 20, kursy: € 4,46 zł, $ 4,15 zł ▲, £ 5,33 zł ▼, CHF 4,79 zł ▼, imieniny: Alina, Zdzisława
+  • 16 grudnia 1899: Założono włoski klub piłkarski A.C. Milan.
+  • 16 grudnia 1978: 106 zginęło a 218 zostało rannych w zderzeniu pociągów w chińskiej prowincji Anhui.
+  • Urodzeni 16 grudnia 1947: Vincent Matthews, amerykański lekkoatleta, sprinter
+  • 16 grudnia 2016: Wadim Krasnosielski został prezydentem Naddniestrza.
+  • 16 grudnia 1689: Angielski parlament uchwalił Deklarację praw.
+  • ArcelorMittal Poland: ArcelorMittal Poland – przedsiębiorstwo powstałe 6 maja 2002 roku jako koncern polskich hut z siedzibą w Dąbrowie Górniczej.
+  • Łaszczów (gromada): Łaszczów – dawna gromada, czyli najmniejsza jednostka podziału terytorialnego Polskiej Rzeczypospolitej Ludowej w latach 1954–1972.
+  • Gnidosz stepowy: Gnidosz stepowy – gatunek rośliny zielnej z rodziny zarazowatych.
