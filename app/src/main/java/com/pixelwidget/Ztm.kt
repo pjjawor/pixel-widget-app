@@ -25,7 +25,8 @@ import kotlin.math.sqrt
  */
 object Ztm {
     const val GTFS_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile"
-    const val GTFS_LIST_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/gtfsFiles"
+    /** strony, na których ZTM publikuje listę paczek z datami (adres bywa zmieniany) */
+    val GTFS_LIST_URLS = listOf("https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/", "https://www.ztm.poznan.pl/pl/dla-deweloperow/index", "https://www.ztm.poznan.pl/pl/dla-deweloperow", "https://www.ztm.poznan.pl/otwarte-dane/")
     const val RT_TRIPS_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGtfsRtFile?file=trip_updates.pb"
     const val RT_VEHICLES_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGtfsRtFile?file=vehicle_positions.pb"
     const val SOURCE = "ZTM Poznań (otwarte dane GTFS i GTFS-RT)"
@@ -202,10 +203,10 @@ object Ztm {
 
     /** Paczka z archiwum ZTM obejmująca [day] albo null. */
     private fun downloadFor(ctx: Context, day: Int): File? {
-        val html = String(getBytes(GTFS_LIST_URL), Charsets.UTF_8)
-        for (name in feedsFor(html, day).take(2)) {
+        val names = GTFS_LIST_URLS.firstNotNullOfOrNull { u -> try { feedsFor(String(getBytes(u), Charsets.UTF_8), day).ifEmpty { null } } catch (_: Throwable) { null } } ?: return null
+        for (name in names.take(2)) {
             val f = File(dir(ctx), "gtfs_day.tmp")
-            val c = open("$GTFS_URL?file=$name")
+            val c = open("$GTFS_URL/?file=$name")
             try {
                 if (c.responseCode !in 200..299) continue
                 c.inputStream.use { i -> f.outputStream().use { i.copyTo(it, 64 * 1024) } }

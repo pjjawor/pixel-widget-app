@@ -309,6 +309,9 @@ class SshSession(private val app: Context, var profile: SshStore.Profile) {
                 val buf = ByteArray(32 * 1024)
                 while (true) { val n = inp.read(buf); if (n < 0) break; term.feed(buf, 0, n); changed() }
                 // zwykłe wyjście z powłoki (exit) kończy sesję; zerwane połączenie — próbujemy dalej
+                // (kod wyjścia potrafi przyjść chwilę po końcu danych)
+                val wait = System.currentTimeMillis() + 2000
+                while (c.exitStatus < 0 && s.isConnected && !c.isClosed && System.currentTimeMillis() < wait) Thread.sleep(20)
                 val clean = c.exitStatus >= 0
                 closeQuietly()
                 if (clean || closedByUser) { if (g == gen) { state = State.CLOSED; error = null; note("\r\nSesja zakończona."); changed() }; return }

@@ -89,7 +89,7 @@ class LiveApiTest {
             // ---------- ZTM Poznań: rozkład + dane na żywo ----------
             val t0 = System.currentTimeMillis()
             val se = Ztm.downloadStatic(app)
-            try { val h = String(Ztm.getBytes(Ztm.GTFS_LIST_URL)); log.append("     lista paczek ZTM: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(6).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}\n") } catch (t: Throwable) { log.append("     lista paczek ZTM: $t\n") }
+            for (u in Ztm.GTFS_LIST_URLS) try { val h = String(Ztm.getBytes(u)); log.append("     lista paczek $u: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(5).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}, linki: ${Regex("href=\"([^\"]*(?:gtfs|GTFS)[^\"]*)\"").findAll(h).map { it.groupValues[1] }.distinct().take(5).toList()}\n") } catch (t: Throwable) { log.append("     lista paczek $u: $t\n") }
             if (se != null) bad("ZTM rozkład", se) else ok("ZTM rozkład", "pobrany i przeczytany w ${(System.currentTimeMillis() - t0) / 1000} s, przystanków: ${Ztm.stops(app).size}")
             val found = listOf("Rondo Kaponiera", "Kaponiera", "Most Teatralny", "Poznań Główny").firstNotNullOfOrNull { q -> Ztm.search(app, q).firstOrNull() }
             if (found == null) bad("ZTM wyszukiwanie", "nie znaleziono przystanku") else {
