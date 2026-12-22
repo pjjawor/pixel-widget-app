@@ -346,10 +346,16 @@ object BlockRenderer {
         if (showDate) cy += g.cap(dSize) + g.dp(8f)
         // zamiast stałego „Miłego dnia!”: zmieniająca się co minutę ciekawostka z prognozy (pilne częściej)
         if (cy + g.cap(sSize) <= y + h) {
-            val fact = WeatherFacts.current(WeatherFacts.build(snap.weather, cfg.fahrenheit, snap.nowMs), snap.nowMs)
-            val txt = fact?.text ?: greeting(cal.get(Calendar.HOUR_OF_DAY))
-            g.text(g.ellipsize(txt, sSize, w), x, cy, sSize, if (fact?.urgent == true) cfg.accentColor else g.withAlpha(cfg.textColor, 215))
-            cy += g.cap(sSize) + g.dp(7f)
+            // tylko te, które mieszczą się w całości (w jednym albo dwóch wierszach) — nic nie jest ucinane
+            val rows = if (cy + g.cap(sSize) * 2.6f + (if (cfg.showAlarm && snap.alarmAt > 0) g.cap(sSize) + g.dp(7f) else 0f) <= y + h) 2 else 1
+            fun lines(t: String) = TextWrap.wrap({ q -> g.width(q, sSize) }, t, w, 4)
+            val fits = WeatherFacts.build(snap.weather, cfg.fahrenheit, snap.nowMs).filter { f -> lines(f.text).let { l -> l.size <= rows && l.none { q -> q.endsWith("…") } } }
+            val fact = WeatherFacts.current(fits, snap.nowMs)
+            val out = lines(fact?.text ?: greeting(cal.get(Calendar.HOUR_OF_DAY)))
+            if (out.size <= rows && out.none { it.endsWith("…") }) {
+                for (q in out) { g.text(q, x, cy, sSize, if (fact?.urgent == true) cfg.accentColor else g.withAlpha(cfg.textColor, 215)); cy += g.cap(sSize) * 1.6f }
+                cy += g.dp(7f) - g.cap(sSize) * 0.6f
+            }
         }
         if (cfg.showAlarm && snap.alarmAt > 0 && cy + g.cap(sSize) <= y + h) {
             g.icon(g.cfgCtx, "mi:alarm", x, cy - g.dp(1.5f), g.cap(sSize) + g.dp(3f), cfg.accentColor)
@@ -408,7 +414,7 @@ object BlockRenderer {
         val rainHere = cfg.showRain && !rainElsewhere && wx.rainInMin >= 0
         val line1 = when {
             rainHere && wx.rainInMin == 0 -> "☂ pada teraz"
-            rainHere && wx.rainInMin in 1..180 -> if (g.width("☂ deszcz za ${wx.rainInMin} min", s) <= w) "☂ deszcz za ${wx.rainInMin} min" else "☂ za ${wx.rainInMin} min"
+            rainHere && wx.rainInMin in 1..180 -> if (g.width("☂ deszcz za ${wx.rainInMin} min", s) <= w) "☂ deszcz za ${wx.rainInMin} min" else if (g.width("☂ za ${wx.rainInMin} min", s) <= w) "☂ za ${wx.rainInMin} min" else "☂ ${wx.rainInMin} min"
             else -> WeatherCodes.describe(wx.code)
         }
         g.text(g.ellipsize(line1, s, w), x, cy, s, if (rainHere && wx.rainInMin in 0..180) 0xFF7AB8FF.toInt() else cfg.accentColor)
@@ -1111,7 +1117,7 @@ object BlockRenderer {
             if (cy + g.cap(s) > y + h || fit < 1) break
             val lines = TextWrap.wrap({ t -> g.width(t, s) }, l.short.ifEmpty { l.text }, w - (tx - x), fit.coerceAtMost(2))
             g.icon(g.cfgCtx, "mi:" + l.icon, x, cy - g.dp(2.5f), ic, if (l.urgent) cfg.accentColor else cfg.accent2Color)
-            for (q in lines) { g.text(q, tx, cy, s, if (l.urgent) cfg.accentColor else cfg.textColor); cy += lh }
+            for (q in lines) { g.text(q, tx, cy, s, cfg.textColor); cy += lh }
             cy += g.dp(4f)
         }
     }

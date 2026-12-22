@@ -25,6 +25,7 @@ import kotlin.math.sqrt
  */
 object Ztm {
     const val GTFS_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile"
+    const val GTFS_LIST_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/gtfsFiles"
     const val RT_TRIPS_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGtfsRtFile?file=trip_updates.pb"
     const val RT_VEHICLES_URL = "https://www.ztm.poznan.pl/pl/dla-deweloperow/getGtfsRtFile?file=vehicle_positions.pb"
     const val SOURCE = "ZTM Poznań (otwarte dane GTFS i GTFS-RT)"
@@ -169,11 +170,22 @@ object Ztm {
                 p(ctx).edit().putInt("nextFrom", from).putLong("staticAt", System.currentTimeMillis()).remove("staticErr").apply()
                 return null
             }
+            // najnowsza paczka zaczyna się dopiero za kilka dni, a na dziś nic nie mamy: weź z archiwum ZTM paczkę na dziś
+            if (from > today) {
+                progress("Szukam rozkładu na dziś…")
+                val old = try { downloadFor(ctx, today) } catch (_: Throwable) { null }
+                if (old != null) {
+                    nz.delete(); tmp.renameTo(nz)
+                    old.renameTo(cur) || run { cur.delete(); old.renameTo(cur) }
+                    p(ctx).edit().putInt("feedFrom", coverage(cur).first).putInt("nextFrom", from).putLong("staticAt", System.currentTimeMillis()).remove("staticErr").apply()
+                    return rebuild(ctx, progress)
+                }
+            }
             tmp.renameTo(cur) || run { cur.delete(); tmp.renameTo(cur) }
             p(ctx).edit().putInt("feedFrom", from).putInt("nextFrom", 0).apply()
             val err = rebuild(ctx, progress)
             if (err == null && from > today) {
-                val m = "rozkład ZTM obowiązuje dopiero od ${fmtYmd(from)} — dziś pokazuję rozkład z tego samego dnia tygodnia"
+                val m = "rozkład ZTM obowiązuje dopiero od ${fmtYmd(from)} — dziś pokazuję rozkład z podobnego dnia"
                 p(ctx).edit().putString("staticErr", m).apply()
             }
             err
@@ -182,6 +194,26 @@ object Ztm {
             p(ctx).edit().putString("staticErr", m).apply()
             m
         }
+    }
+
+    /** Nazwy paczek z listy plików ZTM („20261215_20261222.zip”), które obejmują [day]; od najnowszej. */
+    internal fun feedsFor(html: String, day: Int): List<String> = Regex("(20\\d{6})_(20\\d{6})\\.zip").findAll(html)
+        .filter { val (a, b) = it.destructured; day in a.toInt()..b.toInt() }.map { it.value }.distinct().sortedDescending().toList()
+
+    /** Paczka z archiwum ZTM obejmująca [day] albo null. */
+    private fun downloadFor(ctx: Context, day: Int): File? {
+        val html = String(getBytes(GTFS_LIST_URL), Charsets.UTF_8)
+        for (name in feedsFor(html, day).take(2)) {
+            val f = File(dir(ctx), "gtfs_day.tmp")
+            val c = open("$GTFS_URL?file=$name")
+            try {
+                if (c.responseCode !in 200..299) continue
+                c.inputStream.use { i -> f.outputStream().use { i.copyTo(it, 64 * 1024) } }
+            } finally { c.disconnect() }
+            val (a, b) = try { coverage(f) } catch (_: Throwable) { continue }
+            if (day in a..b) return f
+        }
+        return null
     }
 
     /** Czy pora odświeżyć rozkład (paczka ZTM obejmuje ok. 2 tygodnie i jest wydawana co kilka dni). */
@@ -714,17 +746,20 @@ object Ztm {
         return out.sortedBy { it.time }.distinctBy { it.trip.id + it.stopIdx }.take(limit)
     }
 
-    /** Najbliższy dzień o tym samym dniu tygodnia, który jest w rozkładzie (gdy paczka nie obejmuje [date]). */
-    private fun sameWeekday(date: Int, days: Set<Int>): Int {
-        val c = Calendar.getInstance(TZ).apply { clear(); set(date / 10000, date / 100 % 100 - 1, date % 100, 12, 0) }
-        for (k in 1..8) {
-            for (dir in intArrayOf(1, -1)) {
-                val x = (c.clone() as Calendar).apply { add(Calendar.DAY_OF_MONTH, dir * 7 * k) }
-                val d = x.get(Calendar.YEAR) * 10000 + (x.get(Calendar.MONTH) + 1) * 100 + x.get(Calendar.DAY_OF_MONTH)
-                if (d in days) return d
-            }
+    /**
+     * Dzień z paczki najbardziej podobny do [date], gdy paczka go nie obejmuje: ten sam dzień tygodnia, a jeśli go nie ma
+     * (krótkie paczki świąteczne ZTM mają czasem 2 dni) — dzień tego samego rodzaju: roboczy, sobota albo niedziela/święto.
+     */
+    internal fun sameWeekday(date: Int, days: Set<Int>): Int {
+        fun ld(d: Int) = java.time.LocalDate.of(d / 10000, d / 100 % 100, d % 100)
+        fun kind(x: java.time.LocalDate): Int = when {
+            Holidays.forYear(x.year).any { it.free && it.doy == x.dayOfYear } || x.dayOfWeek.value == 7 -> 7
+            x.dayOfWeek.value == 6 -> 6
+            else -> 1
         }
-        return date
+        val c = ld(date); val k = kind(c)
+        return days.map { it to ld(it) }.filter { kind(it.second) == k }
+            .minWithOrNull(compareBy({ if (it.second.dayOfWeek == c.dayOfWeek) 0 else 1 }, { Math.abs(it.second.toEpochDay() - c.toEpochDay()) }))?.first ?: date
     }
 
     /** Ile przystanków i metrów dzieli pojazd od przystanku odjazdu. */

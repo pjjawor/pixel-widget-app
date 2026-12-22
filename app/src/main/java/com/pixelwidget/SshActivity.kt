@@ -33,7 +33,7 @@ class SshActivity : SshBase() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b)
-        val (s, r) = page(); sv = s; root = r; setContentView(sv)
+        val (s, r) = page(); sv = s; root = r; r.isFocusableInTouchMode = true; setContentView(sv)
         tab = intent.getIntExtra("tab", 0)
         // ssh://uzytkownik@serwer:22 z przeglądarki albo innej aplikacji
         intent.data?.takeIf { it.scheme == "ssh" }?.let { u -> SshStore.parse(u.toString())?.let { p -> askQuick(p) } }

@@ -155,6 +155,15 @@ class NewScreensTest {
         shot(start<TodayActivity>(), "today_screen.png"); shot(start<TodayActivity>(Intent(app, TodayActivity::class.java).putExtra("edit", true)), "today_edit.png", full = true)
     }
 
+    /** 22.12.2026: paczka ZTM obejmowała tylko 23 i 24 grudnia i odjazdy były puste. */
+    @Test fun shortHolidayTimetable() {
+        assertEquals(20261223, Ztm.sameWeekday(20261222, setOf(20261223, 20261224)))
+        assertEquals(20261215, Ztm.sameWeekday(20261222, setOf(20261214, 20261215, 20261223)))
+        assertEquals(20261227, Ztm.sameWeekday(20261225, setOf(20261222, 20261226 + 1, 20261228)))
+        assertEquals(20261219, Ztm.sameWeekday(20261219, setOf(20261221)))
+        assertEquals(listOf("20261215_20261222.zip"), Ztm.feedsFor("<a href='getGTFSFile?file=20261223_20261224.zip'>x</a> <a href='?file=20261215_20261222.zip'>y</a>", 20261222))
+    }
+
     @Test fun weatherPlaces() {
         val o = """{"current":{"temperature_2m":5.4,"weather_code":61,"is_day":1},"daily":{"temperature_2m_max":[7.0],"temperature_2m_min":[1.0],"precipitation_probability_max":[80]}}"""
         val p = listOf(WxUi.Place("Gniezno", 52.5, 17.6), WxUi.Place("Kraków", 50.0, 19.9)); assertEquals(2, WxUi.parse("[$o,$o]", p, 5L).size); assertEquals(5.4, WxUi.parse(o, p.take(1), 5L)[0].temp, 0.01)

@@ -86,6 +86,7 @@ class NewsActivity : Activity() {
         try { window.statusBarColor = Ui.BG; window.navigationBarColor = Ui.BG } catch (_: Throwable) {}
         sv = ScrollView(this).apply { setBackgroundColor(Ui.BG); isFillViewport = true }
         root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(36)) }
+        root.isFocusableInTouchMode = true   // pole szukania nie otwiera klawiatury samo
         sv.addView(root); setContentView(sv)
         take(intent)
     }

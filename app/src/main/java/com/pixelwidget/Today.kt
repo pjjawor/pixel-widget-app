@@ -54,7 +54,7 @@ object Today {
     }
 
     /** Ubranie do temperatury odczuwalnej (najniższej w najbliższych godzinach na dworze). */
-    fun wear(feels: Double, rain: Boolean, snow: Boolean, wind: Double): String {
+    fun wear(feels: Double, rain: Boolean, snow: Boolean, wind: Double, extra: Boolean = true): String {
         val base = when {
             feels <= -8 -> "Bardzo gruba kurtka, czapka, szalik i rękawiczki"
             feels <= 0 -> "Zimowa kurtka, czapka i rękawiczki"
@@ -65,7 +65,7 @@ object Today {
             feels <= 27 -> "Wystarczy koszulka"
             else -> "Lekkie ubranie, czapka z daszkiem i woda"
         }
-        return base + when { snow -> ", nieprzemakalne buty"; rain && feels > 16 -> ", coś od deszczu"; rain -> ", najlepiej z kapturem"; wind >= 40 && feels <= 16 -> ", coś od wiatru"; else -> "" }
+        return if (!extra) base else base + when { snow -> ", nieprzemakalne buty"; rain && feels > 16 -> ", coś od deszczu"; rain -> ", najlepiej z kapturem"; wind >= 40 && feels <= 16 -> ", coś od wiatru"; else -> "" }
     }
 
     /** Niedziele handlowe: ostatnia stycznia, kwietnia, czerwca i sierpnia, przed Wielkanocą i trzy przed Wigilią. */
@@ -86,6 +86,9 @@ object Today {
         return b.hour to b
     }
 
+    private fun wxIcon(code: Int, day: Boolean) = when (WeatherCodes.kind(code)) { WeatherCodes.Kind.CLEAR -> if (day) "wb_sunny" else "nights_stay"; WeatherCodes.Kind.PARTLY -> if (day) "wb_cloudy" else "nights_stay"
+        WeatherCodes.Kind.RAIN -> "umbrella"; WeatherCodes.Kind.SNOW -> "ac_unit"; WeatherCodes.Kind.STORM -> "thunderstorm"; else -> "cloud" }
+
     private val DOW = arrayOf("", "niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota")
 
     /** Wszystkie włączone informacje w ustawionej kolejności (pilne na widgecie idą na górę). */
@@ -103,7 +106,7 @@ object Today {
         fun hm(min: Int) = "%d:%02d".format(min / 60, min % 60)
         val wetK = setOf(WeatherCodes.Kind.RAIN, WeatherCodes.Kind.SNOW, WeatherCodes.Kind.STORM)
         return when (id) {
-            "wx" -> w?.let { Line(id, if (it.isDay) "wb_sunny" else "nights_stay", "Teraz ${t(it.tempC)}, ${WeatherDetailRepo.describeFull(it.code).lowercase(pl)}." + (if (it.tMaxC > -90) " Dziś od ${t(it.tMinC)} do ${t(it.tMaxC)}." else ""), "${t(it.tempC)}, ${WeatherCodes.describe(it.code).lowercase(pl)}" + (if (it.tMaxC > -90) " · dziś ${t(it.tMinC)}…${t(it.tMaxC)}" else ""),
+            "wx" -> w?.let { Line(id, wxIcon(it.code, it.isDay), "Teraz ${t(it.tempC)}, ${WeatherDetailRepo.describeFull(it.code).lowercase(pl)}." + (if (it.tMaxC > -90) " Dziś od ${t(it.tMinC)} do ${t(it.tMaxC)}." else ""), "${t(it.tempC)}, ${WeatherCodes.describe(it.code).lowercase(pl)}" + (if (it.tMaxC > -90) " · dziś ${t(it.tMinC)}…${t(it.tMaxC)}" else ""),
                 if (abs(it.feelsC - it.tempC) >= 2) "Odczuwalnie ${t(it.feelsC)}" else "", go = "weather") }
             "rain" -> w?.let { x ->
                 val h = x.hourly.take(12); val wet = h.firstOrNull { WeatherCodes.kind(it.code) in wetK || it.pop >= 55 }
@@ -117,7 +120,7 @@ object Today {
                 }
             }
             "wear" -> w?.let { x -> val h = x.hourly.take(8); val diff = x.feelsC - x.tempC; val lo = (h.map { it.tempC } + x.tempC).min() + diff; val rain = h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.RAIN || it.pop >= 55 }; val snow = h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.SNOW }
-                val a = wear(lo, rain, snow, x.windKmh); Line(id, "checkroom", "$a.", a, "Najniższa odczuwalna w najbliższych godzinach: ${t(lo)}", go = "weather") }
+                val a = wear(lo, rain, snow, x.windKmh); Line(id, "checkroom", "$a.", wear(lo, rain, snow, x.windKmh, false), "Najniższa odczuwalna w najbliższych godzinach: ${t(lo)}", go = "weather") }
             "walk" -> w?.let { x -> bestWalk(x.hourly, hour)?.let { (h, sl) -> if (hour >= 19) null else Line(id, "directions_walk", if (h <= hour) "Teraz jest najlepsza pora na wyjście (${t(sl.tempC)})." else "Najlepiej wyjść około $h:00: ${t(sl.tempC)}, bez opadów.", if (h <= hour) "Dobra pora na wyjście" else "Na spacer: ok. $h:00, ${t(sl.tempC)}", go = "weather") } }
             "car" -> w?.let { x -> if (hour < 16) null else { val i = x.hourly.indexOfFirst { it.hour in 5..8 }; val m = x.hourly.filter { it.hour in 4..8 }.minOfOrNull { it.tempC } ?: x.days.getOrNull(1)?.minC
                 if (i < 0 && x.days.size < 2 || m == null || m > 1.0) null else Line(id, "ac_unit", "Rano ${t(m)} — możliwe skrobanie szyb, wyjdź 5 minut wcześniej.", "Rano ${t(m)}: skrobanie szyb", urgent = hour >= 19, go = "weather") } }

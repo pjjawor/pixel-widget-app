@@ -493,7 +493,7 @@ class TransitActivity : Activity() {
                 root.addView(e, ui.lp(10))
             }
             r != null -> {
-                if (r.substituted) root.addView(ui.hint("Rozkład nie obejmuje tego dnia — pokazuję kursy z tego samego dnia tygodnia.", Ui.ORANGE), ui.lp(6))
+                if (r.substituted) root.addView(ui.hint("Rozkład nie obejmuje tego dnia — pokazuję kursy z podobnego dnia.", Ui.ORANGE), ui.lp(6))
                 val now = System.currentTimeMillis()
                 for ((i, j) in r.journeys.withIndex()) root.addView(journeyCard(r, j, i, now), ui.lp(if (i == 0) 10 else 8))
                 val more = ui.hbox()

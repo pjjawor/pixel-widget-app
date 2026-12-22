@@ -465,7 +465,7 @@ object NetFacts {
         // opis podany jako zakodowany HTML: po rozkodowaniu znów są znaczniki
         if (tag.containsMatchIn(s)) s = s.replace(tag, " ")
         if (hadCdata || Regex("&(#\\d+|#x[0-9a-fA-F]+|[a-z]{2,8});").containsMatchIn(s)) s = entities(s)
-        return s.replace(Regex("[\\s\\u00a0]+"), " ").replace(Regex(" ([.,;:!?])(?=\\s|$)"), "$1").trim()
+        return s.replace("\"\"", "\"").replace(Regex("[\\s\\u00a0]+"), " ").replace(Regex(" ([.,;:!?])(?=\\s|$)"), "$1").trim()
     }
 
     /** Adres z RSS: bez znaczników i z rozkodowanym &amp; (bez tego link prowadził do błędu). */

@@ -54,7 +54,20 @@ class LiveApiTest {
             if (err == null && d != null) ok("Szczegóły pogody", "godzin ${d.hours.size}, dni ${d.days.size}, trend ${d.trend.size}, powietrze ${d.air.size}")
             else bad("Szczegóły pogody", "błąd=$err, dane=${d != null}")
 
+            // inne miejsca jednym zapytaniem i ekrany z prawdziwą prognozą
+            try {
+                WxUi.setPlaces(app, listOf(WxUi.Place("Gniezno", 52.5349, 17.5826), WxUi.Place("Zakopane", 49.299, 19.949))); WxUi.fetchPlaces(app)
+                WxUi.places(app).let { l -> if (l.all { it.at > 0 }) ok("Inne miejsca", l.joinToString { "${it.name} ${it.temp}°" }) else bad("Inne miejsca", "brak danych") }
+            } catch (t: Throwable) { bad("Inne miejsca", "$t") }
             for (r in NetFacts.refresh(app, true)) if (r.ok) ok(r.name, r.info) else bad(r.name, r.info)
+
+            try {
+                fun find(v: android.view.View): android.view.View? { if (v is android.widget.ScrollView) return v.getChildAt(0); if (v is android.view.ViewGroup) for (k in 0 until v.childCount) { val r = find(v.getChildAt(k)); if (r != null) return r }; return null }
+                fun content(a: android.app.Activity): android.view.View = find(a.findViewById(android.R.id.content))!!
+                shot(content(org.robolectric.Robolectric.buildActivity(WeatherActivity::class.java, android.content.Intent(app, WeatherActivity::class.java)).setup().get()), "live_weather")
+                shot(content(org.robolectric.Robolectric.buildActivity(TodayActivity::class.java, android.content.Intent(app, TodayActivity::class.java)).setup().get()), "live_today")
+                val tl = Today.lines(app, DataSource.snapshot(app)); ok("Dziś", tl.joinToString(" | ") { it.text })
+            } catch (t: Throwable) { bad("Ekrany pogody i Dziś", "$t") }
 
             // każde źródło wiadomości z listy
             for ((id, name, url) in NetFacts.NEWS_SOURCES) {
@@ -76,6 +89,7 @@ class LiveApiTest {
             // ---------- ZTM Poznań: rozkład + dane na żywo ----------
             val t0 = System.currentTimeMillis()
             val se = Ztm.downloadStatic(app)
+            try { val h = String(Ztm.getBytes(Ztm.GTFS_LIST_URL)); log.append("     lista paczek ZTM: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(6).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}\n") } catch (t: Throwable) { log.append("     lista paczek ZTM: $t\n") }
             if (se != null) bad("ZTM rozkład", se) else ok("ZTM rozkład", "pobrany i przeczytany w ${(System.currentTimeMillis() - t0) / 1000} s, przystanków: ${Ztm.stops(app).size}")
             val found = listOf("Rondo Kaponiera", "Kaponiera", "Most Teatralny", "Poznań Główny").firstNotNullOfOrNull { q -> Ztm.search(app, q).firstOrNull() }
             if (found == null) bad("ZTM wyszukiwanie", "nie znaleziono przystanku") else {

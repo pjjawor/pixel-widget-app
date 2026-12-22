@@ -572,9 +572,10 @@ class WeatherActivity : Activity() {
         val panelHolder = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val cells = ArrayList<HourCell>()
         fun select(cell: HourCell, h: WxHour) {
-            cells.forEach { it.picked = it === cell; it.invalidate() }
+            val close = cell.picked   // drugie dotknięcie zwija szczegóły
+            cells.forEach { it.picked = it === cell && !close; it.invalidate() }
             panelHolder.removeAllViews()
-            panelHolder.addView(hourPanel(h))
+            panelHolder.addView(if (close) tv("Dotknij godziny, aby zobaczyć szczegóły.", 13f, MUTED).apply { setPadding(dpi(6), dpi(4), 0, dpi(2)) } else hourPanel(h))
         }
         for ((i, h) in hrs.withIndex()) {
             val cell = HourCell(this, h, i == 0, null, null)
@@ -587,7 +588,7 @@ class WeatherActivity : Activity() {
         }
         hc.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(strip) })
         hc.addView(panelHolder, lp(6))
-        if (cells.isNotEmpty()) select(cells[0], hrs[0])
+        panelHolder.addView(tv("Dotknij godziny, aby zobaczyć szczegóły.", 13f, MUTED).apply { setPadding(dpi(6), dpi(4), 0, dpi(2)) })
         root.addView(hc, lp())
 
     }
