@@ -42,7 +42,8 @@ object SyncStore {
         file.startsWith("pixelwidget_tpl_") -> Rule("look", null)
         file == "pixelwidget_places" || file == "pixelwidget_planner" || file == "pixelwidget_map" -> Rule("data", null)
         file == "pixelwidget_ztm" -> Rule("data", Regex("^(groups|planner|wNearby)$"))
-        file == "mochi_net" -> Rule("data", Regex("^(newsSrc|newsUrl|wLines|wMeta|wMute|locCustom|locFilter|loc_.*)$"))
+        file == "mochi_net" -> Rule("data", Regex("^(newsSrc|newsUrl|wLines|wMeta|wMute|locCustom|locFilter|loc_.*|src_.*)$"))
+        file == "pixelwidget_news" -> Rule("data", Regex("^(mode|text|saved)$"))
         file == "pixelwidget_mochi" -> Rule("mochi", Regex("^(name|bow|eyewear|fur|hat|scarf)$"))
         file == "mochi_talk" -> Rule("mochi", Regex("^(on|every|offset|wKind|c_.*)$"))
         file == "pixelwidget_todo" -> Rule("notes", Regex("^(items)$"))
@@ -52,6 +53,10 @@ object SyncStore {
         file == "pixelwidget_tools" || file == "pixelwidget_rec" -> Rule("tools", null)
         file == "pixelwidget_callrec" -> Rule("tools", Regex("^(mode|src_.*|format|split|bubble|keep|skip|always|autoText|gsm|bootWifi|bootWifi2|wifiOffAfter)$"))
         file == "pixelwidget_dict" -> Rule("tools", Regex("^(quality|format|autoText)$"))
+        // serwery i komendy bez haseł i kluczy prywatnych (te są w sejfie, którego kopia nie obejmuje)
+        file == "pixelwidget_ssh" -> Rule("tools", Regex("^(profiles|snippets|o_.*)$"))
+        file == "pixelwidget_today" -> Rule("look", Regex("^(order|off_.*|counts)$"))
+        file == "pixelwidget_wxui" -> Rule("look", null)
         file == "pixelwidget_net" -> Rule("tools", Regex("^(wol|ports)$"))
         else -> null
     }

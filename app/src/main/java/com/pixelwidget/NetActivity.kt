@@ -20,8 +20,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.DatagramPacket
-import java.net.DatagramSocket
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -307,22 +305,7 @@ class NetActivity : Activity() {
             }.setNegativeButton("Anuluj", null).show()
     }
 
-    private fun parseMac(m: String): ByteArray? {
-        val hex = m.replace(Regex("[^0-9A-Fa-f]"), "")
-        if (hex.length != 12) return null
-        return ByteArray(6) { hex.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
-    }
+    private fun parseMac(m: String): ByteArray? = NetTools.parseMac(m)
 
-    private fun sendWol(m: String, bcast: String): Boolean = try {
-        val mac = parseMac(m) ?: throw IllegalArgumentException()
-        val pkt = ByteArray(6 + 16 * 6)
-        for (i in 0 until 6) pkt[i] = 0xFF.toByte()
-        for (i in 0 until 16) System.arraycopy(mac, 0, pkt, 6 + i * 6, 6)
-        DatagramSocket().use { s ->
-            s.broadcast = true
-            val a = InetAddress.getByName(bcast)
-            for (port in listOf(9, 7)) s.send(DatagramPacket(pkt, pkt.size, a, port))
-        }
-        true
-    } catch (_: Throwable) { false }
+    private fun sendWol(m: String, bcast: String): Boolean = NetTools.wol(m, bcast)
 }

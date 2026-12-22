@@ -84,6 +84,11 @@ dependencies {
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("com.github.MuntashirAkon:sun-security-android:1.1")
     implementation("org.lsposed.hiddenapibypass:hiddenapibypass:6.1")
+    // klient SSH: JSch (BSD) i nowoczesne algorytmy z Bouncy Castle (ta sama odmiana, której używa libadb-android)
+    implementation("com.github.mwiede:jsch:2.28.9")
+    implementation("org.bouncycastle:bcprov-jdk15to18:1.81")
+    // czytnik wiadomości: wyciąganie treści artykułu ze strony (MIT)
+    implementation("org.jsoup:jsoup:1.18.3")
     // logowanie Google (Google Tasks)
     implementation("com.google.android.gms:play-services-auth:21.2.0")
 

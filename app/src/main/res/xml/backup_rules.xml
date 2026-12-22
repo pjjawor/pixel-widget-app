@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- hasła i klucze SSH nie trafiają do kopii w chmurze (i tak nie da się ich odszyfrować na innym telefonie) -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="pixelwidget_vault.xml" />
+</full-backup-content>

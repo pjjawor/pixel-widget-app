@@ -153,6 +153,7 @@ object ClockMochi {
             val link = talk?.link ?: ""
             val f: CellFn = when {
                 cfg.tapBubble == "next" -> { cx, id, slot -> Actions.broadcast(cx, "talk_next", id, slot) }
+                cfg.tapBubble == "link" && talk != null && (talk.cat == "news" || talk.cat == "poznan") -> { cx, id, slot -> Actions.activity(cx, NewsActivity.intent(cx, NetFacts.Item(talk.text, "", link, talk.detail, talk.source)), id, slot) }
                 cfg.tapBubble == "link" && link.startsWith("http") -> { cx, id, slot -> Actions.activity(cx, Intent(Intent.ACTION_VIEW, Uri.parse(link)), id, slot) }
                 // domyślnie: pełna treść, źródło i historia
                 else -> { cx, id, slot -> Actions.activity(cx, TalkActivity.intent(cx, talk), id, slot) }

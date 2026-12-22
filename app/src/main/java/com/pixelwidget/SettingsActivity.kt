@@ -294,7 +294,7 @@ class SettingsActivity : Activity() {
         Entry("transit", "Dane w widgetach", "🚏", "Komunikacja miejska ZTM", "odjazdy przystanki tramwaj autobus trasa połączenia rozkład poznań",
             { val g = Ztm.groups(this).size; (if (g > 0) "przystanki: $g · " else "") + (if (Ztm.hasNet(this)) "wyszukiwarka gotowa" else if (Ztm.hasStatic(this)) "rozkład pobrany" else "rozkład niepobrany") }) { ed().poznanSection(it) },
         Entry("news", "Dane w widgetach", "📰", "Wiadomości", "rss nagłówki źródło tematy ukryj poznań lokalne",
-            { (NetFacts.NEWS_SOURCES.firstOrNull { it.first == NetFacts.newsSource(this) }?.second ?: "Google News") + " · " + arrayOf("1 linia", "2 linie", "3 linie")[NetFacts.wLines(this) - 1] }) { ed().newsSection(it) },
+            { NetFacts.newsSummary(this) + " · " + arrayOf("1 linia", "2 linie", "3 linie")[NetFacts.wLines(this) - 1] }) { ed().newsSection(it) },
         Entry("bt", "Dane w widgetach", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
             { null }) { ed().bluetoothSection(it) },
 

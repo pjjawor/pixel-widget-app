@@ -62,6 +62,12 @@ class LiveApiTest {
                 try {
                     val items = NetFacts.parseRss(NetFacts.get(url, "application/rss+xml, application/xml, text/xml, */*"))
                     if (items.isNotEmpty()) ok("RSS $id ($name)", "${items.size}: ${items[0].text.take(70)}") else bad("RSS $id ($name)", "pusty kanał")
+                    // kliknięcie: czy trzy pierwsze wiadomości naprawdę da się przeczytać w aplikacji
+                    if (!id.startsWith("google")) for (it2 in items.take(3)) {
+                        val art = try { NewsActivity.fetchArticle(it2.link) } catch (t: Throwable) { log.append("     ${it2.link}: $t\n"); null }
+                        val n = art?.plain()?.length ?: 0
+                        log.append("     ${if (n > 400) "czytnik OK" else "BRAK TREŚCI"} $n zn., opis ${it2.detail.length} zn.: ${it2.link}\n        ${art?.plain()?.take(120)?.replace('\n', ' ') ?: ""}\n")
+                    }
                 } catch (t: Throwable) {
                     bad("RSS $id ($name)", t.message ?: t.javaClass.simpleName)
                 }

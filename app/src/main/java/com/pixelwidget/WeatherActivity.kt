@@ -155,33 +155,14 @@ class WeatherActivity : Activity() {
             .setNegativeButton("Nie teraz", null).show()
     }
 
-    private fun cityDialog() {
-        val input = android.widget.EditText(this).apply { hint = "np. Gniezno"; setSingleLine() }
-        val box = LinearLayout(this).apply { setPadding(dpi(20), dpi(8), dpi(20), 0); addView(input, LinearLayout.LayoutParams(-1, -2)) }
-        android.app.AlertDialog.Builder(this).setTitle("Miejscowość").setView(box)
-            .setPositiveButton("Szukaj") { _, _ ->
-                val q = input.text.toString().trim()
-                if (q.length < 2) return@setPositiveButton
-                Thread {
-                    val res = try { WeatherRepo.search(q) } catch (_: Throwable) { emptyList() }
-                    runOnUiThread {
-                        if (isFinishing) return@runOnUiThread
-                        if (res.isEmpty()) { status("Nie znaleziono: $q"); return@runOnUiThread }
-                        android.app.AlertDialog.Builder(this).setTitle("Wybierz miejscowość")
-                            .setItems(res.map { it.label }.toTypedArray()) { _, i ->
-                                val p = res[i]
-                                val c = Config.load(this)
-                                c.city = p.name; c.lat = p.lat; c.lon = p.lon; c.autoLocation = false
-                                c.saveGlobal(this)
-                                cfg = c
-                                val app = applicationContext
-                                Thread { try { WeatherRepo.fetch(app, Config.load(app)) } catch (_: Throwable) {}; Updater.updateAll(app) }.start()
-                                refresh(location = false)
-                            }.show()
-                    }
-                }.start()
-            }
-            .setNegativeButton("Anuluj", null).show()
+    private fun cityDialog() = pickCity("Miejscowość") { p ->
+        val c = Config.load(this)
+        c.city = p.name; c.lat = p.lat; c.lon = p.lon; c.autoLocation = false
+        c.saveGlobal(this)
+        cfg = c
+        val app = applicationContext
+        Thread { try { WeatherRepo.fetch(app, Config.load(app)) } catch (_: Throwable) {}; Updater.updateAll(app) }.start()
+        refresh(location = false)
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -198,7 +179,7 @@ class WeatherActivity : Activity() {
     private fun lum(c: Int) = (0.299f * Color.red(c) + 0.587f * Color.green(c) + 0.114f * Color.blue(c)) / 255f
 
     private fun tv(s: String, size: Float, color: Int = TXT, bold: Boolean = false, light: Boolean = false) = TextView(this).apply {
-        text = s; textSize = size; setTextColor(color)
+        text = s; textSize = if (size < 40f) size * WxUi.scale(this@WeatherActivity) else size; setTextColor(color)
         typeface = Typeface.create(if (light) "sans-serif-light" else if (bold) "sans-serif-medium" else "sans-serif", Typeface.NORMAL)
     }
 
@@ -257,8 +238,10 @@ class WeatherActivity : Activity() {
         bar.addView(tcol, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
         bar.addView(glyph("refresh", 22f, TXT).apply {
             background = rounded(CARD, 20f)
+            contentDescription = "Odśwież"
             setOnClickListener { refresh() }
-        }, LinearLayout.LayoutParams(dpi(42), dpi(42)))
+        }, LinearLayout.LayoutParams(dpi(48), dpi(48)))
+        bar.addView(glyph("tune", 22f, TXT).apply { background = rounded(CARD, 20f); contentDescription = "Dostosuj ekran"; setOnClickListener { customize() } }, LinearLayout.LayoutParams(dpi(48), dpi(48)).apply { leftMargin = dpi(8) })
         root.addView(bar)
         statusView = tv("", 12.5f, MUTED).apply { visibility = View.GONE; setPadding(dpi(2), 0, 0, dpi(8)) }
         root.addView(statusView)
@@ -268,9 +251,12 @@ class WeatherActivity : Activity() {
             return
         }
         hero(d, now)
-        alerts(d, now)
-        factsCard()
-        sections(d, now)
+        for (id in WxUi.order(this)) if (WxUi.on(this, id)) when (id) {
+            "alerts" -> alerts(d, now); "advice" -> adviceCard(); "places" -> placesCard(); "rain" -> rainCard(d, now); "hours" -> hoursCard(d, now)
+            "days" -> daysCard(d, now); "tiles" -> { root.addView(tv("WARUNKI TERAZ", 12f, MUTED, bold = true).apply { letterSpacing = 0.07f; setPadding(dpi(6), dpi(20), 0, 0) }); tiles(d, now) }
+            "chart" -> chartCard(d, now); "month" -> month(d, now)
+        }
+        root.addView(tv("Dostosuj ekran pogody", 14f, ACC, bold = true).apply { gravity = Gravity.CENTER; minHeight = dpi(48); setOnClickListener { customize() } }, lp(8))
         sources()
         // karty wjeżdżają kolejno przy pierwszym otwarciu
         if (!animatedIn) {
@@ -283,59 +269,96 @@ class WeatherActivity : Activity() {
             }
         }
         // widget może otworzyć ekran od razu na dniach (1) albo na miesiącu (2)
-        val target = when (tab) { 1 -> daysCard; 2 -> monthCard; else -> null }
+        val target = when (tab) { 1 -> daysView; 2 -> monthView; else -> null }
         tab = 0
         if (target != null) (root.parent as? ScrollView)?.post { (root.parent as? ScrollView)?.scrollTo(0, max(0, target.top - dpi(12))) }
     }
 
     private var animatedIn = false
-    private val factsHandler = android.os.Handler(android.os.Looper.getMainLooper())
-
-    /**
-     * „Dziś w skrócie”: lokalne ciekawostki z prognozy (pilne na czerwono/akcentem), zmieniają się płynnie co 5 s;
-     * dotknięcie = następna. Kropki pokazują, ile ich jest.
-     */
-    private fun factsCard() {
-        factsHandler.removeCallbacksAndMessages(null)
-        val facts = WeatherFacts.build(WeatherRepo.cached(this), cfg.fahrenheit)
-        if (facts.isEmpty()) return
-        val c = card(14)
-        c.addView(label("Dziś w skrócie"))
-        val text = tv("", 17f, TXT, bold = true).apply { minLines = 2; setLineSpacing(0f, 1.12f) }
-        c.addView(text)
-        val dots = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dpi(10), 0, 0) }
-        val dotViews = facts.indices.map { View(this).apply { background = rounded(LINE, 4f) } }
-        dotViews.forEach { dots.addView(it, LinearLayout.LayoutParams(dpi(7), dpi(7)).apply { rightMargin = dpi(6) }) }
-        if (facts.size > 1) c.addView(dots)
-        var i = 0
-        fun show(k: Int, anim: Boolean) {
-            val f = facts[k]
-            val apply = {
-                text.text = (if (f.icon.isNotEmpty()) f.icon + "  " else "") + f.text
-                text.setTextColor(if (f.urgent) ACC else TXT)
-                dotViews.forEachIndexed { j, v -> v.background = rounded(if (j == k) ACC else LINE, 4f) }
-            }
-            if (!anim) { apply(); return }
-            text.animate().alpha(0f).translationY(-dp(8f)).setDuration(180L).withEndAction {
-                apply()
-                text.translationY = dp(8f)
-                text.animate().alpha(1f).translationY(0f).setDuration(240L).start()
-            }.start()
+    /** „W skrócie”: proste zdania z prognozy, wszystkie widoczne naraz (bez czekania, aż się przewiną). */
+    private fun adviceCard() {
+        val w = WeatherRepo.cached(this) ?: return
+        val facts = ArrayList<WeatherFacts.Fact>()
+        val h = w.hourly.take(8); val lo = (h.map { it.tempC } + w.tempC).min() + (w.feelsC - w.tempC)
+        facts += WeatherFacts.Fact("", Today.wear(lo, h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.RAIN || it.pop >= 55 }, h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.SNOW }, w.windKmh))
+        Today.bestWalk(w.hourly, Calendar.getInstance().get(Calendar.HOUR_OF_DAY))?.let { (hr, sl) -> facts += WeatherFacts.Fact("", "Najlepsza pora na wyjście: ok. $hr:00, ${t(sl.tempC)}") }
+        val all = WeatherFacts.build(w, cfg.fahrenheit)
+        val list = all.filter { it.urgent } + facts + all.filterNot { it.urgent }
+        val c = card(16); c.addView(header("lightbulb", "W skrócie"))
+        val rows = list.mapIndexed { i, f ->
+            LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL; setPadding(0, dpi(5), 0, dpi(5)); visibility = if (i < 4) View.VISIBLE else View.GONE
+                addView(View(this@WeatherActivity).apply { background = rounded(if (f.urgent) ACC else MUTED, 3f) }, LinearLayout.LayoutParams(dpi(6), dpi(6)).apply { topMargin = dpi(9); rightMargin = dpi(12) })
+                addView(tv(f.text, 16f, if (f.urgent) ACC else TXT, bold = f.urgent).apply { setLineSpacing(0f, 1.1f) }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            }.also { c.addView(it) }
         }
-        show(0, false)
-        val next = object : Runnable {
-            override fun run() {
-                if (isFinishing || !text.isAttachedToWindow) return
-                i = (i + 1) % facts.size; show(i, true)
-                factsHandler.postDelayed(this, 5000L)
-            }
-        }
-        c.setOnClickListener { factsHandler.removeCallbacks(next); i = (i + 1) % facts.size; show(i, true); factsHandler.postDelayed(next, 7000L) }
-        if (facts.size > 1) factsHandler.postDelayed(next, 5000L)
+        if (rows.size > 4) c.addView(tv("Pokaż więcej (${rows.size - 4})", 14f, ACC, bold = true).apply { minHeight = dpi(44); gravity = Gravity.CENTER_VERTICAL; setOnClickListener { rows.forEach { it.visibility = View.VISIBLE }; visibility = View.GONE } })
         root.addView(c, lp())
     }
 
-    override fun onDestroy() { super.onDestroy(); factsHandler.removeCallbacksAndMessages(null) }
+    /** Pogoda w innych miejscach (rodzina, działka, wyjazd) — jeden wiersz na miejsce. */
+    private fun placesCard() {
+        val ps = WxUi.places(this); if (ps.isEmpty()) return
+        val c = card(16); c.addView(header("travel_explore", "Inne miejsca", "Zmień") { placesDialog() })
+        for ((i, p) in ps.withIndex()) {
+            if (i > 0) c.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1))
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; minimumHeight = dpi(54) }
+            r.addView(tv(p.name, 16f, TXT, bold = true), LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+            if (p.at > 0) {
+                r.addView(ArtView(this, p.code, p.isDay), LinearLayout.LayoutParams(dpi(34), dpi(34)))
+                r.addView(tv(t(p.temp), 20f, TXT, bold = true).apply { gravity = Gravity.END; minWidth = dpi(52) })
+                r.addView(tv("${t(p.min)}…${t(p.max)}" + if (p.pop >= 30) "\n☂ ${p.pop}%" else "", 13f, MUTED).apply { gravity = Gravity.END; minWidth = dpi(76) })
+            } else r.addView(tv("pobieram…", 14f, MUTED))
+            c.addView(r)
+        }
+        root.addView(c, lp())
+        if (ps.any { System.currentTimeMillis() - it.at > 20 * 60_000L } && !placesBusy) { placesBusy = true; val app = applicationContext; Thread { val ok = try { WxUi.fetchPlaces(app); true } catch (_: Throwable) { false }; runOnUiThread { if (!isFinishing) { if (ok) build(); placesBusy = !ok } } }.start() }
+    }
+    private var placesBusy = false
+
+    private fun placesDialog() {
+        val ps = WxUi.places(this)
+        android.app.AlertDialog.Builder(this).setTitle("Inne miejsca").apply { if (ps.isEmpty()) setMessage("Dodaj miasta, których pogodę chcesz widzieć obok swojej.") else setItems(ps.map { "${it.name}  ✕" }.toTypedArray()) { _, i -> WxUi.setPlaces(this@WeatherActivity, ps.filterIndexed { k, _ -> k != i }); build() } }
+            .setPositiveButton("+ Dodaj") { _, _ -> pickCity("Dodaj miejsce") { p -> WxUi.setPlaces(this, (WxUi.places(this).filterNot { it.name == p.name } + WxUi.Place(p.name, p.lat, p.lon)).take(8)); WxUi.setOn(this, "places", true); placesBusy = false; build() } }.setNegativeButton("Zamknij", null).show()
+    }
+
+    /** Wyszukiwanie miejscowości i wybór z listy. */
+    private fun pickCity(title: String, done: (WeatherRepo.Place) -> Unit) {
+        val input = android.widget.EditText(this).apply { hint = "np. Gniezno"; setSingleLine() }
+        val box = LinearLayout(this).apply { setPadding(dpi(20), dpi(8), dpi(20), 0); addView(input, LinearLayout.LayoutParams(-1, -2)) }
+        android.app.AlertDialog.Builder(this).setTitle(title).setView(box).setPositiveButton("Szukaj") { _, _ ->
+            val q = input.text.toString().trim(); if (q.length < 2) return@setPositiveButton
+            Thread {
+                val res = try { WeatherRepo.search(q) } catch (_: Throwable) { null }
+                runOnUiThread {
+                    if (isFinishing) return@runOnUiThread
+                    if (res == null) status("Brak połączenia — nie mogę wyszukać") else if (res.isEmpty()) status("Nie znaleziono: $q")
+                    else android.app.AlertDialog.Builder(this).setTitle("Wybierz miejscowość").setItems(res.map { it.label }.toTypedArray()) { _, i -> done(res[i]) }.show()
+                }
+            }.start()
+        }.setNegativeButton("Anuluj", null).show()
+    }
+
+    /** Co pokazywać na ekranie, w jakiej kolejności, wielkość tekstu. */
+    private fun customize() {
+        val sv = ScrollView(this); val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dpi(16), dpi(8), dpi(12), dpi(8)) }; sv.addView(box)
+        fun fill() {
+            box.removeAllViews()
+            box.addView(android.widget.Switch(this).apply { text = "Większy tekst"; textSize = 16f; isChecked = WxUi.scale(this@WeatherActivity) > 1f; minHeight = dpi(52); setOnCheckedChangeListener { _, v -> WxUi.setBig(this@WeatherActivity, v) } })
+            box.addView(tv("Karty na ekranie (strzałki zmieniają kolejność)", 13f, MUTED).apply { setPadding(0, dpi(8), 0, dpi(4)) })
+            val ord = WxUi.order(this).toMutableList()
+            for ((i, id) in ord.withIndex()) {
+                val name = WxUi.SECTIONS.first { it.first == id }.second; val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                r.addView(android.widget.CheckBox(this).apply { text = name; textSize = 16f; isChecked = WxUi.on(this@WeatherActivity, id); minHeight = dpi(48); setOnCheckedChangeListener { _, v -> WxUi.setOn(this@WeatherActivity, id, v) } }, LinearLayout.LayoutParams(0, -2, 1f))
+                for ((sym, dd) in listOf("↑" to -1, "↓" to 1)) r.addView(tv(sym, 18f, if (i + dd in ord.indices) ACC else LINE, bold = true).apply { gravity = Gravity.CENTER; contentDescription = (if (dd < 0) "Wyżej: " else "Niżej: ") + name; setOnClickListener { if (i + dd in ord.indices) { ord.add(i + dd, ord.removeAt(i)); WxUi.setOrder(this@WeatherActivity, ord); fill() } } }, LinearLayout.LayoutParams(dpi(44), dpi(48)))
+                box.addView(r)
+            }
+            box.addView(tv("Kafelki w „Warunki teraz”", 13f, MUTED).apply { setPadding(0, dpi(10), 0, dpi(4)) })
+            for ((id, name) in WxUi.TILES) box.addView(android.widget.CheckBox(this).apply { text = name; textSize = 16f; isChecked = WxUi.on(this@WeatherActivity, "t_$id"); minHeight = dpi(44); setOnCheckedChangeListener { _, v -> WxUi.setOn(this@WeatherActivity, "t_$id", v) } })
+        }
+        fill()
+        android.app.AlertDialog.Builder(this).setTitle("Dostosuj pogodę").setView(sv).setPositiveButton("Gotowe") { _, _ -> build() }.setNeutralButton("Inne miejsca") { _, _ -> build(); placesDialog() }.setOnCancelListener { build() }.show()
+    }
 
     private fun ago(t: Long, now: Long): String {
         val m = ((now - t) / 60_000L).toInt()
@@ -458,8 +481,8 @@ class WeatherActivity : Activity() {
 
     // ================= sekcje (jeden przewijany ekran, bez zakładek) =================
 
-    private var daysCard: View? = null
-    private var monthCard: View? = null
+    private var daysView: View? = null
+    private var monthView: View? = null
 
     /** Para ikona + podpis + wartość (w panelach szczegółów godziny i dnia). */
     private fun kv(icon: String, label: String, value: String): View {
@@ -525,7 +548,7 @@ class WeatherActivity : Activity() {
         return box
     }
 
-    private fun sections(d: WxDetail, now: Long) {
+    private fun rainCard(d: WxDetail, now: Long) {
         // 1. opady w najbliższych 2 godzinach — tylko gdy faktycznie coś spadnie
         val next = d.rain15.filter { it.first >= now - 15 * 60_000L }.take(9)
         if (next.any { it.second >= 0.05 }) {
@@ -535,14 +558,12 @@ class WeatherActivity : Activity() {
             root.addView(c, lp())
         }
 
-        // 2. najbliższe godziny: zdanie podsumowania, karty godzin, panel wybranej godziny
+    }
+
+    private fun hoursCard(d: WxDetail, now: Long) {
+        // najbliższe godziny: karty godzin, panel wybranej godziny
         val hc = card(12)
         hc.addView(header("schedule", "Najbliższe godziny").apply { setPadding(dpi(4), 0, 0, dpi(6)) })
-        val sum = ""
-        if (sum.isNotBlank()) {
-            hc.addView(tv(sum, 15f, TXT).apply { setPadding(dpi(4), 0, dpi(4), dpi(10)); setLineSpacing(0f, 1.15f) })
-            hc.addView(divider(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1).apply { bottomMargin = dpi(8); leftMargin = dpi(4); rightMargin = dpi(4) })
-        }
         val strip = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val start = d.hours.indexOfLast { it.t <= now }.coerceAtLeast(0)
         val hrs = d.hours.drop(start).take(25)
@@ -569,7 +590,10 @@ class WeatherActivity : Activity() {
         if (cells.isNotEmpty()) select(cells[0], hrs[0])
         root.addView(hc, lp())
 
-        // 3. prognoza dni: 10 widocznych, reszta po rozwinięciu; dotknięcie dnia rozwija szczegóły w miejscu
+    }
+
+    private fun daysCard(d: WxDetail, now: Long) {
+        // prognoza dni: 10 widocznych, reszta po rozwinięciu; dotknięcie dnia rozwija szczegóły w miejscu
         val days = d.days
         if (days.isNotEmpty()) {
             val k = card()
@@ -611,14 +635,13 @@ class WeatherActivity : Activity() {
             }
             k.addView(tv("Dotknij dnia, aby zobaczyć szczegóły.", 12f, MUTED).apply { setPadding(0, dpi(6), 0, 0) })
             root.addView(k, lp())
-            daysCard = k
+            daysView = k
         }
 
-        // 4. warunki teraz — kafelki
-        root.addView(tv("WARUNKI TERAZ", 12f, MUTED, bold = true).apply { letterSpacing = 0.07f; setPadding(dpi(6), dpi(20), 0, 0) })
-        tiles(d, now)
+    }
 
-        // 5. wykres 48 h
+    private fun chartCard(d: WxDetail, now: Long) {
+        // wykres 48 h
         val dayStart = d.days.firstOrNull()?.t ?: d.hours.first().t
         val hours = d.hours.filter { it.t >= dayStart && it.t < dayStart + 48 * 3600_000L }
         if (hours.size > 2) {
@@ -633,9 +656,6 @@ class WeatherActivity : Activity() {
             mv.scrollToX(mv.xOf(now) - dpi(40))
             mv.select(hours.indexOfLast { it.t <= now }.coerceAtLeast(0))
         }
-
-        // 6. najbliższe tygodnie
-        month(d, now)
     }
 
     private fun hourInfo(h: WxHour): String =
@@ -659,6 +679,7 @@ class WeatherActivity : Activity() {
         val dayStart = today?.t ?: d.hours.first().t
         val grid = GridLayout(this).apply { columnCount = 2 }
         fun tile(icon: String, title: String, value: CharSequence, sub: String, extra: View? = null, extraH: Int = 46, textual: Boolean = false) {
+            if (!WxUi.on(this, "t_" + WxUi.tileId(title))) return
             val k = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dpi(14), dpi(12), dpi(14), dpi(14))
@@ -783,7 +804,7 @@ class WeatherActivity : Activity() {
         k.addView(pick, lp(8))
         k.addView(tv("Dotknij dnia. Pełne kafelki: prognoza dzienna (do 16 dni). „~”: trend długoterminowy (mniejsza pewność). Niebieska kropka: opady ≥ 1 mm.", 12f, MUTED).apply { setPadding(dpi(6), dpi(8), dpi(6), 0) })
         root.addView(k, lp())
-        monthCard = k
+        monthView = k
     }
 
     // ================= źródło =================

@@ -183,13 +183,16 @@ object BlockRenderer {
                     // dotknięcie: pełna treść ze źródłem (tam też „Następny temat”)
                     setCells(b, act { TalkActivity.intent(ctx, shown) })
                 }
-                BlockType.NEWS -> {
-                    val rows = newsBlock(ctx, g, cfg, ix, iy, iw, ih)
-                    setCells(b, act { Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://news.google.com/?hl=pl&gl=PL&ceid=PL:pl")) })
+                BlockType.NEWS, BlockType.LOCAL_NEWS -> {
+                    val local = b.type == BlockType.LOCAL_NEWS
+                    val rows = newsBlock(ctx, g, cfg, ix, iy, iw, ih, local)
+                    setCells(b, act { NewsActivity.intent(ctx, tab = if (local) 1 else 0) })
+                    // cały obszar nagłówka (wszystkie jego linie) otwiera tę wiadomość — wcześniej tylko środek
                     for (r in b.y until b.y + b.h) {
                         val cy = (r + 0.5f) * ch
-                        val link = rows.firstOrNull { abs(it.first - cy) < ch * 0.5f }?.second ?: continue
-                        if (link.startsWith("http")) { val f = act { Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link)) }; for (c in b.x until b.x + b.w) setCell(c, r, f) }
+                        val item = rows.firstOrNull { cy >= it.top - g.dp(4f) && cy <= it.bottom + g.dp(4f) }?.item ?: continue
+                        val f = act { NewsActivity.intent(ctx, item, if (local) 1 else 0) }
+                        for (c in b.x until b.x + b.w) setCell(c, r, f)
                     }
                 }
                 BlockType.DEPARTURES -> {
@@ -228,14 +231,9 @@ object BlockRenderer {
                         for (c in c1 until maxOf(c1 + 1, cPin)) setCell(c, r0, act { tr().putExtra(TransitActivity.EXTRA_TAB, "plan") })
                     }
                 }
-                BlockType.LOCAL_NEWS -> {
-                    val rows = newsBlock(ctx, g, cfg, ix, iy, iw, ih, local = true)
-                    setCells(b, act { Intent(ctx, TalkActivity::class.java) })
-                    for (r in b.y until b.y + b.h) {
-                        val cy = (r + 0.5f) * ch
-                        val link = rows.firstOrNull { abs(it.first - cy) < ch * 0.5f }?.second ?: continue
-                        if (link.startsWith("http")) { val f = act { Intent(Intent.ACTION_VIEW, android.net.Uri.parse(link)) }; for (c in b.x until b.x + b.w) setCell(c, r, f) }
-                    }
+                BlockType.TODAY -> {
+                    todayBlock(ctx, g, cfg, snap, ix, iy, iw, ih)
+                    setCells(b, act { Intent(ctx, TodayActivity::class.java) })
                 }
                 BlockType.WX_FACTS -> {
                     factsBlock(g, cfg, snap, ix, iy, iw, ih)
@@ -1017,7 +1015,9 @@ object BlockRenderer {
     }
 
     /** Nagłówki wiadomości; zwraca (środek wiersza, link). */
-    private fun newsBlock(ctx: Context, g: Px, cfg: Config, x: Float, y: Float, w: Float, h: Float, local: Boolean = false): List<Pair<Float, String>> {
+    private class NewsRow(val top: Float, val bottom: Float, val item: NetFacts.Item)
+
+    private fun newsBlock(ctx: Context, g: Px, cfg: Config, x: Float, y: Float, w: Float, h: Float, local: Boolean = false): List<NewsRow> {
         val ts = g.font(10.5f, h * 0.1f / g.capRatio(false))
         g.icon(g.cfgCtx, "mi:newspaper", x, y - g.dp(1.5f), g.cap(ts) + g.dp(3f), cfg.accentColor)
         val key = if (local) "local" else "news"
@@ -1031,7 +1031,7 @@ object BlockRenderer {
         if (ageTxt.isNotEmpty() && aw < w * 0.45f) g.text(ageTxt, x + w, y + (g.cap(ts) - g.cap(ts * 0.9f)), ts * 0.9f, g.withAlpha(cfg.textColor, 140), Paint.Align.RIGHT)
         val items = NetFacts.widgetItems(ctx, local)
         var cy = y + g.cap(ts) + g.dp(10f)
-        val out = ArrayList<Pair<Float, String>>()
+        val out = ArrayList<NewsRow>()
         if (items.isEmpty()) {
             val err = NetFacts.lastError(ctx, key)
             val msg = when {
@@ -1062,7 +1062,7 @@ object BlockRenderer {
             var ly = cy
             for (l in lines) { g.text(l, x + g.dp(8f), ly, s, cfg.textColor); ly += lineH }
             if (showMeta) g.text(g.ellipsize(metaTxt, ms, w - g.dp(9f)), x + g.dp(8f), textBottom + g.dp(5f), ms, g.withAlpha(cfg.textColor, 150))
-            out += (cy + barH / 2) to item.link
+            out += NewsRow(cy, cy + barH, item)
             cy += barH + g.dp(7f)
         }
         return out
@@ -1091,10 +1091,28 @@ object BlockRenderer {
             if (cy + g.cap(s) > y + h) break
             g.rect(x, cy + g.cap(s) * 0.25f, g.dp(3f), g.cap(s) * 0.6f, if (f.urgent) cfg.accentColor else g.withAlpha(cfg.textColor, 120))
             val col = if (f.urgent) cfg.accentColor else cfg.textColor
-            // jedna ciekawostka na cały klocek: zawija się do dwóch wierszy zamiast ucinać
-            val lines = if (shown.size == 1) TextWrap.wrap({ t -> g.width(t, s) }, f.text, w - g.dp(9f), max(1, ((y + h - cy) / (g.cap(s) * 1.7f)).toInt())) else listOf(g.ellipsize(f.text, s, w - g.dp(9f)))
+            // zawija się do wolnych wierszy zamiast ucinać; w wąskim klocku lepiej jedna cała informacja niż trzy ucięte
+            val lines = TextWrap.wrap({ t -> g.width(t, s) }, f.text, w - g.dp(9f), max(1, ((y + h - cy) / (g.cap(s) * 1.7f)).toInt()).coerceAtMost(3))
             for (l in lines) { g.text(l, x + g.dp(9f), cy, s, col); cy += g.cap(s) * 1.7f }
             cy += g.cap(s) * 0.15f
+        }
+    }
+
+    /** „Dziś”: najprostsze informacje, jedna pod drugą; zawijane, nigdy nie wychodzą poza klocek. */
+    private fun todayBlock(ctx: Context, g: Px, cfg: Config, snap: Snapshot, x: Float, y: Float, w: Float, h: Float) {
+        val ts = g.font(10.5f, h * 0.12f / g.capRatio(false)); val s = g.font(13f, h * 0.13f / g.capRatio(false))
+        var cy = y
+        if (h >= g.cap(ts) + g.dp(9f) + g.cap(s) * 3.2f) { g.text("Dziś", x, y, ts, cfg.accentColor); cy += g.cap(ts) + g.dp(9f) }
+        val list = Today.lines(ctx, snap, widget = true)
+        if (list.isEmpty()) { g.skeleton(x, cy, w, y + h - cy, 3, cfg.textColor); return }
+        val ic = g.cap(s) + g.dp(5f); val tx = x + ic + g.dp(6f); val lh = g.cap(s) * 1.7f
+        for (l in list) {
+            val fit = ((y + h - cy - g.cap(s)) / lh).toInt() + 1
+            if (cy + g.cap(s) > y + h || fit < 1) break
+            val lines = TextWrap.wrap({ t -> g.width(t, s) }, l.short.ifEmpty { l.text }, w - (tx - x), fit.coerceAtMost(2))
+            g.icon(g.cfgCtx, "mi:" + l.icon, x, cy - g.dp(2.5f), ic, if (l.urgent) cfg.accentColor else cfg.accent2Color)
+            for (q in lines) { g.text(q, tx, cy, s, if (l.urgent) cfg.accentColor else cfg.textColor); cy += lh }
+            cy += g.dp(4f)
         }
     }
 

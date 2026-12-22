@@ -298,33 +298,32 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         })
         root.addView(note("O czym Mochi mówi (pilne sprawy, jak deszcz za chwilę czy wydarzenie za 5 min, mają pierwszeństwo):"))
         for ((id, label) in MochiTalk.CATS) root.addView(switchRow(label, MochiTalk.cat(a, id)) { MochiTalk.setCat(a, id, it); changed() })
-        val src = NetFacts.NEWS_SOURCES
-        val cur = src.firstOrNull { it.first == NetFacts.newsSource(a) }?.second ?: src[0].second
-        root.addView(button("Źródło wiadomości: $cur") {
-            AlertDialog.Builder(a).setTitle("Skąd brać nagłówki").setItems(src.map { it.second }.toTypedArray()) { _, i ->
-                val id = src[i].first
-                if (id == "custom") input("Adres kanału RSS", "https://…/rss.xml", NetFacts.customRss(a)) { url -> NetFacts.setNewsSource(a, id, url); changed() }
-                else { NetFacts.setNewsSource(a, id); changed() }
-            }.show()
-        })
+        newsSources(root)
         root.addView(button("Sprawdź połączenia i pobierz teraz") { checkConnections() })
         root.addView(button("Następny temat Mochi") { MochiTalk.next(a); changed() })
         root.addView(note("Wiadomości z internetu odświeżają się same: ciekawostki co 2 h, „tego dnia” i imieniny raz dziennie, nagłówki co 45 min, kursy NBP co 3 h. Dotknięcie dymka na widgecie = następny temat."))
+    }
+
+    /** Źródła wiadomości z kraju: można włączyć kilka naraz. */
+    private fun newsSources(root: LinearLayout) {
+        root.addView(button("Źródła: " + NetFacts.newsSummary(a)) {
+            val src = NetFacts.NEWS_SOURCES; val on = BooleanArray(src.size) { NetFacts.newsOn(a, src[it].first) }
+            val names = src.map { it.second + NetFacts.newsStatus(a, it.first).let { s -> if (s.startsWith("✗")) "  (nie odpowiada)" else "" } }.toTypedArray()
+            AlertDialog.Builder(a).setTitle("Skąd brać nagłówki").setMultiChoiceItems(names, on) { _, i, v -> on[i] = v }
+                .setPositiveButton("Zapisz") { _, _ ->
+                    for (i in src.indices) NetFacts.setNewsOn(a, src[i].first, on[i])
+                    val app = a.applicationContext; Thread { try { NetFacts.refreshNews(app, false) } catch (_: Throwable) {}; Updater.updateAll(app) }.start()
+                    val c = src.indexOfFirst { it.first == "custom" }
+                    if (on[c]) input("Adres kanału RSS", "https://…/rss.xml", NetFacts.customRss(a)) { url -> NetFacts.setCustomRss(a, url); changed() } else changed()
+                }.setNegativeButton("Anuluj", null).show()
+        })
     }
 
     /** Widget wiadomości: źródło, ile linii, źródło i czas pod nagłówkiem, ukrywane tematy. */
     fun newsSection(root: LinearLayout) {
         root.addView(header("Widget wiadomości"))
         root.addView(note("Dotyczy klocków „Wiadomości z internetu” i „Wiadomości z Poznania”. Nagłówki pobierają się same, także gdy „Mochi mówi” jest wyłączone."))
-        val src = NetFacts.NEWS_SOURCES
-        val cur = src.firstOrNull { it.first == NetFacts.newsSource(a) }?.second ?: src[0].second
-        root.addView(button("Źródło: $cur") {
-            AlertDialog.Builder(a).setTitle("Skąd brać nagłówki").setItems(src.map { it.second }.toTypedArray()) { _, i ->
-                val id = src[i].first
-                if (id == "custom") input("Adres kanału RSS", "https://…/rss.xml", NetFacts.customRss(a)) { url -> NetFacts.setNewsSource(a, id, url); changed() }
-                else { NetFacts.setNewsSource(a, id); changed() }
-            }.show()
-        })
+        newsSources(root)
         val ln = NetFacts.wLines(a)
         root.addView(button("Długość nagłówka: " + arrayOf("1 linia", "2 linie", "3 linie")[ln - 1]) {
             AlertDialog.Builder(a).setTitle("Ile linii na nagłówek").setSingleChoiceItems(arrayOf("1 linia (więcej nagłówków)", "2 linie", "3 linie (pełniejsze)"), ln - 1) { d, i ->
@@ -336,6 +335,11 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
         root.addView(button("Ukryj tematy: " + (if (mute.isEmpty()) "żadne" else mute.joinToString(", "))) {
             input("Ukryj nagłówki zawierające (po przecinku, np. sport, plotki). Puste = pokazuj wszystko.", "sport, celebryci", mute.joinToString(", ")) { NetFacts.setWMute(a, it); changed() }
         })
+        val modes = listOf("reader" to "Czytnik (bez reklam)", "web" to "Strona w aplikacji", "browser" to "Przeglądarka")
+        root.addView(button("Po dotknięciu: " + modes.first { it.first == NewsStore.openMode(a) }.second) {
+            AlertDialog.Builder(a).setTitle("Jak otwierać wiadomości").setSingleChoiceItems(modes.map { it.second }.toTypedArray(), modes.indexOfFirst { it.first == NewsStore.openMode(a) }) { d, i -> NewsStore.setOpenMode(a, modes[i].first); d.dismiss(); changed() }.show()
+        })
+        root.addView(button("Otwórz Wiadomości") { a.startActivity(NewsActivity.intent(a)) })
         root.addView(button("Pobierz teraz") { checkConnections() })
     }
 
@@ -506,7 +510,19 @@ class Editors(private val a: Activity, private val widgetId: Int, private val ch
                 "note:new" -> { t.action = ty; t.icon = "mi:sticky_note_2"; t.label = "Notatka"; done() }
                 "task:new" -> { t.action = ty; t.icon = "mi:add_task"; t.label = "Zadanie"; done() }
                 "default:camera" -> { t.action = ty; t.icon = "mi:photo_camera"; t.label = "Aparat"; done() }
-                else -> { t.action = "none"; done() }
+                "ssh", "sshrun" -> {
+                    val ps = SshStore.profiles(a)
+                    if (ps.isEmpty()) { Toaster.show(a, "Najpierw dodaj serwer w narzędziu Klient SSH"); a.startActivity(Intent(a, SshActivity::class.java)); return@setItems }
+                    AlertDialog.Builder(a).setTitle("Który serwer?").setItems(ps.map { it.title }.toTypedArray()) { _, j ->
+                        val p = ps[j]
+                        if (ty == "ssh") { t.action = "ssh:${p.id}"; t.icon = "mi:terminal"; t.label = p.title.take(14); done() }
+                        else { val sn = SshStore.snippetsFor(a, p.id)
+                            AlertDialog.Builder(a).setTitle("Która komenda?").setItems(sn.map { it.name }.toTypedArray()) { _, k -> t.action = "sshrun:${p.id}|${sn[k].id}"; t.icon = "mi:bolt"; t.label = sn[k].name.take(14); done() }.show() }
+                    }.show()
+                }
+                // narzędzia aplikacji (wcześniej wybór narzędzia ustawiał „Nic”)
+                else -> if (ty.startsWith("tool:")) { val tool = Tools.byId(ty.removePrefix("tool:")); t.action = ty; t.icon = if (tool?.id == "mochi") "mochi" else "mi:" + (tool?.glyph ?: "apps"); t.label = (tool?.name ?: "").take(14); done() }
+                    else { t.action = "none"; done() }
             }
         }.show()
     }

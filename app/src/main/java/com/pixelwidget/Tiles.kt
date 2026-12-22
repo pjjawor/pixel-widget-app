@@ -54,6 +54,8 @@ object Tiles {
         "note:new" to "Nowa notatka",
         "task:new" to "Nowe zadanie",
         "default:camera" to "Aparat",
+        "ssh" to "SSH: połącz z serwerem",
+        "sshrun" to "SSH: uruchom komendę",
     ) + Tools.ALL.filter { it.ready }.map { "tool:" + it.id to "Narzędzie: " + it.name } + listOf("none" to "Nic")
 
     val SETTINGS = listOf(
@@ -124,6 +126,8 @@ object Tiles {
             "settings" -> SETTINGS.firstOrNull { it.first == v }?.second ?: v
             "uri" -> v
             "none" -> "nic"
+            "ssh" -> "SSH: " + (SshStore.profile(ctx, v)?.title ?: "serwer usunięty")
+            "sshrun" -> "SSH: " + (SshStore.snippets(ctx).firstOrNull { it.id == v.substringAfter('|') }?.name ?: "komenda usunięta") + " → " + (SshStore.profile(ctx, v.substringBefore('|'))?.title ?: "?")
             else -> ACTION_TYPES.firstOrNull { it.first == action }?.second ?: action
         }
     }
@@ -157,6 +161,8 @@ object Tiles {
                         else -> Settings.ACTION_SETTINGS
                     }
                 )
+                "ssh" -> SshTermActivity.intent(ctx, v)
+                "sshrun" -> SshRunActivity.intent(ctx, v.substringBefore('|'), v.substringAfter('|'))
                 "mochi:room" -> Intent(ctx, MochiRoomActivity::class.java)
                 "note:new" -> Intent(ctx, NoteActivity::class.java)
                 "task:new" -> Intent(ctx, TodoActivity::class.java)

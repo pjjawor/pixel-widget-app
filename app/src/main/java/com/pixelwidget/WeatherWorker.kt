@@ -26,7 +26,7 @@ class WeatherWorker(ctx: Context, params: WorkerParameters) : Worker(ctx, params
             // wiadomości dla Mochi (każde źródło ma własny czas odświeżania)
             // (widgety wiadomości/kursów pobierają dane także przy wyłączonym „Mochi mówi”)
             try {
-                val feeds = Updater.blockTypes(app).any { it == BlockType.NEWS || it == BlockType.LOCAL_NEWS || it == BlockType.RATES }
+                val feeds = Updater.blockTypes(app).any { it == BlockType.NEWS || it == BlockType.LOCAL_NEWS || it == BlockType.RATES || it == BlockType.TODAY && Today.usesNet(app) }
                 if ((MochiTalk.on(app) || feeds) && Updater.needsNet(app)) NetFacts.refresh(app)
             } catch (_: Throwable) {}
             // rozkład ZTM co kilka dni; na danych komórkowych tylko gdy obecny się kończy

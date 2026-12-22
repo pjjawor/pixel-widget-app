@@ -25,6 +25,7 @@ enum class BlockType(val title: String, val minW: Int, val minH: Int, val maxCou
     DEPARTURES("Odjazdy ZTM na żywo", 2, 2),
     LOCAL_NEWS("Wiadomości z Poznania i okolic", 2, 2),
     WX_FACTS("Pogoda w skrócie (ciekawostki)", 2, 1),
+    TODAY("Dziś: najważniejsze w prostych zdaniach", 2, 2, 1),
 }
 
 class Block(var type: BlockType, var x: Int, var y: Int, var w: Int, var h: Int) {
@@ -73,6 +74,10 @@ object Layouts {
         Preset("poznan", "Poznań: odjazdy i wiadomości", listOf(
             b(BlockType.CLOCK, 0, 0, 2, 2), b(BlockType.WEATHER_NOW, 2, 0, 2, 2),
             b(BlockType.DEPARTURES, 0, 2, 4, 3), b(BlockType.LOCAL_NEWS, 0, 5, 4, 3),
+        )),
+        Preset("today", "Dziś w prostych zdaniach", listOf(
+            b(BlockType.CLOCK, 0, 0, 2, 2), b(BlockType.WEATHER_NOW, 2, 0, 2, 2),
+            b(BlockType.TODAY, 0, 2, 4, 4), b(BlockType.AGENDA, 0, 6, 4, 2),
         )),
         Preset("week", "Tydzień", listOf(b(BlockType.WEEK, 0, 0, 4, 8))),
         Preset("tasks", "Zadania i notatki", listOf(b(BlockType.TASKS, 0, 0, 2, 8), b(BlockType.NOTES, 2, 0, 2, 8))),

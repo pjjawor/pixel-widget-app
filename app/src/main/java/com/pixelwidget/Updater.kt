@@ -332,7 +332,7 @@ object Updater {
 
     /** Czy któryś widget korzysta z wiadomości z internetu (Mochi albo klocki z wiadomościami). */
     fun needsNet(ctx: Context): Boolean = hasMochi(ctx) ||
-        blockTypes(ctx).any { it in setOf(BlockType.TALK, BlockType.NEWS, BlockType.RATES, BlockType.LOCAL_NEWS, BlockType.DEPARTURES) }
+        blockTypes(ctx).any { it in setOf(BlockType.TALK, BlockType.NEWS, BlockType.RATES, BlockType.LOCAL_NEWS, BlockType.DEPARTURES) || it == BlockType.TODAY && Today.usesNet(ctx) }
 
     /** Rodzaje klocków na wszystkich widgetach (np. czy jest widget wiadomości — wtedy pobieramy je niezależnie od Mochi). */
     fun blockTypes(ctx: Context): Set<BlockType> =

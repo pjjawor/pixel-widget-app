@@ -56,6 +56,16 @@ jobs:
             --notes "Automatyczny build z gałęzi main (${GITHUB_SHA::7}). PixelWidget.apk instaluje się normalnie. PixelWidget-pelna.apk ma dostęp do powiadomień (muzyka z każdego odtwarzacza), ale Play Protect blokuje jej instalację, dopóki nie wyłączysz chwilowo skanowania." \
             --target "$GITHUB_SHA"
 
+      # prawdziwy serwer OpenSSH na maszynie testowej — klient SSH sprawdzany naprawdę, nie na atrapie
+      - name: Local SSH server for tests
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q openssh-server tmux >/dev/null
+          PW="Test-$(openssl rand -hex 6)-ł"
+          sudo useradd -m -s /bin/bash tester && echo "tester:$PW" | sudo chpasswd
+          sudo mkdir -p /run/sshd && sudo /usr/sbin/sshd -p 2222 -o PasswordAuthentication=yes -o KbdInteractiveAuthentication=no -o UsePAM=no -o MaxAuthTries=8
+          echo "SSH_TEST=tester:$PW:2222" >> "$GITHUB_ENV"
+
       - name: Render theme previews (Robolectric)
         continue-on-error: true
         run: ./gradlew testLiteDebugUnitTest --no-daemon --stacktrace

@@ -20,20 +20,64 @@ object NetFacts {
     /** [detail] = pełna treść (do ekranu „Mochi mówi”), [source] = nazwa źródła */
     class Item(val text: String, val title: String = "", val link: String = "", val detail: String = "", val source: String = "", val at: Long = 0L)
 
-    /** Źródła nagłówków: id → (nazwa, adres RSS). */
+    /** Źródła nagłówków z kraju i ze świata: id → (nazwa, adres RSS). Można włączyć kilka naraz. */
     val NEWS_SOURCES: List<Triple<String, String, String>> = listOf(
+        Triple("rmf", "RMF24", "https://www.rmf24.pl/feed"),
+        Triple("polsat", "Polsat News", "https://www.polsatnews.pl/rss/wszystkie.xml"),
+        Triple("tvn24", "TVN24", "https://tvn24.pl/najnowsze.xml"),
+        Triple("interia", "Interia Wydarzenia", "https://wydarzenia.interia.pl/feed"),
+        Triple("bankier", "Bankier.pl (gospodarka)", "https://www.bankier.pl/rss/wiadomosci.xml"),
+        Triple("spidersweb", "Spider's Web (technologia)", "https://spidersweb.pl/feed"),
+        Triple("antyweb", "Antyweb (technologia)", "https://antyweb.pl/feed"),
+        Triple("niebezpiecznik", "Niebezpiecznik (bezpieczeństwo)", "https://niebezpiecznik.pl/feed/"),
+        Triple("nauka", "Nauka w Polsce", "https://naukawpolsce.pl/rss.xml"),
+        Triple("sportowefakty", "WP SportoweFakty", "https://sportowefakty.wp.pl/rss.xml"),
         Triple("google", "Google News – Polska", "https://news.google.com/rss?hl=pl&gl=PL&ceid=PL:pl"),
         Triple("google_tech", "Google News – technologia", "https://news.google.com/rss/headlines/section/topic/TECHNOLOGY?hl=pl&gl=PL&ceid=PL:pl"),
         Triple("google_sci", "Google News – nauka", "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=pl&gl=PL&ceid=PL:pl"),
-        Triple("rmf", "RMF24", "https://www.rmf24.pl/feed"),
-        Triple("bankier", "Bankier.pl (gospodarka)", "https://www.bankier.pl/rss/wiadomosci.xml"),
         Triple("custom", "Własny adres RSS…", ""),
     )
+
+    /**
+     * Czy źródło jest włączone. Domyślnie serwisy z bezpośrednimi linkami (otwierają się od razu, z pełnym opisem);
+     * wcześniej wybrane jedno źródło zostaje włączone.
+     */
+    fun newsOn(ctx: Context, id: String): Boolean = prefs(ctx).getBoolean("src_$id", id == "rmf" || id == "polsat" || (id == newsSource(ctx) && id != "google"))
+    fun setNewsOn(ctx: Context, id: String, on: Boolean) = prefs(ctx).edit().putBoolean("src_$id", on).putLong("at_news", 0L).apply()
+    fun newsStatus(ctx: Context, id: String): String = prefs(ctx).getString("srcStat_$id", "") ?: ""
+    fun newsSummary(ctx: Context): String { val l = NEWS_SOURCES.filter { newsOn(ctx, it.first) }; return if (l.isEmpty()) "brak źródeł" else l.take(2).joinToString(", ") { it.second.substringBefore(" (") } + if (l.size > 2) " i ${l.size - 2} inne" else "" }
+
+    /** Pobiera wszystkie włączone źródła, scala i sortuje od najnowszych. */
+    private fun fetchNews(ctx: Context): String {
+        var srcs = NEWS_SOURCES.filter { newsOn(ctx, it.first) }.map { if (it.first == "custom") Triple("custom", "Własny kanał", customRss(ctx)) else it }.filter { it.third.startsWith("http") }
+        if (srcs.isEmpty()) srcs = NEWS_SOURCES.filter { it.first == "rmf" }
+        val all = ArrayList<Item>(); var last: Throwable? = null; val e = prefs(ctx).edit(); var ok = 0
+        fun one(t: Triple<String, String, String>) { try {
+            val got = parseRss(get(t.third, "application/rss+xml, application/xml, text/xml, */*"), t.second.substringBefore(" ("))
+            if (got.isEmpty()) throw IllegalStateException("pusty kanał")
+            all += got.take(30); ok++; e.putString("srcStat_${t.first}", "✓ ${got.size}")
+        } catch (x: Throwable) { last = x; e.putString("srcStat_${t.first}", "✗ ${x.message ?: "błąd"}") } }
+        srcs.forEach { one(it) }
+        // żadne z wybranych nie odpowiada → zapasowe
+        if (all.isEmpty()) for (id in listOf("rmf", "polsat", "bankier", "google")) { if (all.isEmpty() && srcs.none { it.first == id }) one(NEWS_SOURCES.first { it.first == id }) }
+        e.apply()
+        if (all.isEmpty()) throw (last ?: IllegalStateException("brak wiadomości"))
+        val m = merge(all, 60); storeItems(ctx, "news", m)
+        return "$ok źródeł, ${m.size} nagłówków: ${m[0].text.take(60)}"
+    }
+
+    /** Scala kanały: od najnowszych, bez powtórek; wiadomości bez daty (albo z datą z przyszłości) nie blokują góry listy. */
+    fun merge(all: List<Item>, max: Int, now: Long = System.currentTimeMillis()): List<Item> {
+        fun key(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), "").split(' ').filter { it.length > 3 }.take(6).joinToString(" ").ifEmpty { s }
+        fun t(i: Item) = if (i.at <= 0L || i.at > now + 10 * 60_000L) now - 6 * 3600_000L else i.at
+        return all.sortedByDescending { t(it) }.distinctBy { key(it.text) }.distinctBy { it.link.ifEmpty { it.text } }.take(max)
+    }
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun newsSource(ctx: Context): String = prefs(ctx).getString("newsSrc", "google")!!
     fun customRss(ctx: Context): String = prefs(ctx).getString("newsUrl", "")!!
+    fun setCustomRss(ctx: Context, url: String) = prefs(ctx).edit().putString("newsUrl", if (url.isBlank() || "://" in url) url.trim() else "https://" + url.trim()).putLong("at_news", 0L).apply()
     fun setNewsSource(ctx: Context, id: String, url: String? = null) {
         val e = prefs(ctx).edit().putString("newsSrc", id).putLong("at_news", 0L)
         if (url != null) e.putString("newsUrl", url)
@@ -71,12 +115,6 @@ object NetFacts {
             m < 48 * 60 -> "wczoraj"
             else -> "${m / (24 * 60)} dni temu"
         }
-    }
-
-    fun newsUrl(ctx: Context): String {
-        val id = newsSource(ctx)
-        if (id == "custom") return customRss(ctx)
-        return NEWS_SOURCES.firstOrNull { it.first == id }?.third ?: NEWS_SOURCES[0].third
     }
 
     // ---------- HTTP ----------
@@ -211,8 +249,7 @@ object NetFacts {
         }
         e.apply()
         if (all.isNotEmpty()) {
-            fun key(s: String) = s.lowercase().replace(Regex("[^\\p{L}\\p{N} ]"), "").split(' ').filter { it.length > 3 }.take(6).joinToString(" ")
-            val merged = all.sortedByDescending { it.at }.distinctBy { key(it.text) }.take(40)
+            val merged = merge(all, 60)
             storeItems(ctx, "local", merged)
         }
         return res
@@ -265,25 +302,8 @@ object NetFacts {
             "${got.size} wydarzeń, np. ${got[0].title}"
         }
         val blocks = try { Updater.blockTypes(ctx) } catch (_: Throwable) { emptySet() }
-        if ((MochiTalk.cat(ctx, "news") || BlockType.NEWS in blocks) && due("news", 45 * 60_000L)) run("Wiadomości (RSS)", "news") {
-            val primary = newsUrl(ctx)
-            // gdy wybrane źródło nie odpowiada (np. limit zapytań), bierzemy zapasowe
-            val urls = (listOf(primary) + NEWS_SOURCES.filter { it.first in setOf("google", "rmf", "bankier") }.map { it.third })
-                .filter { it.isNotBlank() }.distinct()
-            var last: Throwable? = null
-            var res: String? = null
-            for (u in urls) {
-                try {
-                    val got = parseRss(get(u, "application/rss+xml, application/xml, text/xml, */*"), feedName(u))
-                    if (got.isEmpty()) { last = IllegalStateException("kanał nie ma wiadomości"); continue }
-                    storeItems(ctx, "news", got.take(20))
-                    res = "${got.size} nagłówków" + (if (u != primary) " (źródło zapasowe)" else "") + ": ${got[0].text.take(60)}"
-                    break
-                } catch (t: Throwable) {
-                    last = t
-                }
-            }
-            res ?: throw (last ?: IllegalStateException("brak wiadomości"))
+        if ((MochiTalk.cat(ctx, "news") || BlockType.NEWS in blocks) && due("news", 30 * 60_000L)) run("Wiadomości (RSS)", "news") {
+            fetchNews(ctx)
         }
         if ((MochiTalk.cat(ctx, "poznan") || force || BlockType.LOCAL_NEWS in blocks) && due("local", 30 * 60_000L)) {
             out += fetchLocal(ctx)
@@ -301,6 +321,12 @@ object NetFacts {
             n
         }
         return out
+    }
+
+    /** Odświeża same nagłówki (przycisk na ekranie Wiadomości). */
+    fun refreshNews(ctx: Context, local: Boolean) {
+        if (local) { fetchLocal(ctx); return }
+        try { fetchNews(ctx) } catch (t: Throwable) { prefs(ctx).edit().putString("err_news", t.message ?: "błąd").apply(); throw t }
     }
 
     // ---------- Wikipedia: losowe artykuły ----------
@@ -420,43 +446,72 @@ object NetFacts {
 
     // ---------- RSS ----------
 
-    fun unescape(s0: String): String {
-        var s = s0.replace(Regex("<!\\[CDATA\\[(.*?)]]>", RegexOption.DOT_MATCHES_ALL), "$1")
-        s = s.replace(Regex("<[^>]+>"), "")
-        s = s.replace(Regex("&#(\\d+);")) { m -> m.groupValues[1].toIntOrNull()?.let { String(Character.toChars(it)) } ?: "" }
-        s = s.replace(Regex("&#x([0-9a-fA-F]+);")) { m -> m.groupValues[1].toIntOrNull(16)?.let { String(Character.toChars(it)) } ?: "" }
-        s = s.replace("&quot;", "\"").replace("&apos;", "'").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">")
-            .replace("&nbsp;", " ").replace("&amp;", "&")
-        return s.replace(Regex("\\s+"), " ").trim()
+    private val NAMED = mapOf("quot" to "\"", "apos" to "'", "lt" to "<", "gt" to ">", "nbsp" to " ", "amp" to "&", "ndash" to "–", "mdash" to "—", "hellip" to "…", "bdquo" to "„", "rdquo" to "”", "ldquo" to "“",
+        "laquo" to "«", "raquo" to "»", "rsquo" to "’", "lsquo" to "‘", "sbquo" to "‚", "bull" to "•", "middot" to "·", "deg" to "°", "euro" to "€", "oacute" to "ó", "Oacute" to "Ó", "shy" to "", "times" to "×", "copy" to "©", "reg" to "®", "trade" to "™", "sect" to "§")
+
+    private fun entities(s: String) = Regex("&(#[xX][0-9a-fA-F]{1,6}|#\\d{1,7}|[A-Za-z]{2,8});").replace(s) { m ->
+        val k = m.groupValues[1]
+        fun cp(n: Int?) = if (n == null || !Character.isValidCodePoint(n) || n < 9) "" else String(Character.toChars(n))
+        if (k.startsWith("#x") || k.startsWith("#X")) cp(k.drop(2).toIntOrNull(16)) else if (k.startsWith("#")) cp(k.drop(1).toIntOrNull()) else NAMED[k] ?: m.value
     }
 
-    private fun feedName(url: String) = NEWS_SOURCES.firstOrNull { it.third == url }?.second ?: (try { URL(url).host.removePrefix("www.") } catch (_: Throwable) { "RSS" })
+    /** Zwykły tekst z RSS: CDATA, znaczniki HTML (także zapisane jako &lt;p&gt;) i encje — nawet zakodowane podwójnie. */
+    fun unescape(s0: String): String {
+        val hadCdata = s0.contains("<![CDATA[")
+        var s = s0.replace(Regex("<!\\[CDATA\\[(.*?)]]>", RegexOption.DOT_MATCHES_ALL)) { it.groupValues[1] }
+        val tag = Regex("</?[a-zA-Z][^<>]*>|<!--.*?-->", RegexOption.DOT_MATCHES_ALL)
+        s = s.replace(tag, " ")
+        s = entities(s)
+        // opis podany jako zakodowany HTML: po rozkodowaniu znów są znaczniki
+        if (tag.containsMatchIn(s)) s = s.replace(tag, " ")
+        if (hadCdata || Regex("&(#\\d+|#x[0-9a-fA-F]+|[a-z]{2,8});").containsMatchIn(s)) s = entities(s)
+        return s.replace(Regex("[\\s\\u00a0]+"), " ").replace(Regex(" ([.,;:!?])(?=\\s|$)"), "$1").trim()
+    }
+
+    /** Adres z RSS: bez znaczników i z rozkodowanym &amp; (bez tego link prowadził do błędu). */
+    fun cleanLink(s0: String): String {
+        var s = s0.replace(Regex("<!\\[CDATA\\[(.*?)]]>", RegexOption.DOT_MATCHES_ALL)) { it.groupValues[1] }.trim()
+        repeat(2) { s = s.replace("&amp;", "&").replace("&#38;", "&").replace("&#038;", "&") }
+        s = s.replace(" ", "%20")
+        if (s.startsWith("//")) s = "https:$s"
+        return if (s.startsWith("http://") || s.startsWith("https://")) s else ""
+    }
 
     fun parseRss(xml: String, feed: String = ""): List<Item> {
         val out = ArrayList<Item>()
-        val itemRe = Regex("<(item|entry)\\b.*?</\\1>", RegexOption.DOT_MATCHES_ALL)
-        val titleRe = Regex("<title[^>]*>(.*?)</title>", RegexOption.DOT_MATCHES_ALL)
-        val linkRe = Regex("<link[^>]*>(.*?)</link>", RegexOption.DOT_MATCHES_ALL)
-        val linkAttr = Regex("<link[^>]*href=\"([^\"]+)\"")
-        val descRe = Regex("<(description|summary|content)[^>]*>(.*?)</\\1>", RegexOption.DOT_MATCHES_ALL)
-        val dateRe = Regex("<(pubDate|dc:date|updated|published)[^>]*>(.*?)</\\1>", RegexOption.DOT_MATCHES_ALL)
-        val srcRe = Regex("<source[^>]*>(.*?)</source>", RegexOption.DOT_MATCHES_ALL)
+        val google = xml.contains("news.google.com")
+        val dot = RegexOption.DOT_MATCHES_ALL
+        val itemRe = Regex("<(item|entry)\\b[^>]*>(.*?)</\\1>", dot)
+        val titleRe = Regex("<title\\b[^>]*>(.*?)</title>", dot)
+        val linkRe = Regex("<link\\b[^>/]*>(.*?)</link>", dot)
+        val linkTag = Regex("<(?:atom:)?link\\b[^>]*>")
+        val guidRe = Regex("<(guid|id)\\b[^>]*>(.*?)</\\1>", dot)
+        val descRe = Regex("<(description|summary|content:encoded|content)\\b[^>]*>(.*?)</\\1>", dot)
+        val dateRe = Regex("<(pubDate|published|dc:date|updated)\\b[^>]*>(.*?)</\\1>", dot)
+        val srcRe = Regex("<source\\b[^>]*>(.*?)</source>", dot)
         for (m in itemRe.findAll(xml)) {
-            val block = m.value
+            val block = m.groupValues[2]
             var title = titleRe.find(block)?.groupValues?.get(1)?.let { unescape(it) } ?: continue
             if (title.isBlank()) continue
-            val link = linkRe.find(block)?.groupValues?.get(1)?.let { unescape(it) }?.takeIf { it.startsWith("http") }
-                ?: linkAttr.find(block)?.groupValues?.get(1) ?: ""
-            // Google News: „Tytuł - Źródło”
-            var source = ""
-            val dash = title.lastIndexOf(" - ")
-            if (dash > 20 && title.length - dash < 40) { source = title.substring(dash + 3); title = title.substring(0, dash) }
-            if (source.isEmpty()) source = srcRe.find(block)?.groupValues?.get(1)?.let { unescape(it) } ?: ""
-            var desc = descRe.find(block)?.groupValues?.get(2)?.let { unescape(it) } ?: ""
+            // RSS: <link>adres</link>, Atom: <link rel="alternate" href="adres"/>, ostatecznie guid z adresem
+            val atom = linkTag.findAll(block).map { it.value }.filter { "href=" in it }.toList()
+            val href = (atom.firstOrNull { "alternate" in it } ?: atom.firstOrNull { "rel=" !in it } ?: atom.firstOrNull { "self" !in it })
+                ?.let { Regex("href=[\"']([^\"']+)[\"']").find(it)?.groupValues?.get(1) }
+            val link = linkRe.find(block)?.groupValues?.get(1)?.let { cleanLink(it) }?.ifEmpty { null } ?: href?.let { cleanLink(it) }?.ifEmpty { null }
+                ?: guidRe.find(block)?.groupValues?.get(2)?.let { cleanLink(it) } ?: ""
+            var source = srcRe.find(block)?.groupValues?.get(1)?.let { unescape(it) } ?: ""
+            // „Tytuł - Źródło” dopisuje tylko Google News; w innych kanałach myślnik to część tytułu i nie wolno go ucinać
+            if (google) {
+                if (source.isNotEmpty() && title.endsWith(" - $source")) title = title.removeSuffix(" - $source")
+                else { val dash = title.lastIndexOf(" - "); if (dash > 20 && title.length - dash < 45) { if (source.isEmpty()) source = title.substring(dash + 3); title = title.substring(0, dash) } }
+            }
+            var desc = descRe.findAll(block).map { unescape(it.groupValues[2]) }.maxByOrNull { it.length } ?: ""
             // Google News w opisie powtarza tytuł i źródło: wtedy opis nic nie wnosi
-            if (desc.startsWith(title.take(30)) || desc.length < 25) desc = ""
+            if (desc.length < 25 || (google && desc.startsWith(title.take(30)))) desc = ""
+            if (desc.startsWith(title) && desc.length - title.length < 25) desc = ""
+            if (desc.length > 1500) desc = desc.take(1500).substringBeforeLast(' ') + "…"
             val at = dateRe.find(block)?.groupValues?.get(2)?.let { parseDate(unescape(it)) } ?: 0L
-            out += Item(title, source, link, desc, if (source.isNotEmpty() && feed.isNotEmpty()) "$source (przez $feed)" else source.ifEmpty { feed }, at)
+            out += Item(title, source, link, desc, source.ifEmpty { feed }, at)
         }
         return out
     }
@@ -464,7 +519,7 @@ object NetFacts {
     /** Data z RSS (RFC 822) albo Atom (ISO 8601); 0 gdy nieczytelna. */
     fun parseDate(s: String): Long {
         val t = s.trim()
-        val fmts = listOf("EEE, d MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss zzz", "d MMM yyyy HH:mm:ss Z", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd HH:mm:ss")
+        val fmts = listOf("EEE, d MMM yyyy HH:mm:ss Z", "EEE, d MMM yyyy HH:mm:ss zzz", "d MMM yyyy HH:mm:ss Z", "yyyy-MM-dd'T'HH:mm:ssXXX", "yyyy-MM-dd'T'HH:mmXXX", "EEE, d MMM yyyy HH:mm Z", "yyyy-MM-dd'T'HH:mm:ss.SSSXXX", "yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd HH:mm:ss")
         for (f in fmts) try {
             val df = java.text.SimpleDateFormat(f, Locale.ENGLISH)
             if (f.endsWith("'Z'")) df.timeZone = java.util.TimeZone.getTimeZone("UTC")

@@ -75,7 +75,7 @@ class TalkActivity : Activity() {
         } else {
             root.addView(talkCard(talk, big = true), lp(14))
             val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            if (talk.link.startsWith("http")) row.addView(button("Otwórz źródło ↗", true) { open(talk.link) }, weightLp())
+            if (talk.link.startsWith("http")) row.addView(button("Otwórz źródło ↗", true) { open(talk) }, weightLp())
             when (talk.open) {
                 "weather" -> row.addView(button("Szczegóły pogody", talk.link.isEmpty()) { startActivity(Intent(this, WeatherActivity::class.java)) }, weightLp())
                 "transit" -> row.addView(button("Odjazdy na żywo", talk.link.isEmpty()) { startActivity(Intent(this, TransitActivity::class.java)) }, weightLp())
@@ -134,10 +134,15 @@ class TalkActivity : Activity() {
                 this.text = "Źródło: " + t.source.ifBlank { Uri.parse(t.link).host ?: t.link } + if (t.link.startsWith("http")) "  ↗" else ""
                 textSize = 13f; setTextColor(if (t.link.startsWith("http")) Color.parseColor("#8FC8FF") else dim); setPadding(0, dp(10), 0, 0)
             }
-            if (big && t.link.startsWith("http")) src.setOnClickListener { open(t.link) }
+            if (big && t.link.startsWith("http")) src.setOnClickListener { open(t) }
             c.addView(src)
         }
         return c
+    }
+
+    /** Wiadomości otwieramy w czytniku (linki Google News w przeglądarce kończyły się błędem). */
+    private fun open(t: Talk) {
+        if (t.cat == "news" || t.cat == "poznan") startActivity(NewsActivity.intent(this, NetFacts.Item(t.text, "", t.link, t.detail, t.source), if (t.cat == "poznan") 1 else 0)) else open(t.link)
     }
 
     private fun open(url: String) {

@@ -37,6 +37,13 @@ Pozostałe:
 - **Lokalizacja pogody wykrywana automatycznie** (przybliżona, z sieci), albo ręcznie.
 - **Pogoda i powietrze:** [Open-Meteo](https://open-meteo.com/), bez klucza API i bez konta.
 
+### Narzędzia: SSH, Wiadomości, Dziś
+
+- **SSH:** własny terminal (kolory, vim/htop/tmux, gesty, zaznaczanie), profile serwerów, szybkie połączenie (`jan@serwer:2222`), zapisane komendy z polami `{nazwa}` i przyciskiem na kafelku, klucze Ed25519/RSA, pliki (SFTP), przekierowania portów, stan serwera, budzenie przez sieć (WOL). Hasła i klucze są zaszyfrowane kluczem z Android Keystore, nie trafiają do kopii zapasowej, a przy zmianie klucza serwera aplikacja ostrzega.
+- **Wiadomości:** kilka źródeł naraz, cały artykuł czytany w aplikacji (bez reklam i przekierowań), zapis na później bez internetu, czytanie na głos.
+- **Dziś:** proste zdania zamiast tabelek (co ubrać, kiedy pada, najbliższy odjazd, czy w niedzielę otwarte sklepy, odliczania). Każdą informację można wyłączyć i przestawić; jest też klocek na widget.
+- **Pogoda:** karty i kafelki do włączenia, wyłączenia i ułożenia, większy tekst, pogoda w innych miejscach.
+
 ### Ekran po lewej zamiast wiadomości i reklam (Xiaomi)
 
 Przytrzymaj puste miejsce na ekranie głównym → Ustawienia ekranu głównego → wyłącz „Ekran po lewej” / „App Vault” / „Kanał Google”. Potem dodaj nową stronę ekranu z lewej i połóż na niej **Panel z Mochi**, rozciągnięty na 4×5 albo 4×6.
@@ -57,7 +64,7 @@ Przytrzymaj puste miejsce na ekranie głównym → Ustawienia ekranu głównego 
 3. Przytrzymaj puste miejsce na ekranie głównym, wybierz **Widżety**, znajdź **Pixel Widget** i przeciągnij go na górę ekranu. Można go rozciągnąć.
 4. Ustawienia otworzysz z ikony aplikacji, trybikiem w rogu widgetu albo długim przytrzymaniem widgetu.
 
-Kolejne wersje instalują się na wierzch bez odinstalowywania, bo aplikacja jest zawsze podpisana tym samym kluczem (`app/debug.keystore`).
+Kolejne wersje instalują się na wierzch bez odinstalowywania, bo aplikacja jest zawsze podpisana tym samym kluczem (jest tylko w sekrecie CI, nie ma go w repozytorium).
 
 ## Działanie w tle (Xiaomi / Redmi / Poco)
 
@@ -88,6 +95,8 @@ Dla pełnej niezawodności reszty:
 | `TickReceiver.kt`, `SystemReceiver.kt`, `WeatherWorker.kt`, `KeepAliveService.kt` | odświeżanie, start po restarcie, ochrona przed ubiciem |
 | `SettingsActivity.kt`, `TodoActivity.kt`, `ClockLauncherActivity.kt` | ustawienia z podglądem (animowany Mochi), lista zadań, aplikacja zegara |
 | `tools/gen_layouts.py` | generuje układy widgetów (po jednym na czcionkę natywnego zegara) |
+| `Term.kt`, `TermView.kt`, `Ssh*.kt` | klient SSH: emulator terminala, sesje, sejf na hasła, pliki |
+| `News*.kt`, `Article.kt`, `Today*.kt`, `WxUi.kt` | czytnik wiadomości, ekran „Dziś”, układ ekranu pogody |
 
 ## Licencje czcionek
 
