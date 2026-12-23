@@ -1,0 +1,38 @@
+package com.pixelwidget
+
+import android.app.Instrumentation
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.UiDevice
+import java.io.File
+
+/** Wspólne narzędzia testów na emulatorze: zrzuty, polecenia powłoki, dziennik wyników. */
+object Device {
+    val ins: Instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    val app: Context get() = ins.targetContext.applicationContext
+    val ui: UiDevice by lazy { UiDevice.getInstance(ins) }
+    val out: File by lazy { File(app.getExternalFilesDir(null), "emulator").apply { mkdirs() } }
+
+    fun arg(name: String): String? = InstrumentationRegistry.getArguments().getString(name)
+    fun sh(cmd: String): String = ui.executeShellCommand(cmd)
+
+    fun log(line: String) { android.util.Log.i("PixelTest", line); File(out, "wyniki.txt").appendText(line + "\n") }
+
+    /** Zrzut całego ekranu telefonu (z paskiem stanu i klawiaturą). */
+    fun shot(name: String) {
+        ui.waitForIdle(1500)
+        val b = ins.uiAutomation.takeScreenshot() ?: return
+        save(b, name); b.recycle()
+    }
+    fun save(b: Bitmap, name: String) { File(out, "$name.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+
+    fun start(i: Intent, waitMs: Long = 1500) { app.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)); ui.waitForIdle(3000); Thread.sleep(waitMs) }
+
+    fun waitFor(what: String, ms: Long = 20_000, ok: () -> Boolean) {
+        val end = System.currentTimeMillis() + ms
+        while (!ok()) { if (System.currentTimeMillis() > end) { shot("blad_" + what.filter { it.isLetterOrDigit() }.take(20)); throw AssertionError("Nie doczekano się: $what") }; Thread.sleep(100) }
+    }
+    fun seen(text: String) = ui.hasObject(androidx.test.uiautomator.By.textContains(text))
+}

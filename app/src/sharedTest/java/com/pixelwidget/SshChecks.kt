@@ -3,7 +3,7 @@ package com.pixelwidget
 import android.content.Context
 import javax.crypto.KeyGenerator
 
-/** Sprawdzenia klienta SSH na prawdziwym serwerze OpenSSH (wspólne dla testu w CI i lokalnego uruchomienia). */
+/** Sprawdzenia klienta SSH na prawdziwym serwerze OpenSSH (wspólne dla testów JVM i testów na emulatorze). */
 object SshChecks {
     private class Ask(var trust: Boolean = true, var answers: MutableList<String?> = mutableListOf(), var save: Boolean = false) : SshAsk {
         var trustAsked = 0; var secretAsked = 0; var lastOld: String? = null
@@ -13,8 +13,9 @@ object SshChecks {
 
     private fun waitFor(what: String, ms: Long = 15000, c: () -> Boolean) { val t = System.currentTimeMillis(); while (!c()) { check(System.currentTimeMillis() - t < ms) { "timeout: $what" }; Thread.sleep(30) } }
 
-    fun run(ctx: Context, host: String, port: Int, user: String, pass: String, log: (String) -> Unit) {
-        Vault.testKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    fun run(ctx: Context, host: String, port: Int, user: String, pass: String, realVault: Boolean = false, log: (String) -> Unit) {
+        // na telefonie/emulatorze klucz pochodzi z prawdziwego Android Keystore
+        Vault.testKey = if (realVault) null else KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
         val base = SshStore.Profile(id = "t1", name = "Test", host = host, port = port, user = user)
         SshStore.saveProfile(ctx, base)
 

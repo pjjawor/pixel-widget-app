@@ -15,6 +15,7 @@ android {
         versionName = "1.0"
         // commit, z którego zbudowano APK: aplikacja porównuje go z najnowszym wydaniem na GitHubie
         resValue("string", "build_sha", System.getenv("GITHUB_SHA") ?: "dev")
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Stały klucz podpisu: kolejne wersje APK instalują się "na wierzch" bez odinstalowywania.
@@ -52,6 +53,12 @@ android {
     }
     kotlinOptions {
         jvmTarget = "17"
+    }
+
+    // sprawdzenia wspólne dla testów JVM (Robolectric) i testów na emulatorze
+    sourceSets {
+        getByName("test").java.srcDir("src/sharedTest/java")
+        getByName("androidTest").java.srcDir("src/sharedTest/java")
     }
 
     testOptions {
@@ -97,4 +104,10 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.13")
     // prawdziwe skrypty Apps Script (assets/sheets/*.gs) uruchamiane w testach z atrapą arkusza
     testImplementation("org.mozilla:rhino:1.7.15")
+
+    // testy na prawdziwym Androidzie (emulator w CI)
+    androidTestImplementation("androidx.test:core:1.6.1")
+    androidTestImplementation("androidx.test:runner:1.6.2")
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
 }
