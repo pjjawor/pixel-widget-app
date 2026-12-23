@@ -73,10 +73,10 @@ class SshTermActivity : SshBase() {
         tv.onSelection = { selBar.visibility = if (it) View.VISIBLE else View.GONE }
         tv.onLink = { u -> AlertDialog.Builder(this).setTitle("Link").setMessage(u).setPositiveButton("Otwórz") { _, _ -> openUrl(u) }.setNeutralButton("Kopiuj") { _, _ -> copy(u) }.setNegativeButton("Anuluj", null).show() }
         applyOpts()
-        open(intent)
+        whenUnlocked { open(intent) }
     }
 
-    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); open(i) }
+    override fun onNewIntent(i: Intent) { super.onNewIntent(i); setIntent(i); whenUnlocked { open(i) } }
 
     private fun open(i: Intent) {
         val pid = i.getStringExtra(EXTRA_PROFILE); val fresh = i.getBooleanExtra("new", false); i.removeExtra("new")

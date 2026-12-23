@@ -19,7 +19,7 @@ class SshRunActivity : SshBase() {
     private lateinit var root: LinearLayout
     private var started = false
 
-    override fun onCreate(b: Bundle?) { super.onCreate(b); val (sv, r) = page(); root = r; setContentView(sv); begin() }
+    override fun onCreate(b: Bundle?) { super.onCreate(b); val (sv, r) = page(); root = r; setContentView(sv); whenUnlocked { begin() } }
 
     private fun begin() {
         val p = SshManager.find(this, intent.getStringExtra("profile") ?: ""); val sid = intent.getStringExtra("snippet") ?: ""

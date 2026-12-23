@@ -37,8 +37,8 @@ abstract class SshBase : Activity(), SshAskUi {
 
     override fun onResume() {
         super.onResume(); SshManager.ui = this
-        val o = SshStore.opts(this); val km = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
-        val locked = o.lock && km.isDeviceSecure && System.currentTimeMillis() - unlockedAt > UNLOCK_MS
+        val km = getSystemService(KEYGUARD_SERVICE) as KeyguardManager; val locked = locked()
+        if (!locked) afterUnlock?.let { afterUnlock = null; it() }
         window.decorView.findViewById<View>(android.R.id.content)?.visibility = if (locked) View.INVISIBLE else View.VISIBLE
         if (locked && !asking) {
             asking = true
@@ -49,8 +49,14 @@ abstract class SshBase : Activity(), SshAskUi {
 
     override fun onPause() {
         super.onPause(); if (SshManager.ui === this) SshManager.ui = null
-        if (unlockedAt > 0) unlockedAt = System.currentTimeMillis()
+        // przedłużamy tylko trwające odblokowanie — samo pokazanie pytania o odcisk nie może się liczyć jako odblokowanie
+        if (unlockedAt > 0 && !locked()) unlockedAt = System.currentTimeMillis()
     }
+
+    private var afterUnlock: (() -> Unit)? = null
+    private fun locked(): Boolean = SshStore.opts(this).lock && (getSystemService(KEYGUARD_SERVICE) as KeyguardManager).isDeviceSecure && System.currentTimeMillis() - unlockedAt > UNLOCK_MS
+    /** Łączenie i komendy dopiero po odblokowaniu (jeśli blokada jest włączona). */
+    protected fun whenUnlocked(f: () -> Unit) { if (locked()) afterUnlock = f else f() }
 
     @Deprecated("Prosty wynik blokady ekranu")
     override fun onActivityResult(req: Int, res: Int, data: Intent?) {

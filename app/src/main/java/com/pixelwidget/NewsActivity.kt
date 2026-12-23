@@ -52,7 +52,7 @@ class NewsActivity : Activity() {
                 try {
                     val code = c.responseCode
                     c.headerFields.filterKeys { it.equals("Set-Cookie", true) }.values.flatten().forEach { v -> val kv = v.substringBefore(';'); if ('=' in kv) jar[kv.substringBefore('=').trim()] = kv.substringAfter('=') }
-                    if (code in 300..399 && hops < 8) { u = java.net.URL(java.net.URL(u), c.getHeaderField("Location") ?: throw java.io.IOException("HTTP $code")).toString(); hops++; continue }
+                    if (code in 300..399 && hops < 8) { u = java.net.URL(java.net.URL(u), c.getHeaderField("Location") ?: throw java.io.IOException("HTTP $code")).toString().replaceFirst(Regex("^http://"), "https://"); hops++; continue }
                     if (code !in 200..299) throw java.io.IOException("HTTP $code")
                     val o = java.io.ByteArrayOutputStream(); val b = ByteArray(16384)
                     c.inputStream.use { i -> while (o.size() < 4_000_000) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n) } }
@@ -280,7 +280,9 @@ class NewsActivity : Activity() {
             setBackgroundColor(Ui.BG)
             webViewClient = object : WebViewClient() {
                 // tylko strony; próby otwarcia aplikacji (intent:, market:) pomijamy — to one kończyły się błędem
-                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { val u = r.url.toString(); if (!u.startsWith("http://") && !u.startsWith("https://")) return true; return r.isForMainFrame && onUrl(u) }
+                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean { val u = r.url.toString(); if (!u.startsWith("http://") && !u.startsWith("https://")) return true; if (!r.isForMainFrame) return false; if (onUrl(u)) return true
+                    if (u.startsWith("http://") && u != upgraded) { upgraded = u; v.loadUrl("https://" + u.removePrefix("http://")); return true }; return false }
+                private var upgraded = ""   // strona, która odsyła z powrotem na http, nie zapętli się
                 override fun onPageStarted(v: WebView, u: String, f: android.graphics.Bitmap?) { if (onUrl(u)) v.stopLoading() }
                 override fun doUpdateVisitedHistory(v: WebView, u: String, r: Boolean) { onUrl(u) }
             }

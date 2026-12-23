@@ -77,7 +77,7 @@ object NetFacts {
 
     fun newsSource(ctx: Context): String = prefs(ctx).getString("newsSrc", "google")!!
     fun customRss(ctx: Context): String = prefs(ctx).getString("newsUrl", "")!!
-    fun setCustomRss(ctx: Context, url: String) = prefs(ctx).edit().putString("newsUrl", if (url.isBlank() || "://" in url) url.trim() else "https://" + url.trim()).putLong("at_news", 0L).apply()
+    fun setCustomRss(ctx: Context, url: String) = prefs(ctx).edit().putString("newsUrl", if (url.isBlank()) "" else "https://" + url.trim().substringAfter("://")).putLong("at_news", 0L).apply()
     fun setNewsSource(ctx: Context, id: String, url: String? = null) {
         val e = prefs(ctx).edit().putString("newsSrc", id).putLong("at_news", 0L)
         if (url != null) e.putString("newsUrl", url)
@@ -474,7 +474,9 @@ object NetFacts {
         repeat(2) { s = s.replace("&amp;", "&").replace("&#38;", "&").replace("&#038;", "&") }
         s = s.replace(" ", "%20")
         if (s.startsWith("//")) s = "https:$s"
-        return if (s.startsWith("http://") || s.startsWith("https://")) s else ""
+        // Android blokuje nieszyfrowane strony (stąd błędy po dotknięciu) — te same adresy działają przez https
+        if (s.startsWith("http://")) s = "https://" + s.removePrefix("http://")
+        return if (s.startsWith("https://")) s else ""
     }
 
     fun parseRss(xml: String, feed: String = ""): List<Item> {

@@ -49,7 +49,7 @@ class SshFilesActivity : SshBase() {
         super.onCreate(b); val (s, r) = page(); sv = s; root = r; setContentView(sv)
         pr = SshManager.find(this, intent.getStringExtra("profile") ?: ""); hidden = SshStore.p(this).getBoolean("f_hidden", false)
         if (pr == null) { finish(); return }
-        render(); go(null)
+        render(); whenUnlocked { go(null) }
     }
 
     override fun onDestroy() { super.onDestroy(); stop = true; val f = files; val s = own; Thread { f?.close(); try { s?.disconnect() } catch (_: Throwable) {} }.start(); io.shutdown() }

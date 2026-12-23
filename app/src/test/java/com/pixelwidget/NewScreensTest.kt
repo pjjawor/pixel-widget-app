@@ -103,6 +103,7 @@ class NewScreensTest {
         assertEquals("Pierwszy akapit z \"cytatem\".", l[0].detail); assertEquals("Drugi „tytuł”", l[1].text); assertEquals("https://a.pl/2", l[1].link)
         assertTrue(NewsActivity.isGoogle("https://news.google.com/rss/articles/x")); assertFalse(NewsActivity.isGoogle("https://notgoogle.com/x"))
         assertEquals(2, NetFacts.merge(l + l, 50).size)
+        assertEquals("https://a.pl/1", NetFacts.cleanLink("http://a.pl/1")); assertEquals("", NetFacts.cleanLink("javascript:x"))
     }
 
     private val page = "<html><head><meta property='og:title' content='Most nad Wartą otwarty'><meta property='og:site_name' content='Gazeta'></head><body><nav><a href=/>Menu</a><a href=/b>Sport</a></nav><article><h1>Most nad Wartą otwarty</h1>" +
