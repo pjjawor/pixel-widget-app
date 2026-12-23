@@ -119,6 +119,18 @@ object NetFacts {
 
     // ---------- HTTP ----------
 
+    /** Adres z nagłówka Location; polskie litery bywają w nim niezakodowane i serwer odpowiadał wtedy błędem 400/404. */
+    fun redirect(base: String, loc: String): String {
+        val raw = loc.trim()
+        val fixed = if (raw.all { it.code in 33..126 }) raw else {
+            // nagłówek bywa odczytany jako ISO-8859-1 (bajty UTF-8 osobno) albo już jako tekst
+            val iso = if (raw.all { it.code < 256 }) raw.toByteArray(Charsets.ISO_8859_1) else null
+            val bytes = if (iso != null && !String(iso, Charsets.UTF_8).contains('\uFFFD')) iso else raw.toByteArray(Charsets.UTF_8)
+            buildString { for (b in bytes) { val c = b.toInt() and 255; if (c in 33..126) append(c.toChar()) else append("%%%02X".format(c)) } }
+        }
+        return URL(URL(base), fixed).toString()
+    }
+
     fun get(url: String, accept: String = "*/*"): String {
         var u = url
         var hops = 0
@@ -134,7 +146,7 @@ object NetFacts {
                 val code = c.responseCode
                 if (code in 300..399 && hops < 4) {
                     val loc = c.getHeaderField("Location") ?: throw IllegalStateException("HTTP $code")
-                    u = URL(URL(u), loc).toString(); hops++
+                    u = redirect(u, loc); hops++
                     continue
                 }
                 if (code !in 200..299) throw IllegalStateException("HTTP $code")
@@ -348,7 +360,8 @@ object NetFacts {
         var tries = 0
         while (out.size < 3 && tries < 7) {
             tries++
-            val o = JSONObject(get("https://pl.wikipedia.org/api/rest_v1/page/random/summary", "application/json"))
+            // jeden nieudany artykuł nie może zabrać wszystkich ciekawostek
+            val o = try { JSONObject(get("https://pl.wikipedia.org/api/rest_v1/page/random/summary", "application/json")) } catch (t: Throwable) { if (out.isEmpty() && tries >= 4) throw t; continue }
             if (o.optString("type") != "standard") continue
             val ex = o.optString("extract")
             val title = o.optString("title")

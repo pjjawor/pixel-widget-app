@@ -52,7 +52,7 @@ class NewsActivity : Activity() {
                 try {
                     val code = c.responseCode
                     c.headerFields.filterKeys { it.equals("Set-Cookie", true) }.values.flatten().forEach { v -> val kv = v.substringBefore(';'); if ('=' in kv) jar[kv.substringBefore('=').trim()] = kv.substringAfter('=') }
-                    if (code in 300..399 && hops < 8) { u = java.net.URL(java.net.URL(u), c.getHeaderField("Location") ?: throw java.io.IOException("HTTP $code")).toString().replaceFirst(Regex("^http://"), "https://"); hops++; continue }
+                    if (code in 300..399 && hops < 8) { u = NetFacts.redirect(u, c.getHeaderField("Location") ?: throw java.io.IOException("HTTP $code")).replaceFirst(Regex("^http://"), "https://"); hops++; continue }
                     if (code !in 200..299) throw java.io.IOException("HTTP $code")
                     val o = java.io.ByteArrayOutputStream(); val b = ByteArray(16384)
                     c.inputStream.use { i -> while (o.size() < 4_000_000) { val n = i.read(b); if (n < 0) break; o.write(b, 0, n) } }

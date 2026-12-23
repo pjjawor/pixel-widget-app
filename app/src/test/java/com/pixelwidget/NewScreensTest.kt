@@ -103,6 +103,8 @@ class NewScreensTest {
         assertEquals("Pierwszy akapit z \"cytatem\".", l[0].detail); assertEquals("Drugi „tytuł”", l[1].text); assertEquals("https://a.pl/2", l[1].link)
         assertTrue(NewsActivity.isGoogle("https://news.google.com/rss/articles/x")); assertFalse(NewsActivity.isGoogle("https://notgoogle.com/x"))
         assertEquals(2, NetFacts.merge(l + l, 50).size)
+        val w = "https://pl.wikipedia.org/a/%C5%81%C3%B3d%C5%BA"
+        assertEquals(w, NetFacts.redirect("https://pl.wikipedia.org/a/x", "Łódź")); assertEquals(w, NetFacts.redirect("https://pl.wikipedia.org/a/x", String("Łódź".toByteArray(), Charsets.ISO_8859_1))); assertEquals(w, NetFacts.redirect("https://pl.wikipedia.org/a/x", "/a/%C5%81%C3%B3d%C5%BA"))
         assertEquals("https://a.pl/1", NetFacts.cleanLink("http://a.pl/1")); assertEquals("", NetFacts.cleanLink("javascript:x"))
     }
 
