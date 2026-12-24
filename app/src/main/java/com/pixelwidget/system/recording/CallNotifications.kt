@@ -6,13 +6,11 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import android.os.Build
-import android.provider.Settings
 import com.pixelwidget.R
 import com.pixelwidget.core.AudioFile
 import com.pixelwidget.nav.Screen
 
-/** Powiadomienia nagrywania: pytanie, trwa nagrywanie, zapisano, przypomnienie o Wi-Fi. */
+/** Powiadomienia nagrywania: pytanie, trwa nagrywanie, zapisano. */
 object CallNotifications {
     private const val CH = "callrec"
 
@@ -21,44 +19,6 @@ object CallNotifications {
     internal const val NID_ASK = 7403
 
     private const val NID_DONE = 7404
-
-    internal var wifiCb: android.net.ConnectivityManager.NetworkCallback? = null
-
-    internal const val NID_WIFI = 7409
-
-    /**
-     * Po restarcie proces pomocniczy nie działa, a Android nie pozwala aplikacji samej włączyć Wi‑Fi.
-     * Dlatego: powiadomienie z jednym przyciskiem (panel Wi‑Fi) — po połączeniu z dowolną siecią uruchomię się sam,
-     * a potem (jeśli Wi‑Fi było wyłączone) wyłączę je z powrotem.
-     */
-    fun wifiReminder(ctx: Context) {
-        // powiadomienie usunięte na prośbę użytkownika — stan nagrywania widać w jednym, stałym powiadomieniu aplikacji
-        cancel(ctx, NID_WIFI)
-        @Suppress("UNREACHABLE_CODE") if (true) return
-        if (!CallRecPrefs.bootWifi(ctx) || !CallRec.needsEngine(ctx)) return
-        // najwyżej raz na uruchomienie telefonu (aplikacja bywa restartowana przez system — wtedy bez powtórek)
-        val boot = try { android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT) } catch (_: Throwable) { -1 }
-        val prefs = ctx.getSharedPreferences("pixelwidget_callrec", Context.MODE_PRIVATE)
-        if (boot >= 0 && prefs.getInt("wifiRemindedBoot", -2) == boot) return
-        prefs.edit().putInt("wifiRemindedBoot", boot).apply()
-        val wm = try { ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) } catch (_: Throwable) { null }
-        val wifiOn = try { wm?.isWifiEnabled == true } catch (_: Throwable) { false }
-        CallRecPrefs.set(ctx, "wifiWasOff", !wifiOn)
-        channel(ctx)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val panel = if (Build.VERSION.SDK_INT >= 29) Intent(android.provider.Settings.Panel.ACTION_WIFI) else Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
-        val pi = PendingIntent.getActivity(ctx, 7409, panel.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
-        val n = Notification.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Nagrywanie rozmów czeka na Wi‑Fi")
-            .setContentText(if (wifiOn) "Połącz się z dowolną siecią Wi‑Fi (może być bez internetu) — uruchomię się sam." else "Włącz na chwilę Wi‑Fi — uruchomię się sam" + if (CallRecPrefs.wifiOffAfter(ctx)) " i wyłączę je z powrotem." else ".")
-            .setStyle(Notification.BigTextStyle().bigText("Po restarcie telefonu nagrywanie obu stron potrzebuje raz połączenia z dowolną siecią Wi‑Fi (np. domową, w pracy albo hotspotem z innego telefonu). Potem działa bez Wi‑Fi do następnego restartu."))
-            .setContentIntent(pi)
-            .addAction(Notification.Action.Builder(null, "Włącz Wi‑Fi", pi).build())
-            .setOnlyAlertOnce(true)
-            .build()
-        try { ctx.getSystemService(NotificationManager::class.java).notify(NID_WIFI, n) } catch (_: Throwable) {}
-    }
 
     private fun channel(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)

@@ -7,7 +7,6 @@ import org.json.JSONObject
 object CallRecPrefs {
     private const val P = "pixelwidget_callrec"
     private fun p(ctx: Context) = ctx.getSharedPreferences(P, Context.MODE_PRIVATE)
-    fun flag(ctx: Context, k: String) = p(ctx).getBoolean(k, false)
 
     val MODES = listOf("off" to "Tylko wybrane osoby", "ask" to "Pytaj przy każdej", "auto" to "Nagrywaj wszystkie")
     val KEEP = listOf(0 to "Nigdy", 7 to "7 dni", 30 to "30 dni", 90 to "90 dni", 365 to "Rok")
@@ -36,11 +35,6 @@ object CallRecPrefs {
     fun entryNumber(e: String) = e.split('|').getOrElse(1) { "" }
     fun entryMode(e: String) = e.split('|').getOrElse(2) { "auto" }.ifBlank { "auto" }
     fun entry(name: String, number: String, mode: String) = "${name.replace('|', ' ').trim()}|${number.replace('|', ' ').trim()}|$mode"
-    /** Po restarcie: przypomnij o Wi‑Fi (jedno dotknięcie) i uruchom nagrywanie samo, gdy tylko złapie sieć. */
-    /** Powiadomienie „czeka na Wi‑Fi” — domyślnie wyłączone (samo uruchomienie po połączeniu z Wi‑Fi działa zawsze). */
-    fun bootWifi(ctx: Context) = p(ctx).getBoolean("bootWifi2", false)
-    /** Po uruchomieniu wyłącz Wi‑Fi z powrotem, jeśli było wyłączone. */
-    fun wifiOffAfter(ctx: Context) = p(ctx).getBoolean("wifiOffAfter", true)
 
     fun set(ctx: Context, k: String, v: Any) {
         val e = p(ctx).edit()

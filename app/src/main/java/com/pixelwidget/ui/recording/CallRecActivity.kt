@@ -26,6 +26,7 @@ import com.pixelwidget.data.settings.Config
 import com.pixelwidget.system.recording.CallEngine
 import com.pixelwidget.system.recording.CallRec
 import com.pixelwidget.system.recording.CallRecPrefs
+import com.pixelwidget.system.recording.WirelessDebugging
 import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.widget.WidgetTicker
 import com.pixelwidget.widget.tiles.Tools
@@ -161,10 +162,10 @@ class CallRecActivity : Activity() {
         }
         ec.addView(ui.text(status, 16f, if (engineOk == true) 0xFF6BD68A.toInt() else Ui.FG, true))
         if (paired && engineOk == false && busy == null) {
-            ec.addView(ui.hint((if (CallEngine.canWriteSecure(this)) "Po restarcie wystarczy raz połączyć się z dowolnym Wi‑Fi (może być bez internetu, np. hotspot z drugiego telefonu) — uruchomię się sam. "
+            ec.addView(ui.hint((if (WirelessDebugging.canTurnOn(this)) "Połącz się z dowolnym Wi‑Fi (może być bez internetu) i dotknij „Połącz”. System może raz zapytać o zgodę. "
                 else "Włącz debugowanie bezprzewodowe (potrzebne dowolne Wi‑Fi) i dotknij „Połącz”. ") +
                 "Potem Wi‑Fi możesz wyłączyć — nagrywanie działa do następnego restartu."), ui.lp(4))
-            ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this)) "✓ Połączono" else "✗ " + (CallEngine.lastError ?: "Nie udało się") + "\n\nDotknij „Diagnostyka”, żeby zobaczyć, który krok nie działa." } }, ui.lp(8))
+            ec.addView(ui.button("🔌 Połącz", true) { bg("Łączę…") { if (CallEngine.ensure(this, turnOn = true)) "✓ Połączono" else "✗ " + (CallEngine.lastError ?: "Nie udało się") + "\n\nDotknij „Diagnostyka”, żeby zobaczyć, który krok nie działa." } }, ui.lp(8))
         }
         // jedna akcja główna, pozostałe jako lżejsze przyciski obok siebie
         if (paired && busy == null) {
@@ -268,11 +269,6 @@ class CallRecActivity : Activity() {
         if (always.isNotEmpty() && NotificationAccess.declared(this) && !NotificationAccess.allowed(this)) c.addView(ui.button("🔔 Włącz dostęp do powiadomień (nazwy w komunikatorach)") {
             try { startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS")) } catch (_: Throwable) {}
         }, ui.lp(6))
-        // po restarcie: Wi‑Fi
-        c.addView(ui.divider(), ui.lp(10))
-        c.addView(ui.hint("Po restarcie telefonu aplikacja uruchomi nagrywanie sama, gdy telefon połączy się z dowolnym Wi‑Fi — bez dodatkowych powiadomień."), ui.lp(2))
-        c.addView(sw("Potem wyłącz Wi‑Fi z powrotem (jeśli było wyłączone)", CallRecPrefs.wifiOffAfter(this)) { CallRecPrefs.set(this, "wifiOffAfter", it) })
-        c.addView(ui.hint("Android nie pozwala aplikacjom samodzielnie włączać Wi‑Fi — dostaniesz powiadomienie z jednym przyciskiem."), ui.lp(2))
         root.addView(c, ui.lp(10))
     }
 
@@ -332,7 +328,7 @@ class CallRecActivity : Activity() {
         root.addView(ui.explain(
             "Jednorazowa konfiguracja (ok. 2 minuty). Telefon pozwala nagrywać dźwięk rozmowy tylko narzędziom systemowym — " +
                 "aplikacja uruchamia więc mały proces pomocniczy przez debugowanie bezprzewodowe (bez komputera, bez roota). " +
-                "Po restarcie telefonu łączy się sama, gdy jesteś w sieci Wi‑Fi."
+                "Po restarcie telefonu wystarczy dotknąć „Połącz” (w sieci Wi‑Fi)."
         ), ui.lp(8))
         step(1, "Włącz opcje programisty", if (xiaomi) "Ustawienia → O telefonie → dotknij 7 razy „Wersja systemu HyperOS”." else "Ustawienia → Informacje o telefonie → dotknij 7 razy „Numer kompilacji”.",
             devOn(), "Otwórz „O telefonie”" to { try { startActivity(Intent(Settings.ACTION_DEVICE_INFO_SETTINGS)) } catch (_: Throwable) {} })
@@ -352,7 +348,7 @@ class CallRecActivity : Activity() {
             })
         step(if (xiaomi) 5 else 4, "Autotest", "Zadzwoń np. na pocztę głosową, otwórz to narzędzie i dotknij „Autotest” — sprawdzę, czy słychać obie strony, i dobiorę najlepsze ustawienie dla Twojego telefonu.",
             CallRecPrefs.gsmStrategy(this) != "call" || getSharedPreferences("pixelwidget_callrec", MODE_PRIVATE).contains("tested"))
-        root.addView(ui.hint("Uprawnienia, które aplikacja nada sobie przez debugowanie: odczyt stanu telefonu (wykrycie rozmowy), zapis ustawień systemowych (żeby po restarcie sama włączyła debugowanie bezprzewodowe). Wyłączenie opcji programisty wyłącza tryb pełny."), ui.lp(6))
+        root.addView(ui.hint("Uprawnienia, które aplikacja nada sobie przez debugowanie: odczyt stanu telefonu (wykrycie rozmowy), zapis ustawień systemowych (żeby przycisk „Połącz” włączał debugowanie bezprzewodowe). Wyłączenie opcji programisty wyłącza tryb pełny."), ui.lp(6))
     }
 
     private fun openDev() {

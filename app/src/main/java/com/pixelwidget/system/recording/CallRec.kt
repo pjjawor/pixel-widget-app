@@ -6,6 +6,10 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioManager
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -90,28 +94,22 @@ object CallRec {
                 modeListener = l
             } catch (_: Throwable) {}
         }
-        CallNotifications.cancel(app, CallNotifications.NID_WIFI)   // stare przypomnienie z poprzednich wersji
-        // po restarcie / aktualizacji: proces pomocniczy w gotowości (i ponownie, gdy pojawi się Wi‑Fi)
-        if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) CallNotifications.wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
-        if (CallNotifications.wifiCb == null) try {
-            val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
-            val cb = object : android.net.ConnectivityManager.NetworkCallback() {
-                override fun onAvailable(network: android.net.Network) {
-                    if (needsEngine(app)) Thread { try { Thread.sleep(3000); if (CallEngine.ensure(app)) engineReady(app) } catch (_: Throwable) {} }.start()
-                }
+        // po restarcie / aktualizacji i gdy pojawi się Wi‑Fi: proces pomocniczy w gotowości, o ile debugowanie jest włączone
+        prepareEngine(app)
+        if (wifiCb == null) try {
+            val cb = object : ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(network: Network) = prepareEngine(app, 3000)
             }
-            cm.registerNetworkCallback(android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(), cb)
-            CallNotifications.wifiCb = cb
+            app.getSystemService(ConnectivityManager::class.java)
+                .registerNetworkCallback(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), cb)
+            wifiCb = cb
         } catch (_: Throwable) {}
     }
 
-    /** Proces pomocniczy działa: zdejmij przypomnienie, a jeśli to my prosiliśmy o Wi‑Fi — wyłącz je z powrotem. */
-    private fun engineReady(ctx: Context) {
-        CallNotifications.cancel(ctx, CallNotifications.NID_WIFI)
-        if (CallRecPrefs.flag(ctx, "wifiWasOff")) {
-            CallRecPrefs.set(ctx, "wifiWasOff", false)
-            if (CallRecPrefs.wifiOffAfter(ctx)) try { CallEngine.shell(ctx, "svc wifi disable", 5000) } catch (_: Throwable) {}
-        }
+    private var wifiCb: ConnectivityManager.NetworkCallback? = null
+
+    private fun prepareEngine(app: Context, delayMs: Long = 0) {
+        if (needsEngine(app)) Thread { try { Thread.sleep(delayMs); CallEngine.ensure(app) } catch (_: Throwable) {} }.start()
     }
 
     fun unregister(ctx: Context) {

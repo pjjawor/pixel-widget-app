@@ -7,7 +7,6 @@ import android.app.PendingIntent
 import android.app.RemoteInput
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import com.pixelwidget.R
@@ -23,8 +22,8 @@ import java.net.InetAddress
 /**
  * Silnik nagrywania rozmów w trybie pełnym: parowanie z debugowaniem bezprzewodowym (raz), połączenie,
  * uruchomienie procesu pomocniczego jako „shell” i rozmowa z nim przez lokalne gniazdo.
- * Po restarcie telefonu: jeśli aplikacja ma WRITE_SECURE_SETTINGS (nadawane przy parowaniu), sama włącza
- * debugowanie bezprzewodowe (wymaga Wi‑Fi) i uruchamia proces pomocniczy.
+ * W tle korzysta z debugowania bezprzewodowego tylko wtedy, gdy jest już włączone. Włącza je wyłącznie
+ * po dotknięciu „Połącz” lub „Diagnostyka” (zob. [WirelessDebugging]).
  */
 object CallEngine {
     private const val P = "pixelwidget_callrec"
@@ -59,11 +58,11 @@ object CallEngine {
         val cr = ctx.contentResolver
         val dev = try { Settings.Global.getInt(cr, Settings.Global.DEVELOPMENT_SETTINGS_ENABLED, 0) == 1 } catch (_: Throwable) { false }
         line(dev, "Opcje programisty")
-        val wifiAdb = try { Settings.Global.getInt(cr, "adb_wifi_enabled", 0) == 1 } catch (_: Throwable) { false }
+        val wifiAdb = WirelessDebugging.isOn(ctx) == true
         line(wifiAdb, "Debugowanie bezprzewodowe" + if (!wifiAdb) " — wyłączone" else "")
         line(paired(ctx), "Sparowano z aplikacją")
-        line(canWriteSecure(ctx), "Samodzielne włączanie po restarcie (uprawnienie)")
-        val conn = connect(ctx, 10000)
+        line(WirelessDebugging.canTurnOn(ctx), "Włączanie debugowania przyciskiem „Połącz” (uprawnienie)")
+        val conn = connect(ctx, 10000, turnOn = true)
         line(conn, "Połączenie z debugowaniem" + if (!conn) " — ${lastError ?: ""}" else "")
         if (conn) {
             val id = shell(ctx, "id", 5000)?.trim().orEmpty()
@@ -84,7 +83,6 @@ object CallEngine {
         }
         return sb.toString().trim()
     }
-    fun canWriteSecure(ctx: Context) = ctx.checkSelfPermission("android.permission.WRITE_SECURE_SETTINGS") == PackageManager.PERMISSION_GRANTED
     @Volatile var lastError: String? = null
 
     // ---------- rozmowa z procesem pomocniczym ----------
@@ -168,24 +166,25 @@ object CallEngine {
 
     private fun manager(ctx: Context): AdbManager = AdbManager.get(ctx)
 
-    /** Łączy z debugowaniem bezprzewodowym (port z mDNS). Wywoływać poza wątkiem UI. */
-    fun connect(ctx: Context, timeoutMs: Long = 8000): Boolean {
+    /**
+     * Łączy z debugowaniem bezprzewodowym (port z mDNS). Wywoływać poza wątkiem UI.
+     * [turnOn] — włącz debugowanie, jeśli jest wyłączone; tylko gdy użytkownik sam o to poprosił.
+     */
+    fun connect(ctx: Context, timeoutMs: Long = 8000, turnOn: Boolean = false): Boolean {
+        var wait = timeoutMs
+        if (WirelessDebugging.isOn(ctx) == false) {
+            if (!turnOn) { lastError = "Debugowanie bezprzewodowe jest wyłączone — otwórz „Nagrywanie rozmów” i dotknij „Połącz”"; return false }
+            // zapas czasu na systemowe pytanie o zgodę
+            if (WirelessDebugging.turnOn(ctx)) { Thread.sleep(2500); wait = maxOf(timeoutMs, 20_000L) }
+        }
         val m = try { manager(ctx) } catch (t: Throwable) { lastError = "Klucz ADB: ${t.message}"; return false }
         if (m.isConnected) return true
-        // po restarcie: jeśli wolno, sami włączamy debugowanie bezprzewodowe
-        if (canWriteSecure(ctx)) try {
-            Settings.Global.putInt(ctx.contentResolver, "development_settings_enabled", 1)
-            if (Settings.Global.getInt(ctx.contentResolver, "adb_wifi_enabled", 0) != 1) {
-                Settings.Global.putInt(ctx.contentResolver, "adb_wifi_enabled", 1)
-                Thread.sleep(2500)
-            }
-        } catch (_: Throwable) {}
         return try {
-            m.connectTls(ctx, timeoutMs)
+            m.connectTls(ctx, wait)
         } catch (t: Throwable) {
             lastError = when {
                 t.javaClass.simpleName.contains("Pairing") -> "Telefon nie jest sparowany — przejdź kreator jeszcze raz"
-                !wifiConnected(ctx) -> "Telefon nie jest połączony z żadną siecią Wi‑Fi. Samo włączenie Wi‑Fi nie wystarczy — połącz się z dowolną siecią (może być bez internetu, np. hotspot z drugiego telefonu), wtedy uruchomię się sam."
+                !wifiConnected(ctx) -> "Telefon nie jest połączony z żadną siecią Wi‑Fi. Samo włączenie Wi‑Fi nie wystarczy — połącz się z dowolną siecią (może być bez internetu, np. hotspot z drugiego telefonu), potem dotknij „Połącz”."
                 else -> "Nie mogę połączyć z debugowaniem bezprzewodowym (sprawdź, czy jest włączone w Opcjach programisty): ${t.message}"
             }
             false
@@ -221,8 +220,8 @@ object CallEngine {
     }
 
     /**
-     * Uruchamia (albo odświeża po aktualizacji) proces pomocniczy. Przy okazji nadaje aplikacji uprawnienia,
-     * które pozwalają po restarcie samemu włączyć debugowanie bezprzewodowe i czytać stan rozmów.
+     * Uruchamia (albo odświeża po aktualizacji) proces pomocniczy. Przy okazji nadaje aplikacji uprawnienia:
+     * włączanie debugowania przyciskiem „Połącz” i odczyt stanu rozmów.
      */
     fun startDaemon(ctx: Context): Boolean {
         if (alive(ctx)) return true
@@ -258,12 +257,12 @@ object CallEngine {
         return false
     }
 
-    /** Pełna gotowość: połącz i uruchom (np. po restarcie, przed rozmową). */
+    /** Pełna gotowość: połącz i uruchom (np. po restarcie, przed rozmową). [turnOn] jak w [connect]. */
     @Synchronized
-    fun ensure(ctx: Context): Boolean {
+    fun ensure(ctx: Context, turnOn: Boolean = false): Boolean {
         if (alive(ctx)) return true
         if (!paired(ctx)) return false
-        return connect(ctx) && startDaemon(ctx)
+        return connect(ctx, turnOn = turnOn) && startDaemon(ctx)
     }
 
     // ---------- parowanie (kod z ekranu „Paruj urządzenie za pomocą kodu”) ----------

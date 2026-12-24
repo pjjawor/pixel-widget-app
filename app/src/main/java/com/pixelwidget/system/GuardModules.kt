@@ -6,6 +6,7 @@ import com.pixelwidget.system.recording.CallEngine
 import com.pixelwidget.system.recording.CallRec
 import com.pixelwidget.system.recording.DictService
 import com.pixelwidget.system.recording.ScreenRecService
+import com.pixelwidget.system.recording.WirelessDebugging
 import com.pixelwidget.widget.WidgetTicker
 
 /** Własne usługi Pixel Widget: czy działają i jak je naprawić. */
@@ -23,8 +24,11 @@ object GuardModules {
             { c -> CallRec.register(c) })
         if (CallEngine.paired(app)) {
             val alive = try { CallEngine.alive(app) } catch (_: Throwable) { false }
+            val reconnect: (Context) -> Unit = { c -> CallEngine.ensure(c) }
             out += Module("callhelper", "Nagrywanie rozmów — proces pomocniczy", alive,
-                if (alive) "połączony" else "rozłączony (po restarcie trzeba Wi‑Fi albo „Połącz”)", { c -> CallEngine.ensure(c) })
+                if (alive) "połączony" else "rozłączony — otwórz „Nagrywanie rozmów” i dotknij „Połącz”",
+                // debugowanie wyłączone = decyzja użytkownika, strażnik jej nie cofa
+                reconnect.takeIf { WirelessDebugging.isOn(app) != false })
         }
         if (NotificationAccess.declared(app)) {
             val allowed = NotificationAccess.allowed(app)
