@@ -14,6 +14,8 @@ import com.pixelwidget.data.settings.WidgetKind
 import com.pixelwidget.data.settings.WidgetMemory
 import com.pixelwidget.nav.Extra
 import com.pixelwidget.system.AppGuard
+import com.pixelwidget.system.GuardLog
+import com.pixelwidget.system.GuardPrefs
 import com.pixelwidget.ui.settings.SettingsActivity
 import com.pixelwidget.widget.GuardWidget
 import java.util.concurrent.TimeUnit
@@ -65,14 +67,14 @@ class AppGuardTest {
     @Test
     fun settingsAndSuggestions() {
         check(!AppGuard.enabled(app))
-        AppGuard.setWatched(app, listOf("com.example.sync", "com.example.sync", pkg))
-        check(AppGuard.watched(app) == listOf("com.example.sync", pkg)) { AppGuard.watched(app).toString() }
+        GuardPrefs.setWatched(app, listOf("com.example.sync", "com.example.sync", pkg))
+        check(GuardPrefs.watched(app) == listOf("com.example.sync", pkg)) { GuardPrefs.watched(app).toString() }
         check(AppGuard.status(app, "com.example.sync").st == AppGuard.St.UNKNOWN)       // niezainstalowana: nigdy nie uruchamiamy
         check(AppGuard.suggested("com.heytap.health.international", "OHealth"))
         check(AppGuard.suggested("com.nutomic.syncthingandroid", "Syncthing"))
         check(!AppGuard.suggested("com.android.chrome", "Chrome"))
-        AppGuard.setMode(app, "notify")
-        check(AppGuard.mode(app) == "notify")
+        GuardPrefs.setMode(app, "notify")
+        check(GuardPrefs.mode(app) == "notify")
         check(AppGuard.check(app, "manual").isEmpty())                                  // wyłączony strażnik nic nie robi
     }
 
@@ -80,7 +82,7 @@ class AppGuardTest {
     @Test
     fun forceStoppedAppIsRestartedWhenScreenGoesOff() {
         install(stopped = true)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
         val st = AppGuard.status(app, pkg)
         println("stan po wymuszonym zatrzymaniu: ${st.st} · ${st.why}")
@@ -102,7 +104,7 @@ class AppGuardTest {
         idle(1_000)
         val after = drainStarted()
         check(after.any { it.hasCategory(Intent.CATEGORY_HOME) }) { "po uruchomieniu powrót na ekran główny: $after" }
-        val log = AppGuard.log(app)
+        val log = GuardLog.log(app)
         println(log.joinToString("\n"))
         check(log.any { it.contains("uruchomiona ✓") }) { "dziennik powinien potwierdzić uruchomienie" }
         check(shadowOf(nm).allNotifications.isEmpty()) { "powiadomienie powinno zniknąć" }
@@ -113,7 +115,7 @@ class AppGuardTest {
     @Test
     fun blockedLaunchIsRetriedAfterUnlock() {
         install(stopped = true)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
         screen(false)
         AppGuard.check(app, "screen_off")
@@ -121,7 +123,7 @@ class AppGuardTest {
         idle(4_000)                         // flaga nie zeszła = system zablokował
         drainStarted()
         idle(5_000)                         // użytkownik odblokowuje telefon chwilę później
-        check(AppGuard.log(app).any { it.contains("zablokował") }) { AppGuard.log(app).joinToString("\n") }
+        check(GuardLog.log(app).any { it.contains("zablokował") }) { GuardLog.log(app).joinToString("\n") }
         // odblokowanie: próbuje od razu, mimo odstępu między próbami
         screen(true)
         AppGuard.check(app, "unlock")
@@ -129,7 +131,7 @@ class AppGuardTest {
         check(s.any { it.`package` == pkg || it.component?.packageName == pkg }) { "po odblokowaniu: $s" }
         install(stopped = false)
         idle(1_000)
-        check(AppGuard.log(app).any { it.contains("uruchomiona ✓") })
+        check(GuardLog.log(app).any { it.contains("uruchomiona ✓") })
         // ręczne uruchomienia nie liczą się do odstępów automatycznych prób
         val tries = app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).getString("tries_$pkg", "")!!.split(',').filter { it.isNotBlank() }
         AppGuard.launch(app, listOf(pkg), back = false)
@@ -142,7 +144,7 @@ class AppGuardTest {
     @Test
     fun runningAppIsLeftAlone() {
         install(stopped = false)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).putLong("ok_$pkg", System.currentTimeMillis() + 60_000).commit()
         screen(false)
         val dead = AppGuard.check(app, "screen_off")
@@ -157,10 +159,10 @@ class AppGuardTest {
     @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
     fun settingsPreview() {
         install(stopped = true)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
-        AppGuard.note(app, "zgaszenie ekranu: OHealth nie działa (zamknięta przez system) → uruchamiam (ekran zgaszony)")
-        AppGuard.note(app, "OHealth: uruchomiona ✓ (420 ms)")
+        GuardLog.note(app, "zgaszenie ekranu: OHealth nie działa (zamknięta przez system) → uruchamiam (ekran zgaszony)")
+        GuardLog.note(app, "OHealth: uruchomiona ✓ (420 ms)")
         val act = org.robolectric.Robolectric.buildActivity(SettingsActivity::class.java, Intent(app, SettingsActivity::class.java).putExtra(Extra.OPEN, "guard")).setup().get()
         val inner = (act.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.view.ViewGroup).getChildAt(0)
         val w = 1080
@@ -179,7 +181,7 @@ class AppGuardTest {
     @Test
     fun killedProcessIsDetectedAndRestarted() {
         install(stopped = false)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
         var alive = false
         ProcState.testOverride = { if (alive) 4 else ProcState.GONE }
@@ -199,7 +201,7 @@ class AppGuardTest {
     @Test
     fun swipedAwayAppWithoutServiceIsStopped() {
         install(stopped = false)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
         var ps = 4
         ProcState.testOverride = { ps }
@@ -215,7 +217,7 @@ class AppGuardTest {
     fun unknownAppIsRefreshedPeriodically() {
         idle(60 * 60_000L)                                      // telefon działa od godziny
         install(stopped = false)
-        AppGuard.setWatched(app, listOf(pkg))
+        GuardPrefs.setWatched(app, listOf(pkg))
         val gp = app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE)
         gp.edit().putBoolean("on", true).putInt("refreshMin", 30).putLong("ok_$pkg", System.currentTimeMillis() - 5 * 60_000L).commit()
         val st = AppGuard.status(app, pkg)

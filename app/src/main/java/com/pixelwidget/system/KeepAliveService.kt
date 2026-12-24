@@ -26,6 +26,7 @@ import com.pixelwidget.system.recording.CallRec
 import com.pixelwidget.system.recording.ScreenRecPrefs
 import com.pixelwidget.system.recording.ScreenRecService
 import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 import com.pixelwidget.widget.render.MochiPhysics
 
 /**
@@ -96,7 +97,7 @@ class KeepAliveService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Updater.updateAll(applicationContext)
-        Updater.scheduleTick(applicationContext)
+        WidgetTicker.scheduleTick(applicationContext)
         return START_STICKY
     }
 

@@ -1,38 +1,20 @@
 package com.pixelwidget.system.recording
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
-import android.app.usage.UsageEvents
-import android.app.usage.UsageStatsManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Color
-import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.ContactsContract
-import android.provider.Settings
 import android.telephony.TelephonyManager
-import android.view.Gravity
-import android.view.MotionEvent
-import android.view.View
-import android.view.WindowManager
-import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.pixelwidget.R
 import com.pixelwidget.core.AudioFile
 import com.pixelwidget.data.recording.Transcriber
-import com.pixelwidget.nav.Screen
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -46,10 +28,6 @@ import org.json.JSONObject
  * Dźwięk dostarcza proces pomocniczy (CallEngine); tutaj — reguły, kodowanie, powiadomienia, przycisk.
  */
 object CallRec {
-    private const val CH = "callrec"
-    private const val NID = 7402
-    private const val NID_ASK = 7403
-    private const val NID_DONE = 7404
     const val ACTION_START = "com.pixelwidget.callrec.START"
     const val ACTION_PAUSE = "com.pixelwidget.callrec.PAUSE"
     const val ACTION_RESUME = "com.pixelwidget.callrec.RESUME"
@@ -57,7 +35,7 @@ object CallRec {
     const val ACTION_STOP = "com.pixelwidget.callrec.STOP"
     const val FOLDER = "Rozmowy"
 
-    private val main = Handler(Looper.getMainLooper())
+    internal val main = Handler(Looper.getMainLooper())
     private val listeners = java.util.concurrent.CopyOnWriteArraySet<() -> Unit>()
     fun addListener(l: () -> Unit) { listeners.add(l) }
     fun removeListener(l: () -> Unit) { listeners.remove(l) }
@@ -69,37 +47,8 @@ object CallRec {
         @Volatile var peer: String? = null
     }
 
-    /** Ostatnie powiadomienie połączenia z komunikatora: (pakiet, nazwa rozmówcy, kiedy). */
-    @Volatile private var lastPeer: Triple<String, String, Long>? = null
-
-    /** Z MediaListener: powiadomienie kategorii „połączenie” z komunikatora (WhatsApp/Messenger pokazują w nim nazwę rozmówcy). */
-    fun voipNotification(ctx: Context, pkg: String, title: String?) {
-        if (title.isNullOrBlank() || pkg !in VOIP_APPS) return
-        lastPeer = Triple(pkg, title.trim(), System.currentTimeMillis())
-        val c = call ?: return
-        if (c.kind == "voip" && c.pkg == pkg && c.peer == null) {
-            c.peer = title.trim()
-            statusChanged(ctx)
-            val e = if (session == null && CallEngine.paired(ctx)) listed(ctx, c) else null
-            if (e != null) { if (CallRecPrefs.entryMode(e) == "auto") { cancel(ctx, NID_ASK); start(ctx) } else askNotif(ctx, c, e) }
-        }
-    }
-
-    /** Wpis z listy wybranych osób pasujący do rozmowy (numer albo nazwa z kontaktów / komunikatora) albo null. */
-    fun listed(ctx: Context, c: Call): String? {
-        val list = CallRecPrefs.always(ctx)
-        if (list.isEmpty()) return null
-        val num = c.number?.let { CallRecPrefs.digits9(it) }?.takeIf { it.length >= 6 }
-        val names = listOfNotNull(c.peer, c.number?.let { contactName(ctx, it) }).map { it.lowercase() }
-        return list.firstOrNull { e ->
-            val name = CallRecPrefs.entryName(e).trim().lowercase()
-            val n = CallRecPrefs.digits9(CallRecPrefs.entryNumber(e))
-            (num != null && n.length >= 6 && n == num) || (name.isNotEmpty() && names.any { it == name || it.startsWith("$name ") || name.startsWith("$it ") })
-        }
-    }
-
     /** Czy rozmowa z tą osobą ma się nagrać sama (wpis w trybie „auto”). */
-    fun alwaysRecord(ctx: Context, c: Call): Boolean = listed(ctx, c)?.let { CallRecPrefs.entryMode(it) == "auto" } == true
+    fun alwaysRecord(ctx: Context, c: Call): Boolean = VoipCalls.listed(ctx, c)?.let { CallRecPrefs.entryMode(it) == "auto" } == true
 
     /** Proces pomocniczy potrzebny: tryb inny niż „tylko wybrane” albo lista wybranych niepusta. */
     fun needsEngine(ctx: Context) = CallEngine.paired(ctx) && (CallRecPrefs.mode(ctx) != "off" || CallRecPrefs.always(ctx).isNotEmpty())
@@ -144,10 +93,10 @@ object CallRec {
                 modeListener = l
             } catch (_: Throwable) {}
         }
-        cancel(app, NID_WIFI)   // stare przypomnienie z poprzednich wersji
+        CallNotifications.cancel(app, CallNotifications.NID_WIFI)   // stare przypomnienie z poprzednich wersji
         // po restarcie / aktualizacji: proces pomocniczy w gotowości (i ponownie, gdy pojawi się Wi‑Fi)
-        if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
-        if (wifiCb == null) try {
+        if (needsEngine(app)) Thread { try { if (!CallEngine.ensure(app)) CallNotifications.wifiReminder(app) else engineReady(app) } catch (_: Throwable) {} }.start()
+        if (CallNotifications.wifiCb == null) try {
             val cm = app.getSystemService(android.net.ConnectivityManager::class.java)
             val cb = object : android.net.ConnectivityManager.NetworkCallback() {
                 override fun onAvailable(network: android.net.Network) {
@@ -155,50 +104,13 @@ object CallRec {
                 }
             }
             cm.registerNetworkCallback(android.net.NetworkRequest.Builder().addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI).build(), cb)
-            wifiCb = cb
+            CallNotifications.wifiCb = cb
         } catch (_: Throwable) {}
-    }
-
-    private var wifiCb: android.net.ConnectivityManager.NetworkCallback? = null
-    private const val NID_WIFI = 7409
-
-    /**
-     * Po restarcie proces pomocniczy nie działa, a Android nie pozwala aplikacji samej włączyć Wi‑Fi.
-     * Dlatego: powiadomienie z jednym przyciskiem (panel Wi‑Fi) — po połączeniu z dowolną siecią uruchomię się sam,
-     * a potem (jeśli Wi‑Fi było wyłączone) wyłączę je z powrotem.
-     */
-    fun wifiReminder(ctx: Context) {
-        // powiadomienie usunięte na prośbę użytkownika — stan nagrywania widać w jednym, stałym powiadomieniu aplikacji
-        cancel(ctx, NID_WIFI)
-        @Suppress("UNREACHABLE_CODE") if (true) return
-        if (!CallRecPrefs.bootWifi(ctx) || !needsEngine(ctx)) return
-        // najwyżej raz na uruchomienie telefonu (aplikacja bywa restartowana przez system — wtedy bez powtórek)
-        val boot = try { android.provider.Settings.Global.getInt(ctx.contentResolver, android.provider.Settings.Global.BOOT_COUNT) } catch (_: Throwable) { -1 }
-        val prefs = ctx.getSharedPreferences("pixelwidget_callrec", Context.MODE_PRIVATE)
-        if (boot >= 0 && prefs.getInt("wifiRemindedBoot", -2) == boot) return
-        prefs.edit().putInt("wifiRemindedBoot", boot).apply()
-        val wm = try { ctx.applicationContext.getSystemService(android.net.wifi.WifiManager::class.java) } catch (_: Throwable) { null }
-        val wifiOn = try { wm?.isWifiEnabled == true } catch (_: Throwable) { false }
-        CallRecPrefs.set(ctx, "wifiWasOff", !wifiOn)
-        channel(ctx)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val panel = if (Build.VERSION.SDK_INT >= 29) Intent(android.provider.Settings.Panel.ACTION_WIFI) else Intent(android.provider.Settings.ACTION_WIFI_SETTINGS)
-        val pi = PendingIntent.getActivity(ctx, 7409, panel.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), flags)
-        val n = Notification.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Nagrywanie rozmów czeka na Wi‑Fi")
-            .setContentText(if (wifiOn) "Połącz się z dowolną siecią Wi‑Fi (może być bez internetu) — uruchomię się sam." else "Włącz na chwilę Wi‑Fi — uruchomię się sam" + if (CallRecPrefs.wifiOffAfter(ctx)) " i wyłączę je z powrotem." else ".")
-            .setStyle(Notification.BigTextStyle().bigText("Po restarcie telefonu nagrywanie obu stron potrzebuje raz połączenia z dowolną siecią Wi‑Fi (np. domową, w pracy albo hotspotem z innego telefonu). Potem działa bez Wi‑Fi do następnego restartu."))
-            .setContentIntent(pi)
-            .addAction(Notification.Action.Builder(null, "Włącz Wi‑Fi", pi).build())
-            .setOnlyAlertOnce(true)
-            .build()
-        try { ctx.getSystemService(NotificationManager::class.java).notify(NID_WIFI, n) } catch (_: Throwable) {}
     }
 
     /** Proces pomocniczy działa: zdejmij przypomnienie, a jeśli to my prosiliśmy o Wi‑Fi — wyłącz je z powrotem. */
     private fun engineReady(ctx: Context) {
-        cancel(ctx, NID_WIFI)
+        CallNotifications.cancel(ctx, CallNotifications.NID_WIFI)
         if (CallRecPrefs.flag(ctx, "wifiWasOff")) {
             CallRecPrefs.set(ctx, "wifiWasOff", false)
             if (CallRecPrefs.wifiOffAfter(ctx)) try { CallEngine.shell(ctx, "svc wifi disable", 5000) } catch (_: Throwable) {}
@@ -229,53 +141,18 @@ object CallRec {
         }
     }
 
-    /** Komunikatory, w których „tryb rozmowy” oznacza naprawdę rozmowę (nie dyktowanie, nie notatkę głosową). */
-    private val VOIP_APPS = setOf(
-        "com.whatsapp", "com.whatsapp.w4b", "com.facebook.orca", "com.facebook.mlite", "org.telegram.messenger", "org.thoughtcrime.securesms",
-        "com.viber.voip", "com.skype.raider", "com.microsoft.teams", "com.google.android.apps.tachyon", "com.google.android.apps.meetings",
-        "us.zoom.videomeetings", "com.discord", "com.instagram.android", "com.facebook.katana", "com.snapchat.android", "jp.naver.line.android",
-        "com.slack", "com.cisco.webex.meetings", "com.wire",
-    )
-    private val BROWSERS = setOf("com.android.chrome", "com.chrome.beta", "org.mozilla.firefox", "com.microsoft.emmx", "com.brave.browser",
-        "com.opera.browser", "com.sec.android.app.sbrowser", "com.mi.globalbrowser", "com.vivaldi.browser")
-
     private fun onAudioMode(ctx: Context, mode: Int) {
         if (mode == AudioManager.MODE_IN_COMMUNICATION) {
             if (call != null) return
-            val pkg = foregroundApp(ctx)
+            val pkg = VoipCalls.foregroundApp(ctx)
             if (pkg == ctx.packageName) return
             // tylko komunikatory (i przeglądarki, jeśli włączone) — dyktowanie w Chrome czy klawiaturze to nie rozmowa
-            if (pkg !in VOIP_APPS && !(pkg in BROWSERS && CallRecPrefs.browsers(ctx))) return
-            val name = appName(ctx, pkg)
+            if (pkg !in VoipCalls.VOIP_APPS && !(pkg in VoipCalls.BROWSERS && CallRecPrefs.browsers(ctx))) return
+            val name = VoipCalls.appName(ctx, pkg)
             callStarted(ctx, Call("voip", name, pkg, null, false, System.currentTimeMillis()))
         } else if (mode == AudioManager.MODE_NORMAL && call?.kind == "voip") {
             callEnded(ctx)
         }
-    }
-
-    private fun foregroundApp(ctx: Context): String? = try {
-        val usm = ctx.getSystemService(UsageStatsManager::class.java)
-        val now = System.currentTimeMillis()
-        val ev = usm.queryEvents(now - 60_000, now)
-        var last: String? = null
-        val e = UsageEvents.Event()
-        while (ev.hasNextEvent()) { ev.getNextEvent(e); if (e.eventType == UsageEvents.Event.ACTIVITY_RESUMED) last = e.packageName }
-        last
-    } catch (_: Throwable) { null }
-
-    fun appName(ctx: Context, pkg: String?): String = when (pkg) {
-        null -> "Komunikator"
-        "com.whatsapp", "com.whatsapp.w4b" -> "WhatsApp"
-        "com.facebook.orca", "com.facebook.mlite" -> "Messenger"
-        "org.telegram.messenger" -> "Telegram"
-        "org.thoughtcrime.securesms" -> "Signal"
-        "com.viber.voip" -> "Viber"
-        "com.skype.raider" -> "Skype"
-        "com.microsoft.teams" -> "Teams"
-        "com.google.android.apps.tachyon", "com.google.android.apps.meetings" -> "Meet"
-        "us.zoom.videomeetings" -> "Zoom"
-        "com.discord" -> "Discord"
-        else -> try { ctx.packageManager.getApplicationLabel(ctx.packageManager.getApplicationInfo(pkg, 0)).toString() } catch (_: Throwable) { "Komunikator" }
     }
 
     private fun allowed(ctx: Context, c: Call): Boolean = when {
@@ -287,30 +164,30 @@ object CallRec {
 
     private fun callStarted(ctx: Context, c: Call) {
         call = c
-        bubbleDismissed = false
-        idleTicks = 0
-        if (c.kind == "voip") lastPeer?.let { (pkg, name, at) -> if (pkg == c.pkg && System.currentTimeMillis() - at < 90_000L) c.peer = name }
+        CallBubble.bubbleDismissed = false
+        CallBubble.idleTicks = 0
+        if (c.kind == "voip") VoipCalls.lastPeer?.let { (pkg, name, at) -> if (pkg == c.pkg && System.currentTimeMillis() - at < 90_000L) c.peer = name }
         statusChanged(ctx)
         // wybrane osoby wygrywają z trybem i ze źródłami: „auto” — nagrywa samo, „pytaj” — jedno pytanie (reszta rozmów bez pytań)
-        val listedEntry = if (CallEngine.paired(ctx)) listed(ctx, c) else null
+        val listedEntry = if (CallEngine.paired(ctx)) VoipCalls.listed(ctx, c) else null
         if (listedEntry != null) {
-            if (CallRecPrefs.entryMode(listedEntry) == "auto") start(ctx) else askNotif(ctx, c, listedEntry)
-            if (CallRecPrefs.bubble(ctx)) main.post { showBubble(ctx) }
+            if (CallRecPrefs.entryMode(listedEntry) == "auto") start(ctx) else CallNotifications.askNotif(ctx, c, listedEntry)
+            if (CallRecPrefs.bubble(ctx)) main.post { CallBubble.showBubble(ctx) }
             return
         }
         if (!enabled(ctx) || !allowed(ctx, c)) return
         when (CallRecPrefs.mode(ctx)) {
             "auto" -> start(ctx)
-            "ask" -> askNotif(ctx, c)
+            "ask" -> CallNotifications.askNotif(ctx, c)
         }
-        if (CallRecPrefs.bubble(ctx)) main.post { showBubble(ctx) }
+        if (CallRecPrefs.bubble(ctx)) main.post { CallBubble.showBubble(ctx) }
     }
 
-    private fun callEnded(ctx: Context) {
+    internal fun callEnded(ctx: Context) {
         call = null
-        cancel(ctx, NID_ASK)
+        CallNotifications.cancel(ctx, CallNotifications.NID_ASK)
         stop(ctx)
-        main.post { hideBubble(ctx) }
+        main.post { CallBubble.hideBubble(ctx) }
         statusChanged(ctx)
     }
 
@@ -319,9 +196,9 @@ object CallRec {
     fun handle(ctx: Context, action: String) {
         when (action) {
             ACTION_START -> start(ctx)
-            ACTION_PAUSE -> { session?.paused = true; update(ctx) }
-            ACTION_RESUME -> { session?.paused = false; update(ctx) }
-            ACTION_MARK -> { session?.mark(); update(ctx) }
+            ACTION_PAUSE -> { session?.paused = true; CallNotifications.update(ctx) }
+            ACTION_RESUME -> { session?.paused = false; CallNotifications.update(ctx) }
+            ACTION_MARK -> { session?.mark(); CallNotifications.update(ctx) }
             ACTION_STOP -> stop(ctx)
         }
     }
@@ -330,13 +207,13 @@ object CallRec {
     fun start(ctx: Context) {
         if (session != null) return
         val c = call ?: Call("manual", "Nagranie", null, null, false, System.currentTimeMillis())
-        cancel(ctx, NID_ASK)
+        CallNotifications.cancel(ctx, CallNotifications.NID_ASK)
         val s = Session(ctx.applicationContext, c)
         session = s
         s.start()
-        update(ctx)
+        CallNotifications.update(ctx)
         statusChanged(ctx)
-        if (CallRecPrefs.bubble(ctx)) { bubbleDismissed = false; main.post { showBubble(ctx) } }
+        if (CallRecPrefs.bubble(ctx)) { CallBubble.bubbleDismissed = false; main.post { CallBubble.showBubble(ctx) } }
     }
 
     @Synchronized
@@ -345,14 +222,14 @@ object CallRec {
         session = null
         Thread {
             val ok = s.finish()
-            cancel(ctx, NID)
-            if (ok) doneNotif(ctx, s)
+            CallNotifications.cancel(ctx, CallNotifications.NID)
+            if (ok) CallNotifications.doneNotif(ctx, s)
             if (ok && CallRecPrefs.autoText(ctx)) s.file2?.let { f -> f.uri?.let { u -> Transcriber.enqueue(ctx, u, f.displayName, split = f.channels == 2) } }
             AudioFile.prune(ctx, FOLDER, CallRecPrefs.keepDays(ctx))
             statusChanged(ctx)
         }.start()
         // po zatrzymaniu: jeśli rozmowa już się skończyła (albo nagrywano ręcznie) — przycisk znika
-        main.post { if (call == null || call?.kind == "manual") hideBubble(ctx) else updateBubble() }
+        main.post { if (call == null || call?.kind == "manual") CallBubble.hideBubble(ctx) else CallBubble.updateBubble() }
     }
 
     // ---------- sesja nagrania ----------
@@ -487,164 +364,7 @@ object CallRec {
 
     // ---------- powiadomienia ----------
 
-    private fun channel(ctx: Context) {
-        val nm = ctx.getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH, "Nagrywanie rozmów", NotificationManager.IMPORTANCE_HIGH).apply { setSound(null, null); enableVibration(false) })
-    }
-
-    private fun pi(ctx: Context, action: String, rc: Int) = PendingIntent.getBroadcast(ctx, rc,
-        Intent(ctx, CallRecReceiver::class.java).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-
-    private fun openPi(ctx: Context) = PendingIntent.getActivity(ctx, 0, Screen.CALL_REC.intent(ctx), PendingIntent.FLAG_IMMUTABLE)
-
-    private fun who(ctx: Context, c: Call) = c.number?.let { contactName(ctx, it) ?: it } ?: c.peer?.let { "$it (${c.app})" } ?: c.app
-
-    private fun askNotif(ctx: Context, c: Call, listedEntry: String? = null) {
-        channel(ctx)
-        val n = Notification.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (listedEntry != null) "📌 ${CallRecPrefs.entryName(listedEntry).ifBlank { who(ctx, c) }} — osoba z Twojej listy" else "Nagrać rozmowę?")
-            .setContentText(if (listedEntry != null) "Nagrać tę rozmowę? (${if (c.kind == "phone") "telefon" else c.app})" else "${who(ctx, c)} · ${if (c.kind == "phone") "telefon" else c.app}")
-            .setContentIntent(openPi(ctx))
-            .setOngoing(true)
-            .addAction(Notification.Action.Builder(null, "● Nagrywaj", pi(ctx, ACTION_START, 1)).build())
-            .build()
-        try { ctx.getSystemService(NotificationManager::class.java).notify(NID_ASK, n) } catch (_: Throwable) {}
-    }
-
-    fun update(ctx: Context) {
-        val s = session ?: return
-        channel(ctx)
-        val b = Notification.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (s.paused) "❚❚ Nagrywanie wstrzymane" else "● Nagrywam rozmowę")
-            .setContentText(who(ctx, s.call) + (if (s.marks.isNotEmpty()) " · znaczniki: ${s.marks.size}" else ""))
-            .setContentIntent(openPi(ctx))
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .setUsesChronometer(!s.paused)
-            .setWhen(System.currentTimeMillis() - s.recordedMs)
-            .addAction(Notification.Action.Builder(null, if (s.paused) "▶ Wznów" else "❚❚ Pauza", pi(ctx, if (s.paused) ACTION_RESUME else ACTION_PAUSE, 2)).build())
-            .addAction(Notification.Action.Builder(null, "🔖 Znacznik", pi(ctx, ACTION_MARK, 3)).build())
-            .addAction(Notification.Action.Builder(null, "■ Zakończ", pi(ctx, ACTION_STOP, 4)).build())
-        try { ctx.getSystemService(NotificationManager::class.java).notify(NID, b.build()) } catch (_: Throwable) {}
-        main.post { updateBubble() }
-    }
-
-    private fun doneNotif(ctx: Context, s: Session) {
-        val f = s.file2 ?: return
-        val u = f.uri ?: return
-        channel(ctx)
-        val view = Intent(Intent.ACTION_VIEW).setDataAndType(u, AudioFile.mime(f.format)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        val n = Notification.Builder(ctx, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Rozmowa nagrana")
-            .setContentText(f.displayName + (s.note?.let { " · $it" } ?: ""))
-            .setContentIntent(openPi(ctx))
-            .setAutoCancel(true)
-            .addAction(Notification.Action.Builder(null, "Odtwórz", PendingIntent.getActivity(ctx, 21, view, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
-            .build()
-        try { ctx.getSystemService(NotificationManager::class.java).notify(NID_DONE, n) } catch (_: Throwable) {}
-    }
-
-    private fun cancel(ctx: Context, id: Int) { try { ctx.getSystemService(NotificationManager::class.java).cancel(id) } catch (_: Throwable) {} }
-
     // ---------- przycisk podczas rozmowy ----------
-
-    private var bubble: View? = null
-    private var bubbleLabel: TextView? = null
-    private var bubbleDot: TextView? = null
-    private var bubblePause: TextView? = null
-    private var bubbleStop: TextView? = null
-    /** Schowany przez użytkownika (✕) — do końca tej rozmowy już się nie pokaże. */
-    private var bubbleDismissed = false
-
-    private fun showBubble(ctx: Context) {
-        if (bubble != null || bubbleDismissed || !Settings.canDrawOverlays(ctx)) return
-        val app = ctx.applicationContext
-        val wm = app.getSystemService(WindowManager::class.java)
-        val d = app.resources.displayMetrics.density
-        fun dp(v: Int) = (v * d).toInt()
-        val box = LinearLayout(app).apply {
-            orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(6), dp(6), dp(6))
-            background = GradientDrawable().apply { setColor(0xE015121E.toInt()); cornerRadius = dp(22).toFloat() }
-        }
-        fun btn(s: String, onClick: () -> Unit) = TextView(app).apply {
-            text = s; setTextColor(Color.WHITE); textSize = 14f; gravity = Gravity.CENTER
-            background = GradientDrawable().apply { setColor(0x33FFFFFF); cornerRadius = dp(16).toFloat() }
-            setOnClickListener { onClick() }
-        }
-        val dot = TextView(app).apply { text = "●"; textSize = 14f; setTextColor(0xFF8A8A8A.toInt()) }
-        // etykieta: „Nagraj” (dotknij = start) albo licznik czasu
-        val label = TextView(app).apply {
-            text = "Nagraj"; textSize = 14f; setTextColor(Color.WHITE); setPadding(dp(6), 0, dp(8), 0)
-            setOnClickListener { if (session == null) start(app) }
-        }
-        val pause = btn("❚❚") { val s = session ?: return@btn; handle(app, if (s.paused) ACTION_RESUME else ACTION_PAUSE) }
-        val stop = btn("■") { handle(app, ACTION_STOP) }
-        val close = btn("✕") { bubbleDismissed = true; hideBubble(app) }.apply { setTextColor(0xFFB0B0B8.toInt()) }
-        box.addView(dot); box.addView(label)
-        box.addView(pause, LinearLayout.LayoutParams(dp(32), dp(32)))
-        box.addView(stop, LinearLayout.LayoutParams(dp(32), dp(32)).apply { leftMargin = dp(6) })
-        box.addView(close, LinearLayout.LayoutParams(dp(28), dp(28)).apply { leftMargin = dp(6) })
-        val lp = WindowManager.LayoutParams(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT)
-            .apply { gravity = Gravity.TOP or Gravity.END; x = dp(12); y = dp(200) }
-        var sx = 0f; var sy = 0f; var ox = 0; var oy = 0; var drag = false
-        box.setOnTouchListener { v, e ->
-            when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { sx = e.rawX; sy = e.rawY; ox = lp.x; oy = lp.y; drag = false; false }
-                MotionEvent.ACTION_MOVE -> {
-                    if (abs(e.rawX - sx) + abs(e.rawY - sy) > dp(8)) drag = true
-                    if (drag) { lp.x = ox - (e.rawX - sx).toInt(); lp.y = oy + (e.rawY - sy).toInt(); try { wm.updateViewLayout(v, lp) } catch (_: Throwable) {} }
-                    drag
-                }
-                else -> drag
-            }
-        }
-        try {
-            wm.addView(box, lp); bubble = box; bubbleLabel = label; bubbleDot = dot; bubblePause = pause; bubbleStop = stop
-            updateBubble()
-            main.post(object : Runnable {
-                override fun run() {
-                    if (bubble == null) return
-                    updateBubble()
-                    watchdog(app)
-                    main.postDelayed(this, 1000)
-                }
-            })
-        } catch (_: Throwable) {}
-    }
-
-    private fun updateBubble() {
-        val s = session
-        bubbleDot?.setTextColor(if (s != null && !s.paused) 0xFFFF4D5E.toInt() else 0xFF8A8A8A.toInt())
-        bubbleLabel?.text = when {
-            s == null -> "Nagraj"
-            else -> { val t = s.recordedMs / 1000; "%d:%02d".format(t / 60, t % 60) + if (s.paused) " ❚❚" else "" }
-        }
-        bubblePause?.visibility = if (s == null) View.GONE else View.VISIBLE
-        bubblePause?.text = if (s?.paused == true) "▶" else "❚❚"
-        bubbleStop?.visibility = if (s == null) View.GONE else View.VISIBLE
-    }
-
-    /** Rozmowa skończyła się, a sygnał końca nie dotarł (np. komunikator nie wrócił do zwykłego trybu dźwięku)? Sprzątamy. */
-    private var idleTicks = 0
-    private fun watchdog(ctx: Context) {
-        val c = call
-        if (c == null) { if (session == null) hideBubble(ctx); return }
-        val mode = try { ctx.getSystemService(AudioManager::class.java).mode } catch (_: Throwable) { return }
-        val inCall = mode == AudioManager.MODE_IN_CALL || mode == AudioManager.MODE_IN_COMMUNICATION || mode == AudioManager.MODE_RINGTONE
-        idleTicks = if (inCall) 0 else idleTicks + 1
-        if (idleTicks >= 4 && c.kind != "manual") { idleTicks = 0; callEnded(ctx) }
-    }
-
-    private fun hideBubble(ctx: Context) {
-        val b = bubble ?: return
-        try { ctx.applicationContext.getSystemService(WindowManager::class.java).removeView(b) } catch (_: Throwable) {}
-        bubble = null; bubbleLabel = null; bubbleDot = null; bubblePause = null; bubbleStop = null
-    }
 
     // ---------- autotest ----------
 

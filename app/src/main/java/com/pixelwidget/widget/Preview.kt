@@ -30,7 +30,7 @@ class PreviewOut(val bitmap: Bitmap, val frames: List<Bitmap>, val mochiRect: Re
 object Preview {
     /** Rozmiar podglądu w dp: rzeczywisty rozmiar widgetu albo domyślny dla rodzaju. */
     fun sizeDp(ctx: Context, kind: WidgetKind, id: Int, maxW: Int): Pair<Int, Int> {
-        var (w, h) = if (id > 0) Updater.sizeFor(ctx, android.appwidget.AppWidgetManager.getInstance(ctx), id, kind) else kind.defW to kind.defH
+        var (w, h) = if (id > 0) WidgetSizes.sizeFor(ctx, android.appwidget.AppWidgetManager.getInstance(ctx), id, kind) else kind.defW to kind.defH
         if (w > maxW) { h = h * maxW / w; w = maxW }
         return w to h
     }

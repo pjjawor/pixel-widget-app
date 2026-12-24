@@ -7,7 +7,6 @@ import java.net.URLEncoder
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import kotlin.math.max
 import org.json.JSONObject
 
 object WeatherRepo {
@@ -122,130 +121,7 @@ object WeatherRepo {
         }
     }
 
-    private fun minutesOf(iso: String?): Int {
-        // "2026-11-18T07:05"
-        if (iso == null || iso.length < 16) return -1
-        val h = iso.substring(11, 13).toIntOrNull() ?: return -1
-        val m = iso.substring(14, 16).toIntOrNull() ?: return -1
-        return h * 60 + m
-    }
-
-    fun parse(json: String, fetchedAt: Long): Weather {
-        val o = JSONObject(json)
-        val cur = o.getJSONObject("current")
-        val curTime = cur.optString("time", "")
-        val hourly = o.getJSONObject("hourly")
-        val times = hourly.getJSONArray("time")
-        val temps = hourly.getJSONArray("temperature_2m")
-        val codes = hourly.getJSONArray("weather_code")
-        val days = hourly.getJSONArray("is_day")
-
-        // indeks bieżącej godziny
-        var idx = 0
-        val prefix = if (curTime.length >= 13) curTime.substring(0, 13) else ""
-        for (i in 0 until times.length()) {
-            if (prefix.isNotEmpty() && times.getString(i).startsWith(prefix)) { idx = i; break }
-        }
-        val slots = ArrayList<Slot>()
-        for (step in intArrayOf(3, 6, 9)) {
-            val i = idx + step
-            if (i < times.length()) {
-                slots.add(
-                    Slot(
-                        hour = times.getString(i).substring(11, 13).toInt(),
-                        tempC = temps.optDouble(i, 0.0),
-                        code = codes.optInt(i, 0),
-                        isDay = days.optInt(i, 1) == 1,
-                    )
-                )
-            }
-        }
-        val pops = hourly.optJSONArray("precipitation_probability")
-        val hourlyList = ArrayList<Slot>()
-        for (i in idx until minOf(times.length(), idx + 13)) {
-            hourlyList.add(
-                Slot(
-                    hour = times.getString(i).substring(11, 13).toInt(),
-                    tempC = temps.optDouble(i, 0.0),
-                    code = codes.optInt(i, 0),
-                    isDay = days.optInt(i, 1) == 1,
-                    pop = pops?.optInt(i, -1) ?: -1,
-                )
-            )
-        }
-        val daily = o.optJSONObject("daily")
-        val dayList = ArrayList<Day>()
-        if (daily != null) {
-            val dt = daily.optJSONArray("time")
-            val dc = daily.optJSONArray("weather_code")
-            val dmax = daily.optJSONArray("temperature_2m_max")
-            val dmin = daily.optJSONArray("temperature_2m_min")
-            val dpop = daily.optJSONArray("precipitation_probability_max")
-            if (dt != null) for (i in 0 until dt.length()) {
-                val cal = java.util.Calendar.getInstance()
-                try {
-                    cal.time = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(dt.getString(i))!!
-                } catch (_: Throwable) {
-                }
-                dayList.add(Day(cal.get(java.util.Calendar.DAY_OF_WEEK), dc?.optInt(i, 3) ?: 3, dmax?.optDouble(i, 0.0) ?: 0.0, dmin?.optDouble(i, 0.0) ?: 0.0, dpop?.optInt(i, -1) ?: -1))
-            }
-        }
-        // opady w najbliższych 3 godzinach (co 15 minut)
-        var rainIn = -1
-        val curKind = WeatherCodes.kind(cur.optInt("weather_code", 0))
-        if (curKind == WeatherCodes.Kind.RAIN || curKind == WeatherCodes.Kind.STORM || curKind == WeatherCodes.Kind.SNOW) rainIn = 0
-        val m15 = o.optJSONObject("minutely_15")
-        val r15 = ArrayList<Double>()
-        if (m15 != null) {
-            val mt = m15.optJSONArray("time")
-            val mp = m15.optJSONArray("precipitation")
-            if (mt != null && mp != null) {
-                val curMin = minutesOf(curTime)
-                val curDay = if (curTime.length >= 10) curTime.substring(0, 10) else ""
-                for (i in 0 until mt.length()) {
-                    val ts = mt.getString(i)
-                    if (ts < curTime.substring(0, minOf(curTime.length, 10)) || (ts.startsWith(curDay) && minutesOf(ts) + 15 <= curMin)) continue
-                    r15.add(mp.optDouble(i, 0.0))
-                    if (r15.size >= 9) break
-                }
-            }
-        }
-        if (rainIn < 0 && m15 != null) {
-            val mt = m15.optJSONArray("time")
-            val mp = m15.optJSONArray("precipitation")
-            if (mt != null && mp != null) {
-                val curMin = minutesOf(curTime)
-                val curDay = if (curTime.length >= 10) curTime.substring(0, 10) else ""
-                for (i in 0 until mt.length()) {
-                    val ts = mt.getString(i)
-                    if (!ts.startsWith(curDay)) continue
-                    val mm = minutesOf(ts)
-                    if (mm + 15 <= curMin) continue
-                    if (mm - curMin > 180) break
-                    if (mp.optDouble(i, 0.0) >= 0.1) { rainIn = max(0, mm - curMin); break }
-                }
-            }
-        }
-        return Weather(
-            tempC = cur.optDouble("temperature_2m", 0.0),
-            feelsC = cur.optDouble("apparent_temperature", 0.0),
-            code = cur.optInt("weather_code", 0),
-            isDay = cur.optInt("is_day", 1) == 1,
-            humidity = cur.optInt("relative_humidity_2m", 0),
-            windKmh = cur.optDouble("wind_speed_10m", 0.0),
-            sunriseMin = minutesOf(daily?.optJSONArray("sunrise")?.optString(0)),
-            sunsetMin = minutesOf(daily?.optJSONArray("sunset")?.optString(0)),
-            tMaxC = daily?.optJSONArray("temperature_2m_max")?.optDouble(0, 0.0) ?: 0.0,
-            tMinC = daily?.optJSONArray("temperature_2m_min")?.optDouble(0, 0.0) ?: 0.0,
-            slots = slots,
-            fetchedAt = fetchedAt,
-            hourly = hourlyList,
-            days = dayList,
-            rainInMin = rainIn,
-            rain15 = r15,
-            uvMax = daily?.optJSONArray("uv_index_max")?.optDouble(0, -1.0) ?: -1.0,
-        )
-    }
+    fun parse(json: String, fetchedAt: Long): Weather = ForecastParser(JSONObject(json)).weather(fetchedAt)
 
     class Place(val label: String, val name: String, val lat: Double, val lon: Double)
 

@@ -12,6 +12,7 @@ import com.pixelwidget.data.settings.WidgetMemory
 import com.pixelwidget.system.AppGuard
 import com.pixelwidget.widget.GuardWidget
 import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 
 // Nazwy tych klas zna launcher. Zmiana nazwy lub pakietu = widget znika z ekranu użytkownika po aktualizacji.
 /** Wspólna logika wszystkich widgetów. */
@@ -21,7 +22,7 @@ abstract class BaseProvider : AppWidgetProvider() {
         // Wywoływane też przez launcher co ~30 min i przez system po aktualizacji aplikacji:
         // odtwarza alarm, WorkManager i usługę po ubiciu procesu.
         try { Updater.reloadIfUpdated(context) } catch (_: Throwable) {}
-        Updater.ensureRunning(context)
+        WidgetTicker.ensureRunning(context)
         WidgetRefresh.fetch(context)
     }
 
@@ -30,7 +31,7 @@ abstract class BaseProvider : AppWidgetProvider() {
     }
 
     override fun onEnabled(context: Context) {
-        Updater.ensureRunning(context)
+        WidgetTicker.ensureRunning(context)
         WidgetRefresh.fetch(context)
     }
 
@@ -44,7 +45,7 @@ abstract class BaseProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        Updater.ensureRunning(context) // brak widgetów -> posprząta
+        WidgetTicker.ensureRunning(context) // brak widgetów -> posprząta
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -84,7 +85,7 @@ class TileWidgetProvider : BaseProvider()
 class GuardWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         GuardWidget.refresh(context)
-        if (AppGuard.enabled(context)) Updater.scheduleTick(context)
+        if (AppGuard.enabled(context)) WidgetTicker.scheduleTick(context)
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle) {

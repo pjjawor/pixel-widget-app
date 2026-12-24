@@ -23,7 +23,7 @@ import com.pixelwidget.ui.weather.WeatherActivity
 import com.pixelwidget.ui.weather.views.HourCell
 import com.pixelwidget.ui.weather.views.RangeRowView
 import com.pixelwidget.widget.PreviewOut
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetViews
 import com.pixelwidget.widget.render.BlockRenderer
 import com.pixelwidget.widget.render.MochiFrames
 import com.pixelwidget.widget.render.MochiPhysics
@@ -85,7 +85,7 @@ class PreviewTest {
         val cfg = Config().also { it.applyTheme(Themes.all[0]) }
         val snap = Snapshot(System.currentTimeMillis(), 64, false, 0L, null, 0L, null)
         val r = Renderer.renderFull(app, cfg, snap, 880, 330, 2.75f, true)
-        val rv = Updater.buildViews(app, cfg, r)
+        val rv = WidgetViews.buildViews(app, cfg, r)
         val parent = android.widget.FrameLayout(app)
         val v = rv.apply(app, parent)
         org.junit.Assert.assertNotNull(v.findViewById<android.view.View>(R.id.zone_l_a))
@@ -113,7 +113,7 @@ class PreviewTest {
                 val w = (wh.first * density).toInt()
                 val h = (wh.second * density).toInt()
                 val r = Renderer.renderFull(app, cfg, snap, w, h, density, true)
-                val rv = Updater.buildViews(app, cfg, r)
+                val rv = WidgetViews.buildViews(app, cfg, r)
                 val view = rv.apply(app, android.widget.FrameLayout(app))
                 view.measure(
                     android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
@@ -207,7 +207,7 @@ class PreviewTest {
             Config.defaultsFor(cfg, WidgetKind.PANEL)
             for ((kind, wh) in kinds) {
                 if (kind != WidgetKind.PANEL && kind != WidgetKind.WEEK && t.id !in setOf("goth_sweet", "modern", "dark_goth_kawaii", "material_you")) continue
-                val rv = Updater.views(app, 0, kind, cfg, snap, wh.first, wh.second)
+                val rv = WidgetViews.views(app, 0, kind, cfg, snap, wh.first, wh.second)
                 val bmp = drawViews(app, rv, (wh.first * d).toInt(), (wh.second * d).toInt())
                 save(bmp, "${kind.name.lowercase()}_${t.id}.png")
             }
@@ -215,7 +215,7 @@ class PreviewTest {
         // zegar po prawej
         val cfg = Config().also { it.applyTheme(Themes.all[0]) }
         cfg.clockRight = true
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK, cfg, snap, 320, 120), (320 * d).toInt(), (120 * d).toInt()), "clock_right.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK, cfg, snap, 320, 120), (320 * d).toInt(), (120 * d).toInt()), "clock_right.png")
         // każdy gotowy układ w motywie goth sweet
         val g = Config().also { it.applyTheme(Themes.all[0]) }
         for (p in Layouts.PRESETS) {

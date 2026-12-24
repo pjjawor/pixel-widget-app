@@ -6,8 +6,8 @@ import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import com.pixelwidget.data.settings.Config
-import com.pixelwidget.ui.mochi.GameScores
 import com.pixelwidget.ui.mochi.MochiGamesActivity
+import com.pixelwidget.ui.mochi.games.GameScores
 import java.io.File
 import java.io.FileOutputStream
 import org.junit.Assert.assertEquals

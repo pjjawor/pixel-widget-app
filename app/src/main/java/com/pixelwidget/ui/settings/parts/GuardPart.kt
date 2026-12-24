@@ -16,6 +16,10 @@ import com.pixelwidget.data.device.PhoneStats
 import com.pixelwidget.data.device.ProcState
 import com.pixelwidget.system.AppGuard
 import com.pixelwidget.system.Diagnostics
+import com.pixelwidget.system.GuardLog
+import com.pixelwidget.system.GuardModules
+import com.pixelwidget.system.GuardPrefs
+import com.pixelwidget.system.Xiaomi
 import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.widget.GuardWidget
 
@@ -75,11 +79,11 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
     private fun permissions(): List<Permission> = buildList {
         add(Permission(AppGuard.canStartFromBackground(a), "Wyświetlanie nad innymi aplikacjami", "bez tego Android nie pozwala uruchamiać aplikacji z tła",
             listOf(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + a.packageName)))))
-        if (AppGuard.isXiaomi()) {
-            val screens = AppGuard.miuiPermissionIntents(a)
-            add(Permission(AppGuard.miuiAllowed(a, AppGuard.MIUI_BG_START), "Xiaomi: Wyświetlanie wyskakujących okien w tle", "Xiaomi blokuje bez tego każde uruchomienie z tła (po cichu)", screens))
-            add(Permission(AppGuard.miuiAllowed(a, AppGuard.MIUI_LOCKSCREEN), "Xiaomi: Wyświetlanie na ekranie blokady", "potrzebne, żeby uruchamiać przy zgaszonym ekranie", screens))
-            add(Permission(null, "Xiaomi: Autostart dla Pixel Widget", "żeby strażnik sam wstawał po restarcie i nie był ubijany", AppGuard.miuiAutostartIntents()))
+        if (Xiaomi.isXiaomi()) {
+            val screens = Xiaomi.miuiPermissionIntents(a)
+            add(Permission(Xiaomi.miuiAllowed(a, Xiaomi.MIUI_BG_START), "Xiaomi: Wyświetlanie wyskakujących okien w tle", "Xiaomi blokuje bez tego każde uruchomienie z tła (po cichu)", screens))
+            add(Permission(Xiaomi.miuiAllowed(a, Xiaomi.MIUI_LOCKSCREEN), "Xiaomi: Wyświetlanie na ekranie blokady", "potrzebne, żeby uruchamiać przy zgaszonym ekranie", screens))
+            add(Permission(null, "Xiaomi: Autostart dla Pixel Widget", "żeby strażnik sam wstawał po restarcie i nie był ubijany", Xiaomi.miuiAutostartIntents()))
         }
         add(Permission(PhoneStats.usageAllowed(a), "Dostęp do danych o użyciu", "wykrywa ubite aplikacje i sprawdza, czy uruchomienie się udało", listOf(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))))
         if (NotificationAccess.declared(a)) add(Permission(NotificationAccess.allowed(a), "Dostęp do powiadomień", "najszybciej zauważa ubicie (znika stałe powiadomienie)",
@@ -93,9 +97,9 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
             else -> "⚠ Brakuje uprawnień: $missing — bez nich uruchamianie w tle może nie działać" to WARN
         }
         add(ui.text(text, 14.5f, color).apply { background = ui.rounded(Ui.CARD, 12); setPadding(dp(12), dp(10), dp(12), dp(10)) }, 8)
-        val first = AppGuard.watched(a).firstOrNull() ?: return
+        val first = GuardPrefs.watched(a).firstOrNull() ?: return
         add(note(if (ProcState.state(a, first) != null) "Wykrywanie: stan procesu z systemu (pewne)."
-            else "Wykrywanie: ten telefon nie udostępnia stanu procesów (${ProcState.method}). Strażnik wykryje wymuszone zatrzymanie i restart telefonu, a pozostałe aplikacje odświeża co ${AppGuard.refreshMin(a)} min przy zgaszonym ekranie."))
+            else "Wykrywanie: ten telefon nie udostępnia stanu procesów (${ProcState.method}). Strażnik wykryje wymuszone zatrzymanie i restart telefonu, a pozostałe aplikacje odświeża co ${GuardPrefs.refreshMin(a)} min przy zgaszonym ekranie."))
     }
 
     private fun permissionList(list: List<Permission>) {
@@ -106,13 +110,13 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
             add(note(p.why).apply { setPadding(dp(4), 0, 0, dp(4)) })
         }
         add(note("Dla każdej pilnowanej aplikacji ustaw też w systemie: Autostart — włączony, Bateria — „Bez ograniczeń”. Wtedy rzadziej będzie w ogóle ubijana."))
-        for (pkg in AppGuard.watched(a)) add(button("Ustawienia systemowe: " + AppGuard.label(a, pkg)) { open(listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))) })
+        for (pkg in GuardPrefs.watched(a)) add(button("Ustawienia systemowe: " + AppGuard.label(a, pkg)) { open(listOf(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$pkg")))) })
     }
 
     // ---------- pilnowane aplikacje i moduły ----------
 
     private fun watchedApps() {
-        val list = AppGuard.watched(a)
+        val list = GuardPrefs.watched(a)
         sub(if (list.isEmpty()) "Nie wybrano jeszcze aplikacji" else "Pilnowane aplikacje")
         for (pkg in list) {
             val st = AppGuard.status(a, pkg)
@@ -125,7 +129,7 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
                 AppGuard.label(a, pkg), "● $word · ${st.why}", color,
                 ImageView(a).apply { try { setImageDrawable(a.packageManager.getApplicationIcon(pkg)) } catch (_: Throwable) {} },
                 ui.link("▶") { AppGuard.launch(a, listOf(pkg), back = false) }.apply { textSize = 18f; contentDescription = "Uruchom" },
-                ui.link("✕", Ui.DIM) { AppGuard.setWatched(a, AppGuard.watched(a) - pkg); refresh() }.apply { textSize = 18f; contentDescription = "Przestań pilnować" },
+                ui.link("✕", Ui.DIM) { GuardPrefs.setWatched(a, GuardPrefs.watched(a) - pkg); refresh() }.apply { textSize = 18f; contentDescription = "Przestań pilnować" },
             ), 6)
         }
         add(button("Dodaj aplikację…") { pickApp() })
@@ -133,10 +137,10 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
     }
 
     private fun pickApp() {
-        val apps = AppGuard.launcherApps(a).filter { it.first !in AppGuard.watched(a) }
+        val apps = AppGuard.launcherApps(a).filter { it.first !in GuardPrefs.watched(a) }
         val names = apps.map { (if (AppGuard.suggested(it.first, it.second)) "★ " else "") + it.second }.toTypedArray()
         AlertDialog.Builder(a).setTitle("Którą aplikację pilnować?")
-            .setItems(names) { _, i -> AppGuard.setWatched(a, AppGuard.watched(a) + apps[i].first); refresh() }
+            .setItems(names) { _, i -> GuardPrefs.setWatched(a, GuardPrefs.watched(a) + apps[i].first); refresh() }
             .setNegativeButton("Anuluj", null).show()
     }
 
@@ -150,16 +154,16 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
     /** Własne usługi aplikacji (w tle, sprawdzane razem z pilnowanymi aplikacjami). */
     private fun ownModules() {
         sub("Moduły Pixel Widget")
-        add(switchRow("Pilnuj też modułów aplikacji (naprawiaj same)", AppGuard.modulesOn(a)) { AppGuard.setModulesOn(a, it) })
+        add(switchRow("Pilnuj też modułów aplikacji (naprawiaj same)", GuardPrefs.modulesOn(a)) { GuardPrefs.setModulesOn(a, it) })
         val box = ui.vbox().apply { addView(note("Sprawdzam…")) }
         add(box)
         Thread {
-            val modules = try { AppGuard.modules(a) } catch (_: Throwable) { emptyList() }
+            val modules = try { GuardModules.modules(a) } catch (_: Throwable) { emptyList() }
             a.runOnUiThread { box.removeAllViews(); modules.forEach { box.addView(moduleRow(it), ui.lp(6)) } }
         }.start()
     }
 
-    private fun moduleRow(m: AppGuard.Module): View {
+    private fun moduleRow(m: GuardModules.Module): View {
         val (state, color) = when (m.ok) { true -> "● Działa · " to OK; false -> "● Nie działa · " to BAD; null -> "" to Ui.DIM }
         val fix = m.fix.takeIf { m.ok == false } ?: return statusRow(m.name, state + m.why, color)
         return statusRow(m.name, state + m.why, color, null, ui.link("↻") {
@@ -171,17 +175,17 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
 
     private fun behaviour() {
         sub("Kiedy uruchamiać")
-        add(choice("Tryb", MODES, AppGuard.mode(a), "Co robić, gdy aplikacja nie działa") { AppGuard.setMode(a, it); refresh() })
-        add(switchRow("Zamknięta przez pomyłkę? Na ekranie głównym uruchom od razu", AppGuard.homeNow(a)) { AppGuard.setHomeNow(a, it) })
+        add(choice("Tryb", MODES, GuardPrefs.mode(a), "Co robić, gdy aplikacja nie działa") { GuardPrefs.setMode(a, it); refresh() })
+        add(switchRow("Zamknięta przez pomyłkę? Na ekranie głównym uruchom od razu", GuardPrefs.homeNow(a)) { GuardPrefs.setHomeNow(a, it) })
         add(note("Gdy przesuniesz Sync albo aplikację zegarka z ostatnich aplikacji i wrócisz na ekran główny, strażnik zauważy to w ciągu minuty, uruchomi ją i wróci na ekran główny (mignie na chwilę). W innej aplikacji nic nie przerywa — uruchomi przy zgaszeniu ekranu."))
         // rzadziej zmieniane — schowane pod „Zaawansowane”
         add(ui.link((if (advancedOpen) "▴" else "▾") + " Zaawansowane") { advancedOpen = !advancedOpen; refresh() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         if (!advancedOpen) return
-        add(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", AppGuard.unlockFallback(a)) { AppGuard.setUnlockFallback(a, it) })
-        add(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", AppGuard.refreshUnknown(a)) { AppGuard.setRefreshUnknown(a, it) })
-        add(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", AppGuard.refreshAlways(a)) { AppGuard.setRefreshAlways(a, it) })
+        add(switchRow("Jeśli w tle się nie uda — uruchom po odblokowaniu", GuardPrefs.unlockFallback(a)) { GuardPrefs.setUnlockFallback(a, it) })
+        add(switchRow("Gdy stanu nie widać — odświeżaj przy zgaszonym ekranie", GuardPrefs.refreshUnknown(a)) { GuardPrefs.setRefreshUnknown(a, it) })
+        add(switchRow("Odświeżaj zawsze, nawet gdy system mówi, że działa", GuardPrefs.refreshAlways(a)) { GuardPrefs.setRefreshAlways(a, it) })
         add(note("Na Xiaomi aplikacja potrafi wyglądać na działającą (usługa w tle), a mimo to nie synchronizować. Ta opcja co jakiś czas uruchamia ją ponownie przy zgaszonym ekranie — niewidocznie, wraca na ekran główny."))
-        add(choice("Odświeżaj co", PERIODS, "${AppGuard.refreshMin(a)}", "Jak często odświeżać aplikacje o nieznanym stanie") { AppGuard.setRefreshMin(a, it.toInt()); refresh() })
+        add(choice("Odświeżaj co", PERIODS, "${GuardPrefs.refreshMin(a)}", "Jak często odświeżać aplikacje o nieznanym stanie") { GuardPrefs.setRefreshMin(a, it.toInt()); refresh() })
         add(note("Strażnik nie przerywa używania telefonu: uruchamia przy zgaszonym ekranie (także po restarcie — przy pierwszym zgaszeniu). " +
             "Jeśli system to zablokuje, zrobi to zaraz po odblokowaniu: aplikacja mignie na ułamek sekundy i wrócisz tam, gdzie byłeś."))
     }
@@ -205,10 +209,10 @@ class GuardPart(host: SettingsHost) : SettingsPart(host) {
     })
 
     private fun log() {
-        val lines = AppGuard.log(a)
+        val lines = GuardLog.log(a)
         if (lines.isEmpty()) return
         sub("Dziennik strażnika")
         add(note(lines.take(20).joinToString("\n")).apply { setTextIsSelectable(true) })
-        add(button("Wyczyść dziennik") { AppGuard.clearLog(a); refresh() })
+        add(button("Wyczyść dziennik") { GuardLog.clearLog(a); refresh() })
     }
 }

@@ -14,7 +14,7 @@ import android.os.PowerManager
 import com.pixelwidget.data.device.BatteryMood
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.domain.mochi.Pose
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.MochiTicker
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -86,7 +86,7 @@ object MochiPhysics {
 
     private fun sensorOn(app: Context) {
         if (listener != null) return
-        if (Updater.mochiTargets.isEmpty() && !Updater.hasMochi(app)) return
+        if (MochiTicker.mochiTargets.isEmpty() && !MochiTicker.hasMochi(app)) return
         val m = app.getSystemService(Context.SENSOR_SERVICE) as? SensorManager ?: return
         val s = m.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
         val l = object : SensorEventListener {
@@ -144,7 +144,7 @@ object MochiPhysics {
         if ((interesting || wasMoving) && now - lastPush > 240) {
             lastPush = now
             wasMoving = interesting
-            main.post { Updater.mochiTick(app) }
+            main.post { MochiTicker.mochiTick(app) }
         }
     }
 
@@ -202,7 +202,7 @@ object MochiWalk {
 
     private fun start(app: Context) {
         if (!enabled(app)) return
-        if (!screenOn(app) || Updater.mochiTargets.isEmpty() || MochiPhysics.active()) { schedule(app); return }
+        if (!screenOn(app) || MochiTicker.mochiTargets.isEmpty() || MochiPhysics.active()) { schedule(app); return }
         if (BatteryMood.walkTier(app) < 0) { schedule(app); return }   // niska bateria: Mochi siedzi i oszczędza prąd
         var t: Float
         var guard = 0
@@ -222,13 +222,13 @@ object MochiWalk {
         if (abs(d) <= s) {
             x = target
             walking = false
-            Updater.mochiTick(app)   // z powrotem zwykła animacja w nowym miejscu
+            MochiTicker.mochiTick(app)   // z powrotem zwykła animacja w nowym miejscu
             schedule(app)
             return
         }
         x += if (d > 0) s else -s
         step++
-        Updater.mochiTick(app)
+        MochiTicker.mochiTick(app)
         main.postDelayed({ tick(app) }, if (tier >= 2) 200L else 250L)
     }
 }

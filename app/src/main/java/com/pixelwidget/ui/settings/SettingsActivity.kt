@@ -31,6 +31,7 @@ import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.ui.settings.parts.SettingsHost
 import com.pixelwidget.ui.settings.parts.SettingsParts
 import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 import com.pixelwidget.widget.tiles.Tools
 
 /**
@@ -111,7 +112,7 @@ class SettingsActivity : Activity(), SettingsHost {
         val app = applicationContext
         Thread { Tools.publishDynamic(app) }.start()
         handler.removeCallbacks(widgetUpdate)
-        Updater.ensureRunning(this)
+        WidgetTicker.ensureRunning(this)
         super.onPause()
     }
 
@@ -197,11 +198,11 @@ class SettingsActivity : Activity(), SettingsHost {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         DataSource.resetEventCache()
         if (grantResults.firstOrNull() == PackageManager.PERMISSION_GRANTED) when (requestCode) {
-            SettingsHost.REQ_NOTIF -> if (cfg.keepAlive) Updater.startService(this)
+            SettingsHost.REQ_NOTIF -> if (cfg.keepAlive) WidgetTicker.startService(this)
             SettingsHost.REQ_LOC -> { cfg.autoLocation = true; parts.location.detectLocation(true, null) }
             SettingsHost.REQ_BGLOC -> Locator.startPassive(this)
             SettingsHost.REQ_BT -> BtBattery.register(applicationContext)
-            SettingsHost.REQ_STEPS -> if (cfg.keepAlive) { stopService(Intent(this, KeepAliveService::class.java)); Updater.startService(this) }
+            SettingsHost.REQ_STEPS -> if (cfg.keepAlive) { stopService(Intent(this, KeepAliveService::class.java)); WidgetTicker.startService(this) }
         }
         changed()
         handler.post { rebuild() }

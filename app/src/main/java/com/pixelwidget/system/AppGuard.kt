@@ -1,10 +1,6 @@
 package com.pixelwidget.system
 
-import android.app.AppOpsManager
 import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
 import android.content.Context
@@ -14,24 +10,14 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
-import android.os.Process
 import android.os.SystemClock
 import android.provider.Settings
-import com.pixelwidget.R
 import com.pixelwidget.core.Format
 import com.pixelwidget.data.device.NotificationAccess
 import com.pixelwidget.data.device.PhoneStats
 import com.pixelwidget.data.device.ProcState
-import com.pixelwidget.nav.Screen
-import com.pixelwidget.system.recording.CallEngine
-import com.pixelwidget.system.recording.CallRec
-import com.pixelwidget.system.recording.DictService
-import com.pixelwidget.system.recording.ScreenRecService
 import com.pixelwidget.widget.GuardWidget
-import com.pixelwidget.widget.Updater
-import java.text.SimpleDateFormat
-import java.util.Date
-import org.json.JSONArray
+import com.pixelwidget.widget.WidgetTicker
 
 /**
  * Strażnik aplikacji („watchdog”): pilnuje, żeby wybrane aplikacje (np. Sync, aplikacja zegarka OnePlus)
@@ -53,15 +39,13 @@ import org.json.JSONArray
  */
 object AppGuard {
     private const val PREFS = "pixelwidget_guard"
-    private const val CHANNEL = "guard_silent"
-    private const val NOTIF_ID = 4711
 
     enum class St { RUNNING, STOPPED, UNKNOWN }
     class Status(val st: St, val why: String)
 
     private val main = Handler(Looper.getMainLooper())
-    private val pl = Format.PL
-    private fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    internal val pl = Format.PL
+    internal fun p(ctx: Context) = ctx.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     // ---------- ustawienia ----------
 
@@ -69,32 +53,10 @@ object AppGuard {
     fun setEnabled(ctx: Context, on: Boolean) {
         p(ctx).edit().putBoolean("on", on).apply()
         if (on) {
-            Updater.scheduleTick(ctx); Updater.startService(ctx)
-            note(ctx, "strażnik włączony")
+            WidgetTicker.scheduleTick(ctx); WidgetTicker.startService(ctx)
+            GuardLog.note(ctx, "strażnik włączony")
             check(ctx, "settings")
-        } else { cancelNotif(ctx); note(ctx, "strażnik wyłączony"); GuardWidget.update(ctx.applicationContext, null) }
-    }
-    /** "auto" = uruchamiaj sam, "notify" = tylko powiadomienie */
-    fun mode(ctx: Context) = p(ctx).getString("mode", "auto")!!
-    fun modulesOn(ctx: Context) = p(ctx).getBoolean("modules", true)
-    fun setModulesOn(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("modules", on).apply()
-    fun setMode(ctx: Context, m: String) = p(ctx).edit().putString("mode", m).apply()
-    /** Gdy przy zgaszonym ekranie się nie uda: uruchom zaraz po odblokowaniu (krótkie mignięcie). */
-    /** Zamknięta (np. przesunięciem z ostatnich), a ty jesteś na ekranie głównym → uruchom od razu i wróć. */
-    fun homeNow(ctx: Context) = p(ctx).getBoolean("homeNow", true)
-    fun setHomeNow(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("homeNow", on).apply()
-    fun unlockFallback(ctx: Context) = p(ctx).getBoolean("unlockFallback", true)
-    fun setUnlockFallback(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("unlockFallback", on).apply()
-
-    fun watched(ctx: Context): List<String> = try {
-        val a = JSONArray(p(ctx).getString("apps", "[]"))
-        (0 until a.length()).map { a.getString(it) }
-    } catch (_: Throwable) { emptyList() }
-
-    fun setWatched(ctx: Context, list: List<String>) {
-        p(ctx).edit().putString("apps", JSONArray(list.distinct()).toString()).apply()
-        learnFromActive(ctx)
-        try { GuardWidget.refresh(ctx.applicationContext) } catch (_: Throwable) {}
+        } else { GuardLog.cancelNotif(ctx); GuardLog.note(ctx, "strażnik wyłączony"); GuardWidget.update(ctx.applicationContext, null) }
     }
 
     fun label(ctx: Context, pkg: String): String = try {
@@ -123,29 +85,13 @@ object AppGuard {
 
     fun canStartFromBackground(ctx: Context) = Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(ctx)
     fun notifAccess(ctx: Context) = NotificationAccess.declared(ctx) && NotificationAccess.allowed(ctx)
-    fun isXiaomi() = Build.MANUFACTURER.equals("Xiaomi", true) || Build.BRAND.equals("Redmi", true) || Build.BRAND.equals("POCO", true)
-
-    /**
-     * Uprawnienia HyperOS/MIUI (AppOps): 10021 = „Wyświetlanie wyskakujących okien w tle”,
-     * 10020 = „Wyświetlanie na ekranie blokady”. null = nie da się sprawdzić.
-     */
-    fun miuiAllowed(ctx: Context, op: Int): Boolean? {
-        if (!isXiaomi()) return null
-        return try {
-            val ops = ctx.getSystemService(Context.APP_OPS_SERVICE) as AppOpsManager
-            val m = AppOpsManager::class.java.getMethod("checkOpNoThrow", Int::class.javaPrimitiveType, Int::class.javaPrimitiveType, String::class.java)
-            (m.invoke(ops, op, Process.myUid(), ctx.packageName) as Int) == AppOpsManager.MODE_ALLOWED
-        } catch (_: Throwable) { null }
-    }
-    const val MIUI_BG_START = 10021
-    const val MIUI_LOCKSCREEN = 10020
 
     /** Co jeszcze blokuje uruchamianie z tła (pusta lista = wszystko gotowe). */
     fun blockers(ctx: Context): List<String> {
         val out = ArrayList<String>()
         if (!canStartFromBackground(ctx)) out += "zgoda „Wyświetlanie nad innymi aplikacjami”"
-        if (miuiAllowed(ctx, MIUI_BG_START) == false) out += "Xiaomi: „Wyświetlanie wyskakujących okien w tle”"
-        if (miuiAllowed(ctx, MIUI_LOCKSCREEN) == false) out += "Xiaomi: „Wyświetlanie na ekranie blokady”"
+        if (Xiaomi.miuiAllowed(ctx, Xiaomi.MIUI_BG_START) == false) out += "Xiaomi: „Wyświetlanie wyskakujących okien w tle”"
+        if (Xiaomi.miuiAllowed(ctx, Xiaomi.MIUI_LOCKSCREEN) == false) out += "Xiaomi: „Wyświetlanie na ekranie blokady”"
         return out
     }
 
@@ -156,7 +102,7 @@ object AppGuard {
 
     /** Wołane z MediaListener: pilnowana aplikacja pokazała stałe powiadomienie → zapamiętaj, że takie ma. */
     fun notificationPosted(ctx: Context, sbn: android.service.notification.StatusBarNotification) {
-        if (!isPersistent(sbn) || sbn.packageName !in watched(ctx)) return
+        if (!isPersistent(sbn) || sbn.packageName !in GuardPrefs.watched(ctx)) return
         p(ctx).edit().putBoolean("notif_${sbn.packageName}", true).putBoolean("dismissed_${sbn.packageName}", false).apply()
     }
 
@@ -166,7 +112,7 @@ object AppGuard {
      */
     fun notificationGone(ctx: Context, sbn: android.service.notification.StatusBarNotification, reason: Int) {
         val pkg = sbn.packageName
-        if (!enabled(ctx) || pkg !in watched(ctx) || !isPersistent(sbn)) return
+        if (!enabled(ctx) || pkg !in GuardPrefs.watched(ctx) || !isPersistent(sbn)) return
         if (reason == 2 || reason == 3) {
             p(ctx).edit().putBoolean("dismissed_$pkg", true).apply()
             return
@@ -177,7 +123,7 @@ object AppGuard {
 
     fun learnFromActive(ctx: Context) {
         val l = NotificationAccess.instance ?: return
-        val w = watched(ctx)
+        val w = GuardPrefs.watched(ctx)
         try {
             val e = p(ctx).edit()
             l.activeNotifications?.filter { it.packageName in w && isPersistent(it) }?.forEach { e.putBoolean("notif_${it.packageName}", true) }
@@ -224,7 +170,7 @@ object AppGuard {
             return Status(St.RUNNING, ProcState.describe(ps) + if (ongoing) " · stałe powiadomienie" else "")
         }
         if (ongoing) return Status(St.RUNNING, "działa (stałe powiadomienie)")
-        if (notifSignal) return if (recentlyFixed) Status(St.UNKNOWN, "uruchomiona ponownie o ${hm(okAt)}")
+        if (notifSignal) return if (recentlyFixed) Status(St.UNKNOWN, "uruchomiona ponownie o ${GuardLog.hm(okAt)}")
             else Status(St.STOPPED, "brak stałego powiadomienia")
         // 4. dane o użyciu od startu telefonu: tylko „czy w ogóle była uruchomiona od restartu”
         if (PhoneStats.usageAllowed(ctx)) {
@@ -241,43 +187,28 @@ object AppGuard {
                     if (Build.VERSION.SDK_INT >= 29 && e.eventType == UsageEvents.Event.FOREGROUND_SERVICE_START) fgsAt = e.timeStamp
                 }
                 if (anyAt == 0L) return when {
-                    okAt > boot -> Status(St.UNKNOWN, "uruchomiona o ${hm(okAt)}")
+                    okAt > boot -> Status(St.UNKNOWN, "uruchomiona o ${GuardLog.hm(okAt)}")
                     now - boot > 3 * 86400_000L -> Status(St.UNKNOWN, "brak danych z ostatnich dni")
-                    else -> Status(St.STOPPED, "nie uruchomiona od startu telefonu (${hm(boot)})")
+                    else -> Status(St.STOPPED, "nie uruchomiona od startu telefonu (${GuardLog.hm(boot)})")
                 }
                 // aktywność od restartu nie mówi, czy proces wciąż żyje (ubicie nie zostawia śladu)
                 val last = maxOf(okAt, pr.getLong("launch_$pkg", 0L))
-                return Status(St.UNKNOWN, (if (fgsAt > 0) "usługa w tle zgłoszona o ${hm(fgsAt)}" else "aktywna o ${hm(anyAt)}") +
-                    (if (last > 0) " · odświeżona o ${hm(last)}" else ""))
+                return Status(St.UNKNOWN, (if (fgsAt > 0) "usługa w tle zgłoszona o ${GuardLog.hm(fgsAt)}" else "aktywna o ${GuardLog.hm(anyAt)}") +
+                    (if (last > 0) " · odświeżona o ${GuardLog.hm(last)}" else ""))
             } catch (_: Throwable) {}
         }
         // 5. bez uprawnień: tylko start telefonu
         val launched = maxOf(okAt, pr.getLong("launch_$pkg", 0L))
         return if (launched < boot) Status(St.STOPPED, "nie uruchamiana od startu telefonu")
-        else Status(St.UNKNOWN, "uruchomiona o ${hm(launched)} (bez dostępu do danych o użyciu nie widać więcej)")
+        else Status(St.UNKNOWN, "uruchomiona o ${GuardLog.hm(launched)} (bez dostępu do danych o użyciu nie widać więcej)")
     }
 
     /** Czy aplikację liczyć jako działającą (ikona strażnika): pewny stan albo niedawne odświeżenie przez strażnika. */
     fun countsAsRunning(ctx: Context, pkg: String, st: Status): Boolean = when (st.st) {
         St.RUNNING -> true
         St.STOPPED -> false
-        St.UNKNOWN -> System.currentTimeMillis() - maxOf(p(ctx).getLong("ok_$pkg", 0L), p(ctx).getLong("launch_$pkg", 0L)) < refreshMs(ctx) + 10 * 60_000L
+        St.UNKNOWN -> System.currentTimeMillis() - maxOf(p(ctx).getLong("ok_$pkg", 0L), p(ctx).getLong("launch_$pkg", 0L)) < GuardPrefs.refreshMs(ctx) + 10 * 60_000L
     }
-
-    /** Gdy stanu nie da się sprawdzić: odświeżanie (uruchomienie) przy zgaszonym ekranie co tyle minut. */
-    fun refreshMin(ctx: Context) = p(ctx).getInt("refreshMin", 15)
-    fun setRefreshMin(ctx: Context, m: Int) = p(ctx).edit().putInt("refreshMin", m).apply()
-    fun refreshMs(ctx: Context) = refreshMin(ctx) * 60_000L
-    fun refreshUnknown(ctx: Context) = p(ctx).getBoolean("refreshUnknown", true)
-    fun setRefreshUnknown(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("refreshUnknown", on).apply()
-    /**
-     * Odświeżaj także wtedy, gdy system twierdzi, że aplikacja działa. Na Xiaomi proces bywa „żywy”
-     * (usługa w tle zgłoszona), a aplikacja i tak nie synchronizuje — wtedy pomaga tylko ponowne uruchomienie.
-     */
-    fun refreshAlways(ctx: Context) = p(ctx).getBoolean("refreshAlways", true)
-    fun setRefreshAlways(ctx: Context, on: Boolean) = p(ctx).edit().putBoolean("refreshAlways", on).apply()
-
-    private fun hm(t: Long) = SimpleDateFormat(if (t < System.currentTimeMillis() - 20 * 3600_000L) "d.MM HH:mm" else "HH:mm", pl).format(Date(t))
 
     // ---------- sprawdzanie i uruchamianie ----------
 
@@ -311,59 +242,10 @@ object AppGuard {
     /** Wołane z alarmu co minutę: przy zgaszonym ekranie co minutę, przy włączonym co ~2 minuty. */
     // ---------- moduły Pixel Widget (własne usługi aplikacji) ----------
 
-    /** Stan modułu: ok = true/false, null = nie dotyczy (wyłączony przez użytkownika). [fix] — naprawa (w tle). */
-    class Module(val id: String, val name: String, val ok: Boolean?, val why: String, val fix: ((Context) -> Unit)?)
-
-    fun modules(ctx: Context): List<Module> {
-        val app = ctx.applicationContext
-        val out = ArrayList<Module>()
-        out += Module("service", "Usługa w tle (zegar, widgety)", KeepAliveService.running,
-            if (KeepAliveService.running) "działa" else "zatrzymana przez system", { c -> Updater.startService(c) })
-        out += Module("callwatch", "Wykrywanie rozmów", if (!CallEngine.paired(app)) null else CallRec.listening(),
-            when { !CallEngine.paired(app) -> "nagrywanie rozmów nie jest skonfigurowane"; CallRec.listening() -> "nasłuchuje"; else -> "nie nasłuchuje" },
-            { c -> CallRec.register(c) })
-        if (CallEngine.paired(app)) {
-            val alive = try { CallEngine.alive(app) } catch (_: Throwable) { false }
-            out += Module("callhelper", "Nagrywanie rozmów — proces pomocniczy", alive,
-                if (alive) "połączony" else "rozłączony (po restarcie trzeba Wi‑Fi albo „Połącz”)", { c -> CallEngine.ensure(c) })
-        }
-        if (NotificationAccess.declared(app)) {
-            val allowed = NotificationAccess.allowed(app)
-            val conn = NotificationAccess.instance != null
-            val rebind: (Context) -> Unit = { c -> try { android.service.notification.NotificationListenerService.requestRebind(NotificationAccess.component(c)) } catch (_: Throwable) {} }
-            out += Module("notif", "Dostęp do powiadomień", if (!allowed) false else conn,
-                when { !allowed -> "brak zgody — włącz w ustawieniach"; conn -> "połączony"; else -> "rozłączony przez system" },
-                if (allowed) rebind else null)
-        }
-        val rec = listOfNotNull(
-            if (ScreenRecService.state != ScreenRecService.State.IDLE) "ekran" else null,
-            if (DictService.recording) "dyktafon" else null,
-            if (CallRec.session != null) "rozmowa" else null,
-        )
-        out += Module("rec", "Nagrywanie", null, if (rec.isEmpty()) "nic się teraz nie nagrywa" else "trwa: " + rec.joinToString(", "), null)
-        return out
-    }
-
-    /** Naprawia zepsute moduły (wołane przy każdym sprawdzeniu strażnika). */
-    fun healModules(ctx: Context) {
-        val app = ctx.applicationContext
-        Thread {
-            for (m in try { modules(app) } catch (_: Throwable) { emptyList() }) {
-                if (m.ok == false && m.fix != null) {
-                    val k = "modfix_${m.id}"
-                    if (System.currentTimeMillis() - p(app).getLong(k, 0L) < 5 * 60_000L) continue
-                    p(app).edit().putLong(k, System.currentTimeMillis()).apply()
-                    note(app, "Moduł „${m.name}”: ${m.why} → naprawiam")
-                    try { m.fix.invoke(app) } catch (_: Throwable) {}
-                }
-            }
-        }.start()
-    }
-
     fun tick(ctx: Context) {
         if (!enabled(ctx)) return
         // usługa w tle odbiera zgaszenie ekranu i odblokowanie — jeśli system ją zamknął, uruchom ponownie
-        if (!KeepAliveService.running) Updater.startService(ctx)
+        if (!KeepAliveService.running) WidgetTicker.startService(ctx)
         val gap = if (screenOn(ctx)) 55_000L else 50_000L
         if (SystemClock.elapsedRealtime() - lastCheck < gap) return
         check(ctx, "tick")
@@ -380,22 +262,22 @@ object AppGuard {
         val app = ctx.applicationContext
         if (!enabled(app)) { GuardWidget.update(app, null); return emptyList() }
         lastCheck = SystemClock.elapsedRealtime()
-        if (modulesOn(app)) healModules(app)
+        if (GuardPrefs.modulesOn(app)) GuardModules.healModules(app)
         val pr = p(app)
         val now = System.currentTimeMillis()
-        val all = watched(app).filter { installed(app, it) }.map { it to status(app, it) }
+        val all = GuardPrefs.watched(app).filter { installed(app, it) }.map { it to status(app, it) }
         GuardWidget.update(app, all)
         val dead = all.filter { it.second.st == St.STOPPED }.map { it.first }
         val manual = reason == "manual"
         // stanu nie da się sprawdzić → odświeżanie co 30 min (przy zgaszonym ekranie), ręcznie zawsze
         val stale = all.filter { (pkg, s) ->
-            (s.st == St.UNKNOWN || (s.st == St.RUNNING && refreshAlways(app))) && (manual || ((s.st == St.RUNNING || refreshUnknown(app)) &&
-                now - maxOf(pr.getLong("launch_$pkg", 0L), pr.getLong("ok_$pkg", 0L)) > refreshMs(app)))
+            (s.st == St.UNKNOWN || (s.st == St.RUNNING && GuardPrefs.refreshAlways(app))) && (manual || ((s.st == St.RUNNING || GuardPrefs.refreshUnknown(app)) &&
+                now - maxOf(pr.getLong("launch_$pkg", 0L), pr.getLong("ok_$pkg", 0L)) > GuardPrefs.refreshMs(app)))
         }.map { it.first }
         val r = REASON[reason] ?: reason
         if (dead.isEmpty() && stale.isEmpty()) {
-            cancelNotif(app)
-            if (reason !in setOf("tick", "unlock")) note(app, "$r: " + all.joinToString("; ") { label(app, it.first) + " — " + it.second.why }.ifEmpty { "brak pilnowanych aplikacji" })
+            GuardLog.cancelNotif(app)
+            if (reason !in setOf("tick", "unlock")) GuardLog.note(app, "$r: " + all.joinToString("; ") { label(app, it.first) + " — " + it.second.why }.ifEmpty { "brak pilnowanych aplikacji" })
             return dead
         }
         val deadTxt = all.filter { it.first in dead || it.first in stale }.joinToString("; ") {
@@ -404,9 +286,9 @@ object AppGuard {
         if (SystemClock.elapsedRealtime() < busyUntil) return dead
         val off = !screenOn(app)
         // przy odblokowaniu: tylko te, których uruchomienie przy zgaszonym ekranie się nie udało (albo nie zdążyło)
-        val unlockNow = reason == "unlock" && unlockFallback(app)
+        val unlockNow = reason == "unlock" && GuardPrefs.unlockFallback(app)
         // ekran główny (albo ostatnie aplikacje): świeżo zamknięte uruchom od razu — mignie na chwilę i wróci
-        val homeDead = if (!off && !manual && homeNow(app) && dead.isNotEmpty() && onHomeScreen(app))
+        val homeDead = if (!off && !manual && GuardPrefs.homeNow(app) && dead.isNotEmpty() && onHomeScreen(app))
             dead.filter { now - pr.getLong("fgsSeen_$it", 0L) < 20 * 60_000L || pr.getLong("launch_$it", 0L) < bootAt() } else emptyList()
         val ready = when {
             manual -> dead + stale
@@ -423,19 +305,19 @@ object AppGuard {
                 n < 4 && now - pr.getLong("launch_$it", 0L) > (3 * 60_000L shl n)
             } + if (off) stale else emptyList()
         }
-        val auto = mode(app) == "auto"
+        val auto = GuardPrefs.mode(app) == "auto"
         if ((auto && (off || unlockNow || homeDead.isNotEmpty()) && ready.isNotEmpty()) || (manual && ready.isNotEmpty())) {
-            note(app, "$r: $deadTxt → uruchamiam" + if (off) " (ekran zgaszony)" else if (homeDead.isNotEmpty()) " (jesteś na ekranie głównym)" else "")
+            GuardLog.note(app, "$r: $deadTxt → uruchamiam" + if (off) " (ekran zgaszony)" else if (homeDead.isNotEmpty()) " (jesteś na ekranie głównym)" else "")
             launch(app, ready, back = !manual, auto = !manual)
         } else if (dead.isNotEmpty()) {
             if (reason != "tick" || pr.getString("lastDeadTxt", "") != deadTxt)
-                note(app, "$r: $deadTxt → " + when {
+                GuardLog.note(app, "$r: $deadTxt → " + when {
                     !auto -> "powiadomienie (tryb: tylko powiadomienie)"
                     !off -> "uruchomię przy zgaszeniu ekranu"
                     else -> "odczekuję przed kolejną próbą"
                 })
             pr.edit().putString("lastDeadTxt", deadTxt).apply()
-            notifyDead(app, dead)
+            GuardLog.notifyDead(app, dead)
         }
         return dead + if (manual) stale else emptyList()
     }
@@ -453,7 +335,7 @@ object AppGuard {
         val app = ctx.applicationContext
         if (pkgs.isEmpty()) return
         busyUntil = SystemClock.elapsedRealtime() + pkgs.size * 4_000L + 3_000L
-        cancelNotif(app)
+        GuardLog.cancelNotif(app)
         val wl = try {
             (app.getSystemService(Context.POWER_SERVICE) as PowerManager)
                 .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "pixelwidget:guard").apply { acquire(pkgs.size * 5_000L + 5_000L) }
@@ -467,7 +349,7 @@ object AppGuard {
         if (i >= pkgs.size) {
             if (back && failed.size < pkgs.size) goBack(app, prev)   // nic nie wstało = nic się nie otworzyło, nie ma dokąd wracać
             busyUntil = SystemClock.elapsedRealtime() + 2_000L
-            if (failed.isNotEmpty()) notifyDead(app, failed)
+            if (failed.isNotEmpty()) GuardLog.notifyDead(app, failed)
             main.postDelayed({ try { GuardWidget.refresh(app) } catch (_: Throwable) {} }, 1_500L)
             try { if (wl?.isHeld == true) wl.release() } catch (_: Throwable) {}
             return
@@ -478,7 +360,7 @@ object AppGuard {
         val startedUp = SystemClock.elapsedRealtime()       // do liczenia czasu oczekiwania (odporne na zmianę zegara)
         val wasStopped = forceStopped(app, pkg)
         if (li == null) {
-            note(app, label(app, pkg) + ": nie ma ekranu startowego — nie da się jej uruchomić")
+            GuardLog.note(app, label(app, pkg) + ": nie ma ekranu startowego — nie da się jej uruchomić")
             launchNext(app, pkgs, i + 1, back, auto, prev, wl, failed); return
         }
         try {
@@ -486,7 +368,7 @@ object AppGuard {
             app.startActivity(li)
             if (auto) record(app, pkg)
         } catch (t: Throwable) {
-            note(app, label(app, pkg) + ": błąd uruchamiania (${t.javaClass.simpleName})")
+            GuardLog.note(app, label(app, pkg) + ": błąd uruchamiania (${t.javaClass.simpleName})")
             failed += pkg
             p(app).edit().putLong("failed_$pkg", System.currentTimeMillis()).apply()
             launchNext(app, pkgs, i + 1, back, auto, prev, wl, failed)
@@ -497,11 +379,11 @@ object AppGuard {
             val e = p(app).edit()
             if (ok) {
                 e.putLong("ok_$pkg", System.currentTimeMillis())
-                note(app, label(app, pkg) + ": uruchomiona ✓ (${waited} ms)")
+                GuardLog.note(app, label(app, pkg) + ": uruchomiona ✓ (${waited} ms)")
             } else {
                 e.putLong("failed_$pkg", System.currentTimeMillis())
                 val b = blockers(app)
-                note(app, label(app, pkg) + ": system zablokował uruchomienie z tła" +
+                GuardLog.note(app, label(app, pkg) + ": system zablokował uruchomienie z tła" +
                     (if (b.isNotEmpty()) " — brakuje: " + b.joinToString(", ") else if (!screenOn(app)) " — spróbuję zaraz po odblokowaniu" else ""))
                 failed += pkg
             }
@@ -578,78 +460,8 @@ object AppGuard {
         pr.edit().putLong("launch_$pkg", now).putString("tries_$pkg", tries).apply()
     }
 
-    /** Wpis w dzienniku; ten sam wpis nie powtarza się częściej niż co 10 min. */
-    fun note(ctx: Context, line: String) {
-        val pr = p(ctx)
-        val now = System.currentTimeMillis()
-        if (pr.getString("lastNote", "") == line && now - pr.getLong("lastNoteAt", 0L) < 10 * 60_000L) return
-        val full = SimpleDateFormat("d.MM HH:mm:ss", pl).format(Date(now)) + " · " + line
-        pr.edit().putString("lastNote", line).putLong("lastNoteAt", now)
-            .putString("log", JSONArray((listOf(full) + log(ctx)).take(40)).toString()).apply()
-    }
-
-    fun log(ctx: Context): List<String> = try {
-        val a = JSONArray(p(ctx).getString("log", "[]"))
-        (0 until a.length()).map { a.getString(it) }
-    } catch (_: Throwable) { emptyList() }
-
-    fun clearLog(ctx: Context) = p(ctx).edit().putString("log", "[]").putString("lastNote", "").apply()
-
     // ---------- powiadomienie ----------
-
-    private fun notifyDead(ctx: Context, dead: List<String>) {
-        val app = ctx.applicationContext
-        val nm = app.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        try {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "Strażnik aplikacji", NotificationManager.IMPORTANCE_LOW).apply { setShowBadge(false) })
-        } catch (_: Throwable) {}
-        val names = dead.joinToString(", ") { label(app, it) }
-        // jedna aplikacja: dotknięcie otwiera ją bezpośrednio; kilka: nasze przezroczyste okno uruchamia wszystkie
-        val tap = if (dead.size == 1) app.packageManager.getLaunchIntentForPackage(dead[0])?.let {
-            PendingIntent.getActivity(app, 30, it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        } else null
-        val launchAll = tap ?: PendingIntent.getActivity(app, 31, Screen.GUARD_LAUNCH.intent(app).putExtra("pkgs", dead.toTypedArray()),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val b = blockers(app)
-        val text = when {
-            mode(app) != "auto" -> "Dotknij, aby uruchomić"
-            b.isNotEmpty() -> "Dotknij, aby uruchomić. Uruchamianie w tle blokuje: " + b.joinToString(", ")
-            else -> "Uruchomię przy zgaszonym ekranie — albo dotknij teraz"
-        }
-        val nb = Notification.Builder(app, CHANNEL)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(if (dead.size == 1) "$names nie działa" else "Nie działają: $names")
-            .setContentText(text)
-            .setStyle(Notification.BigTextStyle().bigText(text))
-            .setContentIntent(launchAll)
-            .setAutoCancel(true)
-            .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, if (dead.size == 1) "Uruchom" else "Uruchom wszystkie", launchAll).build())
-        if (b.isNotEmpty()) {
-            val fix = PendingIntent.getActivity(app, 32, Screen.SETTINGS.intent(app).putExtra("open", "guard"),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            nb.addAction(Notification.Action.Builder(null, "Napraw uprawnienia", fix).build())
-        }
-        try { nm.notify(NOTIF_ID, nb.build()) } catch (_: Throwable) {}
-    }
-
-    fun cancelNotif(ctx: Context) {
-        try { (ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).cancel(NOTIF_ID) } catch (_: Throwable) {}
-    }
 
     // ---------- Xiaomi ----------
 
-    /** HyperOS/MIUI: ekran „Inne uprawnienia” Pixel Widget (okna w tle, ekran blokady). */
-    fun miuiPermissionIntents(ctx: Context): List<Intent> = listOf(
-        Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.PermissionsEditorActivity")
-            .putExtra("extra_pkgname", ctx.packageName),
-        Intent("miui.intent.action.APP_PERM_EDITOR").setClassName("com.miui.securitycenter", "com.miui.permcenter.permissions.AppPermissionsEditorActivity")
-            .putExtra("extra_pkgname", ctx.packageName),
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, android.net.Uri.parse("package:" + ctx.packageName)),
-    )
-
-    fun miuiAutostartIntents(): List<Intent> = listOf(
-        Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity"),
-        Intent("miui.intent.action.OP_AUTO_START").addCategory(Intent.CATEGORY_DEFAULT),
-    )
 }

@@ -32,13 +32,13 @@ object Diagnostics {
         sb.append("telefon: ${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n\n")
 
         sb.append("== Strażnik ==\n")
-        sb.append("włączony: ${AppGuard.enabled(ctx)}, tryb: ${AppGuard.mode(ctx)}, po odblokowaniu: ${AppGuard.unlockFallback(ctx)}, odświeżanie nieznanych: ${AppGuard.refreshUnknown(ctx)}\n")
-        sb.append("nakładka: ${AppGuard.canStartFromBackground(ctx)}, Xiaomi okna w tle: ${AppGuard.miuiAllowed(ctx, AppGuard.MIUI_BG_START)}, " +
-            "Xiaomi ekran blokady: ${AppGuard.miuiAllowed(ctx, AppGuard.MIUI_LOCKSCREEN)}\n")
+        sb.append("włączony: ${AppGuard.enabled(ctx)}, tryb: ${GuardPrefs.mode(ctx)}, po odblokowaniu: ${GuardPrefs.unlockFallback(ctx)}, odświeżanie nieznanych: ${GuardPrefs.refreshUnknown(ctx)}\n")
+        sb.append("nakładka: ${AppGuard.canStartFromBackground(ctx)}, Xiaomi okna w tle: ${Xiaomi.miuiAllowed(ctx, Xiaomi.MIUI_BG_START)}, " +
+            "Xiaomi ekran blokady: ${Xiaomi.miuiAllowed(ctx, Xiaomi.MIUI_LOCKSCREEN)}\n")
         sb.append("dane o użyciu: ${PhoneStats.usageAllowed(ctx)}, dostęp do powiadomień: ${if (NotificationAccess.declared(ctx)) NotificationAccess.allowed(ctx).toString() + ", połączony: " + (NotificationAccess.instance != null) else "—"}\n")
         sb.append("usługa w tle działa: ${KeepAliveService.running}\n")
         sb.append("Bluetooth (akcesoria): uprawnienie ${BtBattery.allowed(ctx)}, ${BtBattery.devices(ctx).joinToString("; ") { "${it.name} [${it.kind}] ${if (it.level >= 0) "${it.level}%" else "bateria nieznana"}" }.ifEmpty { "brak połączonych" }}\n")
-        for (pkg in AppGuard.watched(ctx)) {
+        for (pkg in GuardPrefs.watched(ctx)) {
             sb.append("\n• ${AppGuard.label(ctx, pkg)} ($pkg)\n")
             val ai = try { ctx.packageManager.getApplicationInfo(pkg, 0) } catch (_: Throwable) { null }
             if (ai == null) { sb.append("  nie zainstalowana / niewidoczna\n"); continue }
@@ -65,7 +65,7 @@ object Diagnostics {
             } catch (t: Throwable) { sb.append("  zdarzenia: błąd $t\n") }
         }
         sb.append("\nDziennik strażnika:\n")
-        AppGuard.log(ctx).take(25).forEach { sb.append("  $it\n") }
+        GuardLog.log(ctx).take(25).forEach { sb.append("  $it\n") }
 
         sb.append("\n== Widgety ==\n")
         for ((id, kind) in Widgets.all(ctx)) {

@@ -19,7 +19,8 @@ import com.pixelwidget.data.settings.WidgetKind
 import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.widget.Preview
 import com.pixelwidget.widget.PreviewOut
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetSizes
+import com.pixelwidget.widget.WidgetViews
 import kotlin.math.min
 
 /** Podgląd edytowanego widgetu: ten sam widok, który dostaje ekran główny. */
@@ -114,7 +115,7 @@ class LivePreview(host: SettingsHost) : SettingsPart(host) {
 
     /** Rozmiar podglądu w dp (szerokość, wysokość) i opis. */
     private fun liveSize(k: WidgetKind): Triple<Int, Int, String> {
-        val (w0, h0) = if (host.widgetId > 0) Updater.sizeFor(a, AppWidgetManager.getInstance(a), host.widgetId, k) else k.defW to k.defH
+        val (w0, h0) = if (host.widgetId > 0) WidgetSizes.sizeFor(a, AppWidgetManager.getInstance(a), host.widgetId, k) else k.defW to k.defH
         val w = if (w0 > 0) w0 else k.defW
         if (liveRows <= 0) return Triple(w, if (h0 > 0) h0 else k.defH, "Tak jak na ekranie głównym")
         // wysokość rzędu w przybliżeniu jak u typowego launchera (4 kolumny)
@@ -128,12 +129,12 @@ class LivePreview(host: SettingsHost) : SettingsPart(host) {
         val (w, h, label) = liveSize(k)
         val snap = DataSource.snapshot(a)
         val rv = try {
-            Updater.previewing = true
-            Updater.views(a, host.widgetId, k, cfg, snap, w, h)
+            WidgetViews.previewing = true
+            WidgetViews.views(a, host.widgetId, k, cfg, snap, w, h)
         } catch (_: Throwable) {
             null
         } finally {
-            Updater.previewing = false
+            WidgetViews.previewing = false
         }
         val v: View? = try { rv?.apply(a, box) } catch (_: Throwable) { null }
         box.removeAllViews()

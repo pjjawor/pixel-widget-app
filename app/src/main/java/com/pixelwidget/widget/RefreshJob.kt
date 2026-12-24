@@ -40,8 +40,8 @@ object RefreshJob {
             } catch (_: Throwable) {}
             Updater.updateAll(app)
             // WorkManager działa też po ubiciu procesu: przy okazji odtwórz alarm co minutę
-            Updater.scheduleTick(app)
-            if (cfg.keepAlive) Updater.startService(app)
+            WidgetTicker.scheduleTick(app)
+            if (cfg.keepAlive) WidgetTicker.startService(app)
         }
     }
 }

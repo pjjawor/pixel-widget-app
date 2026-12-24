@@ -27,7 +27,7 @@ import com.pixelwidget.system.recording.CallEngine
 import com.pixelwidget.system.recording.CallRec
 import com.pixelwidget.system.recording.CallRecPrefs
 import com.pixelwidget.ui.kit.Ui
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 import com.pixelwidget.widget.tiles.Tools
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -303,7 +303,7 @@ class CallRecActivity : Activity() {
     private fun ensureBackground() {
         val cfg = Config.load(this)
         if (!cfg.keepAlive) { cfg.keepAlive = true; cfg.saveGlobal(this) }
-        try { Updater.ensureRunning(this) } catch (_: Throwable) {}
+        try { WidgetTicker.ensureRunning(this) } catch (_: Throwable) {}
         val need = ArrayList<String>()
         if (checkSelfPermission(android.Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) need += android.Manifest.permission.READ_PHONE_STATE
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) need += android.Manifest.permission.POST_NOTIFICATIONS

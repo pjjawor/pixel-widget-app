@@ -12,8 +12,9 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.pixelwidget.data.device.NotificationAccess
 import com.pixelwidget.system.AppGuard
-import com.pixelwidget.system.recording.CallRec
+import com.pixelwidget.system.recording.VoipCalls
 import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 
 /**
  * Dostęp do powiadomień: odczyt odtwarzanej muzyki (tytuł, wykonawca, okładka), sterowanie nią
@@ -67,7 +68,7 @@ class MediaListener : NotificationListenerService() {
         } catch (_: Throwable) {
         }
         recount()
-        Updater.ensureRunning(applicationContext)
+        WidgetTicker.ensureRunning(applicationContext)
     }
 
     override fun onListenerDisconnected() {
@@ -82,7 +83,7 @@ class MediaListener : NotificationListenerService() {
         if (sbn != null) try { AppGuard.notificationPosted(applicationContext, sbn) } catch (_: Throwable) {}
         // rozmowa w komunikatorze: nazwa rozmówcy z powiadomienia połączenia (do „Zawsze nagrywaj”)
         if (sbn != null && sbn.notification?.category == android.app.Notification.CATEGORY_CALL) try {
-            CallRec.voipNotification(applicationContext, sbn.packageName, sbn.notification.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString())
+            VoipCalls.voipNotification(applicationContext, sbn.packageName, sbn.notification.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString())
         } catch (_: Throwable) {}
     }
 

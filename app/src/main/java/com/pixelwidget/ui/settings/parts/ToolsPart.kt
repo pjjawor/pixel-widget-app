@@ -11,7 +11,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.pixelwidget.data.settings.Themes
 import com.pixelwidget.nav.Screen
-import com.pixelwidget.system.AppGuard
+import com.pixelwidget.system.Xiaomi
 import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.widget.tiles.Tools
 
@@ -113,7 +113,7 @@ class ToolsPart(host: SettingsHost) : SettingsPart(host) {
                     "Prostsza i ładniejsza opcja to „Ikona na ekranie głównym” — działa wszędzie i wygląda jak ikona motywu."
             )
             .setPositiveButton("Otwórz uprawnienia") { _, _ ->
-                for (i in AppGuard.miuiPermissionIntents(a)) { try { a.startActivity(i); break } catch (_: Throwable) {} }
+                for (i in Xiaomi.miuiPermissionIntents(a)) { try { a.startActivity(i); break } catch (_: Throwable) {} }
             }
             .setNeutralButton("Ikona-widget") { _, _ -> addToolWidget(t) }
             .setNegativeButton("Zamknij", null).show()

@@ -11,7 +11,7 @@ import com.pixelwidget.domain.mochi.MochiState
 import com.pixelwidget.domain.mochi.MochiTalk
 import com.pixelwidget.nav.Screen
 import com.pixelwidget.ui.kit.WardrobeDialog
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 import com.pixelwidget.widget.render.MochiPhysics
 
 /** Mochi: reakcje, bateria, o czym mówi. */
@@ -38,7 +38,7 @@ class MochiPart(host: SettingsHost) : SettingsPart(host) {
         root.addView(note("${st.name}: poziom ${st.level} · pogłaskany ${st.pets}× · nakarmiony ${st.feeds}× · głód ${st.hunger.toInt()}% · ${st.streak} dni z rzędu"))
         root.addView(switchRow("Mochi reaguje na ruch telefonu (przechyl, potrząśnij, odwróć)", MochiPhysics.enabled(a)) {
             MochiPhysics.setEnabled(a, it)
-            Updater.ensureRunning(a)
+            WidgetTicker.ensureRunning(a)
         })
         root.addView(note("Działa przy włączonym ekranie i trybie niezawodnym. Czujnik ruchu zużywa odrobinę baterii."))
         batterySection(root)

@@ -18,6 +18,7 @@ import android.widget.RemoteViews
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.nav.Screen
 import com.pixelwidget.system.AppGuard
+import com.pixelwidget.system.GuardPrefs
 import com.pixelwidget.widget.render.Icons
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -44,7 +45,7 @@ object GuardWidget {
     fun refresh(ctx: Context) {
         if (ids(ctx).isEmpty()) return
         if (!AppGuard.enabled(ctx)) { update(ctx, null); return }
-        update(ctx, AppGuard.watched(ctx).filter { AppGuard.installed(ctx, it) }.map { it to AppGuard.status(ctx, it) })
+        update(ctx, GuardPrefs.watched(ctx).filter { AppGuard.installed(ctx, it) }.map { it to AppGuard.status(ctx, it) })
     }
 
     fun state(ctx: Context, all: List<Pair<String, AppGuard.Status>>?): State {
@@ -80,7 +81,7 @@ object GuardWidget {
         val v = RemoteViews(ctx.packageName, res.getIdentifier("widget_guard", "layout", ctx.packageName))
         v.setImageViewBitmap(img, render(ctx, st, w, h))
         v.setContentDescription(img, "Strażnik aplikacji: ${st.sub}")
-        val i = if (AppGuard.enabled(ctx) && AppGuard.watched(ctx).isNotEmpty())
+        val i = if (AppGuard.enabled(ctx) && GuardPrefs.watched(ctx).isNotEmpty())
             Screen.GUARD_LAUNCH.intent(ctx).putExtra("fromWidget", true)
         else Screen.SETTINGS.intent(ctx).putExtra("open", "guard")
         v.setOnClickPendingIntent(img, PendingIntent.getActivity(ctx, 77, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),

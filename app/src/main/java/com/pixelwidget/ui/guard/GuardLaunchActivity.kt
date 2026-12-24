@@ -1,6 +1,8 @@
 package com.pixelwidget.ui.guard
 
 import com.pixelwidget.system.AppGuard
+import com.pixelwidget.system.GuardLog
+import com.pixelwidget.system.GuardPrefs
 import com.pixelwidget.widget.GuardWidget
 
 /**
@@ -12,14 +14,14 @@ class GuardLaunchActivity : android.app.Activity() {
         super.onCreate(savedInstanceState)
         val fromWidget = intent?.getBooleanExtra("fromWidget", false) == true
         if (fromWidget) {
-            val all = AppGuard.watched(this).filter { AppGuard.installed(this, it) }.map { it to AppGuard.status(this, it) }
+            val all = GuardPrefs.watched(this).filter { AppGuard.installed(this, it) }.map { it to AppGuard.status(this, it) }
             val todo = all.filter { !AppGuard.countsAsRunning(this, it.first, it.second) || it.second.st != AppGuard.St.RUNNING }.map { it.first }
-            AppGuard.note(this, "widget: " + if (todo.isEmpty()) "wszystko działa" else "uruchamiam " + todo.joinToString(", ") { AppGuard.label(this, it) })
+            GuardLog.note(this, "widget: " + if (todo.isEmpty()) "wszystko działa" else "uruchamiam " + todo.joinToString(", ") { AppGuard.label(this, it) })
             if (todo.isEmpty()) android.widget.Toast.makeText(this, "Wszystkie aplikacje działają ✓", android.widget.Toast.LENGTH_SHORT).show()
             else AppGuard.launch(this, todo, back = true)
             GuardWidget.update(this, all)
         } else {
-            val pkgs = intent?.getStringArrayExtra("pkgs")?.toList() ?: AppGuard.watched(this)
+            val pkgs = intent?.getStringArrayExtra("pkgs")?.toList() ?: GuardPrefs.watched(this)
             AppGuard.launch(this, pkgs, back = false)
         }
         finish()

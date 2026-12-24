@@ -37,110 +37,75 @@ internal fun ClockScene.mood(): Mood {
     return Mood.NORMAL
 }
 
+/** Od góry: ikona z temperaturą i opis; od dołu: godziny, wschód/zachód i maskotka, o ile starczy miejsca. */
 internal fun ClockScene.drawRight(x: Float, y: Float, w: Float, h: Float, compact: Boolean, wantMascot: Boolean, weather: Weather?) {
     RenderDebug.weatherLeft = x * scale
-    val outline: Int? = if (pixel) 0xFF2A2140.toInt() else null
-    var cy = y
-    var descBottom = y
-
-    // wiersz 1: ikona + temperatura
+    var top = y
     if (cfg.showWeather) {
-        val iconS = if (pixel) min(w * 0.40f, h * (if (compact) 0.8f else 0.36f)).coerceAtLeast(10f) else min(w * 0.40f, h * (if (compact) 0.75f else 0.34f))
-        val iS = if (pixel) Math.floor(iconS.toDouble()).toFloat() else iconS
-        val kind = if (weather != null) WeatherCodes.kind(weather.code) else WeatherCodes.Kind.CLOUD
-        val day = weather?.isDay ?: true
-        if (weather != null && WeatherFx.claim(weather.code, day, x, cy, iS, pixel, scale, outline)) Unit
-        else if (pixel) WeatherIcons.draw(c, fp, kind, day, x, cy, iS, outline)
-        else WeatherArt.draw(c, weather?.code ?: 3, day, x, cy, iS)
-        val tStr = if (weather != null) Format.temp(weather.tempC, cfg.fahrenheit) else "--°"
-        val tx = x + iS + 3f * u
-        val tSize = fit(tStr, x + w - tx, iS / capBig * 0.86f, 6f, true)
-        text(tStr, tx, cy + (iS - cap(tSize, true)) / 2f, tSize, cfg.textColor, big = true)
-        cy += max(iS, cap(tSize, true) + descBig * tSize + (iS - cap(tSize, true)) / 2f) + gapSmall()
-        descBottom = cy
-
-        if (!compact) {
-            val rain = if (weather != null && cfg.showRain) weather.rainInMin else -1
-            // opis mieści się w całości: najpierw mniejsza czcionka, potem krótsze warianty, na końcu wielokropek
-            // czcionki na siatce (np. Press Start 2P) nie mogą być mniejsze niż ich siatka: wtedy krótszy opis
-            val minDesc = minDescSize()
-            val variants = descVariants(weather)
-            val maxD = if (pixel) 10f else H * 0.13f
-            var shown = variants.last()
-            var dSize = minDesc
-            for (v in variants) {
-                val sz = fit(v, w, maxD, minDesc)
-                // ten sam warunek co przy rysowaniu: wariant, który się mieści, nigdy nie dostanie wielokropka
-                if (width(v, sz) <= w) { shown = v; dSize = sz; break }
-            }
-            RenderDebug.lastDesc = null
-            if (cy + cap(dSize) + dSize * 0.25f <= y + h) {
-                val drawn = ellipsize(shown, dSize, w + 1f)
-                RenderDebug.lastDesc = drawn
-                text(drawn, x, cy, dSize, if (rain >= 0) 0xFF7AB8FF.toInt() else cfg.accentColor)
-                cy += cap(dSize) + dSize * 0.25f + gapSmall()
-                descBottom = cy
-            }
-        }
+        top += drawNow(x, y, w, h, compact, weather) + gapSmall()
+        if (!compact) top = drawDescription(x, top, w, y + h, weather)
     }
-    if (compact) return
+    if (!compact) drawBelow(x, top, w, y + h, wantMascot, weather)
+}
 
-    // dolny blok liczony od dołu
-    var bottom = y + h
+/** Ikona i temperatura; zwraca wysokość wiersza. */
+private fun ClockScene.drawNow(x: Float, y: Float, w: Float, h: Float, compact: Boolean, weather: Weather?): Float {
+    val raw = min(w * 0.40f, h * (if (pixel) (if (compact) 0.8f else 0.36f) else if (compact) 0.75f else 0.34f))
+    val icon = if (pixel) Math.floor(raw.coerceAtLeast(10f).toDouble()).toFloat() else raw
+    val outline = if (pixel) 0xFF2A2140.toInt() else null
+    val day = weather?.isDay ?: true
+    // na nowszych telefonach ikonę animuje osobna warstwa widgetu — wtedy tu zostaje puste miejsce
+    if (weather == null || !WeatherFx.claim(weather.code, day, x, y, icon, pixel, scale, outline)) {
+        if (pixel) WeatherIcons.draw(c, fp, weather?.let { WeatherCodes.kind(it.code) } ?: WeatherCodes.Kind.CLOUD, day, x, y, icon, outline)
+        else WeatherArt.draw(c, weather?.code ?: 3, day, x, y, icon)
+    }
+    val text = if (weather != null) Format.temp(weather.tempC, cfg.fahrenheit) else "--°"
+    val tx = x + icon + 3f * u
+    val size = fit(text, x + w - tx, icon / capBig * 0.86f, 6f, true)
+    val inset = (icon - cap(size, true)) / 2f
+    text(text, tx, y + inset, size, cfg.textColor, big = true)
+    return max(icon, cap(size, true) + descBig * size + inset)
+}
+
+/**
+ * Opis pogody w całości: najpierw mniejsza czcionka, potem krótszy wariant, na końcu wielokropek.
+ * Zwraca, gdzie kończy się opis (albo [y], gdy nie ma na niego miejsca).
+ */
+private fun ClockScene.drawDescription(x: Float, y: Float, w: Float, bottom: Float, weather: Weather?): Float {
+    val smallest = minDescSize()
+    val variants = descVariants(weather)
+    val largest = if (pixel) 10f else H * 0.13f
+    val sized = variants.map { it to fit(it, w, largest, smallest) }
+    val (shown, size) = sized.firstOrNull { (v, s) -> width(v, s) <= w } ?: (variants.last() to smallest)
+    RenderDebug.lastDesc = null
+    if (y + cap(size) + size * 0.25f > bottom) return y
+    val drawn = ellipsize(shown, size, w + 1f)
+    RenderDebug.lastDesc = drawn
+    val rainSoon = weather != null && cfg.showRain && weather.rainInMin >= 0
+    text(drawn, x, y, size, if (rainSoon) 0xFF7AB8FF.toInt() else cfg.accentColor)
+    return y + cap(size) + size * 0.25f + gapSmall()
+}
+
+/** Dolny blok liczony od dołu ([end]); nic nie wchodzi wyżej niż [top]. */
+private fun ClockScene.drawBelow(x: Float, top: Float, w: Float, end: Float, wantMascot: Boolean, weather: Weather?) {
+    fun fits(y: Float) = y >= top - 0.5f
+    val forecastH = if (pixel) 19f else H * 0.36f
+    val hours = weather?.takeIf { cfg.showWeather && cfg.showForecast && it.slots.isNotEmpty() && fits(end - forecastH) }
+    val art = if (wantMascot) Sprites.mascotArt(spec.mascot) else null
+    val mascotW = 11f + 3f
+    val beside = art != null && hours != null && w - mascotW >= 45f   // maskotka obok godzin
+    var bottom = end
+    if (hours != null) {
+        drawForecast(hours, x, end - forecastH, if (beside) w - mascotW else w, forecastH)
+        bottom = end - forecastH - gapSmall()
+    }
     val sunH = if (pixel) max(7f, cap(minSmall)) else H * 0.13f
-    val fcH = if (pixel) 19f else H * 0.36f
-
-    val showFc = cfg.showWeather && cfg.showForecast && weather != null && weather.slots.isNotEmpty() && (bottom - fcH >= descBottom - 0.5f)
-    val mSize = 11f
-    // czy da się zmieścić maskotkę obok prognozy
-    val mascotBeside = wantMascot && showFc && (w - mSize - 3f) >= 45f
-
-    var fcWidth = w
-    if (mascotBeside) fcWidth = w - mSize - 3f
-
-    if (showFc) {
-        val top = bottom - fcH
-        drawForecast(weather!!, x, top, fcWidth, fcH)
-        bottom = top - gapSmall()
-    }
-    val showSunRow = cfg.showSun && (bottom - sunH >= descBottom - 0.5f)
-    var sunRowW = 0f
-    var sunTop = 0f
-    if (showSunRow) {
-        sunTop = bottom - sunH
-        val sunMaxW = if (wantMascot && !showFc) w - 11f - 3f else w
-        sunRowW = drawSunRow(weather, x, sunTop, sunMaxW, sunH)
-    }
-
-    if (wantMascot) {
-        val art = Sprites.mascotArt(spec.mascot)
-        if (art != null) {
-            val mw = art.body.w
-            val mh = art.body.h
-            val anchorBottom = y + h
-            var place = false
-            var mx = 0f
-            var my = 0f
-            if (mascotBeside) {
-                mx = x + w - mw
-                my = anchorBottom - mh
-                place = true
-            } else if (!showFc) {
-                val bandTop = anchorBottom - mh
-                val rowW = if (showSunRow && sunTop + sunH > bandTop) sunRowW else 0f
-                if (w - rowW >= mw + 3f && bandTop >= descBottom - 0.5f) {
-                    mx = x + w - mw
-                    my = anchorBottom - mh
-                    place = true
-                } else if (!showSunRow && bandTop >= descBottom - 0.5f) {
-                    mx = x + w - mw
-                    my = anchorBottom - mh
-                    place = true
-                }
-            }
-            if (place) drawMascot(art, mx.toInt(), my.toInt(), spec.mascot)
-        }
-    }
+    val sunTop = bottom - sunH
+    val sunW = if (cfg.showSun && fits(sunTop)) drawSunRow(weather, x, sunTop, if (wantMascot && hours == null) w - mascotW else w, sunH) else 0f
+    if (art == null) return
+    // bez godzin maskotka staje w rogu, obok wiersza ze słońcem
+    val alone = hours == null && fits(end - art.body.h) && w - sunW >= art.body.w + 3f
+    if (beside || alone) drawMascot(art, (x + w - art.body.w).toInt(), (end - art.body.h).toInt(), spec.mascot)
 }
 
 /** Pogoda w poziomym pasie (zegar nad albo pod nią): teraz z lewej, prognoza godzinowa z prawej. */

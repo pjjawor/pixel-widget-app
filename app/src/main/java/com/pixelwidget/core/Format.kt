@@ -1,6 +1,7 @@
 package com.pixelwidget.core
 
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -8,6 +9,12 @@ import kotlin.math.roundToInt
 /** Zapis liczb, czasu i odległości — jeden dla całej aplikacji. */
 object Format {
     val PL: Locale = Locale("pl", "PL")
+
+    /** Czy obie chwile są tego samego dnia kalendarzowego. */
+    fun sameDay(a: Long, b: Long): Boolean {
+        fun day(ms: Long) = Calendar.getInstance().run { timeInMillis = ms; get(Calendar.YEAR) * 1000 + get(Calendar.DAY_OF_YEAR) }
+        return day(a) == day(b)
+    }
 
     /** Odległość: „350 m”, „1,2 km”. */
     fun km(m: Double) = if (m < 1000) "${(m / 10).roundToInt() * 10} m" else String.format(PL, "%.1f km", m / 1000)

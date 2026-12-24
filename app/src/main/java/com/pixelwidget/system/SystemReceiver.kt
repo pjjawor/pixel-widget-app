@@ -6,12 +6,13 @@ import android.content.Intent
 import com.pixelwidget.core.WidgetRefresh
 import com.pixelwidget.data.DataSource
 import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 
 /** Start telefonu, aktualizacja aplikacji, zmiana czasu/strefy: przywraca działanie widgetu. */
 class SystemReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         DataSource.resetEventCache()
-        Updater.ensureRunning(context)
+        WidgetTicker.ensureRunning(context)
         if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) try { Updater.reloadIfUpdated(context) } catch (_: Throwable) {}
         val a = intent.action
         if (a == android.app.AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED || a == Intent.ACTION_TIME_CHANGED || a == Intent.ACTION_TIMEZONE_CHANGED) {
@@ -27,7 +28,7 @@ class SystemReceiver : BroadcastReceiver() {
                     try { AppGuard.check(app, "boot") } catch (_: Throwable) {}
                     pr.finish()
                 }, 8_000L)
-                Updater.scheduleTick(app)
+                WidgetTicker.scheduleTick(app)
             }
         }
     }

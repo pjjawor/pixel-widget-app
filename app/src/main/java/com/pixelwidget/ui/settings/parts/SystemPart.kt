@@ -16,7 +16,7 @@ import com.pixelwidget.data.device.PhoneStats
 import com.pixelwidget.data.weather.Locator
 import com.pixelwidget.system.ClockApps
 import com.pixelwidget.system.KeepAliveService
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetTicker
 
 /** Działanie w tle, uprawnienia i aplikacja zegara. */
 class SystemPart(host: SettingsHost) : SettingsPart(host) {
@@ -40,7 +40,7 @@ class SystemPart(host: SettingsHost) : SettingsPart(host) {
         // działanie w tle
         root.addView(switchRow("Tryb niezawodny (usługa z małym powiadomieniem)", cfg.keepAlive) {
             cfg.keepAlive = it
-            if (it) Updater.startService(a)
+            if (it) WidgetTicker.startService(a)
             else a.stopService(Intent(a, KeepAliveService::class.java))
         })
         root.addView(button("Ukryj stałe powiadomienie (usługa działa dalej)") {

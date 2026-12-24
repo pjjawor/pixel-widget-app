@@ -16,7 +16,6 @@ import com.pixelwidget.data.settings.ThemeSpec
 import com.pixelwidget.widget.render.ClockPlacement
 import com.pixelwidget.widget.render.Fonts
 import com.pixelwidget.widget.render.Renderer
-import java.util.Calendar
 import kotlin.math.max
 import kotlin.math.min
 
@@ -200,12 +199,6 @@ internal class ClockScene(
     // ---------- panel ----------
 
     // ---------- dane do wyświetlenia ----------
-
-    fun sameDay(a: Long, b: Long): Boolean {
-        val ca = Calendar.getInstance().apply { timeInMillis = a }
-        val cb = Calendar.getInstance().apply { timeInMillis = b }
-        return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
-    }
 
     // ---------- główne rysowanie ----------
 

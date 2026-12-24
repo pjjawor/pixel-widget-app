@@ -3,18 +3,10 @@ package com.pixelwidget.domain.mochi
 import android.content.Context
 import com.pixelwidget.core.Format
 import com.pixelwidget.data.Snapshot
-import com.pixelwidget.data.calendar.Holidays
 import com.pixelwidget.data.device.BatteryMood
-import com.pixelwidget.data.news.NewsRepository
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.TalkPrefs
-import com.pixelwidget.data.tasks.TaskRepo
-import com.pixelwidget.data.transit.Departures
-import com.pixelwidget.data.transit.MyStops
-import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.data.weather.WeatherCodes
-import com.pixelwidget.data.weather.WeatherRepo
-import com.pixelwidget.domain.WeatherFacts
 import java.util.Calendar
 import kotlin.math.roundToInt
 
@@ -136,12 +128,11 @@ object MochiTalk {
 
         if (TalkPrefs.cat(ctx, "hour") && !pinned) chime(ctx, cfg, snap)?.let { return it }
 
-        val groups = topics(ctx, cfg, snap).filter { it.isNotEmpty() }
+        val groups = MochiTopics(ctx, cfg, snap).groups()
         if (groups.isEmpty()) return important.firstOrNull()
         val g = groups[(period % groups.size).toInt()]
         return g[((period / groups.size) % g.size).toInt()]
     }
-
 
     private fun urgent(ctx: Context, cfg: Config, snap: Snapshot): List<Talk> {
         val out = ArrayList<Talk>()
@@ -191,7 +182,7 @@ object MochiTalk {
         val h = c.get(Calendar.HOUR_OF_DAY)
         val hh = if (cfg.use24h) String.format(pl, "%02d:00", h) else "${if (h % 12 == 0) 12 else h % 12}:00"
         val w = snap.weather
-        val evToday = snap.events.count { sameDay(it.begin, snap.nowMs) && it.begin > snap.nowMs }
+        val evToday = snap.events.count { Format.sameDay(it.begin, snap.nowMs) && it.begin > snap.nowMs }
         return when (h) {
             in 5..9 -> {
                 val wx = if (w != null) " Dziś ${Format.temp(w.tMinC, cfg.fahrenheit)}…${Format.temp(w.tMaxC, cfg.fahrenheit)}, ${WeatherCodes.describe(w.code).lowercase(pl)}." else ""
@@ -205,134 +196,6 @@ object MochiTalk {
             23, 0, 1, 2, 3, 4 -> Talk("Jest $hh… idź spać! zZz", "hour", hh, 1, pose = "sleep")
             else -> Talk("Wybiła $hh!", "hour", hh, 1, pose = "wave")
         }
-    }
-
-    private fun sameDay(a: Long, b: Long): Boolean {
-        val ca = Calendar.getInstance().apply { timeInMillis = a }
-        val cb = Calendar.getInstance().apply { timeInMillis = b }
-        return ca.get(Calendar.YEAR) == cb.get(Calendar.YEAR) && ca.get(Calendar.DAY_OF_YEAR) == cb.get(Calendar.DAY_OF_YEAR)
-    }
-
-    /** Zwykłe tematy pogrupowane: każda grupa to jedna kategoria (kategorie się przeplatają). */
-    private fun topics(ctx: Context, cfg: Config, snap: Snapshot): List<List<Talk>> {
-        val now = snap.nowMs
-        val cal = Calendar.getInstance().apply { timeInMillis = now }
-        val hour = cal.get(Calendar.HOUR_OF_DAY)
-        val minOfDay = hour * 60 + cal.get(Calendar.MINUTE)
-        val groups = ArrayList<List<Talk>>()
-        val w = snap.weather
-
-        if (TalkPrefs.cat(ctx, "weather") && w != null) {
-            val l = ArrayList<Talk>()
-            l += Talk("Teraz ${Format.temp(w.tempC, cfg.fahrenheit)}, odczuwalna ${Format.temp(w.feelsC, cfg.fahrenheit)}. ${WeatherCodes.describe(w.code)}.", "weather", "Pogoda", source = "Open-Meteo", open = "weather")
-            if (hour < 18) l += Talk("Dziś od ${Format.temp(w.tMinC, cfg.fahrenheit)} do ${Format.temp(w.tMaxC, cfg.fahrenheit)}" + (if (w.days.isNotEmpty() && w.days[0].pop >= 40) ", szansa opadów ${w.days[0].pop}% ☂" else "") + ".", "weather", "Dzisiaj", source = "Open-Meteo", open = "weather")
-            if (w.days.size > 1) {
-                val d1 = w.days[1]
-                val diff = (d1.maxC - w.tMaxC).roundToInt()
-                val cmp = when { diff >= 3 -> " Cieplej o $diff°!"; diff <= -3 -> " Chłodniej o ${-diff}°."; else -> "" }
-                l += Talk("Jutro ${WeatherCodes.describe(d1.code).lowercase(pl)}, ${Format.temp(d1.maxC, cfg.fahrenheit)}/${Format.temp(d1.minC, cfg.fahrenheit)}.$cmp", "weather", "Jutro",
-                    pose = if (WeatherCodes.kind(d1.code) == WeatherCodes.Kind.RAIN) "umbrella" else null, source = "Open-Meteo", open = "weather")
-            }
-            if (w.tMinC <= 0.5 || (w.days.size > 1 && w.days[1].minC <= 0.5 && hour >= 16))
-                l += Talk("W nocy przymrozek (${Format.temp(minOf(w.tMinC, w.days.getOrNull(1)?.minC ?: w.tMinC), cfg.fahrenheit)}) — skrobaczka do szyb gotowa? ❄", "weather", "Mróz", pose = "cold", source = "Open-Meteo", open = "weather")
-            if (w.windKmh in 35.0..54.9) l += Talk("Wieje ${w.windKmh.roundToInt()} km/h — trzymaj czapkę!", "weather", "Wiatr", pose = "cold", source = "Open-Meteo", open = "weather")
-            if (w.uvMax >= 6 && hour in 9..16) l += Talk("UV dziś ${w.uvMax.roundToInt()} — krem z filtrem! ☀", "weather", "Słońce", pose = "hot", source = "Open-Meteo", open = "weather")
-            if (w.aqi >= 60) l += Talk("Powietrze: ${WeatherRepo.airLabel(w.aqi)} (AQI ${w.aqi}). Lepiej nie wietrz długo.", "weather", "Powietrze", source = "Open-Meteo", open = "weather")
-            else if (w.aqi in 0..25) l += Talk("Powietrze dziś czyste (AQI ${w.aqi}) — dobry dzień na spacer!", "weather", "Powietrze", pose = "happy", source = "Open-Meteo", open = "weather")
-            // ciekawostki z prognozy na cały tydzień (bez powtórek tego, co Mochi mówi wyżej)
-            for (f in WeatherFacts.build(w, cfg.fahrenheit).filter { !it.urgent && (it.text.startsWith("Najcieplej") || it.text.startsWith("Dziś najciepl") || it.text.startsWith("Najbliższe") || it.text.startsWith("Deszczowe") || it.text.startsWith("Najzimniej")) })
-                l += Talk(f.text + ".", "weather", "Ciekawostka", pose = if (f.text.contains("deszcz", true)) "umbrella" else "happy", source = "Open-Meteo", open = "weather")
-            // pora dnia: przed wschodem (noc po północy) → dzisiejszy wschód; w dzień → zachód; po zachodzie → jutrzejszy wschód
-            when {
-                w.sunriseMin > 0 && minOfDay < w.sunriseMin ->
-                    l += Talk("Wschód słońca dziś o ${Format.clock(w.sunriseMin, cfg.use24h)}.", "weather", "Słońce", source = "Open-Meteo", open = "weather")
-                w.sunsetMin > 0 && minOfDay < w.sunsetMin ->
-                    l += Talk("Zachód słońca o ${Format.clock(w.sunsetMin, cfg.use24h)}.", "weather", "Słońce", source = "Open-Meteo", open = "weather")
-                w.sunriseMin > 0 ->
-                    l += Talk("Jutro wschód słońca ok. ${Format.clock(w.sunriseMin, cfg.use24h)}.", "weather", "Słońce", source = "Open-Meteo", open = "weather")
-            }
-            groups += l
-        }
-        if (TalkPrefs.cat(ctx, "events")) {
-            val l = ArrayList<Talk>()
-            val today = snap.events.filter { sameDay(it.begin, now) && (it.allDay || it.begin > now) }
-            val next = today.firstOrNull { !it.allDay }
-            if (next != null) l += Talk("Dziś o ${Format.clock(next.begin, cfg.use24h)}: ${next.title}", "events", "Plan dnia", pose = "bell", open = "calendar")
-            today.filter { it.allDay }.take(2).forEach { l += Talk("Dziś: ${it.title}", "events", "Plan dnia", open = "calendar") }
-            val tomorrow = snap.events.firstOrNull { sameDay(it.begin, now + 24 * 3600_000L) }
-            if (tomorrow != null && hour >= 15) l += Talk("Jutro " + (if (tomorrow.allDay) "" else "o ${Format.clock(tomorrow.begin, cfg.use24h)} ") + ": ${tomorrow.title}", "events", "Jutro", open = "calendar")
-            if (today.isEmpty() && hour in 7..20) l += Talk("Dziś w kalendarzu już nic — luz ♥", "events", "Plan dnia", pose = "happy", open = "calendar")
-            val open = try { TaskRepo.tasks(ctx).filter { !it.done } } catch (_: Throwable) { emptyList() }
-            if (open.isNotEmpty()) l += Talk("Do zrobienia: ${open.size}. Najpierw: ${open[0].title}", "events", "Zadania", pose = "read", open = "calendar")
-            groups += l
-        }
-        if (TalkPrefs.cat(ctx, "phone")) {
-            val l = ArrayList<Talk>()
-            if (snap.alarmAt > now && hour >= 19) l += Talk("Budzik nastawiony na ${Format.clock(snap.alarmAt, cfg.use24h)}.", "phone", "Budzik", pose = "sleep")
-            if (snap.notifCount >= 5) l += Talk("Masz ${snap.notifCount} powiadomień!", "phone", "Telefon", pose = "bell")
-            if (snap.steps >= 0) l += Talk(if (snap.steps >= 10_000) "${snap.steps} kroków — brawo! ♥" else "Dziś ${snap.steps} kroków." + (if (hour >= 16 && snap.steps < 5000) " Może spacer?" else ""), "phone", "Kroki", pose = if (snap.steps >= 10_000) "party" else null)
-            if (snap.screenMin >= 180) l += Talk("Już ${snap.screenMin / 60} h na ekranie — daj odpocząć oczom.", "phone", "Ekran", pose = "tired")
-            if (snap.battery in 16..100) l += Talk("Bateria ${snap.battery}%" + (if (snap.charging) " i rośnie ⚡" else "."), "phone", "Bateria")
-            groups += l
-        }
-        if (TalkPrefs.cat(ctx, "music")) {
-            val m = snap.media
-            if (m != null && m.playing) {
-                val g = Bands.genre(m.title, m.artist)
-                groups += listOf(Talk("♪ ${m.title}" + (if (m.artist.isNotBlank()) " — ${m.artist}" else "") + (if (g != null && g != "synth" && g != "alt") " \\m/" else ""), "music", "Teraz gra", pose = "music"))
-            }
-        }
-        if (TalkPrefs.cat(ctx, "holidays")) {
-            val l = ArrayList<Talk>()
-            for ((d, h) in Holidays.upcoming(now, 14)) {
-                when {
-                    d == 0 -> l += Talk("Dziś ${h.name}!" + (if (h.free) " Dzień wolny ♥" else ""), "holidays", "Święto", pose = "party")
-                    d == 1 -> l += Talk("Jutro ${h.name}!" + (if (h.free) " (wolne)" else ""), "holidays", "Jutro", pose = "party")
-                    h.free -> l += Talk("Za $d dni wolne: ${h.name}.", "holidays", "Kalendarz")
-                    d <= 3 -> l += Talk("Za $d dni ${h.name}.", "holidays", "Kalendarz")
-                }
-            }
-            NewsRepository.names(ctx)?.let { l += Talk("Dziś imieniny: $it", "holidays", "Imieniny", pose = "party", source = "nameday.abalin.net") }
-            groups += l
-        }
-        if (TalkPrefs.cat(ctx, "facts")) groups += NewsRepository.facts(ctx).map {
-            Talk(if (it.text.startsWith(it.title)) it.text else "${it.title}: ${it.text}", "facts", "Ciekawostka: ${it.title}", link = it.link, pose = "read", detail = it.detail, source = it.source.ifEmpty { "Wikipedia" })
-        }
-        if (TalkPrefs.cat(ctx, "history")) groups += NewsRepository.history(ctx).map { Talk(it.text, "history", it.title, link = it.link, pose = "read", source = it.source.ifEmpty { "Wikipedia" }) }
-        if (TalkPrefs.cat(ctx, "news")) groups += NewsRepository.news(ctx).map { Talk(it.text, "news", if (it.title.isNotBlank()) it.title else "Wiadomości", link = it.link, pose = "read", detail = it.detail, source = it.source) }
-        if (TalkPrefs.cat(ctx, "poznan")) {
-            val l = ArrayList<Talk>()
-            // najbliższy odjazd z pierwszego wybranego przystanku
-            try {
-                MyStops.all(ctx).firstOrNull()?.let { g ->
-                    Departures.next(ctx, g, now, 2).firstOrNull()?.let { d ->
-                        val dl = Ztm.fmtDelay(d)
-                        l += Talk("${if (Ztm.isTram(d.trip)) "Tramwaj" else "Autobus"} ${d.trip.line} → ${d.trip.head}: ${Ztm.fmtWait(d, now)}" +
-                            (if (dl != null) " ($dl min)" else if (d.live) " (o czasie)" else "") + " z ${g.name}.",
-                            "poznan", "Odjazdy ZTM", pose = "bell", source = Ztm.SOURCE, open = "transit")
-                    }
-                }
-            } catch (_: Throwable) {}
-            NewsRepository.localNews(ctx).take(15).forEach {
-                l += Talk(it.text, "poznan", "Poznań" + (if (it.title.isNotBlank()) ": ${it.title}" else ""), link = it.link, pose = "read", detail = it.detail, source = it.source)
-            }
-            if (l.isNotEmpty()) groups += l
-        }
-        if (TalkPrefs.cat(ctx, "rates")) {
-            val r = NewsRepository.rates(ctx)
-            if (r.isNotEmpty()) groups += listOf(Talk(r.joinToString(" · ") { it.text }, "rates", "Kursy NBP", link = r[0].link, pose = "read",
-                detail = r.joinToString("\n") { it.detail.ifEmpty { it.text } }, source = r[0].source.ifEmpty { "NBP" }))
-        }
-        if (TalkPrefs.cat(ctx, "mochi")) {
-            val st = MochiState.load(ctx)
-            val l = ArrayList<Talk>()
-            if (st.hunger > 60) l += Talk("Burczy mi w brzuszku… nakarmisz mnie? (dotknij miski)", "mochi", st.name, pose = "hungry")
-            l += Talk("Poziom ${st.level}! Głaskania: ${st.pets}, posiłki: ${st.feeds} ♥", "mochi", st.name, pose = "happy")
-            if (st.streak >= 2) l += Talk("Jesteśmy razem już ${st.streak} dni z rzędu ♥", "mochi", st.name, pose = "happy")
-            l += Talk(listOf("Lubię, jak na mnie patrzysz ♥", "Pogłaszcz mnie! (dotknij)", "Co dziś robimy?", "Nuda… pobujaj telefonem! :D", "Jestem z Ciebie dumny ♥")[((now / 3600_000L) % 5).toInt()], "mochi", st.name, pose = "wave")
-            groups += l
-        }
-        return groups
     }
 
     /** Ustawia pozę Mochi pasującą do tematu wypowiedzi. */

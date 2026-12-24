@@ -51,7 +51,7 @@ class ActionReceiver : BroadcastReceiver() {
     private fun later(ctx: Context) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = PendingIntent.getBroadcast(
-            ctx, 11, Intent(ctx, TickReceiver::class.java).setAction(Updater.ACTION_TICK),
+            ctx, 11, Intent(ctx, TickReceiver::class.java).setAction(WidgetTicker.ACTION_TICK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         am.set(AlarmManager.RTC, System.currentTimeMillis() + MochiState.REACT_MS + 500, pi)

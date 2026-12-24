@@ -22,7 +22,7 @@ import com.pixelwidget.domain.mochi.MochiBrain
 import com.pixelwidget.domain.mochi.MochiTalk
 import com.pixelwidget.domain.mochi.Talk
 import com.pixelwidget.widget.PreviewOut
-import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.WidgetViews
 import com.pixelwidget.widget.render.BlockRenderer
 import com.pixelwidget.widget.render.ClockMochi
 import com.pixelwidget.widget.render.Fonts
@@ -98,7 +98,7 @@ class ClockMochiTest {
             for ((kind, wh) in listOf(WidgetKind.CLOCK_MOCHI to (340 to 230), WidgetKind.CLOCK_MOCHI to (340 to 170), WidgetKind.CLOCK to (360 to 180))) {
                 val cfg = Config().also { it.applyTheme(Themes.byId(tid)) }
                 Config.defaultsFor(cfg, kind)
-                val rv = Updater.views(app, 0, kind, cfg, s, wh.first, wh.second)
+                val rv = WidgetViews.views(app, 0, kind, cfg, s, wh.first, wh.second)
                 save(drawViews(app, rv, (wh.first * d).toInt(), (wh.second * d).toInt()), "accessories_${tid}_${kind.name.lowercase()}_${wh.second}.png")
                 println("akcesoria $tid $kind ${wh.first}x${wh.second}: ${RenderDebug.accShown}")
                 if (wh.second >= 180 && RenderDebug.accShown < 2) bad.add("$tid $kind ${wh.first}x${wh.second}: ${RenderDebug.accShown}")
@@ -107,7 +107,7 @@ class ClockMochiTest {
         // wyłączone w ustawieniach — brak wiersza
         val off = Config().also { it.applyTheme(Themes.byId("modern")); it.showBtBattery = false }
         Config.defaultsFor(off, WidgetKind.CLOCK)
-        Updater.views(app, 0, WidgetKind.CLOCK, off, s, 360, 180)
+        WidgetViews.views(app, 0, WidgetKind.CLOCK, off, s, 360, 180)
         assertEquals(0, RenderDebug.accShown)
         assertTrue("Za mało akcesoriów na widgecie: $bad", bad.isEmpty())
     }
@@ -154,7 +154,7 @@ class ClockMochiTest {
             for ((pos, wh) in listOf("auto" to (340 to 170), "bottom" to (340 to 230), "right" to (340 to 150))) {
                 if (pos != "auto" && tid !in setOf("goth_sweet", "modern")) continue
                 cfg.mochiPos = pos
-                val rv = Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), wh.first, wh.second)
+                val rv = WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), wh.first, wh.second)
                 save(drawViews(app, rv, (wh.first * d).toInt(), (wh.second * d).toInt()), "clockmochi_${tid}_$pos.png")
             }
         }
@@ -163,9 +163,9 @@ class ClockMochiTest {
         Config.defaultsFor(cfg, WidgetKind.CLOCK_MOCHI)
         cfg.bubbleStyle = "theme"; cfg.clockRight = true
         MochiTalk.override = talks[2]
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), 300, 150), (300 * d).toInt(), (150 * d).toInt()), "clockmochi_theme_right.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), 300, 150), (300 * d).toInt(), (150 * d).toInt()), "clockmochi_theme_right.png")
         val small = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, small, snap(now), 250, 110), (250 * d).toInt(), (110 * d).toInt()), "clockmochi_small.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, small, snap(now), 250, 110), (250 * d).toInt(), (110 * d).toInt()), "clockmochi_small.png")
         // panel z nowymi klockami
         NewsRepository.storeItems(app, "rates", listOf(NewsItem("€ 4,46 zł ▲", "EUR"), NewsItem("$ 3,82 zł ▼", "USD"), NewsItem("£ 5,03 zł", "GBP"), NewsItem("CHF 4,71 zł", "CHF")))
         NewsRepository.storeItems(app, "news", listOf(
@@ -184,18 +184,18 @@ class ClockMochiTest {
         for (t in Themes.all) {
             val c = Config().also { it.applyTheme(t) }
             Config.defaultsFor(c, WidgetKind.CLOCK_MOCHI)
-            save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, c, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_all_${t.id}.png")
+            save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, c, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_all_${t.id}.png")
         }
         // spacer i fizyka (jedna klatka)
         val gc = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
         Config.defaultsFor(gc, WidgetKind.CLOCK_MOCHI)
         MochiWalk.walking = true; MochiWalk.x = -0.7f; MochiWalk.target = -1f; MochiWalk.step = 1
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_walk.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_walk.png")
         MochiWalk.walking = false; MochiWalk.x = 0.2f
         gc.clockScale = 130
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_clock130.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_clock130.png")
         gc.clockScale = 70
-        save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_clock70.png")
+        save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, gc, snap(now), 360, 180), (360 * d).toInt(), (180 * d).toInt()), "cm_clock70.png")
         MochiTalk.override = null
     }
 
@@ -212,7 +212,7 @@ class ClockMochiTest {
                 val cfg = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
                 Config.defaultsFor(cfg, WidgetKind.CLOCK_MOCHI)
                 p.apply(cfg)
-                val rv = Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), w, h)
+                val rv = WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), w, h)
                 save(drawViews(app, rv, (w * d).toInt(), (h * d).toInt()), "layout_${i}_${w}x$h.png")
             }
         }
@@ -221,7 +221,7 @@ class ClockMochiTest {
             val cfg = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
             Config.defaultsFor(cfg, WidgetKind.CLOCK_MOCHI)
             cfg.clockMode = mode
-            val rv = Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), 360, 370)
+            val rv = WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, snap(now), 360, 370)
             save(drawViews(app, rv, (360 * d).toInt(), (370 * d).toInt()), "clockmode_$mode.png")
         }
         MochiTalk.override = null
@@ -303,7 +303,7 @@ class ClockMochiTest {
             val (scene, talk) = MochiBrain.decideFull(app, cfg, sn)
             println("bateria $b% → ${scene.anim} / ${scene.bubble} / ${talk?.text}")
             check(scene.anim == when (b) { 19 -> "worry"; 11 -> "panic"; else -> "panic2" }) { "bateria $b: ${scene.anim}" }
-            save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, sn, 340, 170), (340 * d).toInt(), (170 * d).toInt()), "clockmochi_battery_$b.png")
+            save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, sn, 340, 170), (340 * d).toInt(), (170 * d).toInt()), "clockmochi_battery_$b.png")
         }
         // tryb spokojny: bez paniki, tylko zmęczona Mochi
         BatteryMood.saveStyle(app, "calm")
@@ -311,7 +311,7 @@ class ClockMochiTest {
             val s0 = snap(now)
             val sc = MochiBrain.decideFull(app, cfg, Snapshot(now, 3, false, s0.alarmAt, s0.eventTitle, s0.eventAt, s0.weather)).first
             check(sc.anim == "tired") { "spokojnie: ${sc.anim}" }
-            save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, Snapshot(now, 3, false, s0.alarmAt, s0.eventTitle, s0.eventAt, s0.weather), 340, 170), (340 * d).toInt(), (170 * d).toInt()), "clockmochi_battery_calm.png")
+            save(drawViews(app, WidgetViews.views(app, 0, WidgetKind.CLOCK_MOCHI, cfg, Snapshot(now, 3, false, s0.alarmAt, s0.eventTitle, s0.eventAt, s0.weather), 340, 170), (340 * d).toInt(), (170 * d).toInt()), "clockmochi_battery_calm.png")
         }
         BatteryMood.saveStyle(app, "normal")
         // nowy krok → nowe ostrzeżenie w rozmowie
@@ -349,7 +349,7 @@ class ClockOverlapTest {
             val s = Snapshot(now, 64, false, now + 9 * 3600_000L, null, 0L,
                 Weather(7.0, 4.0, 3, true, 80, 12.0, 400, 950, 9.0, 2.0, emptyList(), now))
             RenderDebug.weatherLeft = 0f
-            val rv = Updater.views(app, 0, kind, cfg, s, w, h)
+            val rv = WidgetViews.views(app, 0, kind, cfg, s, w, h)
             val root = rv.apply(app, android.widget.FrameLayout(app))
             val wpx = (w * d).toInt(); val hpx = (h * d).toInt()
             root.measure(android.view.View.MeasureSpec.makeMeasureSpec(wpx, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(hpx, android.view.View.MeasureSpec.EXACTLY))

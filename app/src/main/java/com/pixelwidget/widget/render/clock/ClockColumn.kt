@@ -58,7 +58,7 @@ internal class ClockColumn(
             else -> cfg.accentColor
         }))
         if (cfg.showAlarm && snap.alarmAt > 0) {
-            val day = if (s.sameDay(snap.alarmAt, snap.nowMs)) "" else SimpleDateFormat("EEE ", s.locale).format(Date(snap.alarmAt))
+            val day = if (Format.sameDay(snap.alarmAt, snap.nowMs)) "" else SimpleDateFormat("EEE ", s.locale).format(Date(snap.alarmAt))
             add(Chip(ALARM, day + Format.clock(snap.alarmAt, cfg.use24h), cfg.textColor))
         }
         if (cfg.showEvent && snap.eventTitle != null && snap.eventAt > 0)

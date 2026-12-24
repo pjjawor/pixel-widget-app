@@ -8,7 +8,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.Path
 import android.graphics.Typeface
 import android.graphics.drawable.BitmapDrawable
 import android.os.Bundle
@@ -99,8 +98,8 @@ class VehicleMapActivity : Activity() {
         var v: GtfsRt.Vehicle? = null
     }
 
+    private val icons by lazy { VehicleIcons(resources) }
     private val vehs = HashMap<String, Veh>()
-    private val icons = HashMap<String, BitmapDrawable>()
     private var route: Polyline? = null
     private var routeTrip: String? = null
     private val stopMarkers = ArrayList<Marker>()
@@ -255,14 +254,12 @@ class VehicleMapActivity : Activity() {
 
     // ---------- opis pojazdu ----------
 
-    private class Desc(val line: String, val head: String, val color: Int, val tram: Boolean, val pat: Int)
-
-    private fun desc(v: GtfsRt.Vehicle): Desc {
+    private fun desc(v: GtfsRt.Vehicle): VehicleIcons.Vehicle {
         val n = net
         val ti = tripIdx?.get(v.tripId)
         if (n != null && ti != null) {
             val pat = LiveData.patOfTrip(n, ti)
-            return Desc(Planner.lineOf(n, pat), n.patHead[pat], Planner.colorOf(n, pat), Planner.isTram(n, pat), pat)
+            return VehicleIcons.Vehicle(Planner.lineOf(n, pat), n.patHead[pat], Planner.colorOf(n, pat), Planner.isTram(n, pat), pat)
         }
         // bez rozkładu: numer linii z danych na żywo; w Poznaniu tramwaje mają numery do 99
         val line = v.routeId.ifEmpty { v.label }
@@ -272,10 +269,10 @@ class VehicleMapActivity : Activity() {
             line.startsWith("2") && line.length == 3 -> 0xFF2B2B4A.toInt()
             else -> 0xFF1F5FAF.toInt()
         }
-        return Desc(line, "", color, tram, -1)
+        return VehicleIcons.Vehicle(line, "", color, tram, -1)
     }
 
-    private fun shown(d: Desc, tripId: String): Boolean = tripId == followTrip || when (filter) {
+    private fun shown(d: VehicleIcons.Vehicle, tripId: String): Boolean = tripId == followTrip || when (filter) {
         "tram" -> d.tram
         "bus" -> !d.tram
         "lines" -> lines.isEmpty() || d.line in lines
@@ -283,49 +280,6 @@ class VehicleMapActivity : Activity() {
     }
 
     // ---------- znaczniki ----------
-
-    private fun icon(d: Desc, bearing: Float, sel: Boolean): Pair<String, BitmapDrawable> {
-        val dir = if (bearing.isNaN() || bearing < 0f) -1 else ((bearing / 22.5f).roundToInt() % 16)
-        val key = "${d.line}|${d.color}|$dir|$sel|${d.tram}"
-        icons[key]?.let { return key to it }
-        val den = resources.displayMetrics.density
-        val sz = ((if (sel) 46 else 38) * den).toInt()
-        val b = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888)
-        val c = Canvas(b)
-        val cx = sz / 2f
-        val r = sz * 0.34f
-        val p = Paint(Paint.ANTI_ALIAS_FLAG)
-        // strzałka kierunku jazdy
-        if (dir >= 0) {
-            c.save()
-            c.rotate(dir * 22.5f, cx, cx)
-            val path = Path().apply {
-                moveTo(cx, cx - r - sz * 0.15f)
-                lineTo(cx - r * 0.55f, cx - r * 0.62f)
-                lineTo(cx + r * 0.55f, cx - r * 0.62f)
-                close()
-            }
-            p.color = d.color; p.style = Paint.Style.FILL
-            c.drawPath(path, p)
-            p.color = Color.WHITE; p.style = Paint.Style.STROKE; p.strokeWidth = den * 1.2f
-            c.drawPath(path, p)
-            c.restore()
-        }
-        // kółko (tramwaj: zaokrąglony kwadrat) z numerem
-        p.style = Paint.Style.FILL; p.color = d.color
-        if (d.tram) c.drawRoundRect(cx - r, cx - r, cx + r, cx + r, r * 0.35f, r * 0.35f, p) else c.drawCircle(cx, cx, r, p)
-        p.style = Paint.Style.STROKE; p.color = if (sel) 0xFFFFD84D.toInt() else Color.WHITE; p.strokeWidth = den * (if (sel) 3f else 1.6f)
-        if (d.tram) c.drawRoundRect(cx - r, cx - r, cx + r, cx + r, r * 0.35f, r * 0.35f, p) else c.drawCircle(cx, cx, r, p)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = ui.onColor(d.color); typeface = Typeface.DEFAULT_BOLD; textAlign = Paint.Align.CENTER
-            textSize = r * (if (d.line.length >= 3) 0.82f else 1.0f)
-        }
-        val fm = tp.fontMetrics
-        c.drawText(d.line, cx, cx - (fm.ascent + fm.descent) / 2f, tp)
-        val dr = BitmapDrawable(resources, b)
-        icons[key] = dr
-        return key to dr
-    }
 
     /** Nowe pozycje: znaczniki ruszają płynnie z miejsca, w którym są, do nowego. */
     private fun refreshMarkers() {
@@ -339,7 +293,7 @@ class VehicleMapActivity : Activity() {
             seen += v.tripId
             count++
             val sel = v.tripId == selected
-            val (key, dr) = icon(d, v.bearing, sel)
+            val (key, dr) = icons.vehicle(d, v.bearing, sel)
             val old = vehs[v.tripId]
             if (old == null) {
                 val m = Marker(map).apply {
@@ -431,28 +385,6 @@ class VehicleMapActivity : Activity() {
         return parts.joinToString(" · ").ifEmpty { null }
     }
 
-    private fun tagBitmap(text: String): BitmapDrawable {
-        val den = resources.displayMetrics.density
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textSize = 13f * den; typeface = Typeface.DEFAULT_BOLD }
-        val pad = 9 * den
-        val tw = tp.measureText(text)
-        val w = (tw + pad * 2).toInt()
-        val bodyH = (tp.textSize + pad * 1.3f).toInt()
-        val arrow = (7 * den).toInt()
-        val gap = (18 * den).toInt()   // grot etykiety 18 dp nad środkiem pojazdu: środek bitmapy = środek pojazdu
-        val b = Bitmap.createBitmap(w, (bodyH + arrow + gap) * 2, Bitmap.Config.ARGB_8888)
-        val c = Canvas(b)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(235, 23, 18, 31) }
-        c.drawRoundRect(0f, 0f, w.toFloat(), bodyH.toFloat(), bodyH / 2f, bodyH / 2f, p)
-        val path = Path().apply { moveTo(w / 2f - arrow, bodyH.toFloat()); lineTo(w / 2f + arrow, bodyH.toFloat()); lineTo(w / 2f, (bodyH + arrow).toFloat()); close() }
-        c.drawPath(path, p)
-        p.style = Paint.Style.STROKE; p.color = 0xFFFFD84D.toInt(); p.strokeWidth = den * 1.5f
-        c.drawRoundRect(den, den, w - den, bodyH - den, bodyH / 2f, bodyH / 2f, p)
-        val fm = tp.fontMetrics
-        c.drawText(text, pad, bodyH / 2f - (fm.ascent + fm.descent) / 2f, tp)
-        return BitmapDrawable(resources, b)
-    }
-
     private fun updateTag() {
         val trip = tagTrip() ?: return
         val v = vehs[trip]
@@ -463,7 +395,7 @@ class VehicleMapActivity : Activity() {
             setInfoWindow(null)
             setOnMarkerClickListener { _, _ -> select(trip); true }
         }.also { tag = it }
-        if (txt != tagText) { m.icon = tagBitmap(txt); tagText = txt }
+        if (txt != tagText) { m.icon = icons.tag(txt); tagText = txt }
         m.position = GeoPoint(v.lat, v.lon)
         map.overlays.remove(m); map.overlays.add(m)
     }
@@ -549,26 +481,13 @@ class VehicleMapActivity : Activity() {
                 position = GeoPoint(s.lat, s.lon)
                 setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_BOTTOM)
                 title = s.name + (if (s.code.isNotEmpty()) " (${s.code})" else "")
-                icon = stopIcon()
+                icon = icons.stop()
             }.also { map.overlays.add(it) }
         }
         if (pts.isNotEmpty()) {
             map.controller.setZoom(15.5)
             map.controller.setCenter(GeoPoint(pts.map { it.lat }.average(), pts.map { it.lon }.average()))
         }
-    }
-
-    private fun stopIcon(): BitmapDrawable {
-        val den = resources.displayMetrics.density
-        val w = (22 * den).toInt(); val hh = (30 * den).toInt()
-        val b = Bitmap.createBitmap(w, hh, Bitmap.Config.ARGB_8888)
-        val c = Canvas(b)
-        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Ui.ACCENT }
-        c.drawRoundRect(0f, 0f, w.toFloat(), w.toFloat(), 6 * den, 6 * den, p)
-        c.drawRect(w / 2f - den * 1.5f, w.toFloat(), w / 2f + den * 1.5f, hh.toFloat(), p)
-        val tp = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE; textAlign = Paint.Align.CENTER; textSize = w * 0.62f; typeface = Typeface.DEFAULT_BOLD }
-        c.drawText("P", w / 2f, w * 0.72f, tp)
-        return BitmapDrawable(resources, b)
     }
 
     // ---------- moja pozycja ----------
