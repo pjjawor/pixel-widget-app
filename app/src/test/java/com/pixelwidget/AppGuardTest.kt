@@ -12,6 +12,7 @@ import com.pixelwidget.data.device.ProcState
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.WidgetKind
 import com.pixelwidget.data.settings.WidgetMemory
+import com.pixelwidget.nav.Extra
 import com.pixelwidget.system.AppGuard
 import com.pixelwidget.ui.settings.SettingsActivity
 import com.pixelwidget.widget.GuardWidget
@@ -160,9 +161,8 @@ class AppGuardTest {
         app.getSharedPreferences("pixelwidget_guard", Context.MODE_PRIVATE).edit().putBoolean("on", true).commit()
         AppGuard.note(app, "zgaszenie ekranu: OHealth nie działa (zamknięta przez system) → uruchamiam (ekran zgaszony)")
         AppGuard.note(app, "OHealth: uruchomiona ✓ (420 ms)")
-        val act = org.robolectric.Robolectric.buildActivity(SettingsActivity::class.java).setup().get()
-        val inner = android.widget.LinearLayout(act).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(40, 40, 40, 40) }
-        Editors(act, 0) {}.also { it.headers = false }.guardSection(inner)
+        val act = org.robolectric.Robolectric.buildActivity(SettingsActivity::class.java, Intent(app, SettingsActivity::class.java).putExtra(Extra.OPEN, "guard")).setup().get()
+        val inner = (act.findViewById<android.view.ViewGroup>(android.R.id.content).getChildAt(0) as android.view.ViewGroup).getChildAt(0)
         val w = 1080
         inner.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY),
             android.view.View.MeasureSpec.makeMeasureSpec(0, android.view.View.MeasureSpec.UNSPECIFIED))

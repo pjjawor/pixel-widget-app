@@ -18,6 +18,7 @@ import com.pixelwidget.data.weather.WeatherDetailRepo
 import com.pixelwidget.domain.mochi.Bands
 import com.pixelwidget.domain.mochi.MochiBrain
 import com.pixelwidget.domain.mochi.MochiState
+import com.pixelwidget.nav.Extra
 import com.pixelwidget.ui.weather.WeatherActivity
 import com.pixelwidget.ui.weather.views.HourCell
 import com.pixelwidget.ui.weather.views.RangeRowView
@@ -408,12 +409,12 @@ class PreviewTest {
         shot(root, "weather_screen_phone.png", 2340)     // to, co widać od razu na ekranie telefonu
         // dotknięcie godziny i dnia: szczegóły rozwijają się w miejscu
         val views = all(root)
-        views.filterIsInstance<WeatherActivity.HourCell>().getOrNull(4)?.performClick()
-        views.filterIsInstance<WeatherActivity.RangeRowView>().getOrNull(1)?.performClick()
+        views.filterIsInstance<HourCell>().getOrNull(4)?.performClick()
+        views.filterIsInstance<RangeRowView>().getOrNull(1)?.performClick()
         shot(root, "weather_screen_open.png")
         // otwarcie z widgetu prosto na prognozie dni / miesiącu nie może się wysypać
         for (tab in 1..2) org.robolectric.Robolectric.buildActivity(WeatherActivity::class.java,
-            android.content.Intent(app, WeatherActivity::class.java).putExtra(WeatherActivity.EXTRA_TAB, tab)).setup().get()
+            android.content.Intent(app, WeatherActivity::class.java).putExtra(Extra.WEATHER_TAB, tab)).setup().get()
     }
 
     /** Opis pogody w widgecie zegara nie może być ucięty (wąska kolumna). */

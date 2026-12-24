@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.nav.Extra
 import com.pixelwidget.system.AppStyle
 import com.pixelwidget.system.SyncStore
 import com.pixelwidget.ui.kit.Ui
@@ -150,7 +151,7 @@ class ToolsTest {
     @Test
     fun screenRecorderScreen() {
         val app = RuntimeEnvironment.getApplication()
-        val i = Intent(app, ScreenRecActivity::class.java).putExtra(ScreenRecActivity.EXTRA_SETTINGS, true)
+        val i = Intent(app, ScreenRecActivity::class.java).putExtra(Extra.SETTINGS, true)
         val act = Robolectric.buildActivity(ScreenRecActivity::class.java, i).setup().get()
         val root = (act.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as ViewGroup).getChildAt(0)
         val t = texts(root)

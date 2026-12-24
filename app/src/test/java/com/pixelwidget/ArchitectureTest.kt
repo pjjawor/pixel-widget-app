@@ -23,7 +23,8 @@ class ArchitectureTest {
     @Test fun layersDependOnlyDownwards() {
         val bad = ArrayList<String>()
         for (f in files) {
-            val from = pkg(f).ifEmpty { continue }
+            val from = pkg(f)
+            if (from.isEmpty()) continue
             for (m in import.findAll(f.readText())) {
                 val (to, cls) = m.destructured
                 if (cls == "R" || to == "shell") continue
