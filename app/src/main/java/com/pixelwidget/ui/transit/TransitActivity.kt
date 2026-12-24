@@ -28,7 +28,7 @@ import com.pixelwidget.widget.Updater
 class TransitActivity : Activity() {
     val st = TransitState()
     val parts by lazy { TransitParts(this) }
-    private var visible by st::visible
+    private var shown by st::shown
     private var mode by st::mode
     private var trackTrip by st::trackTrip
     private var trackStop by st::trackStop
@@ -142,14 +142,14 @@ class TransitActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        visible = true
+        shown = true
         tick()
         h.post(secTick)
     }
 
     override fun onPause() {
         super.onPause()
-        visible = false
+        shown = false
         h.removeCallbacksAndMessages(null)
     }
 
@@ -185,12 +185,12 @@ class TransitActivity : Activity() {
 
     /** Co 10 s dane na żywo (opóźnienia i pozycje pojazdów); ZTM odświeża je mniej więcej tak samo często. */
     private fun tick() {
-        if (!visible) return
+        if (!shown) return
         if (mode != "pick" && mode != "add") {
             Thread {
                 Ztm.refreshLive(this, 8_000L)
                 runOnUiThread {
-                    if (!visible) return@runOnUiThread
+                    if (!shown) return@runOnUiThread
                     // odjazdy: liczymy w tle i podmieniamy gotowy ekran (bez zacięć)
                     if (mode == "plan" || mode == "stops") computeDep()
                     else if (mode != "pick" && mode != "add" && mode != "table") build()
@@ -207,7 +207,7 @@ class TransitActivity : Activity() {
     fun countdown(tv: TextView, time: Long) { waits += tv to { n -> waitText(time, n) } }
     private val secTick = object : Runnable {
         override fun run() {
-            if (!visible) return
+            if (!shown) return
             val now = System.currentTimeMillis()
             for ((tv, f) in waits) {
                 val s = f(now)
@@ -236,7 +236,7 @@ class TransitActivity : Activity() {
             runOnUiThread {
                 depComputing = false
                 if (m != null) depModel = m
-                if (visible && (mode == "plan" || mode == "stops" || mode == "stop")) build()
+                if (shown && (mode == "plan" || mode == "stops" || mode == "stop")) build()
                 if (depAgain) { depAgain = false; computeDep() }
             }
         }.start()
@@ -396,7 +396,7 @@ class TransitActivity : Activity() {
                 if (mode == "plan") build()
             }
             Ztm.refreshLive(this, 20_000L)
-            runOnUiThread { if (gen == searchGen && visible && mode == "plan") build() }
+            runOnUiThread { if (gen == searchGen && shown && mode == "plan") build() }
         }.start()
     }
 

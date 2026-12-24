@@ -7,7 +7,7 @@ import com.pixelwidget.data.transit.Planner
 
 /** Stan ekranu Komunikacji: co widać, skąd i dokąd, wyniki, wybrany przystanek i przejazd. */
 class TransitState {
-    var visible = false
+    var shown = false
 
     /** plan (ekran główny) | pick | journey | ride | stops | stop | table | track | add */
     var mode = "plan"

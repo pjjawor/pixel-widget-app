@@ -46,19 +46,19 @@ class TripSearchView(host: TransitActivity) : TransitPart(host) {
         val home = favs.firstOrNull { it.label.equals("Dom", true) }
         val work = favs.firstOrNull { it.label.equals("Praca", true) }
         val chips = ArrayList<View>()
-        chips += ui.chip("🏠 Dom", false, check = false) { if (home != null) setTo(home) else { pickTarget = "to"; Toaster.show(a, "Wyszukaj adres domu i dotknij ☆ przy wyniku"); host.go("pick") } }
-        chips += ui.chip("💼 Praca", false, check = false) { if (work != null) setTo(work) else { pickTarget = "to"; Toaster.show(a, "Wyszukaj adres pracy i dotknij ☆ przy wyniku"); host.go("pick") } }
-        for (f in favs.filter { it !== home && it !== work }.take(6)) chips += ui.chip("⭐ ${f.title}", false, check = false) { setTo(f) }
+        chips += ui.chip("🏠 Dom", false, check = false) { if (home != null) goTo(home) else { pickTarget = "to"; Toaster.show(a, "Wyszukaj adres domu i dotknij ☆ przy wyniku"); host.go("pick") } }
+        chips += ui.chip("💼 Praca", false, check = false) { if (work != null) goTo(work) else { pickTarget = "to"; Toaster.show(a, "Wyszukaj adres pracy i dotknij ☆ przy wyniku"); host.go("pick") } }
+        for (f in favs.filter { it !== home && it !== work }.take(6)) chips += ui.chip("⭐ ${f.title}", false, check = false) { goTo(f) }
         val seen = HashSet<String>()
         for ((a, b) in Places.recentRoutes(a)) {
             if (favs.any { it.same(b) } || !seen.add(b.title)) continue
-            chips += ui.chip("🕘 ${b.title}", false, check = false) { from = a; setTo(b) }
+            chips += ui.chip("🕘 ${b.title}", false, check = false) { from = a; goTo(b) }
             if (seen.size >= 5) break
         }
         root.addView(ui.chipRow(*chips.toTypedArray()), ui.lp(2))
     }
 
-    private fun setTo(pl: Places.Place) { to = pl; result = null; host.go("plan"); host.maybeSearch() }
+    private fun goTo(pl: Places.Place) { to = pl; result = null; host.go("plan"); host.maybeSearch() }
 
     /** Wyniki wyszukiwania pod polem „Dokąd”. */
     fun results(target: Places.Place) {

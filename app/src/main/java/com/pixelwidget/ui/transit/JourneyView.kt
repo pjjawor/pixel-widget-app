@@ -66,7 +66,7 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
                 if (WalkRoute.cached(a, fla, flo, net.lat[st], net.lon[st]) != null) continue
                 if (WalkRoute.meters(a, fla, flo, net.lat[st], net.lon[st]) != null) any = true
             }
-            if (any) a.runOnUiThread { if (result === r && visible && (mode == "plan" || mode == "journey")) host.build() }
+            if (any) a.runOnUiThread { if (result === r && shown && (mode == "plan" || mode == "journey")) host.build() }
         }.start()
     }
 

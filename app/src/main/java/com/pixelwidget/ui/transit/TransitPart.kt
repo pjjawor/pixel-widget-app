@@ -10,7 +10,7 @@ abstract class TransitPart(protected val host: TransitActivity) {
     protected val ui get() = host.ui
     protected val root get() = host.root
     protected var nearAnchor by host::nearAnchor
-    protected var visible by st::visible
+    protected var shown by st::shown
     protected var mode by st::mode
     protected var trackTrip by st::trackTrip
     protected var trackStop by st::trackStop
