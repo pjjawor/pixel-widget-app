@@ -1,5 +1,7 @@
 package com.pixelwidget
 
+import com.pixelwidget.core.terminal.Term
+import com.pixelwidget.core.terminal.TermKeys
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

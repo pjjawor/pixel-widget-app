@@ -2,6 +2,22 @@ package com.pixelwidget
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import com.pixelwidget.data.Snapshot
+import com.pixelwidget.data.settings.Block
+import com.pixelwidget.data.settings.BlockType
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.data.weather.Day
+import com.pixelwidget.data.weather.Slot
+import com.pixelwidget.data.weather.Weather
+import com.pixelwidget.domain.WeatherFacts
+import com.pixelwidget.widget.render.BlockRenderer
+import com.pixelwidget.widget.render.Renderer
+import com.pixelwidget.widget.render.WeatherFx
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,10 +25,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.io.FileOutputStream
-import java.util.Calendar
-import java.util.TimeZone
 
 /** Ciekawostki pogodowe, klatki animowanej ikony, klocek „Pogoda w skrócie” i ekran pogody. */
 @RunWith(RobolectricTestRunner::class)

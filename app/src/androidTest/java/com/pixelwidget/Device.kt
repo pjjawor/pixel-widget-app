@@ -5,8 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import java.io.File
+import java.util.regex.Pattern
 
 /** Wspólne narzędzia testów na emulatorze: zrzuty, polecenia powłoki, dziennik wyników. */
 object Device {
@@ -34,5 +36,8 @@ object Device {
         val end = System.currentTimeMillis() + ms
         while (!ok()) { if (System.currentTimeMillis() > end) { shot("blad_" + what.filter { it.isLetterOrDigit() }.take(20)); throw AssertionError("Nie doczekano się: $what") }; Thread.sleep(100) }
     }
-    fun seen(text: String) = ui.hasObject(androidx.test.uiautomator.By.textContains(text))
+    /** Bez względu na wielkość liter: przyciski systemowych okien bywają pisane wersalikami. */
+    private fun containing(text: String) = By.text(Pattern.compile(".*" + Pattern.quote(text) + ".*", Pattern.CASE_INSENSITIVE or Pattern.UNICODE_CASE or Pattern.DOTALL))
+    fun seen(text: String) = ui.hasObject(containing(text))
+    fun tap(text: String) = ui.findObject(containing(text)).click()
 }

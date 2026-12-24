@@ -1,7 +1,12 @@
 package com.pixelwidget
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.uiautomator.By
+import com.pixelwidget.data.ssh.SshManager
+import com.pixelwidget.data.ssh.SshSession
+import com.pixelwidget.data.ssh.SshStore
+import com.pixelwidget.data.ssh.Vault
+import com.pixelwidget.nav.Nav
+import com.pixelwidget.ui.ssh.SshActivity
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -38,10 +43,10 @@ class SshDeviceTest {
         val s = srv; assumeTrue(s != null)
         val p = SshStore.Profile(id = "ui", name = "Emulator", host = s!!.host, port = s.port, user = s.user)
         SshStore.saveProfile(app, p); Vault.put(app, p.secretId, s.pass)
-        Device.start(SshTermActivity.intent(app, p.id), 500)
+        Device.start(Nav.sshTerminal(app, p.id), 500)
         // nowy serwer: pytanie o odcisk klucza
         Device.waitFor("pytanie o klucz") { Device.seen("Ufam") }; Device.shot("ssh_nowy_serwer")
-        Device.ui.findObject(By.textContains("Ufam")).click()
+        Device.tap("Ufam")
         val ses = { SshManager.sessions.first() }
         Device.waitFor("połączenie") { SshManager.sessions.isNotEmpty() && ses().state == SshSession.State.READY }; Thread.sleep(800)
         Device.ui.click(Device.ui.displayWidth / 2, Device.ui.displayHeight / 3); Thread.sleep(1500)
@@ -53,7 +58,7 @@ class SshDeviceTest {
         Device.sh("input text echo%spo_\$((50+5))"); Device.sh("input keyevent 66"); Device.waitFor("polecenie po obrocie") { "po_55" in ses().term.screenText() }
         Device.ui.setOrientationNatural(); Device.ui.unfreezeRotation(); Thread.sleep(800)
         // wyjście z aplikacji i powrót: ta sama sesja
-        val before = ses(); Device.ui.pressHome(); Thread.sleep(1500); Device.start(SshTermActivity.intent(app, p.id), 800); assertTrue(before === ses() && ses().state == SshSession.State.READY)
+        val before = ses(); Device.ui.pressHome(); Thread.sleep(1500); Device.start(Nav.sshTerminal(app, p.id), 800); assertTrue(before === ses() && ses().state == SshSession.State.READY)
         Device.log("OK terminal: klawiatura, obrót, powrót do sesji")
     }
 
@@ -65,7 +70,9 @@ class SshDeviceTest {
             open(); Device.shot("ssh_blokada"); assertFalse("treść widoczna przed odblokowaniem", Device.seen("Szybkie połączenie") || Device.seen("Dodaj swój"))
             Device.ui.pressBack(); Thread.sleep(700); Device.ui.pressBack(); Thread.sleep(700)
             open(); assertFalse("anulowanie odblokowało SSH", Device.seen("Dodaj swój"))
-            Device.sh("input text 1234"); Device.sh("input keyevent 66")
+            // okno PIN-u systemu bywa gotowe dopiero po chwili
+            Device.waitFor("okno PIN-u") { Device.ui.currentPackageName != app.packageName }; Thread.sleep(1500); Device.shot("ssh_pin")
+            Device.sh("input text 1234"); Thread.sleep(300); Device.sh("input keyevent 66")
             Device.waitFor("odblokowanie PIN-em") { Device.seen("Dodaj swój") }; Device.log("OK blokada SSH: anulowanie nie odblokowuje, PIN odblokowuje")
         } finally { Device.sh("locksettings clear --old 1234") }
     }

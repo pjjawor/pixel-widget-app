@@ -93,11 +93,12 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
+        android:name=".App"
         android:theme="@style/Theme.PixelWidget">
 
         <!-- Ekran ustawień: ikona aplikacji, "konfiguracja" widgetu i długie przytrzymanie widgetu -->
         <activity
-            android:name=".SettingsActivity"
+            android:name=".ui.settings.SettingsActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:windowSoftInputMode="adjustPan">
@@ -113,7 +114,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -127,7 +128,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_goth_sweet"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -139,7 +140,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_kawaii_pixel"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -151,7 +152,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_dark_goth_kawaii"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -163,7 +164,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sakura"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -175,7 +176,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pixel_retro"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -187,7 +188,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_pixel_neon"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -199,7 +200,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_mochi"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -211,7 +212,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_modern"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -223,7 +224,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_basic"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -235,7 +236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_material_you"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -245,14 +246,14 @@
 
         <!-- narzędzie: nagrywanie ekranu -->
         <activity
-            android:name=".ScreenRecActivity"
+            android:name=".ui.recording.ScreenRecActivity"
             android:exported="false"
             android:label="Nagrywanie ekranu"
             android:launchMode="singleTask"
             android:taskAffinity="com.pixelwidget.screenrec"
             android:excludeFromRecents="false" />
         <service
-            android:name=".ScreenRecService"
+            android:name=".system.recording.ScreenRecService"
             android:exported="false"
             android:foregroundServiceType="mediaProjection|microphone" />
         <service
@@ -268,15 +269,15 @@
 
         <!-- narzędzie: nagrywanie rozmów -->
         <activity
-            android:name=".CallRecActivity"
+            android:name=".ui.recording.CallRecActivity"
             android:exported="false"
             android:label="Nagrywanie rozmów"
             android:launchMode="singleTask" />
-        <receiver android:name=".PairReceiver" android:exported="false" />
+        <receiver android:name=".system.recording.PairReceiver" android:exported="false" />
 
         <!-- narzędzia: dyktafon, sieć, skaner sprzętu -->
-        <activity android:name=".DictActivity" android:exported="false" android:label="Dyktafon" android:launchMode="singleTask" />
-        <service android:name=".DictService" android:exported="false" android:foregroundServiceType="microphone" />
+        <activity android:name=".ui.recording.DictActivity" android:exported="false" android:label="Dyktafon" android:launchMode="singleTask" />
+        <service android:name=".system.recording.DictService" android:exported="false" android:foregroundServiceType="microphone" />
         <service
             android:name=".DictTileService"
             android:exported="true"
@@ -287,9 +288,9 @@
                 <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
-        <activity android:name=".NetActivity" android:exported="false" android:label="Sieć" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.net.NetActivity" android:exported="false" android:label="Sieć" android:windowSoftInputMode="adjustResize" />
         <!-- klient SSH -->
-        <activity android:name=".SshActivity" android:exported="true" android:label="Klient SSH" android:windowSoftInputMode="adjustResize">
+        <activity android:name=".ui.ssh.SshActivity" android:exported="true" android:label="Klient SSH" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -298,29 +299,29 @@
             </intent-filter>
         </activity>
         <activity
-            android:name=".SshTermActivity"
+            android:name=".ui.ssh.SshTermActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|uiMode"
             android:exported="false"
             android:label="Terminal SSH"
             android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".SshFilesActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Pliki SSH" android:windowSoftInputMode="adjustResize" />
-        <activity android:name=".SshRunActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Komenda SSH" />
+        <activity android:name=".ui.ssh.SshFilesActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Pliki SSH" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".ui.ssh.SshRunActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Komenda SSH" />
 
         <!-- wiadomości i „Dziś” -->
-        <activity android:name=".NewsActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Wiadomości" />
-        <activity android:name=".TodayActivity" android:exported="false" android:label="Dziś" />
+        <activity android:name=".ui.news.NewsActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Wiadomości" />
+        <activity android:name=".ui.today.TodayActivity" android:exported="false" android:label="Dziś" />
 
-        <receiver android:name=".CallRecReceiver" android:exported="false" />
-        <receiver android:name=".NotifDismissReceiver" android:exported="false" />
-        <receiver android:name=".TranscribeReceiver" android:exported="false" />
+        <receiver android:name=".system.recording.CallRecReceiver" android:exported="false" />
+        <receiver android:name=".system.NotifDismissReceiver" android:exported="false" />
+        <receiver android:name=".data.recording.TranscribeReceiver" android:exported="false" />
 
         <!-- ikona-widget z narzędziem: po dodaniu ustawia kafelek -->
-        <receiver android:name=".ToolPinReceiver" android:exported="false" />
+        <receiver android:name=".widget.tiles.ToolPinReceiver" android:exported="false" />
 
         <!-- Niewidoczna aktywność: otwiera systemową aplikację zegara (budziki, stoper...) -->
         <activity
-            android:name=".ClockLauncherActivity"
+            android:name=".ui.settings.ClockLauncherActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />
@@ -483,65 +484,65 @@
         </receiver>
 
         <activity
-            android:name=".LayoutEditorActivity"
+            android:name=".ui.settings.LayoutEditorActivity"
             android:exported="false"
             android:label="Edytor układu" />
 
         <activity
-            android:name=".TransitActivity"
+            android:name=".ui.transit.TransitActivity"
             android:exported="false"
             android:label="Odjazdy ZTM"
             android:taskAffinity="com.pixelwidget.transit" />
 
         <activity
-            android:name=".MochiGamesActivity"
+            android:name=".ui.mochi.MochiGamesActivity"
             android:exported="false"
             android:label="Gry z Mochi"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
 
         <activity
-            android:name=".VehicleMapActivity"
+            android:name=".ui.transit.VehicleMapActivity"
             android:exported="false"
             android:label="Mapa ZTM na żywo"
             android:taskAffinity="com.pixelwidget.transit" />
 
         <activity
-            android:name=".TalkActivity"
+            android:name=".ui.mochi.TalkActivity"
             android:exported="false"
             android:label="Mochi mówi"
             android:taskAffinity="com.pixelwidget.talk" />
 
         <activity
-            android:name=".WeatherActivity"
+            android:name=".ui.weather.WeatherActivity"
             android:exported="false"
             android:label="Pogoda"
             android:taskAffinity="com.pixelwidget.weather"
             android:excludeFromRecents="false" />
 
         <activity
-            android:name=".NoteActivity"
+            android:name=".ui.tasks.NoteActivity"
             android:exported="false"
             android:label="Notatka"
             android:windowSoftInputMode="adjustResize" />
 
         <activity
-            android:name=".MochiRoomActivity"
+            android:name=".ui.mochi.MochiRoomActivity"
             android:exported="false"
             android:label="Pokój Mochi"
             android:screenOrientation="portrait" />
 
         <!-- Dotknięcia bez otwierania okna: Mochi, zadania, muzyka, latarka -->
         <receiver
-            android:name=".ActionReceiver"
+            android:name=".widget.ActionReceiver"
             android:exported="false" />
 
         <!-- wynik instalacji aktualizacji -->
         <receiver
-            android:name=".UpdateReceiver"
+            android:name=".system.UpdateReceiver"
             android:exported="false" />
 
         <activity
-            android:name=".TodoActivity"
+            android:name=".ui.tasks.TodoActivity"
             android:exported="false"
             android:label="Do zrobienia"
             android:windowSoftInputMode="adjustResize" />
@@ -549,7 +550,7 @@
 
         <!-- Strażnik aplikacji: przycisk „Uruchom” z powiadomienia -->
         <activity
-            android:name=".GuardLaunchActivity"
+            android:name=".ui.guard.GuardLaunchActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
@@ -558,7 +559,7 @@
 
         <!-- Start telefonu, aktualizacja aplikacji, zmiana czasu/strefy -->
         <receiver
-            android:name=".SystemReceiver"
+            android:name=".system.SystemReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -574,16 +575,40 @@
 
         <!-- Cykliczny alarm odświeżający widget co minutę -->
         <receiver
-            android:name=".TickReceiver"
+            android:name=".system.TickReceiver"
             android:exported="false" />
 
         <service
-            android:name=".KeepAliveService"
+            android:name=".system.KeepAliveService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Utrzymuje zegar widgetu aktualnym co minutę" />
         </service>
+
+        <!-- dawne nazwy ekranów: przypięte ikony i skróty z poprzednich wersji aplikacji dalej działają -->
+        <activity-alias android:name=".SettingsActivity" android:exported="false" android:targetActivity=".ui.settings.SettingsActivity" />
+        <activity-alias android:name=".ScreenRecActivity" android:exported="false" android:targetActivity=".ui.recording.ScreenRecActivity" />
+        <activity-alias android:name=".CallRecActivity" android:exported="false" android:targetActivity=".ui.recording.CallRecActivity" />
+        <activity-alias android:name=".DictActivity" android:exported="false" android:targetActivity=".ui.recording.DictActivity" />
+        <activity-alias android:name=".NetActivity" android:exported="false" android:targetActivity=".ui.net.NetActivity" />
+        <activity-alias android:name=".SshActivity" android:exported="false" android:targetActivity=".ui.ssh.SshActivity" />
+        <activity-alias android:name=".SshTermActivity" android:exported="false" android:targetActivity=".ui.ssh.SshTermActivity" />
+        <activity-alias android:name=".SshFilesActivity" android:exported="false" android:targetActivity=".ui.ssh.SshFilesActivity" />
+        <activity-alias android:name=".SshRunActivity" android:exported="false" android:targetActivity=".ui.ssh.SshRunActivity" />
+        <activity-alias android:name=".NewsActivity" android:exported="false" android:targetActivity=".ui.news.NewsActivity" />
+        <activity-alias android:name=".TodayActivity" android:exported="false" android:targetActivity=".ui.today.TodayActivity" />
+        <activity-alias android:name=".ClockLauncherActivity" android:exported="false" android:targetActivity=".ui.settings.ClockLauncherActivity" />
+        <activity-alias android:name=".LayoutEditorActivity" android:exported="false" android:targetActivity=".ui.settings.LayoutEditorActivity" />
+        <activity-alias android:name=".TransitActivity" android:exported="false" android:targetActivity=".ui.transit.TransitActivity" />
+        <activity-alias android:name=".MochiGamesActivity" android:exported="false" android:targetActivity=".ui.mochi.MochiGamesActivity" />
+        <activity-alias android:name=".VehicleMapActivity" android:exported="false" android:targetActivity=".ui.transit.VehicleMapActivity" />
+        <activity-alias android:name=".TalkActivity" android:exported="false" android:targetActivity=".ui.mochi.TalkActivity" />
+        <activity-alias android:name=".WeatherActivity" android:exported="false" android:targetActivity=".ui.weather.WeatherActivity" />
+        <activity-alias android:name=".NoteActivity" android:exported="false" android:targetActivity=".ui.tasks.NoteActivity" />
+        <activity-alias android:name=".MochiRoomActivity" android:exported="false" android:targetActivity=".ui.mochi.MochiRoomActivity" />
+        <activity-alias android:name=".TodoActivity" android:exported="false" android:targetActivity=".ui.tasks.TodoActivity" />
+        <activity-alias android:name=".GuardLaunchActivity" android:exported="false" android:targetActivity=".ui.guard.GuardLaunchActivity" />
     </application>
 </manifest>

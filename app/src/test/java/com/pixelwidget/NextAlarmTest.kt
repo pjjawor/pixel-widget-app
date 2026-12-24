@@ -1,9 +1,10 @@
 package com.pixelwidget
 
-import org.junit.Assert.assertEquals
-import org.junit.Test
+import com.pixelwidget.data.calendar.NextAlarm
 import java.util.Calendar
 import java.util.TimeZone
+import org.junit.Assert.assertEquals
+import org.junit.Test
 
 /** Budzik Xiaomi: system podaje godzinę wcześniej, prawdziwa jest w „next_alarm_formatted”. */
 class NextAlarmTest {

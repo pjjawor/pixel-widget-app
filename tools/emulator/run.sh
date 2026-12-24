@@ -7,6 +7,9 @@ mkdir -p "$OUT"
 say() { echo "$*" | tee -a "$OUT/podsumowanie.txt"; }
 
 adb root >/dev/null 2>&1; adb wait-for-device; sleep 3
+# polski język systemu (daty, dni tygodnia, przyciski okien)
+adb shell setprop persist.sys.locale pl-PL; adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start
+for _ in $(seq 60); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done; sleep 10
 for s in window_animation_scale transition_animation_scale animator_duration_scale; do adb shell settings put global $s 0; done
 adb shell settings put secure show_ime_with_hard_keyboard 1
 adb shell svc power stayon true; adb shell input keyevent 82

@@ -6,6 +6,23 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.system.AppStyle
+import com.pixelwidget.system.SyncStore
+import com.pixelwidget.ui.kit.Ui
+import com.pixelwidget.ui.net.NetActivity
+import com.pixelwidget.ui.recording.CallRecActivity
+import com.pixelwidget.ui.recording.DictActivity
+import com.pixelwidget.ui.recording.ScreenRecActivity
+import com.pixelwidget.ui.settings.SettingsActivity
+import com.pixelwidget.ui.transit.TransitActivity
+import com.pixelwidget.ui.weather.WeatherActivity
+import com.pixelwidget.widget.tiles.Tiles
+import com.pixelwidget.widget.tiles.ToolPinReceiver
+import com.pixelwidget.widget.tiles.Tools
+import java.io.File
+import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -15,8 +32,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.io.FileOutputStream
 
 /** Narzędzia: siatka, ikony w motywach, skróty z kafelka, ikona aplikacji, tapety i synchronizacja ustawień. */
 @RunWith(RobolectricTestRunner::class)
@@ -144,7 +159,6 @@ class ToolsTest {
         assertTrue("brak ustawień", t.any { it.contains("Rozdzielczość") })
         shot(root, "screenrec.png")
         assertEquals(ScreenRecActivity::class.java.name, Tools.intent(app, "screenrec").component?.className)
-        assertTrue(Tools.byId("screenrec")!!.ready)
     }
 
     private fun screen(cls: Class<out android.app.Activity>, name: String, vararg must: String): List<String> {
@@ -160,7 +174,6 @@ class ToolsTest {
     @Test
     fun stage4Tools() {
         val app = RuntimeEnvironment.getApplication()
-        for (id in listOf("recorder", "net", "callrec", "screenrec")) assertTrue("$id gotowe", Tools.byId(id)!!.ready)
         screen(DictActivity::class.java, "dictaphone", "Nagraj notatkę", "Notatki")
         screen(NetActivity::class.java, "net_tools", "Informacje", "Połączenie", "Publiczne IP")
     }

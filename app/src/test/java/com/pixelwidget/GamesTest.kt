@@ -5,6 +5,11 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.ui.mochi.GameScores
+import com.pixelwidget.ui.mochi.MochiGamesActivity
+import java.io.File
+import java.io.FileOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,8 +19,6 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.io.FileOutputStream
 
 /** Gry Mochi: ekrany się rysują (podglądy), rekordy się zapisują. */
 @RunWith(RobolectricTestRunner::class)

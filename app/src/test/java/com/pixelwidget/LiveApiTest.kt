@@ -1,11 +1,41 @@
 package com.pixelwidget
 
+import com.pixelwidget.core.GeoFix
+import com.pixelwidget.core.Http
+import com.pixelwidget.data.DataSource
+import com.pixelwidget.data.Snapshot
+import com.pixelwidget.data.news.ArticleLoader
+import com.pixelwidget.data.news.NewsRepository
+import com.pixelwidget.data.news.NewsSources
+import com.pixelwidget.data.news.Rss
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.Layouts
+import com.pixelwidget.data.settings.TalkPrefs
+import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.data.transit.Journey
+import com.pixelwidget.data.transit.Leg
+import com.pixelwidget.data.transit.Places
+import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.weather.OtherPlaces
+import com.pixelwidget.data.weather.WeatherCodes
+import com.pixelwidget.data.weather.WeatherDetailRepo
+import com.pixelwidget.data.weather.WeatherRepo
+import com.pixelwidget.domain.Today
+import com.pixelwidget.domain.mochi.MochiTalk
+import com.pixelwidget.nav.Extra
+import com.pixelwidget.ui.kit.Ui
+import com.pixelwidget.ui.settings.SettingsActivity
+import com.pixelwidget.ui.today.TodayActivity
+import com.pixelwidget.ui.transit.TransitActivity
+import com.pixelwidget.ui.weather.WeatherActivity
+import com.pixelwidget.widget.render.BlockRenderer
+import java.io.File
 import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
 
 /**
  * Połączenia z PRAWDZIWYMI serwerami (uruchamiane w CI z LIVE_API=1): pogoda widgetu, szczegóły pogody,
@@ -56,10 +86,10 @@ class LiveApiTest {
 
             // inne miejsca jednym zapytaniem i ekrany z prawdziwą prognozą
             try {
-                WxUi.setPlaces(app, listOf(WxUi.Place("Gniezno", 52.5349, 17.5826), WxUi.Place("Zakopane", 49.299, 19.949))); WxUi.fetchPlaces(app)
-                WxUi.places(app).let { l -> if (l.all { it.at > 0 }) ok("Inne miejsca", l.joinToString { "${it.name} ${it.temp}°" }) else bad("Inne miejsca", "brak danych") }
+                OtherPlaces.save(app, listOf(OtherPlaces.Place("Gniezno", 52.5349, 17.5826), OtherPlaces.Place("Zakopane", 49.299, 19.949))); OtherPlaces.refresh(app)
+                OtherPlaces.all(app).let { l -> if (l.all { it.at > 0 }) ok("Inne miejsca", l.joinToString { "${it.name} ${it.temp}°" }) else bad("Inne miejsca", "brak danych") }
             } catch (t: Throwable) { bad("Inne miejsca", "$t") }
-            for (r in NetFacts.refresh(app, true)) if (r.ok) ok(r.name, r.info) else bad(r.name, r.info)
+            for (r in NewsRepository.refresh(app, true)) if (r.ok) ok(r.name, r.info) else bad(r.name, r.info)
 
             try {
                 fun find(v: android.view.View): android.view.View? { if (v is android.widget.ScrollView) return v.getChildAt(0); if (v is android.view.ViewGroup) for (k in 0 until v.childCount) { val r = find(v.getChildAt(k)); if (r != null) return r }; return null }
@@ -70,14 +100,14 @@ class LiveApiTest {
             } catch (t: Throwable) { bad("Ekrany pogody i Dziś", "$t") }
 
             // każde źródło wiadomości z listy
-            for ((id, name, url) in NetFacts.NEWS_SOURCES) {
+            for ((id, name, url) in NewsSources.COUNTRY) {
                 if (url.isBlank()) continue
                 try {
-                    val items = NetFacts.parseRss(NetFacts.get(url, "application/rss+xml, application/xml, text/xml, */*"))
+                    val items = Rss.parse(Http.text(url, "application/rss+xml, application/xml, text/xml, */*"))
                     if (items.isNotEmpty()) ok("RSS $id ($name)", "${items.size}: ${items[0].text.take(70)}") else bad("RSS $id ($name)", "pusty kanał")
                     // kliknięcie: czy trzy pierwsze wiadomości naprawdę da się przeczytać w aplikacji
                     if (!id.startsWith("google")) for (it2 in items.take(3)) {
-                        val art = try { NewsActivity.fetchArticle(it2.link) } catch (t: Throwable) { log.append("     ${it2.link}: $t\n"); null }
+                        val art = try { ArticleLoader.fetchArticle(it2.link) } catch (t: Throwable) { log.append("     ${it2.link}: $t\n"); null }
                         val n = art?.plain()?.length ?: 0
                         log.append("     ${if (n > 400) "czytnik OK" else "BRAK TREŚCI"} $n zn., opis ${it2.detail.length} zn.: ${it2.link}\n        ${art?.plain()?.take(120)?.replace('\n', ' ') ?: ""}\n")
                     }
@@ -89,7 +119,7 @@ class LiveApiTest {
             // ---------- ZTM Poznań: rozkład + dane na żywo ----------
             val t0 = System.currentTimeMillis()
             val se = Ztm.downloadStatic(app)
-            for (u in Ztm.GTFS_LIST_URLS) try { val h = String(Ztm.getBytes(u)); log.append("     lista paczek $u: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(5).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}, linki: ${Regex("href=\"([^\"]*(?:gtfs|GTFS)[^\"]*)\"").findAll(h).map { it.groupValues[1] }.distinct().take(5).toList()}\n") } catch (t: Throwable) { log.append("     lista paczek $u: $t\n") }
+            for (u in Ztm.GTFS_LIST_URLS) try { val h = String(Http.bytes(u)); log.append("     lista paczek $u: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(5).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}, linki: ${Regex("href=\"([^\"]*(?:gtfs|GTFS)[^\"]*)\"").findAll(h).map { it.groupValues[1] }.distinct().take(5).toList()}\n") } catch (t: Throwable) { log.append("     lista paczek $u: $t\n") }
             if (se != null) bad("ZTM rozkład", se) else ok("ZTM rozkład", "pobrany i przeczytany w ${(System.currentTimeMillis() - t0) / 1000} s, przystanków: ${Ztm.stops(app).size}")
             val found = listOf("Rondo Kaponiera", "Kaponiera", "Most Teatralny", "Poznań Główny").firstNotNullOfOrNull { q -> Ztm.search(app, q).firstOrNull() }
             if (found == null) bad("ZTM wyszukiwanie", "nie znaleziono przystanku") else {
@@ -202,27 +232,26 @@ class LiveApiTest {
                     try {
                         val pa = Places.stops(app, "Rondo Kaponiera").first(); val pb = Places.stops(app, "Os. Sobieskiego").first()
                         val act = org.robolectric.Robolectric.buildActivity(TransitActivity::class.java,
-                            android.content.Intent(app, TransitActivity::class.java).putExtra(TransitActivity.EXTRA_TAB, "plan")).setup().get()
-                        fun set(n: String, v: Any?) { TransitActivity::class.java.getDeclaredField(n).apply { isAccessible = true }.set(act, v) }
-                        val build = TransitActivity::class.java.getDeclaredMethod("build").apply { isAccessible = true }
-                        val root = TransitActivity::class.java.getDeclaredField("root").apply { isAccessible = true }.get(act) as android.view.View
-                        set("from", pa); set("to", pb)
-                        set("result", Planner.search(app, pa, pa.lat, pa.lon, pb, pb.lat, pb.lon, Planner.Opts())); set("searching", false)
-                        set("mode", "plan"); build.invoke(act); shot(root, "transit_plan")
-                        set("journeyIdx", 0); set("mode", "journey"); build.invoke(act); shot(root, "transit_journey")
-                        set("fix", GeoFix.last); set("mode", "dep"); build.invoke(act); shot(root, "transit_nearby")
+                            android.content.Intent(app, TransitActivity::class.java).putExtra(Extra.TRANSIT_TAB, "plan")).setup().get()
+                        val st = act.st
+                        fun show(mode: String, name: String) { st.mode = mode; act.build(); shot(act.root, name) }
+                        st.from = pa; st.to = pb
+                        st.result = Planner.search(app, pa, pa.lat, pa.lon, pb, pb.lat, pb.lon, Planner.Opts()); st.searching = false
+                        show("plan", "transit_plan")
+                        st.journeyIdx = 0; show("journey", "transit_journey")
+                        st.fix = GeoFix.last; show("dep", "transit_nearby")
                         // rozkład przystanku i tablica godzin
                         near.firstOrNull()?.let { (nm, ids, _) ->
-                            set("stopName", nm); set("stopIds", ids); set("mode", "stop"); build.invoke(act); shot(root, "transit_stop")
+                            st.stopName = nm; st.stopIds = ids; show("stop", "transit_stop")
                             val (dd, _) = Ztm.dayAndSec(System.currentTimeMillis())
                             val date = Ztm.plannerDate(net, dd)
                             // linia z największą liczbą kursów (krótkie warianty, np. zjazdy do zajezdni, mają ich kilka)
                             val ld = Planner.linesAt(net, ids).maxBy { Planner.dayTimetable(net, ids, it.line, it.head, date).size }
                             val tt = Planner.dayTimetable(net, ids, ld.line, ld.head, date)
                             if (tt.size < 10) bad("Rozkład przystanku", "${ld.line}→${ld.head}: tylko ${tt.size} kursów") else ok("Rozkład przystanku", "$nm, ${ld.line}→${ld.head}: ${tt.size} kursów, pierwszy ${tt.first() / 3600}:${"%02d".format(tt.first() % 3600 / 60)}")
-                            set("tableLine", ld); set("tableDay", 0); set("mode", "table"); build.invoke(act); shot(root, "transit_table")
+                            st.tableLine = ld; st.tableDay = 0; show("table", "transit_table")
                         }
-                        set("mode", "pick"); set("pickTarget", "to"); build.invoke(act); shot(root, "transit_pick")
+                        st.pickTarget = "to"; show("pick", "transit_pick")
                         ok("Podglądy Komunikacji", "transit_plan/journey/nearby/stop/table/pick.png")
                     } catch (t: Throwable) { bad("podgląd Komunikacji", t.toString() + " @ " + t.stackTrace.take(3).joinToString()) }
                 }
@@ -235,9 +264,9 @@ class LiveApiTest {
             } catch (t: Throwable) { bad("podgląd ustawień", t.toString()) }
 
             // ---------- wiadomości z Poznania ----------
-            for ((id, _, _) in NetFacts.LOCAL_SOURCES) NetFacts.setLocalOn(app, id, true)
-            for (r in NetFacts.fetchLocal(app)) if (r.ok) ok(r.name, r.info) else log.append("WARN ${r.name}: ${r.info}\n")
-            val loc = NetFacts.localNews(app)
+            for ((id, _, _) in NewsSources.LOCAL) NewsRepository.setLocalOn(app, id, true)
+            for (r in NewsRepository.fetchLocal(app)) if (r.ok) ok(r.name, r.info) else log.append("WARN ${r.name}: ${r.info}\n")
+            val loc = NewsRepository.localNews(app)
             if (loc.isEmpty()) bad("Wiadomości z Poznania", "żadne źródło nie działa") else ok("Wiadomości z Poznania", "${loc.size} po scaleniu; najnowsze: ${loc[0].text.take(70)} (${loc[0].source})")
 
             // podgląd panelu „Poznań” z prawdziwymi danymi
@@ -256,15 +285,15 @@ class LiveApiTest {
             // co Mochi mówi z prawdziwymi danymi: kilka kolejnych tematów
             val snap = Snapshot(System.currentTimeMillis(), 64, false, 0L, null, 0L, WeatherRepo.cached(app))
             log.append("\n--- Mochi mówi (kolejne tematy) ---\n")
-            val period = MochiTalk.every(app) * 60_000L
+            val period = TalkPrefs.every(app) * 60_000L
             for (i in 0 until 14) {
                 val s = Snapshot(snap.nowMs + i * period + 3 * 60_000L, 64, false, 0L, null, 0L, snap.weather)
                 val t = MochiTalk.current(app, cfg, s)
                 log.append("[${t?.cat}] ${t?.title}: ${t?.text}\n")
             }
-            log.append("\nHistoria: ${NetFacts.history(app).size}, ciekawostki: ${NetFacts.facts(app).size}, wiadomości: ${NetFacts.news(app).size}, kursy: ${NetFacts.rates(app).joinToString { it.text }}, imieniny: ${NetFacts.names(app)}\n")
-            NetFacts.history(app).take(5).forEach { log.append("  • ${it.title}: ${it.text}\n") }
-            NetFacts.facts(app).take(3).forEach { log.append("  • ${it.title}: ${it.text}\n") }
+            log.append("\nHistoria: ${NewsRepository.history(app).size}, ciekawostki: ${NewsRepository.facts(app).size}, wiadomości: ${NewsRepository.news(app).size}, kursy: ${NewsRepository.rates(app).joinToString { it.text }}, imieniny: ${NewsRepository.names(app)}\n")
+            NewsRepository.history(app).take(5).forEach { log.append("  • ${it.title}: ${it.text}\n") }
+            NewsRepository.facts(app).take(3).forEach { log.append("  • ${it.title}: ${it.text}\n") }
         } catch (t: Throwable) {
             bad("wyjątek", t.toString())
         } finally {

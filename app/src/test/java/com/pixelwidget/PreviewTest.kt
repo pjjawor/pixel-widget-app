@@ -1,16 +1,43 @@
 package com.pixelwidget
 
 import android.graphics.Bitmap
+import com.pixelwidget.data.Snapshot
+import com.pixelwidget.data.calendar.Calendars
+import com.pixelwidget.data.calendar.Ev
+import com.pixelwidget.data.device.MediaInfo
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.Layouts
+import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.data.settings.WidgetKind
+import com.pixelwidget.data.tasks.TaskRepo
+import com.pixelwidget.data.tasks.Todo
+import com.pixelwidget.data.weather.Day
+import com.pixelwidget.data.weather.Slot
+import com.pixelwidget.data.weather.Weather
+import com.pixelwidget.data.weather.WeatherDetailRepo
+import com.pixelwidget.domain.mochi.Bands
+import com.pixelwidget.domain.mochi.MochiBrain
+import com.pixelwidget.domain.mochi.MochiState
+import com.pixelwidget.ui.weather.WeatherActivity
+import com.pixelwidget.ui.weather.views.HourCell
+import com.pixelwidget.ui.weather.views.RangeRowView
+import com.pixelwidget.widget.PreviewOut
+import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.render.BlockRenderer
+import com.pixelwidget.widget.render.MochiFrames
+import com.pixelwidget.widget.render.MochiPhysics
+import com.pixelwidget.widget.render.Renderer
+import com.pixelwidget.widget.render.WeatherArt
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.io.FileOutputStream
-import java.util.Calendar
-import java.util.TimeZone
 
 /** Renderuje podglądy wszystkich motywów w kilku rozmiarach do katalogu app/build/previews. */
 @RunWith(RobolectricTestRunner::class)

@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.pixelwidget.data.settings.Config
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,8 +30,10 @@ class WidgetsDeviceTest {
             for (info in mine) {
                 val n = info.provider.className.substringAfterLast('.'); val id = host.allocateAppWidgetId()
                 if (!m.bindAppWidgetIdIfAllowed(id, info.provider)) { bad += "$n: brak zgody"; continue }
-                for ((k, size) in listOf(info.minWidth.coerceAtLeast(300) to info.minHeight.coerceAtLeast(120), 720 to 480, 1000 to 1200).withIndex()) {
-                    val d = app.resources.displayMetrics.density; val w = maxOf(size.first, (info.minWidth)).toInt(); val h = maxOf(size.second, info.minHeight).toInt()
+                val d = app.resources.displayMetrics.density
+                // najmniejszy dozwolony, typowy na cały rząd i duży (w dp, jak na pulpicie)
+                for ((k, size) in listOf((info.minWidth / d) to (info.minHeight / d), 380f to 200f, 380f to 460f).withIndex()) {
+                    val w = (size.first.coerceAtLeast(56f) * d).toInt(); val h = (size.second.coerceAtLeast(56f) * d).toInt()
                     m.updateAppWidgetOptions(id, Bundle().apply { putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, (w / d).toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, (w / d).toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, (h / d).toInt()); putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, (h / d).toInt()) })
                     var v: AppWidgetHostView? = null; Device.ins.runOnMainSync { v = host.createView(app, id, info) }
                     Thread.sleep(2500)

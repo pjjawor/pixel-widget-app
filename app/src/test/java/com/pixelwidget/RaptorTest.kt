@@ -1,9 +1,14 @@
 package com.pixelwidget
 
+import com.pixelwidget.data.transit.Leg
+import com.pixelwidget.data.transit.NetBuilder
+import com.pixelwidget.data.transit.PlanQuery
+import com.pixelwidget.data.transit.Raptor
+import com.pixelwidget.data.transit.TransitNet
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.io.ByteArrayOutputStream
 
 /** Wyszukiwarka połączeń (RAPTOR) na małej sztucznej sieci — bez Androida. */
 class RaptorTest {

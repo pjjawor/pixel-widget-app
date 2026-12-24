@@ -10,6 +10,17 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.transit.Geo
+import com.pixelwidget.data.transit.NetBuilder
+import com.pixelwidget.data.transit.Places
+import com.pixelwidget.data.transit.TransitNet
+import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.ui.kit.Ui
+import com.pixelwidget.ui.transit.TransitActivity
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileOutputStream
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,9 +30,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.GraphicsMode
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.io.FileOutputStream
 
 /**
  * Ekran Komunikacji na sztucznej sieci (kursy przez cały dzień, wokół dzisiejszej daty): ekran główny bez celu

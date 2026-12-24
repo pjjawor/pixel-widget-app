@@ -6,7 +6,7 @@ Kolory brane są z Themes.kt (tekst, akcent, akcent 2, tło). Uruchom z katalogu
 import re, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "app/src/main/res")
-themes_src = open(os.path.join(ROOT, "app/src/main/java/com/pixelwidget/Themes.kt")).read()
+themes_src = open(os.path.join(ROOT, "app/src/main/java/com/pixelwidget/data/settings/Themes.kt")).read()
 specs = re.findall(r'ThemeSpec\(\s*"([a-z_]+)",\s*"([^"]+)",[^)]*?c\("(#[0-9A-Fa-f]{6})"\),\s*c\("(#[0-9A-Fa-f]{6})"\),\s*c\("(#[0-9A-Fa-f]{6})"\),\s*c\("(#[0-9A-Fa-f]{6})"\)', themes_src, re.S)
 
 def lum(h):
@@ -56,7 +56,7 @@ for tid, name, text, acc, acc2, bg in specs:
             android:exported="true"
             android:icon="@mipmap/ic_launcher_{tid}"
             android:label="@string/app_name"
-            android:targetActivity=".SettingsActivity">
+            android:targetActivity=".ui.settings.SettingsActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

@@ -8,6 +8,14 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageInfo
 import android.content.pm.ResolveInfo
 import android.os.PowerManager
+import com.pixelwidget.data.device.ProcState
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.WidgetKind
+import com.pixelwidget.data.settings.WidgetMemory
+import com.pixelwidget.system.AppGuard
+import com.pixelwidget.ui.settings.SettingsActivity
+import com.pixelwidget.widget.GuardWidget
+import java.util.concurrent.TimeUnit
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -15,7 +23,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowLooper
-import java.util.concurrent.TimeUnit
 
 /**
  * Strażnik aplikacji na symulowanym telefonie: scenariusz „wyłączyłem aplikację, zgasiłem ekran”.

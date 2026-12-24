@@ -1,5 +1,11 @@
 package com.pixelwidget
 
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.tasks.SheetSync
+import com.pixelwidget.data.tasks.SyncCore
+import com.pixelwidget.data.tasks.Todo
+import java.io.File
+import kotlin.random.Random
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
@@ -11,8 +17,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import kotlin.random.Random
 
 /** Prawdziwy skrypt Apps Script (assets/sheets, pliki .gs) w Rhino, z arkuszem w pamięci. */
 class Gas(scriptPath: String, key: String) {

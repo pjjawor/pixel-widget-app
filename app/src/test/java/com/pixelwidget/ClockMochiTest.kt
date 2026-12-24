@@ -1,6 +1,38 @@
 package com.pixelwidget
 
 import android.graphics.Bitmap
+import com.pixelwidget.data.Snapshot
+import com.pixelwidget.data.calendar.Ev
+import com.pixelwidget.data.calendar.Holidays
+import com.pixelwidget.data.device.BatteryMood
+import com.pixelwidget.data.device.BtBattery
+import com.pixelwidget.data.device.MediaInfo
+import com.pixelwidget.data.news.NewsItem
+import com.pixelwidget.data.news.NewsRepository
+import com.pixelwidget.data.news.Rss
+import com.pixelwidget.data.news.Wikipedia
+import com.pixelwidget.data.settings.Config
+import com.pixelwidget.data.settings.Layouts
+import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.data.settings.WidgetKind
+import com.pixelwidget.data.weather.Day
+import com.pixelwidget.data.weather.Slot
+import com.pixelwidget.data.weather.Weather
+import com.pixelwidget.domain.mochi.MochiBrain
+import com.pixelwidget.domain.mochi.MochiTalk
+import com.pixelwidget.domain.mochi.Talk
+import com.pixelwidget.widget.PreviewOut
+import com.pixelwidget.widget.Updater
+import com.pixelwidget.widget.render.BlockRenderer
+import com.pixelwidget.widget.render.ClockMochi
+import com.pixelwidget.widget.render.Fonts
+import com.pixelwidget.widget.render.MochiWalk
+import com.pixelwidget.widget.render.RenderDebug
+import com.pixelwidget.widget.render.Renderer
+import java.io.File
+import java.io.FileOutputStream
+import java.util.Calendar
+import java.util.TimeZone
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -8,10 +40,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.GraphicsMode
-import java.io.File
-import java.io.FileOutputStream
-import java.util.Calendar
-import java.util.TimeZone
 
 /** Zegar z Mochi, dymki, nowe klocki i pilnowanie, żeby opis pogody nie był ucinany. */
 @RunWith(RobolectricTestRunner::class)
@@ -111,7 +139,7 @@ class ClockMochiTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Warsaw"))
         val now = Calendar.getInstance().apply { set(2026, Calendar.NOVEMBER, 22, 14, 7, 0) }.timeInMillis
         val d = app.resources.displayMetrics.density
-        NetFacts.storeItems(app, "news", listOf(NetFacts.Item("Sejm przyjął ustawę o cyfryzacji szkół; ministerstwo zapowiada laptopy dla czwartoklasistów", "PAP", "https://example.org")))
+        NewsRepository.storeItems(app, "news", listOf(NewsItem("Sejm przyjął ustawę o cyfryzacji szkół; ministerstwo zapowiada laptopy dla czwartoklasistów", "PAP", "https://example.org")))
         val talks = listOf(
             Talk("Za 20 min zacznie padać — weź parasol! ☂", "weather", "Deszcz", 2, pose = "umbrella"),
             Talk("W 1963 roku w Dallas zamordowano prezydenta USA Johna F. Kennedy'ego.", "history", "22 listopada 1963", pose = "read"),
@@ -139,10 +167,10 @@ class ClockMochiTest {
         val small = Config().also { it.applyTheme(Themes.byId("goth_sweet")) }
         save(drawViews(app, Updater.views(app, 0, WidgetKind.CLOCK_MOCHI, small, snap(now), 250, 110), (250 * d).toInt(), (110 * d).toInt()), "clockmochi_small.png")
         // panel z nowymi klockami
-        NetFacts.storeItems(app, "rates", listOf(NetFacts.Item("€ 4,46 zł ▲", "EUR"), NetFacts.Item("$ 3,82 zł ▼", "USD"), NetFacts.Item("£ 5,03 zł", "GBP"), NetFacts.Item("CHF 4,71 zł", "CHF")))
-        NetFacts.storeItems(app, "news", listOf(
-            NetFacts.Item("Sejm przyjął ustawę o cyfryzacji szkół", "PAP"), NetFacts.Item("Nowy rekord frekwencji w kinach w listopadzie", "RMF24"),
-            NetFacts.Item("Zima nadciąga: synoptycy zapowiadają pierwszy śnieg w weekend", "TVN24"), NetFacts.Item("Polska reprezentacja wygrywa mecz towarzyski", "Onet"),
+        NewsRepository.storeItems(app, "rates", listOf(NewsItem("€ 4,46 zł ▲", "EUR"), NewsItem("$ 3,82 zł ▼", "USD"), NewsItem("£ 5,03 zł", "GBP"), NewsItem("CHF 4,71 zł", "CHF")))
+        NewsRepository.storeItems(app, "news", listOf(
+            NewsItem("Sejm przyjął ustawę o cyfryzacji szkół", "PAP"), NewsItem("Nowy rekord frekwencji w kinach w listopadzie", "RMF24"),
+            NewsItem("Zima nadciąga: synoptycy zapowiadają pierwszy śnieg w weekend", "TVN24"), NewsItem("Polska reprezentacja wygrywa mecz towarzyski", "Onet"),
         ))
         MochiTalk.override = talks[1]
         val p = Layouts.PRESETS.first { it.id == "mochi_talk" }
@@ -239,13 +267,13 @@ class ClockMochiTest {
 == Zmarli ==
 * [[1963]] – [[Aldous Huxley]], pisarz
 """.trimIndent()
-        val items = NetFacts.parseDayPage(wt, "22 listopada")
+        val items = Wikipedia.parseDayPage(wt, "22 listopada")
         items.forEach { log.append("  ${it.title}: ${it.text}\n") }
         assert(items.size == 4) { "oczekiwano 4 pozycji, jest ${items.size}" }
         assert(items.any { it.text.startsWith("W Dallas został zamordowany prezydent USA John F. Kennedy") })
         assert(items.any { it.text.startsWith("Charles de Gaulle") && it.title.startsWith("Urodzeni") && !it.text.contains("zm.") })
         // RSS
-        val rss = NetFacts.parseRss("""<rss><channel><title>X</title><item><title><![CDATA[Pierwszy &amp; ważny - Źródło]]></title><link>https://a.pl/1</link></item><item><title>Drugi nagłówek &quot;w cudzysłowie&quot; jest tutaj</title><link>https://a.pl/2</link></item></channel></rss>""")
+        val rss = Rss.parse("""<rss><channel><title>X</title><item><title><![CDATA[Pierwszy &amp; ważny - Źródło]]></title><link>https://a.pl/1</link></item><item><title>Drugi nagłówek &quot;w cudzysłowie&quot; jest tutaj</title><link>https://a.pl/2</link></item></channel></rss>""")
         log.append("rss: ${rss.joinToString { it.text + " [" + it.title + "]" }}\n")
         assert(rss.size == 2 && rss[1].text.contains("\"w cudzysłowie\""))
         File("build/previews").mkdirs()
@@ -370,8 +398,8 @@ class PanelReadabilityTest {
             steps = 6420, screenMin = 135, notifCount = 3,
             media = MediaInfo("Ghost of the Wind", "Mgła", true, "com.spotify.music", null),
         )
-        NetFacts.storeItems(app, "news", listOf(NetFacts.Item("Sejm przyjął ustawę o cyfryzacji szkół; ministerstwo zapowiada laptopy", "PAP"), NetFacts.Item("Zima nadciąga: synoptycy zapowiadają pierwszy śnieg", "TVN24")))
-        NetFacts.storeItems(app, "rates", listOf(NetFacts.Item("€ 4,46 zł ▲", "EUR"), NetFacts.Item("$ 4,06 zł ▼", "USD")))
+        NewsRepository.storeItems(app, "news", listOf(NewsItem("Sejm przyjął ustawę o cyfryzacji szkół; ministerstwo zapowiada laptopy", "PAP"), NewsItem("Zima nadciąga: synoptycy zapowiadają pierwszy śnieg", "TVN24")))
+        NewsRepository.storeItems(app, "rates", listOf(NewsItem("€ 4,46 zł ▲", "EUR"), NewsItem("$ 4,06 zł ▼", "USD")))
         MochiTalk.override = Talk("Kapibara to największy żyjący gryzoń świata; świetnie pływa ♥", "facts", "Ciekawostka")
         val fonts = listOf("theme") + Fonts.all.map { it.id }
         val themes = listOf("goth_sweet", "pixel_retro", "modern", "material_you", "sakura")
