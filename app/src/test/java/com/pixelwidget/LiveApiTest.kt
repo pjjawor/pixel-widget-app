@@ -12,10 +12,17 @@ import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.Layouts
 import com.pixelwidget.data.settings.TalkPrefs
 import com.pixelwidget.data.settings.Themes
+import com.pixelwidget.data.transit.Departures
+import com.pixelwidget.data.transit.GtfsImport
 import com.pixelwidget.data.transit.Journey
 import com.pixelwidget.data.transit.Leg
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Places
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.Timetable
+import com.pixelwidget.data.transit.TimetableDownload
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.data.weather.OtherPlaces
 import com.pixelwidget.data.weather.WeatherCodes
@@ -118,29 +125,29 @@ class LiveApiTest {
 
             // ---------- ZTM Poznań: rozkład + dane na żywo ----------
             val t0 = System.currentTimeMillis()
-            val se = Ztm.downloadStatic(app)
-            for (u in Ztm.GTFS_LIST_URLS) try { val h = String(Http.bytes(u)); log.append("     lista paczek $u: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(5).toList()}, na dziś: ${Ztm.feedsFor(h, Ztm.ymd(t0)).take(3)}, linki: ${Regex("href=\"([^\"]*(?:gtfs|GTFS)[^\"]*)\"").findAll(h).map { it.groupValues[1] }.distinct().take(5).toList()}\n") } catch (t: Throwable) { log.append("     lista paczek $u: $t\n") }
-            if (se != null) bad("ZTM rozkład", se) else ok("ZTM rozkład", "pobrany i przeczytany w ${(System.currentTimeMillis() - t0) / 1000} s, przystanków: ${Ztm.stops(app).size}")
-            val found = listOf("Rondo Kaponiera", "Kaponiera", "Most Teatralny", "Poznań Główny").firstNotNullOfOrNull { q -> Ztm.search(app, q).firstOrNull() }
+            val se = TimetableDownload.download(app)
+            for (u in TimetableDownload.LIST_URLS) try { val h = String(Http.bytes(u)); log.append("     lista paczek $u: ${Regex("20\\d{6}_20\\d{6}\\.zip").findAll(h).map { it.value }.distinct().take(5).toList()}, na dziś: ${TimetableDownload.feedsFor(h, ServiceDay.ymd(t0)).take(3)}, linki: ${Regex("href=\"([^\"]*(?:gtfs|GTFS)[^\"]*)\"").findAll(h).map { it.groupValues[1] }.distinct().take(5).toList()}\n") } catch (t: Throwable) { log.append("     lista paczek $u: $t\n") }
+            if (se != null) bad("ZTM rozkład", se) else ok("ZTM rozkład", "pobrany i przeczytany w ${(System.currentTimeMillis() - t0) / 1000} s, przystanków: ${Timetable.stops(app).size}")
+            val found = listOf("Rondo Kaponiera", "Kaponiera", "Most Teatralny", "Poznań Główny").firstNotNullOfOrNull { q -> Timetable.search(app, q).firstOrNull() }
             if (found == null) bad("ZTM wyszukiwanie", "nie znaleziono przystanku") else {
                 val (name, plats) = found
                 ok("ZTM wyszukiwanie", "$name: " + plats.joinToString(" | ") { "${it.code} kier. ${it.dirs} (${it.lines})" })
                 val g = Ztm.Group(name, plats.map { it.id })
-                Ztm.saveGroups(app, listOf(g))
+                MyStops.save(app, listOf(g))
                 val t1 = System.currentTimeMillis()
-                val re = Ztm.rebuild(app)
-                if (re != null) bad("ZTM indeks", re) else ok("ZTM indeks", "kursów przez przystanek: ${Ztm.index(app)?.trips?.size} (${(System.currentTimeMillis() - t1) / 1000} s)")
-                val rte = Ztm.fetchRt(app, true)
-                val (rtTrips, vehicles, matched) = Ztm.rtStats(app)
+                val re = GtfsImport.run(app)
+                if (re != null) bad("ZTM indeks", re) else ok("ZTM indeks", "kursów przez przystanek: ${Timetable.index(app)?.trips?.size} (${(System.currentTimeMillis() - t1) / 1000} s)")
+                val rte = LiveData.fetch(app, true)
+                val (rtTrips, vehicles, matched) = LiveData.stats(app)
                 if (rte != null) bad("ZTM na żywo", rte) else ok("ZTM na żywo", "kursów: $rtTrips, pojazdów: $vehicles, pasuje do rozkładu: $matched")
-                val ids = Ztm.sampleIds(app)
+                val ids = LiveData.sampleIds(app)
                 log.append("     id z rozkładu: ${ids.first}, id na żywo: ${ids.second}\n")
                 val now = System.currentTimeMillis()
-                val deps = Ztm.departures(app, g, now, 12)
+                val deps = Departures.next(app, g, now, 12)
                 if (deps.isEmpty()) bad("ZTM odjazdy", "brak odjazdów") else ok("ZTM odjazdy", "${deps.size}, na żywo: ${deps.count { it.live }}, z pozycją pojazdu: ${deps.count { it.vehicle != null }}")
                 // diagnostyka rozkładu: jak zapisane są kursy w pobliżu „teraz” (szczególnie nocne, po północy)
                 run {
-                    val idx = Ztm.index(app)!!
+                    val idx = Timetable.index(app)!!
                     val tz = java.util.TimeZone.getTimeZone("Europe/Warsaw")
                     val stopSet = g.stopIds.toHashSet()
                     val nowLocal = java.util.Calendar.getInstance(tz).apply { timeInMillis = now }
@@ -161,17 +168,17 @@ class LiveApiTest {
                     log.append("     [diag] serwisy: $svcSample\n")
                 }
                 for (d in deps) {
-                    val ap = Ztm.approach(app, d)
+                    val ap = Departures.approach(app, d)
                     log.append("     ${d.trip.line} → ${d.trip.head}: ${Ztm.fmtWait(d, now)}" + (Ztm.fmtDelay(d)?.let { " ($it min)" } ?: "") +
                         (if (d.live) " [na żywo]" else " [rozkład]") + (ap?.let { " · ${it.first} przyst., ${it.second.toInt()} m" } ?: "") + "\n")
-                    log.append("        " + Ztm.debugTrip(app, d) + "\n")
+                    log.append("        " + Departures.debugTrip(app, d) + "\n")
                 }
             }
 
             // ---------- wyszukiwarka połączeń na prawdziwej sieci ZTM ----------
             try {
                 val tl = System.currentTimeMillis()
-                val net = Ztm.net(app)
+                val net = Timetable.network(app)
                 if (net == null) bad("ZTM sieć", "brak net.bin; błąd: " + app.getSharedPreferences("pixelwidget_ztm", android.content.Context.MODE_PRIVATE).getString("netErr", "?"))
                 else {
                     ok("ZTM sieć", "przystanków ${net.stopCount}, wzorców ${net.patCount}, kursów ${net.tripId.size}, postojów ${net.dep.size}, przejść ${net.fpTo.size}, " +
@@ -243,8 +250,8 @@ class LiveApiTest {
                         // rozkład przystanku i tablica godzin
                         near.firstOrNull()?.let { (nm, ids, _) ->
                             st.stopName = nm; st.stopIds = ids; show("stop", "transit_stop")
-                            val (dd, _) = Ztm.dayAndSec(System.currentTimeMillis())
-                            val date = Ztm.plannerDate(net, dd)
+                            val (dd, _) = ServiceDay.at(System.currentTimeMillis())
+                            val date = ServiceDay.plannerDate(net, dd)
                             // linia z największą liczbą kursów (krótkie warianty, np. zjazdy do zajezdni, mają ich kilka)
                             val ld = Planner.linesAt(net, ids).maxBy { Planner.dayTimetable(net, ids, it.line, it.head, date).size }
                             val tt = Planner.dayTimetable(net, ids, ld.line, ld.head, date)

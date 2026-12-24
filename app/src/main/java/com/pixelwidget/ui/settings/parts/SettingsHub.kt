@@ -16,7 +16,8 @@ import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.Themes
 import com.pixelwidget.data.settings.Widgets
 import com.pixelwidget.data.tasks.SheetSync
-import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.transit.MyStops
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.system.AppGuard
 import com.pixelwidget.system.AppStyle
 import com.pixelwidget.system.AppUpdate
@@ -87,7 +88,7 @@ class SettingsHub(host: SettingsHost, private val parts: SettingsParts) : Settin
         Entry("calendar", "Dane w widgetach", "📅", "Kalendarze", "google microsoft outlook wydarzenia plan dnia",
             { if (granted(Manifest.permission.READ_CALENDAR)) "dostęp włączony" else "brak dostępu" }) { parts.calendar.calendarSection(it) },
         Entry("transit", "Dane w widgetach", "🚏", "Komunikacja miejska ZTM", "odjazdy przystanki tramwaj autobus trasa połączenia rozkład poznań",
-            { val g = Ztm.groups(a).size; (if (g > 0) "przystanki: $g · " else "") + (if (Ztm.hasNet(a)) "wyszukiwarka gotowa" else if (Ztm.hasStatic(a)) "rozkład pobrany" else "rozkład niepobrany") }) { parts.news.poznanSection(it) },
+            { val g = MyStops.all(a).size; (if (g > 0) "przystanki: $g · " else "") + (if (Timetable.hasNetwork(a)) "wyszukiwarka gotowa" else if (Timetable.isDownloaded(a)) "rozkład pobrany" else "rozkład niepobrany") }) { parts.news.poznanSection(it) },
         Entry("news", "Dane w widgetach", "📰", "Wiadomości", "rss nagłówki źródło tematy ukryj poznań lokalne",
             { NewsRepository.newsSummary(a) + " · " + arrayOf("1 linia", "2 linie", "3 linie")[NewsRepository.wLines(a) - 1] }) { parts.news.newsSection(it) },
         Entry("bt", "Dane w widgetach", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
@@ -103,7 +104,7 @@ class SettingsHub(host: SettingsHost, private val parts: SettingsParts) : Settin
             { if (SheetSync.enabled(a)) "synchronizacja z Arkuszem włączona" else "tylko na telefonie" }) { parts.tasks.tasksSection(it) },
         Entry("mochi", "Narzędzia", "🐱", "Mochi", "szafa karmienie maskotka mówi dymek wiadomości ciekawostki",
             { "szafa, karmienie, o czym mówi" }) { root ->
-            root.addView(ui.header("Szafa i karmienie")); parts.mochi.mochiSection(root)
+            parts.mochi.mochiSection(root)
             root.addView(ui.header("Mochi mówi")); parts.mochi.talkSection(root)
         },
         Entry("talk", "Narzędzia", "💬", "Mochi mówi", "dymek wiadomości ciekawostki internet",

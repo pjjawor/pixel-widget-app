@@ -6,7 +6,9 @@ import com.pixelwidget.data.news.NewsRepository
 import com.pixelwidget.data.news.NewsSources
 import com.pixelwidget.data.news.NewsStore
 import com.pixelwidget.data.settings.Config
-import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.weather.WeatherCodes
 import com.pixelwidget.data.weather.WeatherDetailRepo
 import com.pixelwidget.data.weather.WeatherRepo
@@ -19,15 +21,15 @@ import com.pixelwidget.widget.Updater
 class NewsPart(host: SettingsHost) : SettingsPart(host) {
     fun poznanSection(root: LinearLayout) {
         if (host.kind?.blocks == true) root.addView(header("Poznań"))
-        val gs = Ztm.groups(a)
-        root.addView(note(if (gs.isEmpty()) "Odjazdy ZTM na żywo: nie wybrano jeszcze przystanków." else "Twoje przystanki: " + gs.joinToString(", ") { it.name } + ". " + Ztm.staticInfo(a) + "."))
+        val gs = MyStops.all(a)
+        root.addView(note(if (gs.isEmpty()) "Odjazdy ZTM na żywo: nie wybrano jeszcze przystanków." else "Twoje przystanki: " + gs.joinToString(", ") { it.name } + ". " + Timetable.info(a) + "."))
         root.addView(button(if (gs.isEmpty()) "Wybierz przystanki ZTM" else "Odjazdy na żywo i przystanki") {
             a.startActivity(Screen.TRANSIT.intent(a))
         })
         root.addView(button("🧭 Wyszukiwarka połączeń") {
             a.startActivity(Screen.TRANSIT.intent(a).putExtra(Extra.TRANSIT_TAB, "plan"))
         })
-        root.addView(switchRow("Widget Odjazdy: najbliższy przystanek na górze", Ztm.widgetNearby(a)) { Ztm.setWidgetNearby(a, it); apply() })
+        root.addView(switchRow("Widget Odjazdy: najbliższy przystanek na górze", MyStops.widgetNearby(a)) { MyStops.setWidgetNearby(a, it); apply() })
         root.addView(note("Według ostatniej dokładnej pozycji (z ekranu Komunikacja albo ikony 📍 w widgecie). Pozycja nie jest śledzona w tle — dotknij 📍, gdy zmienisz miejsce."))
         root.addView(note("Na panelu dodaj klocek „Odjazdy ZTM na żywo” (Układ → Dodaj klocek) albo wybierz gotowy układ „Poznań: odjazdy i wiadomości”."))
         root.addView(header("Wiadomości z Poznania i okolic"))
@@ -101,9 +103,9 @@ class NewsPart(host: SettingsHost) : SettingsPart(host) {
             try {
                 for (r in NewsRepository.refresh(a, true)) lines += (if (r.ok) "✓ " else "✗ ") + r.name + ": " + r.info.take(90)
             } catch (t: Throwable) { lines += "✗ Wiadomości: ${t.message}" }
-            if (Ztm.groups(a).isNotEmpty() || Ztm.hasStatic(a)) {
-                val err = Ztm.fetchRt(a, true)
-                lines += if (err == null) "✓ ZTM na żywo: ${Ztm.rtAge() / 1000} s temu" else "✗ ZTM na żywo: $err"
+            if (MyStops.all(a).isNotEmpty() || Timetable.isDownloaded(a)) {
+                val err = LiveData.fetch(a, true)
+                lines += if (err == null) "✓ ZTM na żywo: ${LiveData.age() / 1000} s temu" else "✗ ZTM na żywo: $err"
             }
             if (lines.size <= 2) lines += "(kategorie internetowe są wyłączone)"
             a.runOnUiThread {

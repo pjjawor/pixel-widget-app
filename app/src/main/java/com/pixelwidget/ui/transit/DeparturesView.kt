@@ -10,10 +10,11 @@ import com.pixelwidget.core.Format
 import com.pixelwidget.core.GeoFix
 import com.pixelwidget.core.Toaster
 import com.pixelwidget.data.transit.DepartureBoard
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Places
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.TransitNet
-import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
 import kotlin.math.ceil
 import kotlin.math.roundToInt
@@ -24,7 +25,7 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
     fun nearbySection() {
         val head = ui.hbox().apply { gravity = Gravity.BOTTOM }
         head.addView(ui.header("W pobliżu"), ui.weight())
-        val net = Ztm.netCached()
+        val net = Timetable.networkInMemory()
         if (net != null && fix != null) head.addView(ui.link("Przystanki ›", Ui.DIM) { host.go("stops") })
         if (GeoFix.allowed(a)) head.addView(ui.link(if (locating) "Szukam…" else "↻", Ui.ACCENT) { if (!locating) host.locate(true) }.apply { if (!locating) textSize = 20f; contentDescription = "Odśwież pozycję" })
         root.addView(head, ui.lp(6))
@@ -114,7 +115,7 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
 
     /** Moje przystanki: te same wiersze linii, bez dojścia. */
     fun myStopsSection() {
-        val gs = Ztm.groups(a)
+        val gs = MyStops.all(a)
         val model = depModel
         val head = ui.hbox().apply { gravity = Gravity.BOTTOM }
         head.addView(ui.header("Moje przystanki"), ui.weight())
@@ -124,7 +125,7 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
             root.addView(ui.card().apply { addView(ui.hint("Dodaj przystanki, z których jeździsz najczęściej — odjazdy zobaczysz tutaj i w widgecie Odjazdy.")) })
             return
         }
-        val net = Ztm.netCached()
+        val net = Timetable.networkInMemory()
         val now = System.currentTimeMillis()
         for ((gi, g) in gs.withIndex()) {
             val c = ui.card(10)
@@ -164,7 +165,7 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
     fun buildStops() {
         root.addView(ui.link("‹ Wróć") { host.go("plan") }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         root.addView(ui.title("Przystanki w pobliżu"))
-        val net = Ztm.netCached() ?: run { root.addView(noNetHint()); return }
+        val net = Timetable.networkInMemory() ?: run { root.addView(noNetHint()); return }
         val near = depModel?.near
         if (near == null) { host.computeDep(); root.addView(ui.hint("Szukam…")); return }
         root.addView(ui.hint("Dotknij przystanku — odjazdy wszystkich linii i pełny rozkład."), ui.lp(2))
@@ -193,21 +194,21 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
     fun noNetHint(): View {
         val b = ui.vbox()
         when {
-            !Ztm.hasStatic(a) -> {
+            !Timetable.isDownloaded(a) -> {
                 b.addView(ui.hint("Potrzebny jest rozkład ZTM (pobierany raz, ok. 11 MB; potem działa bez internetu)."))
-                b.addView(ui.button("Pobierz rozkład", true) { Ztm.markPlanner(a); parts.stopEditor.downloadStatic { host.loadNet(); host.build() } }, ui.lp(8))
+                b.addView(ui.button("Pobierz rozkład", true) { MyStops.usePlanner(a); parts.stopEditor.downloadStatic { host.loadNet(); host.build() } }, ui.lp(8))
             }
-            netLoading || Ztm.hasNet(a) -> b.addView(ui.hint("Wczytuję rozkład…"))
+            netLoading || Timetable.hasNetwork(a) -> b.addView(ui.hint("Wczytuję rozkład…"))
             else -> {
                 b.addView(ui.hint("Raz trzeba przygotować sieć połączeń z pobranego rozkładu (ok. pół minuty)."))
-                b.addView(ui.button("Przygotuj teraz", true) { Ztm.markPlanner(a); parts.stopEditor.rebuildIndex { host.loadNet(); host.build() } }, ui.lp(8))
+                b.addView(ui.button("Przygotuj teraz", true) { MyStops.usePlanner(a); parts.stopEditor.rebuildIndex { host.loadNet(); host.build() } }, ui.lp(8))
             }
         }
         return b
     }
 
     private fun stopActions(name: String, ids: List<Int>) {
-        val net = Ztm.netCached() ?: return
+        val net = Timetable.networkInMemory() ?: return
         val lat = ids.map { net.lat[it] }.average(); val lon = ids.map { net.lon[it] }.average()
         val pl = Places.Place(Places.STOP, name, "przystanek", lat, lon)
         AlertDialog.Builder(a).setTitle(name).setItems(arrayOf("Trasa stąd", "Trasa tutaj", "Dodaj do moich przystanków", "Pokaż na mapie", "Rozkład przystanku")) { _, w ->
@@ -215,7 +216,7 @@ class DeparturesView(host: TransitActivity) : TransitPart(host) {
                 4 -> parts.stopView.openStop(name, ids)
                 0 -> { from = pl; result = null; host.go("plan"); host.maybeSearch() }
                 1 -> { to = pl; if (from.same(pl)) from = Places.Place.my(); result = null; host.go("plan"); host.maybeSearch() }
-                2 -> parts.stopEditor.pickPlatforms(name, Ztm.stops(a).values.filter { it.name == name }.sortedBy { it.code })
+                2 -> parts.stopEditor.pickPlatforms(name, Timetable.stops(a).values.filter { it.name == name }.sortedBy { it.code })
                 3 -> parts.placePicker.openUri("geo:$lat,$lon?q=$lat,$lon(${Uri.encode(name)})")
             }
         }.show()

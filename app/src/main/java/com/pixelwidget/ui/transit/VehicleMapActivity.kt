@@ -22,9 +22,11 @@ import android.widget.TextView
 import com.pixelwidget.core.GeoFix
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.transit.GtfsRt
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.TransitNet
-import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.nav.Screen
 import com.pixelwidget.ui.kit.Ui
 import java.io.File
@@ -188,7 +190,7 @@ class VehicleMapActivity : Activity() {
         start?.let { showMe(it) }
         // rozkład (linie, kierunki, trasy) w tle — mapa działa od razu, opisy dochodzą po chwili
         Thread {
-            val n = Ztm.net(applicationContext)
+            val n = Timetable.network(applicationContext)
             if (n != null) {
                 val m = HashMap<String, Int>(n.tripId.size * 2)
                 n.tripId.forEachIndexed { i, id -> m[id] = i }
@@ -197,7 +199,7 @@ class VehicleMapActivity : Activity() {
             runOnUiThread { if (!isFinishing) { icons.clear(); for (v in vehs.values) v.iconKey = ""; refreshMarkers(); updateInfo() } }
         }.start()
         // od razu to, co już mamy w pamięci
-        if (Ztm.vehicles().isNotEmpty()) refreshMarkers()
+        if (LiveData.vehicles().isNotEmpty()) refreshMarkers()
     }
 
     private fun chip(label: String, onClick: (android.view.View) -> Unit) = TextView(this).apply {
@@ -238,11 +240,11 @@ class VehicleMapActivity : Activity() {
             fetching = true
             Thread {
                 // opóźnienia rzadziej, pozycje co kilka sekund
-                val err = if (Ztm.rtAge() !in 0..20_000L) Ztm.refreshLive(applicationContext, 20_000L) else Ztm.fetchVehicles()
+                val err = if (LiveData.age() !in 0..20_000L) LiveData.refresh(applicationContext, 20_000L) else LiveData.fetchVehicles()
                 runOnUiThread {
                     fetching = false
                     if (!visible) return@runOnUiThread
-                    if (err != null && Ztm.vehicles().isEmpty()) status.text = "Brak połączenia z ZTM: $err"
+                    if (err != null && LiveData.vehicles().isEmpty()) status.text = "Brak połączenia z ZTM: $err"
                     else refreshMarkers()
                 }
             }.start()
@@ -259,7 +261,7 @@ class VehicleMapActivity : Activity() {
         val n = net
         val ti = tripIdx?.get(v.tripId)
         if (n != null && ti != null) {
-            val pat = Ztm.patOfTrip(n, ti)
+            val pat = LiveData.patOfTrip(n, ti)
             return Desc(Planner.lineOf(n, pat), n.patHead[pat], Planner.colorOf(n, pat), Planner.isTram(n, pat), pat)
         }
         // bez rozkładu: numer linii z danych na żywo; w Poznaniu tramwaje mają numery do 99
@@ -328,7 +330,7 @@ class VehicleMapActivity : Activity() {
     /** Nowe pozycje: znaczniki ruszają płynnie z miejsca, w którym są, do nowego. */
     private fun refreshMarkers() {
         val now = System.currentTimeMillis()
-        val all = Ztm.vehicles()
+        val all = LiveData.vehicles()
         val seen = HashSet<String>()
         var count = 0
         for (v in all) {
@@ -365,7 +367,7 @@ class VehicleMapActivity : Activity() {
         for (k in gone) { map.overlays.remove(vehs[k]!!.marker); vehs.remove(k) }
         // wybrany na wierzchu
         selected?.let { s -> vehs[s]?.marker?.let { map.overlays.remove(it); map.overlays.add(it) } }
-        val age = Ztm.vehAge()
+        val age = LiveData.vehiclesAge()
         status.text = when {
             all.isEmpty() -> "Brak danych o pojazdach z ZTM"
             else -> "$count " + (if (filter == "all") "pojazdów" else "pojazdów (filtr: ${filterLabel()})") +
@@ -412,12 +414,12 @@ class VehicleMapActivity : Activity() {
     private fun tagLabel(): String? {
         val trip = tagTrip() ?: return null
         val parts = ArrayList<String>()
-        val dl = Ztm.tripDelay(trip)
+        val dl = LiveData.tripDelay(trip)
         if (dl != null) { val m = (dl / 60f).roundToInt(); parts += when { abs(dl) < 45 -> "o czasie"; m > 0 -> "+$m min"; else -> "$m min" } }
         val n = net; val ti = tripIdx?.get(trip)
         if (n != null && ti != null && myPos >= 0 && mySched > 0L) {
-            val passed = Planner.approach(n, ti, myPos) == null && Ztm.liveVehicle(n, ti) != null
-            val eta = Ztm.livePrediction(n, ti, myPos, mySched).first
+            val passed = Planner.approach(n, ti, myPos) == null && LiveData.vehicleOf(n, ti) != null
+            val eta = LiveData.prediction(n, ti, myPos, mySched).first
             val min = ((eta - System.currentTimeMillis()) / 60_000.0).roundToInt()
             val where = myName.ifEmpty { "Twoim przystanku" }
             parts += when {
@@ -489,13 +491,13 @@ class VehicleMapActivity : Activity() {
         head.addView(ui.link("✕", Ui.DIM) { select(null) })
         info.addView(head)
         val parts = ArrayList<String>()
-        Ztm.tripDelay(v.tripId)?.let { dl ->
+        LiveData.tripDelay(v.tripId)?.let { dl ->
             val m = (dl / 60f).roundToInt()
             parts += when { abs(dl) < 45 -> "o czasie"; m > 0 -> "opóźnienie +$m min"; else -> "przed czasem ${-m} min" }
         }
         if (v.speed > 0.5f) parts += "${(v.speed * 3.6f).roundToInt()} km/h"
         val n = net
-        val stopName = n?.stopIndex(v.stopId)?.takeIf { it >= 0 }?.let { n.stopName[it] } ?: Ztm.stops(this)[v.stopId]?.name
+        val stopName = n?.stopIndex(v.stopId)?.takeIf { it >= 0 }?.let { n.stopName[it] } ?: Timetable.stops(this)[v.stopId]?.name
         if (stopName != null) parts += (if (v.status == 1) "stoi: " else "następny: ") + stopName
         if (v.label.isNotEmpty()) parts += "wóz ${v.label}"
         info.addView(ui.text(parts.joinToString(" · "), 13f, Ui.DIM, lines = 2).apply { setPadding(0, dp(6), 0, dp(8)) })
@@ -522,7 +524,7 @@ class VehicleMapActivity : Activity() {
         clearRoute()
         val n = net ?: return
         val ti = tripIdx?.get(trip) ?: return
-        val pat = Ztm.patOfTrip(n, ti)
+        val pat = LiveData.patOfTrip(n, ti)
         val pts = (0 until n.patLen(pat)).map { i -> n.patStop(pat, i).let { s -> GeoPoint(n.lat[s], n.lon[s]) } }
         if (pts.size < 2) return
         val pl = Polyline(map).apply {
@@ -540,7 +542,7 @@ class VehicleMapActivity : Activity() {
         for (m in stopMarkers) map.overlays.remove(m)
         stopMarkers.clear()
         if (ids.isEmpty()) return
-        val st = Ztm.stops(this)
+        val st = Timetable.stops(this)
         val pts = ids.mapNotNull { st[it] }
         for (s in pts) {
             stopMarkers += Marker(map).apply {
@@ -622,10 +624,10 @@ class VehicleMapActivity : Activity() {
     }
 
     private fun myLines(): Set<String> {
-        val g = Ztm.groups(this)
+        val g = MyStops.all(this)
         val explicit = g.flatMap { it.lines }.toSet()
         if (explicit.isNotEmpty()) return explicit
-        val st = Ztm.stops(this)
+        val st = Timetable.stops(this)
         return g.flatMap { gr -> gr.stopIds.flatMap { id -> st[id]?.lines?.split(',', ' ')?.map { it.trim() } ?: emptyList() } }.filter { it.isNotEmpty() }.toSet()
     }
 
@@ -646,7 +648,7 @@ class VehicleMapActivity : Activity() {
 
     private fun pickLines() {
         val n = net
-        val all = (if (n != null) n.routeShort.toSet() else Ztm.vehicles().map { desc(it).line }.toSet())
+        val all = (if (n != null) n.routeShort.toSet() else LiveData.vehicles().map { desc(it).line }.toSet())
             .filter { it.isNotEmpty() }
             .sortedWith(compareBy({ it.toIntOrNull() ?: 9999 }, { it }))
         val checked = BooleanArray(all.size) { all[it] in lines }

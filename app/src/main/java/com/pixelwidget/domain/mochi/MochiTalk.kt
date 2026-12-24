@@ -9,6 +9,8 @@ import com.pixelwidget.data.news.NewsRepository
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.TalkPrefs
 import com.pixelwidget.data.tasks.TaskRepo
+import com.pixelwidget.data.transit.Departures
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.data.weather.WeatherCodes
 import com.pixelwidget.data.weather.WeatherRepo
@@ -302,8 +304,8 @@ object MochiTalk {
             val l = ArrayList<Talk>()
             // najbliższy odjazd z pierwszego wybranego przystanku
             try {
-                Ztm.groups(ctx).firstOrNull()?.let { g ->
-                    Ztm.departures(ctx, g, now, 2).firstOrNull()?.let { d ->
+                MyStops.all(ctx).firstOrNull()?.let { g ->
+                    Departures.next(ctx, g, now, 2).firstOrNull()?.let { d ->
                         val dl = Ztm.fmtDelay(d)
                         l += Talk("${if (Ztm.isTram(d.trip)) "Tramwaj" else "Autobus"} ${d.trip.line} → ${d.trip.head}: ${Ztm.fmtWait(d, now)}" +
                             (if (dl != null) " ($dl min)" else if (d.live) " (o czasie)" else "") + " z ${g.name}.",

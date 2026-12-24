@@ -67,7 +67,7 @@ object Places {
     }
 
     /** Przystanki po nazwie (offline, z rozkładu): jedna pozycja na nazwę, punkt = środek słupków. */
-    fun stops(ctx: Context, q: String): List<Place> = Ztm.search(ctx, q).take(12).map { (name, pl) ->
+    fun stops(ctx: Context, q: String): List<Place> = Timetable.search(ctx, q).take(12).map { (name, pl) ->
         val lines = pl.flatMap { it.lines.split(", ") }.filter { it.isNotBlank() }.distinct().sortedWith(Ztm.lineOrder)
         Place(STOP, name, if (lines.isEmpty()) "przystanek" else "przystanek · " + lines.take(10).joinToString(", ") + if (lines.size > 10) "…" else "",
             pl.map { it.lat }.average(), pl.map { it.lon }.average())

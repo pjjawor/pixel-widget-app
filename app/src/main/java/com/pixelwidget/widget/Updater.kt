@@ -22,7 +22,7 @@ import com.pixelwidget.data.settings.Layouts
 import com.pixelwidget.data.settings.TapAction
 import com.pixelwidget.data.settings.WidgetKind
 import com.pixelwidget.data.settings.Widgets
-import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.transit.LiveData
 import com.pixelwidget.domain.Today
 import com.pixelwidget.domain.mochi.MochiBrain
 import com.pixelwidget.domain.mochi.MochiScene
@@ -165,7 +165,7 @@ object Updater {
         // odjazdy ZTM: świeże opóźnienia co minutę (tylko przy włączonym ekranie), potem przerysowanie
         try {
             val pm = app.getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
-            if (pm.isInteractive && hasDepartures(app)) Ztm.refreshAsync(app, 50_000L, vehicles = true) { android.os.Handler(android.os.Looper.getMainLooper()).post { updateAll(app) } }
+            if (pm.isInteractive && hasDepartures(app)) LiveData.refreshAsync(app, 50_000L, vehicles = true) { android.os.Handler(android.os.Looper.getMainLooper()).post { updateAll(app) } }
         } catch (_: Throwable) {}
         // Mochi reaguje na ruch i chodzi, gdy tylko aplikacja działa (nie tylko w trybie niezawodnym)
         try { if (hasMochi(app)) { MochiPhysics.start(app); MochiWalk.schedule(app) } } catch (_: Throwable) {}

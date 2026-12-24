@@ -4,7 +4,11 @@ import android.content.Intent
 import android.graphics.Paint
 import com.pixelwidget.core.Colors
 import com.pixelwidget.core.GeoFix
+import com.pixelwidget.data.transit.Departures
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.nav.Extra
 import com.pixelwidget.nav.Screen
@@ -87,11 +91,11 @@ private fun BlockScope.depLine(x: Float, w: Float, mid: Float, s: Float, rowH: F
  */
 private fun BlockScope.departuresBlock(): DepRows {
     val out = ArrayList<DepRow>()
-    val groups = Ztm.groups(ctx)
+    val groups = MyStops.all(ctx)
     val ts = g.font(10.5f, h * 0.12f / g.capRatio(false))
     val now = System.currentTimeMillis()
     // najbliższy przystanek: sieć wczytana w pamięci + pozycja nie starsza niż 45 min
-    val net = if (Ztm.widgetNearby(ctx)) (Ztm.netCached() ?: if (Ztm.hasNet(ctx)) Ztm.net(ctx) else null) else null
+    val net = if (MyStops.widgetNearby(ctx)) (Timetable.networkInMemory() ?: if (Timetable.hasNetwork(ctx)) Timetable.network(ctx) else null) else null
     val fix = if (net != null) (try { GeoFix.quick(ctx, 20 * 60_000L, 150f) } catch (_: Throwable) { null } ?: GeoFix.saved(ctx, 45 * 60_000L)) else null
     // najbliższy przystanek — chyba że to jeden z moich (wtedy i tak jest niżej)
     val near = if (net != null && fix != null) Planner.nearbyStops(net, fix.lat, fix.lon, 700.0, 1).firstOrNull()?.takeIf { n -> groups.none { it.name == n.first } } else null
@@ -105,7 +109,7 @@ private fun BlockScope.departuresBlock(): DepRows {
         g.text("Odjazdy ZTM", x, y, ts, cfg.accentColor)
         val s = g.font(12f, h * 0.15f / g.capRatio(false))
         val msg = when {
-            !Ztm.hasStatic(ctx) -> "Dotknij, by pobrać rozkład — pokażę odjazdy na żywo i połączenia."
+            !Timetable.isDownloaded(ctx) -> "Dotknij, by pobrać rozkład — pokażę odjazdy na żywo i połączenia."
             else -> "Dotknij 📍, by zobaczyć przystanki w pobliżu, albo dodaj swoje przystanki."
         }
         val lines = TextWrap.wrap({ t -> g.width(t, s) }, msg, w, 3)
@@ -113,7 +117,7 @@ private fun BlockScope.departuresBlock(): DepRows {
         for (l in lines) { g.text(l, x, cy, s, cfg.textColor); cy += g.cap(s) * 1.8f }
         return DepRows(out, x + w - iconS - g.dp(4f), y, pinX)
     }
-    val live = Ztm.rtAge() in 0..150_000L
+    val live = LiveData.age() in 0..150_000L
     val s = g.font(13f, h * 0.1f / g.capRatio(false))
     val rowH = max(g.cap(s) * 2.3f, g.dp(24f))
     var cy = y
@@ -156,9 +160,9 @@ private fun BlockScope.departuresBlock(): DepRows {
         if (cy + g.cap(ts) + rowH > y + h + g.dp(2f)) break
         headerLine(grp.name)
         val per = perFor(grp === groups.last())
-        val deps = Ztm.departures(ctx, grp, now, per)
+        val deps = Departures.next(ctx, grp, now, per)
         if (deps.isEmpty()) {
-            if (Ztm.index(ctx) == null) g.skeleton(x, cy, w, rowH * 3, 3, cfg.textColor)
+            if (Timetable.index(ctx) == null) g.skeleton(x, cy, w, rowH * 3, 3, cfg.textColor)
             else g.text(g.ellipsize("Brak odjazdów do 2 h", s, w), x, cy + (rowH - g.cap(s)) / 2, s, g.withAlpha(cfg.textColor, 190))
             cy += rowH
         }

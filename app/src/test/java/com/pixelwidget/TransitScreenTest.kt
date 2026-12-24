@@ -12,8 +12,11 @@ import android.view.ViewGroup
 import android.widget.TextView
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.transit.Geo
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.NetBuilder
 import com.pixelwidget.data.transit.Places
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.TransitNet
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
@@ -53,7 +56,7 @@ class TransitScreenTest {
             Triple("OL1", "Os. Lecha", 52.3900 to 16.9700), Triple("SO1", "Sołacz", 52.4280 to 16.9120),
         )
         for ((id, name, c) in stops) b.stop(id, name, id.takeLast(2).padStart(2, '0'), c.first, c.second)
-        val (today, _) = Ztm.dayAndSec(System.currentTimeMillis())
+        val (today, _) = ServiceDay.at(System.currentTimeMillis())
         val dates = (-3..3).map { Geo.ymdShift(today, it) }.toIntArray()
         val all = b.service("ALL", dates)
         val t16 = b.route("16", 0, 0); val t5 = b.route("5", 0, 0); val b174 = b.route("174", 3, 0); val t12 = b.route("12", 0, 0)
@@ -136,11 +139,11 @@ class TransitScreenTest {
         shadowOf(lm).setLastKnownLocation(LocationManager.GPS_PROVIDER, Location(LocationManager.GPS_PROVIDER).apply {
             latitude = here.first; longitude = here.second; accuracy = 12f; time = System.currentTimeMillis()
         })
-        Ztm.setNetForTest(net())
-        Ztm.saveGroups(app, listOf(Ztm.Group("Most Teatralny", listOf("MT1"))))
+        Timetable.setNetworkForTest(net())
+        MyStops.save(app, listOf(Ztm.Group("Most Teatralny", listOf("MT1"))))
     }
 
-    @After fun done() { Ztm.setNetForTest(null) }
+    @After fun done() { Timetable.setNetworkForTest(null) }
 
     @Test
     fun homeWithoutDestination() {

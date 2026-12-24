@@ -8,6 +8,7 @@ import com.pixelwidget.core.Toaster
 import com.pixelwidget.data.transit.Geo
 import com.pixelwidget.data.transit.Journey
 import com.pixelwidget.data.transit.Leg
+import com.pixelwidget.data.transit.LiveData
 import com.pixelwidget.data.transit.Places
 import com.pixelwidget.data.transit.Planner
 import com.pixelwidget.data.transit.TransitNet
@@ -44,7 +45,7 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
         val net = r.net ?: return null
         val first = j.rides.firstOrNull() ?: return null
         val stop = net.patStop(first.pat, first.board)
-        val live = Ztm.livePrediction(net, first.trip, first.board, r.ms(first.dep))
+        val live = LiveData.prediction(net, first.trip, first.board, r.ms(first.dep))
         val board = live.first
         if (from.kind == Places.STOP) return Leave(board, 0, null, 0.0, board, stop, true)
         val (fla, flo) = parts.placePicker.coords(from) ?: return null
@@ -97,10 +98,10 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
         }
         val rides = j.rides
         val first = rides.firstOrNull()
-        val live = first?.let { Ztm.livePrediction(net, it.trip, it.board, r.ms(it.dep)) }
+        val live = first?.let { LiveData.prediction(net, it.trip, it.board, r.ms(it.dep)) }
         val lastRide = rides.lastOrNull()
         val arrive = if (lastRide != null) {
-            val la = Ztm.livePrediction(net, lastRide.trip, lastRide.alight, r.ms(lastRide.arr))
+            val la = LiveData.prediction(net, lastRide.trip, lastRide.alight, r.ms(lastRide.arr))
             if (la.second != null) la.first + (j.arr - lastRide.arr) * 1000L else r.ms(j.arr)
         } else r.ms(j.arr)
         // 1) kiedy wyjść
@@ -148,7 +149,7 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
                     if (wait > 0) { item(ui.text("⏱", 15f).apply { gravity = Gravity.CENTER; minHeight = host.dp(26) }, "$wait min"); arrow() }
                 }
             }
-            val lp = if (i == 0) live else Ztm.livePrediction(net, l.trip, l.board, r.ms(l.dep))
+            val lp = if (i == 0) live else LiveData.prediction(net, l.trip, l.board, r.ms(l.dep))
             val depT = if (lp?.second != null) lp.first else r.ms(l.dep)
             item(ui.lineBadge(Planner.lineOf(net, l.pat), Planner.colorOf(net, l.pat), Planner.isTram(net, l.pat), 15f).apply {
                 setOnClickListener { openLegMap(net, r, l) }
@@ -167,7 +168,7 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
             info += trLabel(j.transfers)
             live?.second?.let { info += parts.stopView.delayText(it, true).first.removePrefix("● ") }
             c.addView(ui.text(info.joinToString(" · "), 13f, Ui.DIM, lines = 2), ui.lp(4))
-            if (Ztm.liveCanceled(net, first.trip)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
+            if (LiveData.isCanceled(net, first.trip)) c.addView(ui.text("⚠ kurs odwołany", 13f, Ui.RED, true))
         }
         riskText(r, j)?.let { c.addView(ui.text(it, 13f, Ui.ORANGE, true), ui.lp(2)) }
         return c
@@ -215,7 +216,7 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
     fun openLegMap(net: TransitNet, r: Planner.Result, l: Leg.Ride) {
         val stop = net.patStop(l.pat, l.board)
         val tripId = net.tripId[l.trip]
-        if (Ztm.liveVehicle(net, l.trip) == null) Toaster.show(a, "Pojazd jeszcze nie nadaje pozycji — pokażę go, gdy ruszy")
+        if (LiveData.vehicleOf(net, l.trip) == null) Toaster.show(a, "Pojazd jeszcze nie nadaje pozycji — pokażę go, gdy ruszy")
         a.startActivity(VehicleMapActivity.forLeg(a, tripId, net.stopId[stop], l.board, r.ms(l.dep), net.stopName[stop]))
     }
 
@@ -274,13 +275,13 @@ class JourneyView(host: TransitActivity) : TransitPart(host) {
         // przyjazd: z opóźnieniem ostatniego pojazdu, gdy znane
         val lastRide = j.rides.lastOrNull()
         val arrive = if (lastRide != null) {
-            val la = Ztm.livePrediction(net, lastRide.trip, lastRide.alight, r.ms(lastRide.arr))
+            val la = LiveData.prediction(net, lastRide.trip, lastRide.alight, r.ms(lastRide.arr))
             if (la.second != null) la.first + (j.arr - lastRide.arr) * 1000L else r.ms(j.arr)
         } else r.ms(j.arr)
         c.addView(parts.rideView.timeline(Format.hm(arrive), null, ui.text("🏁 Na miejscu: ${to?.title ?: "cel"}", 15f, Ui.ACCENT, true, 2)))
         root.addView(c, ui.lp(12))
         to?.let { t -> root.addView(ui.button("Otwórz w Google Maps", false) { parts.placePicker.openGoogleMaps(t) }, ui.lp(12)) }
-        root.addView(ui.hint("Odświeża się co 15 s. ${if (Ztm.vehiclesAge() >= 0) "Pozycje pojazdów sprzed ${Ztm.vehiclesAge() / 1000} s. " else ""}Dane: ${Ztm.SOURCE}.", Ui.DIM, 12f))
+        root.addView(ui.hint("Odświeża się co 15 s. ${if (LiveData.vehiclesAge() >= 0) "Pozycje pojazdów sprzed ${LiveData.vehiclesAge() / 1000} s. " else ""}Dane: ${Ztm.SOURCE}.", Ui.DIM, 12f))
     }
 
     private fun walkDist(net: TransitNet, l: Leg.Walk): String {

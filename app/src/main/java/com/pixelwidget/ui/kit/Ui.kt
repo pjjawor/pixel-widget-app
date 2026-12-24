@@ -170,7 +170,7 @@ class Ui(val a: Activity) {
     fun explain(t: String, color: Int = DIM, size: Float = 13f) = TextView(a).apply {
         textSize = size; setTextColor(color)
         if (t.length <= 140) { text = t; return@apply }
-        val cut = Regex("[.!?](\\s|$)").find(t)?.range?.first?.plus(1)?.takeIf { it in 30..160 } ?: t.take(110).lastIndexOf(' ').coerceAtLeast(60)
+        val cut = Regex("(?<!\\b(np|ok|min|godz|tzw|m\\.in|itp))[.!?](\\s|$)").find(t)?.range?.first?.plus(1)?.takeIf { it in 30..160 } ?: t.take(110).lastIndexOf(' ').coerceAtLeast(60)
         val short = "ⓘ " + t.take(cut).trimEnd() + "  "
         val more = android.text.SpannableString(short + "Więcej ›").apply {
             setSpan(android.text.style.ForegroundColorSpan(ACCENT), short.length, length, 0)

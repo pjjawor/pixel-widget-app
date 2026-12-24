@@ -15,8 +15,11 @@ import com.pixelwidget.core.Format
 import com.pixelwidget.core.GeoFix
 import com.pixelwidget.core.Http
 import com.pixelwidget.data.transit.DepartureBoard
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Places
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.nav.Extra
 import com.pixelwidget.ui.kit.Ui
@@ -79,7 +82,7 @@ class TransitActivity : Activity() {
         }
         sw.setOnRefreshListener {
             Thread {
-                Ztm.refreshLive(this, 0L)
+                LiveData.refresh(this, 0L)
                 runOnUiThread {
                     sw.isRefreshing = false
                     when (mode) { "plan" -> { if (to != null) { result = null; maybeSearch() }; computeDep() }; "stops" -> computeDep(); else -> build() }
@@ -104,7 +107,7 @@ class TransitActivity : Activity() {
             // kurs z moich przystanków (widget): ten sam widok przejazdu co dla „w pobliżu”, gdy sieć się wczyta
             val tid = trackTrip!!; val sid = trackStop
             Thread {
-                val net = Ztm.net(this)
+                val net = Timetable.network(this)
                 val ride = net?.let { parts.rideView.rideFromIds(it, tid, sid) }
                 runOnUiThread {
                     if (ride != null && mode == "track" && !isFinishing) { rideTrip = ride.first; ridePos = ride.second; rideBase = ride.third; rideBack = "plan"; go("ride") }
@@ -117,7 +120,7 @@ class TransitActivity : Activity() {
             val pos = intent.getIntExtra(Extra.RIDE_POS, 0)
             val sched = intent.getLongExtra(Extra.RIDE_SCHED, 0L)
             Thread {
-                val net = Ztm.net(this)
+                val net = Timetable.network(this)
                 runOnUiThread {
                     if (net != null && rt < net.tripCount && !isFinishing) {
                         rideTrip = rt; ridePos = pos; rideBase = sched - net.depAt(rt, pos) * 1000L; rideBack = "plan"; go("ride")
@@ -176,10 +179,10 @@ class TransitActivity : Activity() {
 
     /** Wczytanie sieci (kilka MB) w tle — potem przebudowa ekranu. */
     fun loadNet() {
-        if (Ztm.netCached() != null || netLoading || !Ztm.hasNet(this)) return
+        if (Timetable.networkInMemory() != null || netLoading || !Timetable.hasNetwork(this)) return
         netLoading = true
         Thread {
-            Ztm.net(this)
+            Timetable.network(this)
             runOnUiThread { netLoading = false; if (mode != "pick") build() }
         }.start()
     }
@@ -189,7 +192,7 @@ class TransitActivity : Activity() {
         if (!shown) return
         if (mode != "pick" && mode != "add") {
             Thread {
-                Ztm.refreshLive(this, 8_000L)
+                LiveData.refresh(this, 8_000L)
                 runOnUiThread {
                     if (!shown) return@runOnUiThread
                     // odjazdy: liczymy w tle i podmieniamy gotowy ekran (bez zacięć)
@@ -225,7 +228,7 @@ class TransitActivity : Activity() {
 
     /** Co wpływa na listę odjazdów: przystanki, pozycja, wczytana sieć i świeżość danych na żywo. */
     fun depKey(): String =
-        Ztm.groups(this).joinToString("|") { it.toJson().toString() } + "#" + (fix?.time ?: 0L) + "#" + (Ztm.netCached() != null) + "#" + Ztm.rtStamp()
+        MyStops.all(this).joinToString("|") { it.toJson().toString() } + "#" + (fix?.time ?: 0L) + "#" + (Timetable.networkInMemory() != null) + "#" + LiveData.stamp()
 
     fun computeDep() {
         if (depComputing) { depAgain = true; return }
@@ -275,7 +278,7 @@ class TransitActivity : Activity() {
     private fun topBar() {
         val top = ui.hbox()
         top.addView(ui.title("Komunikacja"), ui.weight())
-        val age = Ztm.rtAge()
+        val age = LiveData.age()
         val live = age in 0..90_000L
         top.addView(ui.text(if (live) "● na żywo" else "○ rozkład", 13f, if (live) Ui.GREEN else Ui.DIM, true).apply { setPadding(0, 0, dp(4), 0) })
         top.addView(ui.link("🗺", Ui.ACCENT) { startActivity(VehicleMapActivity.intent(this)) }.apply { textSize = 20f; contentDescription = "Mapa pojazdów na żywo" })
@@ -301,13 +304,13 @@ class TransitActivity : Activity() {
     }
 
     private fun footer() {
-        if (!Ztm.hasStatic(this)) {
+        if (!Timetable.isDownloaded(this)) {
             // przycisk pobierania jest wyżej, w „W pobliżu”
             root.addView(ui.hint("Bez rozkładu nie pokażę odjazdów ani połączeń."), ui.lp(14))
             return
         }
         val f = ui.hbox()
-        f.addView(ui.hint("${Ztm.staticInfo(this)} · ${Ztm.SOURCE}", Ui.DIM, 11f), ui.weight())
+        f.addView(ui.hint("${Timetable.info(this)} · ${Ztm.SOURCE}", Ui.DIM, 11f), ui.weight())
         f.addView(ui.link("Odśwież", Ui.DIM) { parts.stopEditor.downloadStatic { build() } })
         root.addView(f, ui.lp(16))
     }
@@ -387,7 +390,7 @@ class TransitActivity : Activity() {
             opts.paceKmh, opts.exitMin, opts.showLeave, opts.showWait)
         val a = from; val b = target
         Thread {
-            Ztm.net(this)
+            Timetable.network(this)
             val r = try { Planner.search(this, a, fla, flo, b, tla, tlo, o) } catch (t: Throwable) { Planner.Result(emptyList(), null, 0, "", Http.explain(t)) }
             runOnUiThread {
                 if (gen != searchGen) return@runOnUiThread
@@ -396,7 +399,7 @@ class TransitActivity : Activity() {
                 if (r.journeys.isNotEmpty()) { Places.addRecent(this, b); Places.addRecent(this, a); Places.addRecentRoute(this, a, b) }
                 if (mode == "plan") build()
             }
-            Ztm.refreshLive(this, 20_000L)
+            LiveData.refresh(this, 20_000L)
             runOnUiThread { if (gen == searchGen && shown && mode == "plan") build() }
         }.start()
     }

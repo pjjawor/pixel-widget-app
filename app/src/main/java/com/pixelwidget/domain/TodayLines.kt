@@ -7,6 +7,8 @@ import com.pixelwidget.data.calendar.Holidays
 import com.pixelwidget.data.news.NewsRepository
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.tasks.TaskRepo
+import com.pixelwidget.data.transit.Departures
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.data.weather.Slot
 import com.pixelwidget.data.weather.Weather
@@ -174,8 +176,8 @@ internal class TodayLines(private val ctx: Context, private val s: Snapshot, pri
     }
 
     private fun departure(id: String): Line? {
-        val stop = Ztm.groups(ctx).firstOrNull() ?: return null
-        val d = Ztm.departures(ctx, stop, now, 3).firstOrNull { it.time >= now } ?: return null
+        val stop = MyStops.all(ctx).firstOrNull() ?: return null
+        val d = Departures.next(ctx, stop, now, 3).firstOrNull { it.time >= now } ?: return null
         val wait = minutesTo(d.time)
         if (wait > 90) return null
         val tram = Ztm.isTram(d.trip)

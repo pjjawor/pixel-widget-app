@@ -41,6 +41,6 @@ object Device {
     fun seen(text: String) = ui.hasObject(containing(text))
     /** Napisy i pola z ekranu, także zabezpieczonego przed zrzutem (np. okno PIN-u). */
     fun screenText(): String = java.io.ByteArrayOutputStream().also { ui.dumpWindowHierarchy(it) }.toString("UTF-8")
-        .let { x -> Regex("(text|resource-id|package)=\"([^\"]+)\"").findAll(x).map { it.groupValues[2] }.distinct().joinToString(" | ").take(600) }
+        .let { x -> Regex("(text|resource-id|package)=\"([^\"]+)\"").findAll(x).map { it.groupValues[2] }.filter { "systemui" !in it }.distinct().joinToString(" | ").take(600) }
     fun tap(text: String) = ui.findObject(containing(text)).click()
 }

@@ -35,22 +35,22 @@ class DepartureBoard(
         /** Liczy odjazdy w pobliżu [f] i z moich przystanków (kilkadziesiąt ms — wołać w tle). */
         fun load(ctx: Context, f: GeoFix.Fix?, walkSpeed: Double, key: String): DepartureBoard {
             val now = System.currentTimeMillis()
-            val net = Ztm.netCached()
+            val net = Timetable.networkInMemory()
             val subs = HashMap<Ztm.Departure, String>()
             // moje przystanki: przy wczytanej sieci — wiersze linii; inaczej stary indeks rozkładu
             val mine = net?.let { n ->
-                Ztm.groups(ctx).map { g ->
+                MyStops.all(ctx).map { g ->
                     val ids = g.stopIds.map { n.stopIndex(it) }.filter { it >= 0 }
                     val deps = Planner.departures(n, ids, now, limit = 80, perPattern = 4, horizonMin = 150)
                         .filter { g.lines.isEmpty() || Planner.lineOf(n, it.pat) in g.lines }
                     g to lineRows(n, deps, g.name, ids, 0, now).sortedBy { rowOrder(it) }
                 }
             }
-            val groups = if (mine != null) emptyList() else Ztm.groups(ctx).map { g ->
-                val deps = Ztm.departures(ctx, g, now, 8)
+            val groups = if (mine != null) emptyList() else MyStops.all(ctx).map { g ->
+                val deps = Departures.next(ctx, g, now, 8)
                 for (d in deps) {
                     val sub = ArrayList<String>()
-                    Ztm.approach(ctx, d)?.let { (n, m) -> sub += if (n == 0) "na przystanku" else "$n przyst. · ${Format.km(m)}" }
+                    Departures.approach(ctx, d)?.let { (n, m) -> sub += if (n == 0) "na przystanku" else "$n przyst. · ${Format.km(m)}" }
                     if (d.canceled) sub += "kurs odwołany"
                     sub += Format.hm(d.sched) + " wg rozkładu"
                     subs[d] = sub.joinToString(" · ")
@@ -78,7 +78,7 @@ class DepartureBoard(
                 }
                 nearRows = best.values.sortedBy { rowOrder(it) }
             }
-            return DepartureBoard(key, now, groups, subs, mine, near, nearRows, Ztm.index(ctx) != null)
+            return DepartureBoard(key, now, groups, subs, mine, near, nearRows, Timetable.index(ctx) != null)
         }
 
         /** Odjazdy pogrupowane w wiersze „linia → kierunek”; [walkMin] — dojście (0 = jestem na przystanku). */

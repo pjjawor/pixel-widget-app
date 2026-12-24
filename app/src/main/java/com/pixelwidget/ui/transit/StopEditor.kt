@@ -6,6 +6,11 @@ import android.text.TextWatcher
 import android.view.Gravity
 import android.widget.EditText
 import com.pixelwidget.core.Toaster
+import com.pixelwidget.data.transit.GtfsImport
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
+import com.pixelwidget.data.transit.Timetable
+import com.pixelwidget.data.transit.TimetableDownload
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
 import com.pixelwidget.widget.Updater
@@ -16,7 +21,7 @@ class StopEditor(host: TransitActivity) : TransitPart(host) {
         root.addView(ui.link("‹ Wróć") { host.go("plan") }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         root.addView(ui.title("Dodaj przystanek"))
         root.addView(ui.hint("Moje przystanki pokazują odjazdy na ekranie i w widgecie Odjazdy."))
-        if (!Ztm.hasStatic(a)) {
+        if (!Timetable.isDownloaded(a)) {
             root.addView(ui.hint("Żeby wyszukiwać przystanki, aplikacja musi raz pobrać rozkład ZTM (ok. 11 MB). Potem odświeża go sama co kilka dni."))
             root.addView(ui.button("Pobierz rozkład ZTM", true) { downloadStatic { host.build() } }, ui.lp(8))
             return
@@ -36,15 +41,15 @@ class StopEditor(host: TransitActivity) : TransitPart(host) {
             }
         }
         et.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) { show(Ztm.search(a, s?.toString() ?: "")) }
+            override fun afterTextChanged(s: Editable?) { show(Timetable.search(a, s?.toString() ?: "")) }
             override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
             override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
         })
         root.addView(et, ui.lp(10))
         root.addView(ui.button("📍 Najbliższe przystanki (GPS)", false) {
             val f = fix
-            if (f != null && System.currentTimeMillis() - f.time < 5 * 60_000L) show(Ztm.nearby(a, f.lat, f.lon))
-            else host.locate(true) { fix?.let { show(Ztm.nearby(a, it.lat, it.lon)) } ?: Toaster.show(a, locError ?: "Brak pozycji") }
+            if (f != null && System.currentTimeMillis() - f.time < 5 * 60_000L) show(Timetable.nearby(a, f.lat, f.lon))
+            else host.locate(true) { fix?.let { show(Timetable.nearby(a, it.lat, it.lon)) } ?: Toaster.show(a, locError ?: "Brak pozycji") }
         }, ui.lp(8))
         root.addView(results, ui.lp(6))
     }
@@ -65,20 +70,20 @@ class StopEditor(host: TransitActivity) : TransitPart(host) {
                     .setPositiveButton("Zapisz") { _, _ ->
                         val sel = lines.filterIndexed { i, _ -> lc[i] }
                         val g = Ztm.Group(name, chosen.map { it.id }, if (sel.size == lines.size) emptyList() else sel)
-                        Ztm.saveGroups(a, Ztm.groups(a).filterNot { it.name == name } + g)
+                        MyStops.save(a, MyStops.all(a).filterNot { it.name == name } + g)
                         rebuildIndex { mode = "plan"; host.build() }
                     }.setNegativeButton("Anuluj", null).show()
             }.setNegativeButton("Anuluj", null).show()
     }
 
     fun editGroup(i: Int) {
-        val gs = Ztm.groups(a).toMutableList()
+        val gs = MyStops.all(a).toMutableList()
         val g = gs.getOrNull(i) ?: return
         AlertDialog.Builder(a).setTitle(g.name).setItems(arrayOf("Przesuń wyżej", "Zmień kierunki i linie", "Usuń")) { _, w ->
             when (w) {
-                0 -> if (i > 0) { gs.removeAt(i); gs.add(i - 1, g); Ztm.saveGroups(a, gs); host.build() }
-                1 -> pickPlatforms(g.name, Ztm.stops(a).values.filter { it.name == g.name }.sortedBy { it.code })
-                2 -> { gs.removeAt(i); Ztm.saveGroups(a, gs); rebuildIndex { host.build() } }
+                0 -> if (i > 0) { gs.removeAt(i); gs.add(i - 1, g); MyStops.save(a, gs); host.build() }
+                1 -> pickPlatforms(g.name, Timetable.stops(a).values.filter { it.name == g.name }.sortedBy { it.code })
+                2 -> { gs.removeAt(i); MyStops.save(a, gs); rebuildIndex { host.build() } }
             }
         }.show()
     }
@@ -88,7 +93,7 @@ class StopEditor(host: TransitActivity) : TransitPart(host) {
     fun downloadStatic(done: () -> Unit) {
         val dlg = progressDialog()
         Thread {
-            val err = Ztm.downloadStatic(a) { m -> a.runOnUiThread { try { dlg.setMessage(m) } catch (_: Throwable) {} } }
+            val err = TimetableDownload.download(a) { m -> a.runOnUiThread { try { dlg.setMessage(m) } catch (_: Throwable) {} } }
             a.runOnUiThread {
                 try { dlg.dismiss() } catch (_: Throwable) {}
                 if (err != null) AlertDialog.Builder(a).setTitle("Nie udało się").setMessage(err).setPositiveButton("OK", null).show()
@@ -102,8 +107,8 @@ class StopEditor(host: TransitActivity) : TransitPart(host) {
     fun rebuildIndex(done: () -> Unit) {
         val dlg = progressDialog()
         Thread {
-            val err = Ztm.rebuild(a) { m -> a.runOnUiThread { try { dlg.setMessage(m) } catch (_: Throwable) {} } }
-            Ztm.fetchRt(a, true)
+            val err = GtfsImport.run(a) { m -> a.runOnUiThread { try { dlg.setMessage(m) } catch (_: Throwable) {} } }
+            LiveData.fetch(a, true)
             a.runOnUiThread {
                 try { dlg.dismiss() } catch (_: Throwable) {}
                 if (err != null) AlertDialog.Builder(a).setTitle("Nie udało się").setMessage(err).setPositiveButton("OK", null).show()

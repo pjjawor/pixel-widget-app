@@ -46,7 +46,7 @@ object Planner {
     }
 
     class Result(val journeys: List<Journey>, val net: TransitNet?, val date: Int, val fromName: String, val error: String?, val substituted: Boolean = false) {
-        fun ms(sec: Int) = Ztm.msOf(date, sec)
+        fun ms(sec: Int) = ServiceDay.msOf(date, sec)
     }
 
     /** Przystanki startu/celu z czasem dojścia (s). */
@@ -72,9 +72,9 @@ object Planner {
 
     /** Wyszukiwanie (blokuje — poza wątkiem UI). [fromLat]/[fromLon] — rzeczywiste współrzędne startu (także „moja lokalizacja”). */
     fun search(ctx: Context, from: Places.Place, fromLat: Double, fromLon: Double, to: Places.Place, toLat: Double, toLon: Double, o: Opts, count: Int = 6): Result {
-        val net = Ztm.net(ctx) ?: return Result(emptyList(), null, 0, "", if (Ztm.hasStatic(ctx)) "nonet" else "nostatic")
-        val (realDate, sec) = Ztm.dayAndSec(o.timeOrNow())
-        val date = Ztm.plannerDate(net, realDate)
+        val net = Timetable.network(ctx) ?: return Result(emptyList(), null, 0, "", if (Timetable.isDownloaded(ctx)) "nonet" else "nostatic")
+        val (realDate, sec) = ServiceDay.at(o.timeOrNow())
+        val date = ServiceDay.plannerDate(net, realDate)
         val src = endpoints(net, from, fromLat, fromLon, o)
         val dst = endpoints(net, to, toLat, toLon, o)
         if (src.isEmpty() || dst.isEmpty()) return Result(emptyList(), net, realDate, "", "far")
@@ -93,14 +93,14 @@ object Planner {
         // pieszo tylko gdy krótko (≤ 25 min) albo gdy nic innego nie ma; bez połączeń, które już uciekły
         val nowMs = System.currentTimeMillis() - 60_000L
         val filtered = js.filter { it.rides.isNotEmpty() || it.arr - it.dep <= 25 * 60 || js.all { j -> j.rides.isEmpty() } }
-            .filter { !o.arriveBy || Ztm.msOf(realDate, it.dep) >= nowMs }
+            .filter { !o.arriveBy || ServiceDay.msOf(realDate, it.dep) >= nowMs }
         return Result(filtered, net, realDate, "", null, date != realDate)
     }
 
     /** Ile przystanków i metrów dzieli pojazd kursu od pozycji wsiadania (null — brak pozycji albo już minął). */
     fun approach(net: TransitNet, trip: Int, board: Int): Pair<Int, Double>? {
-        val v = Ztm.liveVehicle(net, trip) ?: return null
-        val pat = Ztm.patOfTrip(net, trip)
+        val v = LiveData.vehicleOf(net, trip) ?: return null
+        val pat = LiveData.patOfTrip(net, trip)
         val off = net.patStopOff[pat]; val len = net.patLen(pat)
         var vi = -1
         for (i in 0 until len) if (net.patSeq[off + i] >= v.stopSeq) { vi = i; break }
@@ -114,8 +114,8 @@ object Planner {
 
     /** Czy przesiadka jest zagrożona (opóźnienie na żywo): przyjazd + zapas > odjazd następnego. */
     fun transferRisk(net: TransitNet, r: Result, a: Leg.Ride, walkSec: Int, b: Leg.Ride, minSec: Int): Boolean {
-        val arr = Ztm.livePrediction(net, a.trip, a.alight, r.ms(a.arr)).first
-        val dep = Ztm.livePrediction(net, b.trip, b.board, r.ms(b.dep)).first
+        val arr = LiveData.prediction(net, a.trip, a.alight, r.ms(a.arr)).first
+        val dep = LiveData.prediction(net, b.trip, b.board, r.ms(b.dep)).first
         return arr + (walkSec + minSec / 2) * 1000L > dep
     }
 
@@ -124,8 +124,8 @@ object Planner {
 
     /** Najbliższe odjazdy z podanych słupków (najwyżej [perPattern] na kierunek linii). */
     fun departures(net: TransitNet, stops: Collection<Int>, now: Long, limit: Int = 6, perPattern: Int = 2, horizonMin: Int = 90): List<NetDep> {
-        val (realDate, sec) = Ztm.dayAndSec(now)
-        val date = Ztm.plannerDate(net, realDate)
+        val (realDate, sec) = ServiceDay.at(now)
+        val date = ServiceDay.plannerDate(net, realDate)
         val out = ArrayList<NetDep>()
         for (s in stops) for (j in net.stopPatOff[s] until net.stopPatOff[s + 1]) {
             val p = net.stopPats[j]; val pos = net.stopPatPos[j]
@@ -141,12 +141,12 @@ object Planner {
                     val dep = net.depAt(t, pos) + dOff
                     if (dep > sec + horizonMin * 60) break
                     if (net.active(net.tripService[t], dd)) {
-                        val v = Ztm.liveVehicle(net, t)
+                        val v = LiveData.vehicleOf(net, t)
                         val passed = v != null && v.stopSeq >= 0 && v.stopSeq > net.patSeq[net.patStopOff[p] + pos]
-                        val sched = Ztm.msOf(realDate, dep)
-                        val (time, delay) = Ztm.livePrediction(net, t, pos, sched)
+                        val sched = ServiceDay.msOf(realDate, dep)
+                        val (time, delay) = LiveData.prediction(net, t, pos, sched)
                         if (!passed && time >= now - 30_000L) {
-                            out += NetDep(p, t, pos, s, sched, time, delay, delay != null, Ztm.liveCanceled(net, t)); got++
+                            out += NetDep(p, t, pos, s, sched, time, delay, delay != null, LiveData.isCanceled(net, t)); got++
                         }
                     }
                     t++

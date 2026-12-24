@@ -28,7 +28,8 @@ import com.pixelwidget.data.ssh.SshManager
 import com.pixelwidget.data.ssh.SshSession
 import com.pixelwidget.data.ssh.SshStore
 import com.pixelwidget.data.ssh.Vault
-import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.TimetableDownload
 import com.pixelwidget.data.weather.Day
 import com.pixelwidget.data.weather.OtherPlaces
 import com.pixelwidget.data.weather.Slot
@@ -121,7 +122,7 @@ class NewScreensTest {
     /** Prawdziwy serwer OpenSSH uruchomiony w CI: SSH_TEST=użytkownik:hasło:port */
     @Test fun sshRealServer() {
         val c = System.getenv("SSH_TEST"); Assume.assumeTrue(!c.isNullOrBlank()); val (u, p, port) = c!!.split(':')
-        val log = StringBuilder(); try { SshChecks.run(app, "127.0.0.1", port.toInt(), u, p) { log.append("OK   $it\n") }; log.append("WSZYSTKO OK\n") } catch (t: Throwable) { log.append("FAIL $t\n"); throw t }
+        val log = StringBuilder(); SshChecks.idleMain = { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(100)) }; try { SshChecks.run(app, "127.0.0.1", port.toInt(), u, p) { log.append("OK   $it\n") }; log.append("WSZYSTKO OK\n") } catch (t: Throwable) { log.append("FAIL $t\n"); throw t }
         finally { Vault.testKey = null; File("build/previews").mkdirs(); File("build/previews/ssh_real.txt").writeText(log.toString()) }
     }
 
@@ -193,11 +194,11 @@ class NewScreensTest {
 
     /** 22.12.2026: paczka ZTM obejmowała tylko 23 i 24 grudnia i odjazdy były puste. */
     @Test fun shortHolidayTimetable() {
-        assertEquals(20261223, Ztm.sameWeekday(20261222, setOf(20261223, 20261224)))
-        assertEquals(20261215, Ztm.sameWeekday(20261222, setOf(20261214, 20261215, 20261223)))
-        assertEquals(20261227, Ztm.sameWeekday(20261225, setOf(20261222, 20261226 + 1, 20261228)))
-        assertEquals(20261219, Ztm.sameWeekday(20261219, setOf(20261221)))
-        assertEquals(listOf("20261215_20261222.zip"), Ztm.feedsFor("<a href='getGTFSFile?file=20261223_20261224.zip'>x</a> <a href='?file=20261215_20261222.zip'>y</a>", 20261222))
+        assertEquals(20261223, ServiceDay.sameWeekday(20261222, setOf(20261223, 20261224)))
+        assertEquals(20261215, ServiceDay.sameWeekday(20261222, setOf(20261214, 20261215, 20261223)))
+        assertEquals(20261227, ServiceDay.sameWeekday(20261225, setOf(20261222, 20261226 + 1, 20261228)))
+        assertEquals(20261219, ServiceDay.sameWeekday(20261219, setOf(20261221)))
+        assertEquals(listOf("20261215_20261222.zip"), TimetableDownload.feedsFor("<a href='getGTFSFile?file=20261223_20261224.zip'>x</a> <a href='?file=20261215_20261222.zip'>y</a>", 20261222))
     }
 
     @Test fun weatherPlaces() {

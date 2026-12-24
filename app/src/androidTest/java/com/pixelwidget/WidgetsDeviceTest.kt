@@ -38,9 +38,11 @@ class WidgetsDeviceTest {
                     var v: AppWidgetHostView? = null; Device.ins.runOnMainSync { v = host.createView(app, id, info) }
                     Thread.sleep(2500)
                     Device.ins.runOnMainSync {
-                        val x = v!!; x.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY)); x.layout(0, 0, w, h)
-                        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(0xFF30405A.toInt()); x.draw(c); Device.save(b, "widget_${n}_$k")
-                        val t = texts(x); val px = IntArray(w * h); b.getPixels(px, 0, w, 0, 0, w, h); val colors = px.toHashSet().size
+                        // ramka dodawana przez pulpit jest poza rozmiarem podawanym widgetowi
+                        val x = v!!; val vw = w + x.paddingLeft + x.paddingRight; val vh = h + x.paddingTop + x.paddingBottom
+                        x.measure(View.MeasureSpec.makeMeasureSpec(vw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(vh, View.MeasureSpec.EXACTLY)); x.layout(0, 0, vw, vh)
+                        val b = Bitmap.createBitmap(vw, vh, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(0xFF30405A.toInt()); x.draw(c); Device.save(b, "widget_${n}_$k")
+                        val t = texts(x); val px = IntArray(vw * vh); b.getPixels(px, 0, vw, 0, 0, vw, vh); val colors = px.toHashSet().size
                         if (x.childCount == 0 || t.contains("problem", true) && t.contains("widget", true) || colors < 12) bad += "$n/$k: pusty albo błąd ($colors kolorów, „${t.take(50)}”)" else Device.log("OK widget $n ${w}x$h, kolorów $colors")
                     }
                 }

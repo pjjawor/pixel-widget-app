@@ -8,6 +8,8 @@ import com.pixelwidget.core.Format
 import com.pixelwidget.data.transit.DepartureBoard
 import com.pixelwidget.data.transit.Geo
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.TransitNet
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
@@ -24,7 +26,7 @@ class StopView(host: TransitActivity) : TransitPart(host) {
     fun buildStop() {
         root.addView(ui.link("‹ Wróć") { mode = stopBack; host.build() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         root.addView(ui.title(stopName))
-        val net = Ztm.netCached() ?: run { root.addView(parts.departuresView.noNetHint()); return }
+        val net = Timetable.networkInMemory() ?: run { root.addView(parts.departuresView.noNetHint()); return }
         val codes = stopIds.mapNotNull { net.stopCode[it].takeIf { c -> c.isNotEmpty() } }
         root.addView(ui.hint((if (codes.isNotEmpty()) "Słupki: ${codes.joinToString(", ")} · " else "") + "dotknij linii, aby zobaczyć cały rozkład"), ui.lp(2))
         val now = System.currentTimeMillis()
@@ -73,9 +75,9 @@ class StopView(host: TransitActivity) : TransitPart(host) {
         root.addView(ui.hint("z przystanku $stopName"))
         val days = listOf("Dziś", "Jutro", "Pojutrze")
         root.addView(ui.segmented(days, tableDay) { tableDay = it; host.build() }, ui.lp(10))
-        val net = Ztm.netCached() ?: run { root.addView(parts.departuresView.noNetHint()); return }
-        val (realDate, nowSec) = Ztm.dayAndSec(System.currentTimeMillis())
-        val date = Ztm.plannerDate(net, Geo.ymdShift(realDate, tableDay))
+        val net = Timetable.networkInMemory() ?: run { root.addView(parts.departuresView.noNetHint()); return }
+        val (realDate, nowSec) = ServiceDay.at(System.currentTimeMillis())
+        val date = ServiceDay.plannerDate(net, Geo.ymdShift(realDate, tableDay))
         val secs = Planner.dayTimetable(net, stopIds, ld.line, ld.head, date)
         if (secs.isEmpty()) { root.addView(ui.hint("Tego dnia ta linia nie kursuje w tym kierunku."), ui.lp(12)); return }
         val nextSec = if (tableDay == 0) secs.firstOrNull { it >= nowSec } else null
@@ -106,7 +108,7 @@ class StopView(host: TransitActivity) : TransitPart(host) {
         }
         root.addView(c, ui.lp(12))
         if (nextSec != null) {
-            val nextMs = Ztm.msOf(realDate, nextSec)
+            val nextMs = ServiceDay.msOf(realDate, nextSec)
             root.addView(ui.hint("Najbliższy: ${Format.hm(nextMs)} (zielony). Godziny po 23 to kursy nocne.", Ui.DIM, 12f), ui.lp(6))
             nextRow?.let { r -> host.scroll.post { host.scroll.smoothScrollTo(0, maxOf(0, r.top + c.top - host.dp(120))) } }
         }
@@ -116,7 +118,7 @@ class StopView(host: TransitActivity) : TransitPart(host) {
     /** Mapa na żywo z liniami i słupkami jednego z moich przystanków. */
     private fun openMap(g: Ztm.Group) {
         val lines = g.lines.ifEmpty {
-            val st = Ztm.stops(a)
+            val st = Timetable.stops(a)
             g.stopIds.flatMap { id -> st[id]?.lines?.split(',', ' ')?.map { it.trim() } ?: emptyList() }.filter { it.isNotEmpty() }.distinct()
         }
         a.startActivity(VehicleMapActivity.intent(a, lines = lines, stops = g.stopIds))

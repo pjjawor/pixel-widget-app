@@ -64,10 +64,15 @@ class SshSession(private val app: Context, var profile: SshStore.Profile) {
                 if (g != gen) { s.disconnect(); return }
                 channel = c; out = o; state = State.READY; startedAt = System.currentTimeMillis(); wasReady = true; attempt = 0
                 SshStore.touch(app, profile.id); changed()
-                if (profile.startup.isNotBlank()) send((profile.startup.trim().replace("\r\n", "\n").replace('\n', '\r') + "\r").toByteArray())
-                pending?.let { q -> pending = null; Handler(Looper.getMainLooper()).postDelayed({ paste(q) }, 700) }
+                greet(g, delayMs = 2000)   // zapas dla serwerów, które na początku nic nie piszą
                 val buf = ByteArray(32 * 1024)
-                while (true) { val n = inp.read(buf); if (n < 0) break; term.feed(buf, 0, n); changed() }
+                var first = true
+                while (true) {
+                    val n = inp.read(buf)
+                    if (n < 0) break
+                    term.feed(buf, 0, n); changed()
+                    if (first) { first = false; greet(g, delayMs = 200) }
+                }
                 // zwykłe wyjście z powłoki (exit) kończy sesję; zerwane połączenie — próbujemy dalej
                 // (kod wyjścia potrafi przyjść chwilę po końcu danych)
                 val wait = System.currentTimeMillis() + 2000
@@ -91,6 +96,19 @@ class SshSession(private val app: Context, var profile: SshStore.Profile) {
                 while (System.currentTimeMillis() < until && g == gen && !closedByUser) Thread.sleep(200)
             }
         }
+    }
+
+    @Volatile private var greeted: Channel? = null
+
+    /** Komenda startowa i tekst czekający na połączenie — dopiero gdy powłoka się odezwie; wcześniej wpisane znaki potrafią zginąć. */
+    private fun greet(g: Int, delayMs: Long) {
+        main.postDelayed({
+            val c = channel
+            if (g != gen || c == null || greeted === c) return@postDelayed
+            greeted = c
+            if (profile.startup.isNotBlank()) send(profile.startup.trim().replace("\r\n", "\n").replace('\n', '\r') + "\r")
+            pending?.let { pending = null; paste(it) }
+        }, delayMs)
     }
 
     private fun openTunnels(s: Session) {

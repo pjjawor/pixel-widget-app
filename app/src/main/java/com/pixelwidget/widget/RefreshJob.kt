@@ -7,7 +7,9 @@ import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.TalkPrefs
 import com.pixelwidget.data.settings.Widgets
 import com.pixelwidget.data.tasks.TaskRepo
-import com.pixelwidget.data.transit.Ztm
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.Timetable
+import com.pixelwidget.data.transit.TimetableDownload
 import com.pixelwidget.data.weather.Locator
 import com.pixelwidget.data.weather.WeatherRepo
 import com.pixelwidget.domain.Today
@@ -30,10 +32,10 @@ object RefreshJob {
             } catch (_: Throwable) {}
             // rozkład ZTM co kilka dni; na danych komórkowych tylko gdy obecny się kończy
             try {
-                if (Ztm.staticDue(app)) {
+                if (TimetableDownload.isDue(app)) {
                     val cm = app.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
                     val metered = cm.isActiveNetworkMetered
-                    if (!metered || !Ztm.hasStatic(app) || Ztm.feedMissingToday(app) || Ztm.index(app)?.feedEnd?.let { it <= Ztm.ymd(System.currentTimeMillis()) + 1 } == true) Ztm.downloadStatic(app)
+                    if (!metered || !Timetable.isDownloaded(app) || TimetableDownload.missesToday(app) || Timetable.index(app)?.feedEnd?.let { it <= ServiceDay.ymd(System.currentTimeMillis()) + 1 } == true) TimetableDownload.download(app)
                 }
             } catch (_: Throwable) {}
             Updater.updateAll(app)

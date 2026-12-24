@@ -5,9 +5,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import com.pixelwidget.core.Format
+import com.pixelwidget.data.transit.Departures
 import com.pixelwidget.data.transit.Geo
 import com.pixelwidget.data.transit.Leg
+import com.pixelwidget.data.transit.LiveData
+import com.pixelwidget.data.transit.MyStops
 import com.pixelwidget.data.transit.Planner
+import com.pixelwidget.data.transit.ServiceDay
+import com.pixelwidget.data.transit.Timetable
 import com.pixelwidget.data.transit.TransitNet
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
@@ -31,8 +36,8 @@ class RideView(host: TransitActivity) : TransitPart(host) {
     fun rideBlock(net: TransitNet, r: Planner.Result, l: Leg.Ride, li: Int): View {
         val color = Planner.colorOf(net, l.pat)
         val boardStop = net.patStop(l.pat, l.board); val alightStop = net.patStop(l.pat, l.alight)
-        val live = Ztm.livePrediction(net, l.trip, l.board, r.ms(l.dep))
-        val liveArr = Ztm.livePrediction(net, l.trip, l.alight, r.ms(l.arr))
+        val live = LiveData.prediction(net, l.trip, l.board, r.ms(l.dep))
+        val liveArr = LiveData.prediction(net, l.trip, l.alight, r.ms(l.arr))
         val box = ui.vbox()
         val head = ui.hbox()
         head.addView(ui.lineBadge(Planner.lineOf(net, l.pat), color, Planner.isTram(net, l.pat)))
@@ -46,7 +51,7 @@ class RideView(host: TransitActivity) : TransitPart(host) {
         val liveLine = ArrayList<String>()
         if (live.second != null) liveLine += "$dt · odjazd ${Format.hm(live.first)}"
         Planner.approach(net, l.trip, l.board)?.let { (k, m) -> liveLine += if (k == 0) "pojazd na przystanku" else "pojazd $k przyst. wcześniej (${Format.km(m)})" }
-        if (Ztm.liveCanceled(net, l.trip)) box.addView(ui.text("⚠ kurs odwołany", 14f, Ui.RED, true))
+        if (LiveData.isCanceled(net, l.trip)) box.addView(ui.text("⚠ kurs odwołany", 14f, Ui.RED, true))
         if (liveLine.isNotEmpty()) box.addView(ui.text(liveLine.joinToString(" · "), 13f, dc))
         else box.addView(ui.text("wg rozkładu", 13f, Ui.DIM))
         box.addView(ui.link(if (li in expanded) "▾ $n przyst. · $min min" else "▸ $n przyst. · $min min", Ui.DIM) {
@@ -62,21 +67,21 @@ class RideView(host: TransitActivity) : TransitPart(host) {
         }
         val arrT = if (liveArr.second != null) liveArr.first else r.ms(l.arr)
         box.addView(ui.text("Wysiądź: ${net.stopName[alightStop]} · ${Format.hm(arrT)}", 14f, Ui.FG, true, 2))
-        box.addView(ui.link(if (Ztm.liveVehicle(net, l.trip) != null) "🗺 Pojazd na mapie na żywo ›" else "🗺 Mapa (pojazd pojawi się, gdy ruszy) ›", Ui.ACCENT) {
+        box.addView(ui.link(if (LiveData.vehicleOf(net, l.trip) != null) "🗺 Pojazd na mapie na żywo ›" else "🗺 Mapa (pojazd pojawi się, gdy ruszy) ›", Ui.ACCENT) {
             parts.journeyView.openLegMap(net, r, l)
         }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL; setPadding(0, 0, host.dp(10), 0) })
         return timeline(Format.hm(if (live.second != null) live.first else r.ms(l.dep)), color, box)
     }
 
     fun buildRide() {
-        val net = Ztm.netCached()
+        val net = Timetable.networkInMemory()
         root.addView(ui.link("‹ Wróć") { mode = rideBack; host.build() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         if (net == null || rideTrip < 0) { root.addView(ui.hint("Brak danych kursu.")); return }
-        val pat = Ztm.patOfTrip(net, rideTrip)
+        val pat = LiveData.patOfTrip(net, rideTrip)
         val len = net.patLen(pat)
         val now = System.currentTimeMillis()
         val ms = { k: Int -> rideBase + net.depAt(rideTrip, k) * 1000L }
-        val live = Ztm.livePrediction(net, rideTrip, ridePos, ms(ridePos))
+        val live = LiveData.prediction(net, rideTrip, ridePos, ms(ridePos))
         val head = ui.hbox().apply { setPadding(0, host.dp(8), 0, host.dp(6)) }
         head.addView(ui.lineBadge(Planner.lineOf(net, pat), Planner.colorOf(net, pat), Planner.isTram(net, pat)))
         head.addView(ui.text("  → ${net.patHead[pat]}", 20f, Ui.FG, true, 2), ui.weight())
@@ -84,7 +89,7 @@ class RideView(host: TransitActivity) : TransitPart(host) {
         val myStop = net.patStop(pat, ridePos)
         val (dt, dc) = parts.stopView.delayText(live.second, live.second != null)
         root.addView(ui.text("${net.stopName[myStop]}: ${host.waitText(live.first, now)}  ($dt)", 17f, if (live.second != null) Ui.GREEN else Ui.FG))
-        val v = Ztm.liveVehicle(net, rideTrip)
+        val v = LiveData.vehicleOf(net, rideTrip)
         val appr = Planner.approach(net, rideTrip, ridePos)
         root.addView(ui.hint(when {
             v == null -> "Pojazd jeszcze nie nadaje pozycji (zwykle zaczyna tuż przed startem kursu)."
@@ -118,12 +123,12 @@ class RideView(host: TransitActivity) : TransitPart(host) {
      */
     fun rideFromIds(net: TransitNet, tripId: String, stopId: String?): Triple<Int, Int, Long>? {
         val t = net.tripId.indexOf(tripId).takeIf { it >= 0 } ?: return null
-        val pat = Ztm.patOfTrip(net, t)
+        val pat = LiveData.patOfTrip(net, t)
         val si = stopId?.let { net.stopIndex(it) } ?: -1
         val pos = (0 until net.patLen(pat)).firstOrNull { net.patStop(pat, it) == si } ?: return null
         val now = System.currentTimeMillis()
-        val (today, _) = Ztm.dayAndSec(now)
-        val base = listOf(-1, 0, 1).map { Ztm.msOf(Geo.ymdShift(today, it), 0) }
+        val (today, _) = ServiceDay.at(now)
+        val base = listOf(-1, 0, 1).map { ServiceDay.msOf(Geo.ymdShift(today, it), 0) }
             .minByOrNull { Math.abs(it + net.depAt(t, pos) * 1000L - now) } ?: return null
         return Triple(t, pos, base)
     }
@@ -131,11 +136,11 @@ class RideView(host: TransitActivity) : TransitPart(host) {
     fun buildTrack() {
         val tripId = trackTrip ?: run { mode = "plan"; host.buildHome(); return }
         val now = System.currentTimeMillis()
-        val g = Ztm.groups(a).firstOrNull { trackStop in it.stopIds }
-        val dep = g?.let { Ztm.departures(a, it, now, 40, 180) }?.firstOrNull { it.trip.id == tripId }
-            ?: Ztm.index(a)?.trips?.firstOrNull { it.id == tripId }?.let { t ->
+        val g = MyStops.all(a).firstOrNull { trackStop in it.stopIds }
+        val dep = g?.let { Departures.next(a, it, now, 40, 180) }?.firstOrNull { it.trip.id == tripId }
+            ?: Timetable.index(a)?.trips?.firstOrNull { it.id == tripId }?.let { t ->
                 val i = t.stops.indexOf(trackStop ?: "").coerceAtLeast(0)
-                Ztm.Departure(t, t.stops[i], i, 0L, 0L, null, false, Ztm.vehicle(t.id), false)
+                Ztm.Departure(t, t.stops[i], i, 0L, 0L, null, false, LiveData.vehicle(t.id), false)
             }
         root.addView(ui.link("‹ Wróć") { mode = "plan"; trackTrip = null; host.build() }.apply { gravity = Gravity.START or Gravity.CENTER_VERTICAL })
         if (dep == null) { root.addView(ui.hint("Ten kurs już odjechał albo nie ma go w rozkładzie.")); return }
@@ -144,14 +149,14 @@ class RideView(host: TransitActivity) : TransitPart(host) {
         head.addView(ui.lineBadge(t.line, Ztm.lineColor(t), Ztm.isTram(t)))
         head.addView(ui.text("  → ${t.head}", 20f, Ui.FG, true, 2), ui.weight())
         root.addView(head)
-        val st = Ztm.stops(a)
+        val st = Timetable.stops(a)
         val myName = st[dep.stopId]?.name ?: ""
-        val v = dep.vehicle ?: Ztm.vehicle(t.id)
+        val v = dep.vehicle ?: LiveData.vehicle(t.id)
         if (dep.time > 0) {
             val dl = Ztm.fmtDelay(dep)
             root.addView(ui.text("Na przystanku $myName: ${Ztm.fmtWait(dep, now)}" + (if (dl != null) "  ($dl min)" else if (dep.live) "  (o czasie)" else "  (wg rozkładu)"), 17f, if (dep.live) Ui.GREEN else Ui.FG))
         }
-        val appr = Ztm.approach(a, dep)
+        val appr = Departures.approach(a, dep)
         root.addView(ui.hint(when {
             v == null -> "Pojazd jeszcze nie nadaje pozycji (zwykle zaczyna przed startem kursu)."
             appr == null -> "Pojazd ${v.label.ifEmpty { v.id }} minął już Twój przystanek."
@@ -176,6 +181,6 @@ class RideView(host: TransitActivity) : TransitPart(host) {
             c.addView(row)
         }
         root.addView(c, ui.lp(12))
-        root.addView(ui.hint("Odświeża się co 15 s. ${if (Ztm.vehiclesAge() >= 0) "Pozycja sprzed ${Ztm.vehiclesAge() / 1000} s. " else ""}Dane: ${Ztm.SOURCE}.", Ui.DIM, 12f))
+        root.addView(ui.hint("Odświeża się co 15 s. ${if (LiveData.vehiclesAge() >= 0) "Pozycja sprzed ${LiveData.vehiclesAge() / 1000} s. " else ""}Dane: ${Ztm.SOURCE}.", Ui.DIM, 12f))
     }
 }

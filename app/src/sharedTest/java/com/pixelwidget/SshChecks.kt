@@ -20,6 +20,10 @@ object SshChecks {
 
     private fun waitFor(what: String, ms: Long = 15000, c: () -> Boolean) { val t = System.currentTimeMillis(); while (!c()) { check(System.currentTimeMillis() - t < ms) { "timeout: $what" }; Thread.sleep(30) } }
 
+    /** Jak [waitFor], ale przepuszcza też kolejkę głównego wątku (testy bez telefonu mają ją zatrzymaną). */
+    private fun settle(what: String, c: () -> Boolean) = waitFor(what) { idleMain(); c() }
+    var idleMain: () -> Unit = {}
+
     fun run(ctx: Context, host: String, port: Int, user: String, pass: String, realVault: Boolean = false, log: (String) -> Unit) {
         // na telefonie/emulatorze klucz pochodzi z prawdziwego Android Keystore
         Vault.testKey = if (realVault) null else KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
@@ -76,7 +80,7 @@ object SshChecks {
         SshManager.ui = null
         val term = SshSession(ctx, base.copy(tunnels = "45871:localhost:$port", startup = "export PW_X=start_ok"))
         term.term.resize(100, 30); term.start()
-        waitFor("terminal") { term.state == SshSession.State.READY }
+        waitFor("terminal") { term.state == SshSession.State.READY }; settle("polecenie startowe") { "PW_X=start_ok" in term.term.screenText() }
         term.send("echo \$PW_X-\$(tput cols)x\$(tput lines)-\$TERM\r"); waitFor("rozmiar") { "start_ok-100x30-xterm-256color" in term.term.screenText() }
         term.resize(70, 20); term.send("clear; echo R\$(stty size)\r"); waitFor("resize") { "R20 70" in term.term.screenText() }
         java.net.Socket("127.0.0.1", 45871).use { check(it.getInputStream().bufferedReader().readLine().startsWith("SSH-2.0")) }
