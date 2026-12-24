@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.pixelwidget.core.Colors
+import com.pixelwidget.core.Format
 import com.pixelwidget.core.NetTools
 import com.pixelwidget.core.Toaster
 import com.pixelwidget.data.settings.Config
@@ -204,8 +205,8 @@ class SshActivity : SshBase() {
             box.addView(ui.text(sub, 13f, Ui.DIM))
         }
         bar("Procesor", s.loadPct, "obciążenie ${s.load} na ${s.cpus} rdz.")
-        bar("Pamięć", s.memPct, "${SshFiles.human(s.memUsed * 1024)} z ${SshFiles.human(s.memTotal * 1024)}")
-        bar("Dysk /", s.diskPct, "${SshFiles.human(s.diskUsed * 1024)} z ${SshFiles.human(s.diskTotal * 1024)}")
+        bar("Pamięć", s.memPct, "${Format.bytes(s.memUsed * 1024)} z ${Format.bytes(s.memTotal * 1024)}")
+        bar("Dysk /", s.diskPct, "${Format.bytes(s.diskUsed * 1024)} z ${Format.bytes(s.diskTotal * 1024)}")
         val more = ArrayList<String>()
         if (s.tempC > 0) more += "temperatura ${s.tempC.toInt()}°C"
         if (s.users > 0) more += "zalogowani: ${s.users}"

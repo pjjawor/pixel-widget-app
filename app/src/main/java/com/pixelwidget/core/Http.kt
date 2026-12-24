@@ -82,6 +82,18 @@ object Http {
         r.url to decode(out.toByteArray(), r.contentType)
     }
 
+    /** Przyczyna błędu sieci prostymi słowami. */
+    fun explain(t: Throwable): String {
+        val causes = generateSequence(t) { it.cause }.take(6).toList()
+        return when {
+            causes.any { it is java.net.UnknownHostException } -> "brak internetu"
+            causes.any { it is java.net.SocketTimeoutException } -> "serwer nie odpowiada"
+            causes.any { it is java.net.ConnectException } -> "nie można połączyć się z serwerem"
+            causes.any { it is java.security.cert.CertificateException || it is java.security.cert.CertPathValidatorException } -> "ten Android nie zna certyfikatu serwera (za stary system)"
+            else -> t.message ?: t.javaClass.simpleName
+        }
+    }
+
     private val CHARSET = Regex("charset=[\"']?([\\w-]+)", RegexOption.IGNORE_CASE)
     private val XML_ENCODING = Regex("<\\?xml[^>]*encoding=[\"']([\\w-]+)[\"']")
 

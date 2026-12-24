@@ -96,7 +96,7 @@ object MochiFrames {
 
     private fun drawBubble(oc: Canvas, text: String, cx: Int, by: Int, lw: Int, k: Int, col: MochiArt.Colors, tf: Typeface, density: Float) {
         val tp = Paint().apply { isAntiAlias = true; typeface = tf; textSize = max(k * 4f, 11.5f * density) }
-        val maxW = ((lw - 6) * k).toFloat()
+        val maxW = ((lw - 10) * k).toFloat()
         // dłuższe wypowiedzi: do 3 wierszy, ile się zmieści nad Mochi
         val lineH = tp.textSize * 1.15f
         val room = ((by - 24) * k - 10 * k).toFloat()
@@ -107,7 +107,7 @@ object MochiFrames {
         tp.getTextBounds("Hg", 0, 2, r)
         val tw = (tp.measureText(s) / k).toInt() + 2
         val th = ((lineH * (lines.size - 1) + tp.textSize * 0.95f) / k).toInt() + 2
-        var x = (cx - tw / 2).coerceIn(1, max(1, lw - tw - 2))
+        var x = (cx - tw / 2).coerceIn(3, max(3, lw - tw - 4))
         // pod paskiem poziomu (górne ~9 pikseli logicznych)
         var y = max(by - 30 - th, 10)
         if (y + th > by - 22) y = max(1, by - 22 - th)

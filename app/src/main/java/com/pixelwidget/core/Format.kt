@@ -27,8 +27,13 @@ object Format {
         return hm(minuteOfDay % 60 + 60 * if (use24h) h else if (h % 12 == 0) 12 else h % 12)
     }
 
-    /** Rozmiar pliku: „3.4 MB”. */
-    fun megabytes(bytes: Long): String = Format.megabytes(bytes)
+    /** Rozmiar pliku: „812 KB”, „3,4 MB”, „1,25 GB”. */
+    fun bytes(b: Long): String = when {
+        b < 1024 -> "$b B"
+        b < 1024 * 1024 -> "${b / 1024} KB"
+        b < 1024L * 1024 * 1024 -> String.format(PL, "%.1f MB", b / 1048576.0)
+        else -> String.format(PL, "%.2f GB", b / 1073741824.0)
+    }
 
     /** Czas trwania nagrania: „3:07”, „1:02:33”. */
     fun duration(ms: Long): String { val t = ms / 1000; return if (t >= 3600) "%d:%02d:%02d".format(t / 3600, t / 60 % 60, t % 60) else "%d:%02d".format(t / 60, t % 60) }

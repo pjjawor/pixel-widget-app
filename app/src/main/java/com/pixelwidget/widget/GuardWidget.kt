@@ -119,6 +119,7 @@ object GuardWidget {
             tp.textAlign = Paint.Align.LEFT
             val x = h * 1.02f
             tp.textSize = (h * 0.30f).coerceAtMost(w * 0.14f)
+            tp.textSize *= (w - x - 6f).div(tp.measureText(st.title)).coerceAtMost(1f)   // cały tytuł, w razie potrzeby mniejszy
             c.drawText(st.title, x, h * 0.46f, tp)
             tp.textSize = (h * 0.17f).coerceAtMost(w * 0.08f)
             tp.color = 0xE6FFFFFF.toInt()

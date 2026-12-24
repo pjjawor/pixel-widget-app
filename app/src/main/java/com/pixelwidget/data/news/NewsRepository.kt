@@ -35,7 +35,7 @@ object NewsRepository {
             val got = Rss.parse(Http.text(t.third, "application/rss+xml, application/xml, text/xml, */*"), t.second.substringBefore(" ("))
             if (got.isEmpty()) throw IllegalStateException("pusty kanał")
             all += got.take(30); ok++; e.putString("srcStat_${t.first}", "✓ ${got.size}")
-        } catch (x: Throwable) { last = x; e.putString("srcStat_${t.first}", "✗ ${x.message ?: "błąd"}") } }
+        } catch (x: Throwable) { last = x; e.putString("srcStat_${t.first}", "✗ ${Http.explain(x)}") } }
         srcs.forEach { one(it) }
         // żadne z wybranych nie odpowiada → zapasowe
         if (all.isEmpty()) for (id in listOf("rmf", "polsat", "bankier", "google")) { if (all.isEmpty() && srcs.none { it.first == id }) one(NewsSources.COUNTRY.first { it.first == id }) }
@@ -172,8 +172,8 @@ object NewsRepository {
                 res += Result("Poznań: $name", true, "${items.size}: ${items[0].text.take(60)}")
             } catch (t: Throwable) {
                 e.remove("feed_$id")
-                e.putString("locStat_$id", "✗ ${t.message ?: "błąd"}")
-                res += Result("Poznań: $name", false, t.message ?: t.javaClass.simpleName)
+                e.putString("locStat_$id", "✗ ${Http.explain(t)}")
+                res += Result("Poznań: $name", false, Http.explain(t))
             }
         }
         e.apply()
@@ -211,7 +211,7 @@ object NewsRepository {
             try {
                 out += Result(name, true, block())
             } catch (t: Throwable) {
-                val msg = t.message ?: t.javaClass.simpleName
+                val msg = Http.explain(t)
                 p.edit().putString("err_$key", msg).apply()
                 out += Result(name, false, msg)
             }
@@ -255,7 +255,7 @@ object NewsRepository {
     /** Odświeża same nagłówki (przycisk na ekranie Wiadomości). */
     fun refreshNews(ctx: Context, local: Boolean) {
         if (local) { fetchLocal(ctx); return }
-        try { fetchNews(ctx) } catch (t: Throwable) { prefs(ctx).edit().putString("err_news", t.message ?: "błąd").apply(); throw t }
+        try { fetchNews(ctx) } catch (t: Throwable) { prefs(ctx).edit().putString("err_news", Http.explain(t)).apply(); throw t }
     }
 
     // ---------- diagnostyka ----------

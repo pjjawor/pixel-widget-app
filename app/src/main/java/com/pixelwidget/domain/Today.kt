@@ -1,20 +1,14 @@
 package com.pixelwidget.domain
 
 import android.content.Context
-import com.pixelwidget.core.Format
 import com.pixelwidget.data.Snapshot
 import com.pixelwidget.data.calendar.Holidays
-import com.pixelwidget.data.news.NewsRepository
 import com.pixelwidget.data.settings.Arrangement
 import com.pixelwidget.data.settings.Config
-import com.pixelwidget.data.tasks.TaskRepo
-import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.data.weather.Slot
 import com.pixelwidget.data.weather.WeatherCodes
-import com.pixelwidget.data.weather.WeatherDetailRepo
 import java.util.Calendar
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -91,77 +85,10 @@ object Today {
         return b.hour to b
     }
 
-    private fun wxIcon(code: Int, day: Boolean) = when (WeatherCodes.kind(code)) { WeatherCodes.Kind.CLEAR -> if (day) "wb_sunny" else "nights_stay"; WeatherCodes.Kind.PARTLY -> if (day) "wb_cloudy" else "nights_stay"
-        WeatherCodes.Kind.RAIN -> "umbrella"; WeatherCodes.Kind.SNOW -> "ac_unit"; WeatherCodes.Kind.STORM -> "thunderstorm"; else -> "cloud" }
-
-    private val DOW = arrayOf("", "niedziela", "poniedziałek", "wtorek", "środa", "czwartek", "piątek", "sobota")
-
     /** Wszystkie włączone informacje w ustawionej kolejności (pilne na widgecie idą na górę). */
     fun lines(ctx: Context, snap: Snapshot, widget: Boolean = false): List<Line> {
-        val out = ArrayList<Line>(); val cfg = Config.load(ctx)
-        for (id in layout.visible(ctx)) try { build(ctx, id, snap, cfg)?.let { out += it } } catch (_: Throwable) {}
+        val builder = TodayLines(ctx, snap, Config.load(ctx))
+        val out = layout.visible(ctx).mapNotNull { id -> try { builder.line(id) } catch (_: Throwable) { null } }
         return if (widget) out.sortedBy { !it.urgent } else out
-    }
-
-    private fun build(ctx: Context, id: String, s: Snapshot, cfg: Config): Line? {
-        val now = s.nowMs; val cal = Calendar.getInstance().apply { timeInMillis = now }; val hour = cal.get(Calendar.HOUR_OF_DAY); val nowMin = hour * 60 + cal.get(Calendar.MINUTE)
-        val w = s.weather; val pl = Format.PL
-        fun t(v: Double) = Format.temp(v, cfg.fahrenheit)
-        fun hm(ms: Long) = Format.clock(ms, cfg.use24h)
-        val wetK = setOf(WeatherCodes.Kind.RAIN, WeatherCodes.Kind.SNOW, WeatherCodes.Kind.STORM)
-        return when (id) {
-            "wx" -> w?.let { Line(id, wxIcon(it.code, it.isDay), "Teraz ${t(it.tempC)}, ${WeatherDetailRepo.describeFull(it.code).lowercase(pl)}." + (if (it.tMaxC > -90) " Dziś od ${t(it.tMinC)} do ${t(it.tMaxC)}." else ""), "${t(it.tempC)}, ${WeatherCodes.describe(it.code).lowercase(pl)}" + (if (it.tMaxC > -90) " · dziś ${t(it.tMinC)}…${t(it.tMaxC)}" else ""),
-                if (abs(it.feelsC - it.tempC) >= 2) "Odczuwalnie ${t(it.feelsC)}" else "", go = "weather") }
-            "rain" -> w?.let { x ->
-                val h = x.hourly.take(12); val wet = h.firstOrNull { WeatherCodes.kind(it.code) in wetK || it.pop >= 55 }
-                val snow = wet != null && WeatherCodes.kind(wet.code) == WeatherCodes.Kind.SNOW; val k = WeatherCodes.kind(x.code)
-                when {
-                    k in wetK -> Line(id, if (k == WeatherCodes.Kind.SNOW) "ac_unit" else "umbrella", if (k == WeatherCodes.Kind.SNOW) "Pada śnieg." else "Pada — weź parasol.", if (k == WeatherCodes.Kind.SNOW) "Pada śnieg" else "Pada, weź parasol", h.firstOrNull { WeatherCodes.kind(it.code) !in wetK && it.pop < 35 }?.let { "Przestanie około ${it.hour}:00" } ?: "", true, "weather")
-                    x.rainInMin in 1..120 -> Line(id, "umbrella", "Za ${Format.minutes(x.rainInMin)} zacznie padać. Weź parasol.", "Za ${Format.minutes(x.rainInMin)} deszcz", urgent = true, go = "weather")
-                    wet != null -> Line(id, if (snow) "ac_unit" else "umbrella", if (snow) "Około ${wet.hour}:00 spadnie śnieg." else "Około ${wet.hour}:00 może padać. Weź parasol.", if (snow) "Śnieg ok. ${wet.hour}:00" else "Parasol! Deszcz ok. ${wet.hour}:00", if (wet.pop >= 0) "Szansa ${wet.pop}%" else "", true, "weather")
-                    h.isEmpty() -> null
-                    else -> Line(id, "umbrella", "Parasol niepotrzebny — najbliższe 12 godzin bez opadów.", "Bez opadów przez 12 h", go = "weather")
-                }
-            }
-            "wear" -> w?.let { x -> val h = x.hourly.take(8); val diff = x.feelsC - x.tempC; val lo = (h.map { it.tempC } + x.tempC).min() + diff; val rain = h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.RAIN || it.pop >= 55 }; val snow = h.any { WeatherCodes.kind(it.code) == WeatherCodes.Kind.SNOW }
-                val a = wear(lo, rain, snow, x.windKmh); Line(id, "checkroom", "$a.", wear(lo, rain, snow, x.windKmh, false), "Najniższa odczuwalna w najbliższych godzinach: ${t(lo)}", go = "weather") }
-            "walk" -> w?.let { x -> bestWalk(x.hourly, hour)?.let { (h, sl) -> if (hour >= 19) null else Line(id, "directions_walk", if (h <= hour) "Teraz jest najlepsza pora na wyjście (${t(sl.tempC)})." else "Najlepiej wyjść około $h:00: ${t(sl.tempC)}, bez opadów.", if (h <= hour) "Dobra pora na wyjście" else "Na spacer: ok. $h:00, ${t(sl.tempC)}", go = "weather") } }
-            "car" -> w?.let { x -> if (hour < 16) null else { val i = x.hourly.indexOfFirst { it.hour in 5..8 }; val m = x.hourly.filter { it.hour in 4..8 }.minOfOrNull { it.tempC } ?: x.days.getOrNull(1)?.minC
-                if (i < 0 && x.days.size < 2 || m == null || m > 1.0) null else Line(id, "ac_unit", "Rano ${t(m)} — możliwe skrobanie szyb, wyjdź 5 minut wcześniej.", "Rano ${t(m)}: skrobanie szyb", urgent = hour >= 19, go = "weather") } }
-            "sun" -> w?.let { x -> if (x.sunsetMin <= 0) null else when {
-                nowMin < x.sunriseMin -> Line(id, "wb_twilight", "Słońce wzejdzie o ${Format.clock(x.sunriseMin, cfg.use24h)}, za ${Format.minutes(x.sunriseMin - nowMin)}.", "Wschód o ${Format.clock(x.sunriseMin, cfg.use24h)}", go = "weather")
-                nowMin < x.sunsetMin -> Line(id, "wb_twilight", "Jasno do ${Format.clock(x.sunsetMin, cfg.use24h)} — jeszcze ${Format.minutes(x.sunsetMin - nowMin)}.", "Jasno do ${Format.clock(x.sunsetMin, cfg.use24h)}", go = "weather")
-                else -> null } }
-            "air" -> w?.let { x -> if (x.aqi < 0) null else Line(id, "masks", when { x.aqi < 40 -> "Powietrze jest dobre. Możesz wietrzyć."; x.aqi < 60 -> "Powietrze jest umiarkowane."; x.aqi < 80 -> "Powietrze jest słabe — nie wietrz długo."; else -> "Powietrze jest złe — lepiej zostań w środku." }, when { x.aqi < 40 -> "Powietrze dobre"; x.aqi < 60 -> "Powietrze umiarkowane"; x.aqi < 80 -> "Powietrze słabe"; else -> "Powietrze złe" }, "Indeks AQI ${x.aqi}", x.aqi >= 60, "weather") }
-            "event" -> {
-                val e = s.events.filter { !it.allDay && it.end > now }.minByOrNull { it.begin }; val ad = s.events.firstOrNull { it.allDay && it.begin <= now && it.end > now }
-                if (e == null || e.begin - now > 36 * 3600_000L) ad?.let { Line(id, "event", "Dziś: ${it.title}.", "Dziś: ${it.title}", go = "calendar") } ?: if (s.calendarAllowed) Line(id, "event_available", "Nie masz nic w kalendarzu na najbliższe godziny.", "Kalendarz wolny", go = "calendar") else null
-                else { val m = ((e.begin - now) / 60_000L).toInt(); val c = Calendar.getInstance().apply { timeInMillis = e.begin }; val tom = c.get(Calendar.DAY_OF_YEAR) != cal.get(Calendar.DAY_OF_YEAR)
-                    Line(id, "event", if (m <= 0) "Trwa: ${e.title} (do ${hm(e.end)})." else (if (tom) "Jutro o " else "O ") + "${hm(e.begin)} — ${e.title}" + (if (m < 240) ", za ${Format.minutes(m)}." else "."), if (m <= 0) "Trwa: ${e.title}" else (if (tom) "jutro " else "") + "${hm(e.begin)} ${e.title}", e.location, m in -5..60, "calendar") }
-            }
-            "tasks" -> { val l = TaskRepo.tasks(ctx).filter { !it.done && it.title.isNotBlank() }; if (l.isEmpty()) null else { val n = l.size
-                Line(id, "checklist", (if (n == 1) "Jedno zadanie: " else if (n in 2..4) "$n zadania, pierwsze: " else "$n zadań, pierwsze: ") + l[0].title + ".", (if (n > 1) "$n × " else "") + l[0].title, go = "tasks") } }
-            "dep" -> { val g = Ztm.groups(ctx).firstOrNull() ?: return null; val d = Ztm.departures(ctx, g, now, 3).firstOrNull { it.time >= now } ?: return null; val m = ((d.time - now) / 60_000L).toInt(); if (m > 90) return null
-                Line(id, if (Ztm.isTram(d.trip)) "tram" else "directions_bus", "${if (Ztm.isTram(d.trip)) "Tramwaj" else "Autobus"} ${d.trip.line} do ${d.trip.head} ${if (m <= 0) "właśnie odjeżdża" else "za ${Format.minutes(m)}"} z ${g.name}.", "${d.trip.line} → ${d.trip.head}: ${if (m <= 0) "teraz" else Format.minutes(m)}", if (d.live) "Na żywo" else "Według rozkładu", go = "transit") }
-            "count" -> { val l = counts(ctx).map { it to daysTo(it, now) }.filter { it.second in 0..400 }.sortedBy { it.second }; if (l.isEmpty()) null else { val (c, n) = l[0]
-                Line(id, "hourglass_top", when (n) { 0 -> "Dziś: ${c.name}!"; 1 -> "Jutro: ${c.name}."; else -> "${c.name}: za ${days(n)}." }, when (n) { 0 -> "Dziś ${c.name}!"; 1 -> "Jutro ${c.name}"; else -> "${c.name}: ${days(n)}" }, l.drop(1).take(3).joinToString(" · ") { (x, k) -> "${x.name}: ${if (k == 0) "dziś" else if (k == 1) "jutro" else days(k)}" }, n <= 1, "count") } }
-            "shops" -> { val dow = cal.get(Calendar.DAY_OF_WEEK); val add = (8 - dow) % 7   // 0 = dziś niedziela
-                val hol = Holidays.upcoming(now, 1).firstOrNull { it.second.free }
-                if (hol != null && !(hol.first == 0 && dow == Calendar.SUNDAY)) return Line(id, "storefront", "${if (hol.first == 0) "Dziś" else "Jutro"} ${hol.second.name} — duże sklepy zamknięte.", "${if (hol.first == 0) "Dziś" else "Jutro"} sklepy zamknięte", urgent = true)
-                if (add > 2) return null
-                val d = java.time.LocalDate.of(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH)).plusDays(add.toLong()); val open = tradingSunday(d.year, d.monthValue, d.dayOfMonth)
-                Line(id, "storefront", (when (add) { 0 -> "Dziś"; 1 -> "Jutro"; else -> "W niedzielę" }) + if (open) " sklepy są otwarte (niedziela handlowa)." else " duże sklepy są zamknięte.", (when (add) { 0 -> "Dziś"; 1 -> "Jutro"; else -> "Niedziela" }) + if (open) ": sklepy otwarte" else ": sklepy zamknięte", urgent = !open && add == 1) }
-            "holiday" -> { val l = Holidays.upcoming(now, 21); val h = l.firstOrNull { it.first <= 3 } ?: l.firstOrNull { it.second.free } ?: return null; val n = h.first; val c = Calendar.getInstance().apply { timeInMillis = now; add(Calendar.DAY_OF_YEAR, n) }
-                Line(id, "celebration", when (n) { 0 -> "Dziś ${h.second.name}"; 1 -> "Jutro ${h.second.name}"; else -> "Za ${days(n)} ${h.second.name}" } + (if (h.second.free) " — dzień wolny." else "."), when (n) { 0 -> "Dziś ${h.second.name}"; 1 -> "Jutro ${h.second.name}"; else -> "${h.second.name}: za ${days(n)}" }, DOW[c.get(Calendar.DAY_OF_WEEK)].replaceFirstChar { it.uppercase() }) }
-            "names" -> NewsRepository.names(ctx)?.let { Line(id, "cake", "Imieniny: $it.", "Imieniny: $it") }
-            "alarm" -> if (s.alarmAt <= now || s.alarmAt - now > 24 * 3600_000L) null else { val m = ((s.alarmAt - now) / 60_000L).toInt()
-                Line(id, "alarm", "Budzik o ${hm(s.alarmAt)}" + (if (hour >= 20 || hour < 5) " — jeśli zaśniesz teraz, prześpisz ${Format.minutes(m)}." else ", za ${Format.minutes(m)}."), "Budzik ${hm(s.alarmAt)}", if ((hour >= 21 || hour < 4) && m < 7 * 60) "Mniej niż 7 godzin snu" else "", (hour >= 21 || hour < 4) && m < 6 * 60) }
-            "battery" -> { val low = s.bt.firstOrNull { it.level in 0..20 }; when { s.battery in 0..25 && !s.charging -> Line(id, "battery_alert", "Bateria telefonu ma ${s.battery}% — podłącz ładowarkę.", "Bateria ${s.battery}%", urgent = s.battery <= 15); low != null -> Line(id, "headphones", "${low.name}: bateria ${low.level}%.", "${low.name}: ${low.level}%"); else -> null } }
-            "weekend" -> { val d = cal.get(Calendar.DAY_OF_WEEK); val n = if (d == Calendar.SATURDAY || d == Calendar.SUNDAY) 0 else 7 - d; Line(id, "weekend", if (n == 0) "Jest weekend. Odpocznij." else if (n == 1) "Jutro weekend." else "Do weekendu ${days(n)}.", if (n == 0) "Jest weekend" else "Do weekendu: ${days(n)}") }
-            "moon" -> { val x = WeatherDetailRepo.moonPhase(now); val toFull = ((0.5 - x + 1) % 1.0 * 29.53).roundToInt() % 30; val toNew = ((1.0 - x) % 1.0 * 29.53).roundToInt() % 30; Line(id, "dark_mode", if (toFull == 0) "Dziś pełnia Księżyca." else if (toNew == 0) "Dziś nów Księżyca." else "Pełnia za ${days(toFull)}.", if (toFull == 0) "Dziś pełnia" else "Pełnia za ${days(toFull)}") }
-            "rates" -> NewsRepository.rates(ctx).take(2).takeIf { it.isNotEmpty() }?.let { r -> Line(id, "payments", r.joinToString(", ") { it.text } + ".", r.joinToString(" · ") { it.text }) }
-            "news" -> NewsRepository.widgetItems(ctx, false).firstOrNull()?.let { Line(id, "newspaper", it.text, it.text, it.source, go = "news") }
-            else -> null
-        }
     }
 }

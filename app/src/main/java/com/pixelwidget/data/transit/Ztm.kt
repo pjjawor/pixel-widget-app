@@ -166,7 +166,7 @@ object Ztm {
             }
             err
         } catch (t: Throwable) {
-            val m = t.message ?: t.javaClass.simpleName
+            val m = Http.explain(t)
             p(ctx).edit().putString("staticErr", m).apply()
             m
         }
@@ -360,7 +360,7 @@ object Ztm {
                     netFile(ctx).delete(); tmp.renameTo(netFile(ctx))
                     cachedNet = null
                 } catch (t: Throwable) {
-                    p(ctx).edit().putString("netErr", t.message ?: t.javaClass.simpleName).apply()
+                    p(ctx).edit().putString("netErr", Http.explain(t)).apply()
                 }
                 progress("Zapisuję…")
                 // spis przystanków
@@ -392,7 +392,7 @@ object Ztm {
                 null
             }
         } catch (t: Throwable) {
-            val m = t.message ?: t.javaClass.simpleName
+            val m = Http.explain(t)
             p(ctx).edit().putString("staticErr", m).apply()
             m
         }
@@ -575,7 +575,7 @@ object Ztm {
             p(ctx).edit().putLong("rtAt", rtAt).remove("rtErr").apply()
             null
         } catch (t: Throwable) {
-            val m = t.message ?: t.javaClass.simpleName
+            val m = Http.explain(t)
             p(ctx).edit().putString("rtErr", m).apply()
             m
         }
@@ -607,7 +607,7 @@ object Ztm {
     /** Same pozycje pojazdów (mapa). Poza wątkiem UI. */
     fun fetchVehicles(): String? = try {
         veh = GtfsRt.parse(Http.bytes(RT_VEHICLES_URL)); vehAt = System.currentTimeMillis(); null
-    } catch (t: Throwable) { t.message ?: t.javaClass.simpleName }
+    } catch (t: Throwable) { Http.explain(t) }
 
     /** Do diagnostyki: (kursów w danych na żywo, pojazdów, kursów z indeksu, które mają dane na żywo). */
     fun rtStats(ctx: Context): Triple<Int, Int, Int> {

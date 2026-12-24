@@ -13,6 +13,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.pixelwidget.core.Format
 import com.pixelwidget.core.GeoFix
+import com.pixelwidget.core.Http
 import com.pixelwidget.data.transit.DepartureBoard
 import com.pixelwidget.data.transit.Places
 import com.pixelwidget.data.transit.Planner
@@ -301,8 +302,8 @@ class TransitActivity : Activity() {
 
     private fun footer() {
         if (!Ztm.hasStatic(this)) {
-            root.addView(ui.hint("Rozkład nie jest jeszcze pobrany — bez niego nie pokażę odjazdów ani połączeń."), ui.lp(14))
-            root.addView(ui.button("Pobierz rozkład ZTM (ok. 11 MB)", true) { parts.stopEditor.downloadStatic { build() } }, ui.lp(8))
+            // przycisk pobierania jest wyżej, w „W pobliżu”
+            root.addView(ui.hint("Bez rozkładu nie pokażę odjazdów ani połączeń."), ui.lp(14))
             return
         }
         val f = ui.hbox()
@@ -387,7 +388,7 @@ class TransitActivity : Activity() {
         val a = from; val b = target
         Thread {
             Ztm.net(this)
-            val r = try { Planner.search(this, a, fla, flo, b, tla, tlo, o) } catch (t: Throwable) { Planner.Result(emptyList(), null, 0, "", t.message ?: "błąd") }
+            val r = try { Planner.search(this, a, fla, flo, b, tla, tlo, o) } catch (t: Throwable) { Planner.Result(emptyList(), null, 0, "", Http.explain(t)) }
             runOnUiThread {
                 if (gen != searchGen) return@runOnUiThread
                 searching = false

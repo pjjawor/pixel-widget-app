@@ -242,7 +242,7 @@ class ScreenRecActivity : Activity() {
                 val df = SimpleDateFormat("d MMM, HH:mm", Locale("pl"))
                 for ((i, it) in items.withIndex()) {
                     if (i > 0) c.addView(ui.divider())
-                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + Format.duration(it.durMs) else "") + " · " + Format.megabytes(it.size) +
+                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + Format.duration(it.durMs) else "") + " · " + Format.bytes(it.size) +
                         RecordingsUi.meta(it.name, Transcriber.get(this, it.name))
                     c.addView(ui.row("🎬", it.name.removeSuffix(".mp4"), sub, "▶", { play(it.uri) }, { itemMenu(it) }))
                 }

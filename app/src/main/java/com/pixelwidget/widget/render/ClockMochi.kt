@@ -78,7 +78,6 @@ object ClockMochi {
     )
     val BUBBLES = listOf("white" to "Dymek komiksowy (biały)", "theme" to "Dymek w kolorach motywu", "off" to "Bez dymka (sama Mochi)")
 
-    private fun cfgAction(a: String): CellFn = { ctx, id, slot -> Actions.pending(ctx, a, id, slot) }
 
     fun render(ctx: Context, cfg: Config, snap: Snapshot, wPx: Int, hPx: Int, density: Float, nativeClock: Boolean, animate: Boolean): Out {
         val zoom = cfg.uiScale / 100f
@@ -162,7 +161,7 @@ object ClockMochi {
         bubbleRect?.let { br ->
             val link = talk?.link ?: ""
             val f: CellFn = when {
-                cfg.tapBubble == "next" -> { cx, id, slot -> Actions.broadcast(cx, "talk_next", id, slot) }
+                cfg.tapBubble == "next" -> sends("talk_next")
                 cfg.tapBubble == "link" && talk != null && (talk.cat == "news" || talk.cat == "poznan") -> { cx, id, slot -> Actions.activity(cx, Nav.news(cx, NewsItem(talk.text, "", link, talk.detail, talk.source)), id, slot) }
                 cfg.tapBubble == "link" && link.startsWith("http") -> { cx, id, slot -> Actions.activity(cx, Intent(Intent.ACTION_VIEW, Uri.parse(link)), id, slot) }
                 // domyślnie: pełna treść, źródło i historia
@@ -170,7 +169,7 @@ object ClockMochi {
             }
             zones += RectF(br.left - 4f, br.top - 4f, br.right + 4f, br.bottom + 4f) to f
         }
-        val mochiFn: CellFn = if (cfg.tapMochi == TapAction.PET) { cx, id, slot -> Actions.broadcast(cx, TapAction.PET, id, slot) } else cfgAction(cfg.tapMochi)
+        val mochiFn: CellFn = if (cfg.tapMochi == TapAction.PET) sends(TapAction.PET) else runs(cfg.tapMochi)
         zones += RectF(box.left, max(box.top, if (side) box.top else area.top), box.right, box.bottom) to mochiFn
         zones += RectF(area.left, if (side) 0f else area.top, area.right, if (side) hPx.toFloat() else area.bottom + edge) to mochiFn
         // zegar i pogoda w pozostałej części
@@ -193,10 +192,10 @@ object ClockMochi {
             clockRect = if (clockFirst) RectF(0f, ct, split, cb) else RectF(split, ct, wPx.toFloat(), cb)
             wxRect = if (clockFirst) RectF(split, ct, cr, cb) else RectF(0f, ct, split, cb)
         }
-        zones += clockRect to cfgAction(cfg.tapClock)
-        if (cfg.showWeather && cfg.tapWeather != TapAction.NONE) zones += RectF(wxRect.left, wxRect.top, wxRect.right, wxRect.top + wxRect.height() * 0.55f) to cfgAction(cfg.tapWeather)
-        zones += wxRect to cfgAction(cfg.tapOther)
-        zones += RectF(0f, 0f, wPx.toFloat(), hPx.toFloat()) to cfgAction(cfg.tapOther)
+        zones += clockRect to runs(cfg.tapClock)
+        if (cfg.showWeather && cfg.tapWeather != TapAction.NONE) zones += RectF(wxRect.left, wxRect.top, wxRect.right, wxRect.top + wxRect.height() * 0.55f) to runs(cfg.tapWeather)
+        zones += wxRect to runs(cfg.tapOther)
+        zones += RectF(0f, 0f, wPx.toFloat(), hPx.toFloat()) to runs(cfg.tapOther)
 
         return Out(bmp, r.clock, if (frames.isNotEmpty()) box else null, frames, interval, scene, talk, zones)
     }

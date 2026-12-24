@@ -52,10 +52,12 @@ class ArchitectureTest {
             "TasksWidgetProvider", "BatteryWidgetProvider", "MusicWidgetProvider", "TilesWidgetProvider", "TileWidgetProvider", "GuardWidgetProvider",
         )
         val code = files.filter { pkg(it).isEmpty() }.joinToString("\n") { it.readText() }
-        for (n in names + listOf("MediaListener", "DictTileService", "ScreenRecTileService")) {
+        for (n in names + listOf("DictTileService", "ScreenRecTileService")) {
             assertTrue("Brak klasy com.pixelwidget.$n", Regex("class $n\\b").containsMatchIn(code))
             assertTrue("Brak w manifeście: .$n", "\".$n\"" in manifest)
         }
+        // dostęp do powiadomień jest tylko w wersji pełnej, z osobnym manifestem
+        assertTrue(Regex("class MediaListener\\b").containsMatchIn(code) && ".MediaListener\"" in File("src/full/AndroidManifest.xml").readText())
         assertTrue(Regex("class WeatherWorker\\b").containsMatchIn(code))
     }
 

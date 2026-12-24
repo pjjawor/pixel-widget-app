@@ -135,7 +135,7 @@ class SummaryCards(host: WeatherActivity) : WeatherPart(host) {
         day.minByOrNull { it.temp }?.let { if (it.temp <= 0.5 && (currentOf(d, now).temp > 0.5 || it.temp <= -5)) out += WxAlert("ac_unit", (if (it.temp <= -5) "Silny mróz" else "Przymrozek") + " do ${t(it.temp)} ok. ${hm(it.t)}", 0xFF8FD3FF.toInt()) }
         day.maxByOrNull { it.temp }?.let { if (it.temp >= 30) out += WxAlert("thermostat", "Upał do ${t(it.temp)} ok. ${hm(it.t)}", 0xFFFF6B6B.toInt()) }
         day.filter { it.isDay }.maxByOrNull { it.uv }?.let { if (it.uv >= 6) out += WxAlert("wb_sunny", "Wysokie UV (${it.uv.roundToInt()}) ok. ${hm(it.t)} — krem z filtrem", 0xFFFFC23D.toInt()) }
-        day.firstOrNull { it.vis in 0.0..999.0 && it.t >= now - 3600_000L }?.let { out += WxAlert("visibility", "Mgła, widoczność ${it.vis.roundToInt()} m ok. ${hm(it.t)}", 0xFFC9D2E1.toInt()) }
+        day.firstOrNull { it.vis in 1.0..999.0 && it.t >= now - 3600_000L }?.let { out += WxAlert("visibility", "Mgła, widoczność ${it.vis.roundToInt()} m ok. ${hm(it.t)}", 0xFFC9D2E1.toInt()) }
         d.airNow(now)?.let { if (it.aqi >= 60) out += WxAlert("masks", "Jakość powietrza: ${WeatherRepo.airLabel(it.aqi).lowercase(Format.PL)} (${it.aqi})", 0xFFFF9F6B.toInt()) }
         return out
     }

@@ -74,7 +74,7 @@ class LayoutEditorActivity : Activity() {
         root.addView(info)
         val tools = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         tools.addView(chip("+ Dodaj klocek", true) { addBlock() }, weight())
-        tools.addView(chip("Gotowe układy") { presets() }, weight())
+        tools.addView(chip("Gotowe układy") { presets() }, weight().apply { leftMargin = dp(6); rightMargin = dp(6) })
         tools.addView(chip("Wyczyść") { snapshot(); blocks.clear(); editor.selected = null; editor.rerender() }, weight())
         root.addView(tools)
         editor = EditorView(this)

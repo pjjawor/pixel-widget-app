@@ -16,6 +16,7 @@ import android.widget.ProgressBar
 import android.widget.ScrollView
 import android.widget.TextView
 import com.jcraft.jsch.Session
+import com.pixelwidget.core.Format
 import com.pixelwidget.core.Toaster
 import com.pixelwidget.data.ssh.Ssh
 import com.pixelwidget.data.ssh.SshFiles
@@ -116,7 +117,7 @@ class SshFilesActivity : SshBase() {
         val df = SimpleDateFormat("d MMM yyyy, HH:mm", Locale("pl"))
         for (e in shown.take(500)) {
             if (c.childCount > 0) c.addView(ui.divider())
-            val sub = (if (e.dir) "" else SshFiles.human(e.size) + " · ") + df.format(Date(e.mtime)) + if (e.link) " · dowiązanie" else ""
+            val sub = (if (e.dir) "" else Format.bytes(e.size) + " · ") + df.format(Date(e.mtime)) + if (e.link) " · dowiązanie" else ""
             val full = SshFiles.join(path, e.name)
             val r = ui.row(if (e.dir) "📁" else icon(e.name), e.name, sub, null, { if (e.dir) go(full) else fileMenu(e) }, { fileMenu(e) })
             c.addView(r)
@@ -192,7 +193,7 @@ class SshFilesActivity : SshBase() {
     private fun tracked(label: String, total: Long): (Long, Long) -> Boolean {
         stop = false; var last = 0L
         progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply { max = 1000; isIndeterminate = total <= 0; progressTintList = android.content.res.ColorStateList.valueOf(Ui.ACCENT) }
-        return { d, t -> val now = System.currentTimeMillis(); if (now - last > 150) { last = now; runOnUiThread { if (t > 0) progress?.progress = (1000 * d / t).toInt(); progressText?.text = "$label ${SshFiles.human(d)}" + if (t > 0) " z ${SshFiles.human(t)}" else "" } }; !stop }
+        return { d, t -> val now = System.currentTimeMillis(); if (now - last > 150) { last = now; runOnUiThread { if (t > 0) progress?.progress = (1000 * d / t).toInt(); progressText?.text = "$label ${Format.bytes(d)}" + if (t > 0) " z ${Format.bytes(t)}" else "" } }; !stop }
     }
 
     private fun download(e: SshFiles.Entry, full: String) {

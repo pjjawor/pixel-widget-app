@@ -5,6 +5,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import com.pixelwidget.core.Http
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.WxUi
 import com.pixelwidget.data.weather.Locator
@@ -85,7 +86,7 @@ class WeatherActivity : Activity() {
                 runOnUiThread { if (!isFinishing) { loading = false; swipe?.isRefreshing = false; parts.topBar.hideStatus() } }
                 return@Thread
             }
-            val err = try { WeatherDetailRepo.fetch(app) } catch (e: Throwable) { e.message }
+            val err = try { WeatherDetailRepo.fetch(app) } catch (e: Throwable) { Http.explain(e) }
             // widgety: ta sama (nowa) lokalizacja
             if (moved) { try { WeatherRepo.fetch(app, Config.load(app)) } catch (_: Throwable) {}; Updater.updateAll(app) }
             runOnUiThread {

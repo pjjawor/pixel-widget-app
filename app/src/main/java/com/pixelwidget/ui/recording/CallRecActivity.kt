@@ -410,7 +410,7 @@ class CallRecActivity : Activity() {
                     if (i > 0) c.addView(ui.divider())
                     val meta = CallRecPrefs.meta(this, it.name)
                     val marks = meta?.optJSONArray("marks")?.let { a -> (0 until a.length()).map { k -> a.optLong(k) } }.orEmpty()
-                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + Format.duration(it.durMs) else "") + " · %.1f MB".format(it.size / 1_048_576.0) +
+                    val sub = df.format(Date(it.date)) + (if (it.durMs > 0) " · " + Format.duration(it.durMs) else "") + " · " + Format.bytes(it.size) +
                         (if (marks.isNotEmpty()) " · 🔖 " + marks.joinToString(", ") { s -> "%d:%02d".format(s / 60, s % 60) } else "") +
                         (meta?.optString("note")?.takeIf { n -> n.isNotEmpty() }?.let { n -> "\n⚠ $n" } ?: "") +
                         RecordingsUi.meta(it.name, Transcriber.get(this, it.name))

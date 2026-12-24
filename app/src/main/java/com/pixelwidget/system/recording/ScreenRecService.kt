@@ -257,11 +257,10 @@ class ScreenRecService : Service() {
         val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "video/mp4").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         val share = Intent.createChooser(Intent(Intent.ACTION_SEND).setType("video/mp4").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Udostępnij nagranie")
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        val mb = r.bytesWritten / 1_048_576.0
         val n = Notification.Builder(this, CH_DONE)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Nagranie zapisane")
-            .setContentText("${r.displayName} · ${"%.1f".format(mb)} MB · Filmy/PixelWidget")
+            .setContentText("${r.displayName} · ${Format.bytes(r.bytesWritten)} · Filmy/PixelWidget")
             .setContentIntent(PendingIntent.getActivity(this, 10, view, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
             .addAction(Notification.Action.Builder(null, "Odtwórz", PendingIntent.getActivity(this, 11, view, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())
             .addAction(Notification.Action.Builder(null, "Udostępnij", PendingIntent.getActivity(this, 12, share, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)).build())

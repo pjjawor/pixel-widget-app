@@ -8,6 +8,8 @@ import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.weather.WeatherCodes
 import com.pixelwidget.data.weather.WeatherRepo
 import com.pixelwidget.domain.mochi.MochiBrain
+import com.pixelwidget.widget.render.blocks.dayTemps
+import com.pixelwidget.widget.render.blocks.mochiRoom
 import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
@@ -21,7 +23,7 @@ object PanelRenderer {
     fun mochi(ctx: Context, cfg: Config, snap: Snapshot, wPx: Int, hPx: Int, density: Float): Drawn {
         val g = Px(ctx, cfg, wPx, hPx, density)
         g.background()
-        BlockRenderer.room(g, cfg, snap, g.dp(4f), g.dp(4f), g.W - g.dp(8f), g.H - g.dp(8f))
+        mochiRoom(g, cfg, snap, g.dp(4f), g.dp(4f), g.W - g.dp(8f), g.H - g.dp(8f))
         if (cfg.showGear) g.gear()
         val bmp = g.finish()
         val scene = MochiBrain.decideFull(ctx, cfg, snap).first
@@ -65,7 +67,7 @@ object PanelRenderer {
         else if (cfg.showRain && wx.rainInMin > 0) lines += "☂ deszcz za ${wx.rainInMin} min" to 0xFF7AB8FF.toInt()
         lines += "odczuwalna ${Format.temp(wx.feelsC, cfg.fahrenheit)} · ${Format.temp(wx.tMinC, cfg.fahrenheit)}/${Format.temp(wx.tMaxC, cfg.fahrenheit)}" to cfg.textColor
         lines += "wiatr ${wx.windKmh.roundToInt()} km/h · wilg. ${wx.humidity}%" to g.withAlpha(cfg.textColor, 190)
-        if (cfg.showAir && wx.aqi >= 0) lines += "powietrze: ${WeatherRepo.airLabel(wx.aqi)} (AQI ${wx.aqi})" to WeatherRepo.airColor(wx.aqi)
+        if (cfg.showAir && wx.aqi >= 0) lines += "powietrze: ${WeatherRepo.airLabel(wx.aqi)}" to WeatherRepo.airColor(wx.aqi)
         if (wx.uvMax >= 3) lines += "UV max ${wx.uvMax.roundToInt()}" to 0xFFFFC043.toInt()
         for ((t, col) in lines) {
             if (cy + g.cap(s) > ty + topH + (if (compact) 0f else g.dp(4f))) break
@@ -77,12 +79,14 @@ object PanelRenderer {
         val by = ty + topH + g.dp(8f)
         val bh = y + h - by
         g.rect(x, by - g.dp(4f), w, max(1f, g.dp(1f)), g.withAlpha(cfg.accent2Color, 120))
-        val hrs = wx.hourly.drop(1).take(if (w > g.dp(260f)) 5 else 4)
-        val days = wx.days.drop(1).take(if (w > g.dp(260f)) 4 else 3)
+        val ls = g.dp(10.5f)
+        // tyle kolumn, ile zmieści się bez stykania się napisów: połowa (z zapasem) na godziny, reszta na dni
+        val fit = (w / (g.width("00:00", ls) + g.dp(5f))).toInt().coerceIn(2, 9)
+        val hrs = wx.hourly.drop(1).take((fit + 1) / 2)
+        val days = wx.days.drop(1).take(fit / 2)
         val n = hrs.size + days.size
         if (n == 0) return Drawn(g.finish(), null, emptyList(), 0)
         val cw = w / n
-        val ls = g.dp(10.5f)
         val icon = min(cw * 0.6f, bh - g.cap(ls) * 2 - g.dp(12f))
         val dayNames = arrayOf("", "nd", "pn", "wt", "śr", "cz", "pt", "sb")
         for (i in 0 until n) {
@@ -97,7 +101,7 @@ object PanelRenderer {
                 label = String.format(Locale.US, "%02d:00", sl.hour); code = sl.code; day = sl.isDay; tt = Format.temp(sl.tempC, cfg.fahrenheit)
             } else {
                 val d = days[i - hrs.size]
-                label = dayNames[d.dayOfWeek]; code = d.code; day = true; tt = "${Format.temp(d.maxC, cfg.fahrenheit)}/${Format.temp(d.minC, cfg.fahrenheit)}"
+                label = dayNames[d.dayOfWeek]; code = d.code; day = true; tt = g.dayTemps(d, cfg, ls, cw - g.dp(2f))
             }
             g.text(label, cx, by, ls, if (isDayCol) cfg.accentColor else g.withAlpha(cfg.textColor, 190), Paint.Align.CENTER)
             g.weatherIcon(code, day, cx - icon / 2, by + g.cap(ls) + g.dp(4f), icon)

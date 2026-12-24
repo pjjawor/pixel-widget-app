@@ -65,7 +65,6 @@ class SshFiles(s: Session) {
         fun parent(p: String) = p.trimEnd('/').substringBeforeLast('/', "").ifEmpty { "/" }
         /** Biblioteka traktuje * ? \ jak wzorce — w nazwach plików trzeba je oznaczyć. */
         fun esc(p: String) = p.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?")
-        fun human(b: Long): String = when { b < 1024 -> "$b B"; b < 1024 * 1024 -> "${b / 1024} KB"; b < 1024L * 1024 * 1024 -> String.format(java.util.Locale("pl"), "%.1f MB", b / 1048576.0); else -> String.format(java.util.Locale("pl"), "%.2f GB", b / 1073741824.0) }
         /** Dopisuje klucz publiczny do authorized_keys (raz, z właściwymi prawami). */
         fun installKeyCmd(pub: String) = "umask 077; mkdir -p ~/.ssh && touch ~/.ssh/authorized_keys && { grep -qxF ${Ssh.q(pub)} ~/.ssh/authorized_keys || { [ -s ~/.ssh/authorized_keys ] && [ -n \"\$(tail -c1 ~/.ssh/authorized_keys)\" ] && echo >> ~/.ssh/authorized_keys; echo ${Ssh.q(pub)} >> ~/.ssh/authorized_keys; }; } && chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys"
     }

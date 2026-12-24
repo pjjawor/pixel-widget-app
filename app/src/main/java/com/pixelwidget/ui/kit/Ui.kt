@@ -138,7 +138,7 @@ class Ui(val a: Activity) {
         val row = LinearLayout(a).apply { orientation = LinearLayout.HORIZONTAL; background = rounded(CARD, 14); setPadding(dp(3), dp(3), dp(3), dp(3)) }
         for ((i, o) in options.withIndex()) {
             row.addView(TextView(a).apply {
-                text = o; textSize = 14f; gravity = Gravity.CENTER; minHeight = dp(42); maxLines = 1; ellipsize = TextUtils.TruncateAt.END
+                text = o; textSize = if (options.any { it.length > 14 }) 13f else 14f; gravity = Gravity.CENTER; minHeight = dp(42); maxLines = 2; ellipsize = TextUtils.TruncateAt.END
                 setTextColor(if (i == selected) ON_ACCENT else FG); if (i == selected) typeface = Typeface.DEFAULT_BOLD
                 background = if (i == selected) rounded(ACCENT, 11) else touchBg(Color.TRANSPARENT, 11)
                 setOnClickListener { if (i != selected) onSelect(i) }

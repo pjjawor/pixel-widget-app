@@ -66,10 +66,10 @@ object WeatherDetailRepo {
         var ok = false
         try {
             e.putString("fc", get(hourlyFull)); ok = true
-        } catch (t1: Throwable) {
-            try { e.putString("fc", get(hourlyLite)); ok = true } catch (t2: Throwable) { err = "Prognoza: ${t2.message ?: t1.message}" }
+        } catch (_: Throwable) {
+            try { e.putString("fc", get(hourlyLite)); ok = true } catch (t2: Throwable) { err = "Prognoza: ${Http.explain(t2)}" }
         }
-        try { e.putString("daily", get(dailyUrl)) } catch (t: Throwable) { if (err == null) err = "Dni: ${t.message}" }
+        try { e.putString("daily", get(dailyUrl)) } catch (t: Throwable) { if (err == null) err = "Dni: ${Http.explain(t)}" }
         try { e.putString("air", get(airUrl)) } catch (_: Throwable) {}
         try { e.putString("trend", get(trendUrl)) } catch (_: Throwable) {}
         if (ok) e.putLong("at", System.currentTimeMillis())

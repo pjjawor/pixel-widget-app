@@ -97,6 +97,8 @@ class Article(val url: String, val title: String, val site: String, val author: 
                 val quote = e.parents().any { it.tagName() == "blockquote" } || e.tagName() == "blockquote"
                 out += Block(when { quote -> "q"; e.tagName().startsWith("h") -> "h"; e.tagName() == "li" -> "li"; else -> "p" }, t)
             }
+            // podpis autora na początku („Dziennikarka działu Wydarzenia”): krótkie wiersze bez kropki przed pierwszym akapitem
+            while (out.size > 3 && out[0].kind == "p" && out[0].text.length < 60 && out[0].text.last() !in ".!?…”\":") out.removeAt(0)
             // nagłówki bez tekstu pod spodem (resztki „polecanych”) na końcu
             while (out.isNotEmpty() && out.last().kind == "h") out.removeAt(out.size - 1)
             return out
