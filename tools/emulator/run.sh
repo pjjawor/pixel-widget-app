@@ -42,6 +42,11 @@ run() {
   local r; adb logcat -c; adb shell am force-stop $PKG
   r=$(timeout 900 adb shell am instrument -w -r -e class "$PKG.$1" ${SSH_TEST:+-e ssh "'$SSH_TEST'"} \
       $PKG.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r')
+  # stary emulator potrafi sam zrestartować system w środku testów: poczekaj, aż wstanie, i spróbuj jeszcze raz
+  if [ -z "${3:-}" ] && echo "$r" | grep -q "DeadObjectException\|DeadSystemException"; then
+    say "UWAGA $1: emulator zrestartował system — powtarzam"; adb wait-for-device; sleep 40
+    run "$1" "$2" retry; return
+  fi
   echo "$r" | sed "s/${SSH_TEST:-@@@}/***/g" > "$OUT/$1.txt"
   adb logcat -d -v time > "$TMP/$1.logcat"; tail -4000 "$TMP/$1.logcat" > "$OUT/$1.logcat"
   if echo "$r" | grep -q '^OK ('; then say "OK $1: $(echo "$r" | grep '^OK (')"; return; fi

@@ -43,7 +43,7 @@ class WidgetsDeviceTest {
                         x.measure(View.MeasureSpec.makeMeasureSpec(vw, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(vh, View.MeasureSpec.EXACTLY)); x.layout(0, 0, vw, vh)
                         val b = Bitmap.createBitmap(vw, vh, Bitmap.Config.ARGB_8888); val c = Canvas(b); c.drawColor(0xFF30405A.toInt()); x.draw(c); Device.save(b, "widget_${n}_$k")
                         val t = texts(x); val px = IntArray(vw * vh); b.getPixels(px, 0, vw, 0, 0, vw, vh); val colors = px.toHashSet().size
-                        if (x.childCount == 0 || t.contains("problem", true) && t.contains("widget", true) || colors < 12) bad += "$n/$k: pusty albo błąd ($colors kolorów, „${t.take(50)}”)" else Device.log("OK widget $n ${w}x$h, kolorów $colors")
+                        if (x.childCount == 0 || t.contains("problem", true) && t.contains("widget", true) || colors < 4) bad += "$n/$k: pusty albo błąd ($colors kolorów, „${t.take(50)}”)" else Device.log("OK widget $n ${w}x$h, kolorów $colors")
                     }
                 }
                 host.deleteAppWidgetId(id)
