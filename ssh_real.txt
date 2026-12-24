@@ -1,0 +1,9 @@
+OK   logowanie hasłem, szyfr aes128-gcm@openssh.c…, klucz ssh-ed25519
+OK   stan: runnervmee2he, Ubuntu 26.04.1 LTS, działa 4 min, CPU 72%, RAM 29%, dysk 42%
+OK   SFTP: zapis, odczyt, zmiana nazwy, 2 MB w obie strony, usuwanie folderu
+OK   klucz Ed25519: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK   klucz RSA 4096: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK   terminal: rozmiar, zmiana rozmiaru, przekierowanie portu, wykrycie hasła, ponowne łączenie, wyjście
+OK   tmux: sesja wznowiona po rozłączeniu
+OK   błędy: zamknięty port, zła nazwa, złe hasło — czytelne komunikaty
+WSZYSTKO OK

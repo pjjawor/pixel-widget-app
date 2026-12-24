@@ -1,0 +1,13 @@
+wx: Teraz 1°, pochmurno. Dziś od -2° do 3°. | 1°, pochmurno · dziś -2°…3° | Odczuwalnie -3°
+rain: Około 15:00 spadnie śnieg. | Śnieg ok. 15:00 | Szansa 80%
+wear: Zimowa kurtka, czapka i rękawiczki, nieprzemakalne buty. | Zimowa kurtka, czapka i rękawiczki | Najniższa odczuwalna w najbliższych godzinach: -3°
+event: O 12:35 — Dentysta, za 1 h 30 min. | 12:35 Dentysta | 
+count: Urodziny Ani: za 8 dni. | Urodziny Ani: 8 dni | Urlop: 24 dni
+holiday: Za 2 dni Wigilia — dzień wolny. | Wigilia: za 2 dni | Czwartek
+walk: Teraz jest najlepsza pora na wyjście (3°). | Dobra pora na wyjście | 
+sun: Jasno do 23:59 — jeszcze 12 h 54 min. | Jasno do 23:59 | 
+alarm: Budzik o 06:05, za 19 h. | Budzik 06:05 | 
+air: Powietrze jest słabe — nie wietrz długo. | Powietrze słabe | Indeks AQI 72
+battery: Bateria telefonu ma 14% — podłącz ładowarkę. | Bateria 14% | 
+weekend: Do weekendu 4 dni. | Do weekendu: 4 dni | 
+moon: Pełnia za 2 dni. | Pełnia za 2 dni | 

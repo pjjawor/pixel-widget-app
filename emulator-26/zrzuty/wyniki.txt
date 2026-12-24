@@ -1,0 +1,78 @@
+ekran SettingsActivity…
+ekran ScreenRecActivity…
+ekran CallRecActivity…
+ekran DictActivity…
+ekran NetActivity…
+ekran SshActivity…
+ekran SshTermActivity…
+ekran SshFilesActivity…
+ekran SshRunActivity…
+ekran NewsActivity…
+ekran TodayActivity…
+ekran ClockLauncherActivity…
+ekran LayoutEditorActivity…
+ekran TransitActivity…
+ekran MochiGamesActivity…
+ekran VehicleMapActivity…
+ekran TalkActivity…
+ekran WeatherActivity…
+ekran NoteActivity…
+ekran MochiRoomActivity…
+ekran TodoActivity…
+ekran GuardLaunchActivity…
+OK widget WidgetProvider 495x193, kolorów 279
+OK widget WidgetProvider 1045x550, kolorów 1596
+OK widget WidgetProvider 1045x1265, kolorów 1551
+OK widget ClockMochiWidgetProvider 688x303, kolorów 1088
+OK widget ClockMochiWidgetProvider 1045x550, kolorów 2516
+OK widget ClockMochiWidgetProvider 1045x1265, kolorów 2893
+OK widget PanelWidgetProvider 688x990, kolorów 1714
+OK widget PanelWidgetProvider 1045x550, kolorów 961
+OK widget PanelWidgetProvider 1045x1265, kolorów 1159
+OK widget MochiWidgetProvider 303x303, kolorów 1247
+OK widget MochiWidgetProvider 1045x550, kolorów 1583
+OK widget MochiWidgetProvider 1045x1265, kolorów 2108
+OK widget WeatherWidgetProvider 688x303, kolorów 1269
+OK widget WeatherWidgetProvider 1045x550, kolorów 649
+OK widget WeatherWidgetProvider 1045x1265, kolorów 2605
+OK widget DayWidgetProvider 688x688, kolorów 1748
+OK widget DayWidgetProvider 1045x550, kolorów 679
+OK widget DayWidgetProvider 1045x1265, kolorów 1012
+OK widget WeekWidgetProvider 688x495, kolorów 1059
+OK widget WeekWidgetProvider 1045x550, kolorów 406
+OK widget WeekWidgetProvider 1045x1265, kolorów 406
+OK widget TasksWidgetProvider 688x495, kolorów 674
+OK widget TasksWidgetProvider 1045x550, kolorów 320
+OK widget TasksWidgetProvider 1045x1265, kolorów 320
+OK widget BatteryWidgetProvider 303x303, kolorów 375
+OK widget BatteryWidgetProvider 1045x550, kolorów 566
+OK widget BatteryWidgetProvider 1045x1265, kolorów 1136
+OK widget MusicWidgetProvider 688x154, kolorów 507
+OK widget MusicWidgetProvider 1045x550, kolorów 224
+OK widget MusicWidgetProvider 1045x1265, kolorów 738
+OK widget TilesWidgetProvider 688x154, kolorów 123
+OK widget TilesWidgetProvider 1045x550, kolorów 698
+OK widget TilesWidgetProvider 1045x1265, kolorów 3474
+OK widget GuardWidgetProvider 154x154, kolorów 421
+OK widget GuardWidgetProvider 1045x550, kolorów 2094
+OK widget GuardWidgetProvider 1045x1265, kolorów 1620
+OK widget TileWidgetProvider 154x154, kolorów 5
+OK widget TileWidgetProvider 1045x550, kolorów 698
+OK widget TileWidgetProvider 1045x1265, kolorów 3474
+OK SSH logowanie hasłem, szyfr aes128-gcm@openssh.c…, klucz ssh-ed25519
+OK SSH stan: runnervmee2he, Ubuntu 26.04.1 LTS, działa 6 min, CPU 11%, RAM 31%, dysk 44%
+OK SSH SFTP: zapis, odczyt, zmiana nazwy, 2 MB w obie strony, usuwanie folderu
+OK SSH klucz Ed25519: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK SSH klucz RSA 4096: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK SSH terminal: rozmiar, zmiana rozmiaru, przekierowanie portu, wykrycie hasła, ponowne łączenie, wyjście
+OK SSH tmux: sesja wznowiona po rozłączeniu
+OK SSH błędy: zamknięty port, zła nazwa, złe hasło — czytelne komunikaty
+OK klawiatura po dotknięciu terminala
+OK terminal: klawiatura, obrót, powrót do sesji
+OK sejf haseł: Android Keystore
+PIN: 15:13 | com.android.settings | android:id/content | com.android.settings:id/drawer_layout | com.android.settings:id/content_parent | com.android.settings:id/content_frame | com.android.settings:id/main_content | com.android.settings:id/topLayout | Klient SSH | com.android.settings:id/headerText | Potwierdź, że to Ty | com.android.settings:id/detailsText | ANULUJ | com.android.settings:id/cancelButton | com.android.settings:id/password_entry | com.android.settings:id/background_image
+OK blokada SSH: anulowanie nie odblokowuje, PIN odblokowuje
+OK synteza mowy: stan 0, silniki [com.google.android.tts]
+OK pogoda na żywo
+OK czytnik: https://www.rmf24.pl/fakty/swiat/news-dzisiaj-w-betlejem-wojna-przemoc-osadnikow-i-kryzys-turystyk,nIdn,1031654
+OK Google News: https://news.google.com/rss/articles/CBMilAFBVV95cUxPNE9feV9La28zWkxIWkJkN3pJc1J

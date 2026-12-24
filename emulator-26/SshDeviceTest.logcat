@@ -1,0 +1,1168 @@
+--------- beginning of main
+12-24 15:12:35.752 I/PixelTest( 7083): OK widget TileWidgetProvider 1045x1265, kolorów 3474
+12-24 15:12:35.759 I/TestRunner( 7083): finished: everyWidgetShowsUp(com.pixelwidget.WidgetsDeviceTest)
+12-24 15:12:35.762 I/TestRunner( 7083): run finished: 1 tests, 0 failed, 0 ignored
+12-24 15:12:35.767 W/Binder  ( 3831): Outgoing transactions from this process must be FLAG_ONEWAY
+12-24 15:12:35.767 W/Binder  ( 3831): java.lang.Throwable
+12-24 15:12:35.767 W/Binder  ( 3831): 	at android.os.BinderProxy.transact(Binder.java:736)
+12-24 15:12:35.767 W/Binder  ( 3831): 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:160)
+12-24 15:12:35.767 W/Binder  ( 3831): 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+12-24 15:12:35.768 D/AndroidRuntime( 7074): Shutting down VM
+12-24 15:12:35.774 W/app_process( 7074): Thread attaching while runtime is shutting down: Binder:7074_3
+12-24 15:12:35.774 I/AndroidRuntime( 7074): NOTE: attach of thread 'Binder:7074_3' failed
+12-24 15:12:37.489 I/Dialer  ( 4208): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-24 15:12:37.489 I/Dialer  ( 4208): RetryPolicy - discarding deferred status: configuration_state=4
+12-24 15:12:37.489 I/Dialer  ( 4208): VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-24 15:12:37.492 I/Dialer  ( 4208): VvmTaskReceiver - task received
+12-24 15:12:37.492 I/Dialer  ( 4208): VvmTaskReceiver - TaskExecutor already running
+12-24 15:12:37.492 I/Dialer  ( 4208): Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-24 15:12:37.492 I/Dialer  ( 4208): RetryPolicy - retry #3 for com.android.voicemail.impl.ActivationTask@f5598c2 queued, executing in 5000
+12-24 15:12:37.492 I/Dialer  ( 4208): VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@f5598c2 added
+12-24 15:12:37.492 I/Dialer  ( 4208): VvmTaskExecutor - minimal wait time:5000
+12-24 15:12:37.492 I/Dialer  ( 4208): VvmTaskExecutor - sleep for 5000 millis
+12-24 15:12:37.501 I/zygote64( 4208): Do partial code cache collection, code=27KB, data=18KB
+12-24 15:12:37.501 I/zygote64( 4208): After code cache collection, code=24KB, data=17KB
+12-24 15:12:37.501 I/zygote64( 4208): Increasing code cache capacity to 128KB
+--------- beginning of system
+12-24 15:12:38.873 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: from pid 7237
+12-24 15:12:38.874 D/CarrierSvcBindHelper( 4026): No carrier app for: 0
+12-24 15:12:38.977 D/AndroidRuntime( 7241): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:39.002 W/app_process( 7241): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:39.013 D/AndroidRuntime( 7241): Calling main entry com.android.commands.am.Am
+12-24 15:12:39.014 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: start instr
+12-24 15:12:39.018 I/zygote64( 7250): Late-enabling -Xcheck:jni
+12-24 15:12:39.023 W/zygote64( 7250): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:39.025 I/ActivityManager( 3831): Start proc 7250:com.pixelwidget/u0a77 for added application com.pixelwidget
+12-24 15:12:39.042 W/System  ( 7250): ClassLoader referenced unknown path: 
+12-24 15:12:39.045 I/AndroidJUnitRunner( 7250): newApplication com.pixelwidget.App
+12-24 15:12:39.048 D/WM-WrkMgrInitializer( 7250): Initializing WorkManager with default configuration.
+12-24 15:12:39.053 D/WM-PackageManagerHelper( 7250): Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-24 15:12:39.053 D/WM-Schedulers( 7250): Created SystemJobScheduler and enabled SystemJobService
+12-24 15:12:39.055 I/AndroidJUnitRunner( 7250): onCreate Bundle[mParcelledData.dataSize=188]
+12-24 15:12:39.055 D/AndroidJUnitRunner( 7250): Use the raw file system for managing file I/O.
+12-24 15:12:39.059 V/TestEventClient( 7250): No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+12-24 15:12:39.063 D/AndroidJUnitRunner( 7250): onStart is called.
+12-24 15:12:39.079 I/TestRunner( 7250): run started: 4 tests
+12-24 15:12:39.080 I/TestRunner( 7250): started: realServer(com.pixelwidget.SshDeviceTest)
+12-24 15:12:39.419 I/keystore( 1500): del USRPKEY_pixelwidget_ssh 10077
+12-24 15:12:39.420 I/keystore( 1500): del USRSKEY_pixelwidget_ssh 10077
+12-24 15:12:39.420 I/keystore( 1500): del USRCERT_pixelwidget_ssh 10077
+12-24 15:12:39.420 I/keystore( 1500): del CACERT_pixelwidget_ssh 10077
+12-24 15:12:39.432 I/PixelTest( 7250): OK SSH logowanie hasłem, szyfr aes128-gcm@openssh.c…, klucz ssh-ed25519
+12-24 15:12:40.318 I/PixelTest( 7250): OK SSH stan: runnervmee2he, Ubuntu 26.04.1 LTS, działa 6 min, CPU 11%, RAM 31%, dysk 44%
+12-24 15:12:40.491 I/zygote64( 7250): Do partial code cache collection, code=30KB, data=29KB
+12-24 15:12:40.492 I/zygote64( 7250): After code cache collection, code=27KB, data=28KB
+12-24 15:12:40.493 I/zygote64( 7250): Increasing code cache capacity to 128KB
+12-24 15:12:40.520 I/zygote64( 7250): Do partial code cache collection, code=27KB, data=28KB
+12-24 15:12:40.521 I/zygote64( 7250): After code cache collection, code=27KB, data=28KB
+12-24 15:12:40.521 I/zygote64( 7250): Increasing code cache capacity to 256KB
+12-24 15:12:40.522 I/zygote64( 7250): Compiler allocated 9MB to compile void com.pixelwidget.SshChecks.run(android.content.Context, java.lang.String, int, java.lang.String, java.lang.String, boolean, kotlin.jvm.functions.Function1)
+12-24 15:12:40.547 I/zygote64( 7250): Compiler allocated 9MB to compile void com.pixelwidget.SshChecks.run(android.content.Context, java.lang.String, int, java.lang.String, java.lang.String, boolean, kotlin.jvm.functions.Function1)
+12-24 15:12:40.620 I/PixelTest( 7250): OK SSH SFTP: zapis, odczyt, zmiana nazwy, 2 MB w obie strony, usuwanie folderu
+12-24 15:12:40.736 I/PixelTest( 7250): OK SSH klucz Ed25519: wygenerowany, zainstalowany, logowanie bez hasła, import
+12-24 15:12:41.287 I/PixelTest( 7250): OK SSH klucz RSA 4096: wygenerowany, zainstalowany, logowanie bez hasła, import
+12-24 15:12:41.309 I/zygote64( 7250): Do full code cache collection, code=103KB, data=121KB
+12-24 15:12:41.309 I/zygote64( 7250): After code cache collection, code=74KB, data=71KB
+12-24 15:12:41.309 I/zygote64( 7250): Compiler allocated 5MB to compile com.jcraft.jsch.KeyPair com.jcraft.jsch.KeyPair.load(com.jcraft.jsch.JSch$InstanceLogger, byte[], byte[])
+12-24 15:12:42.081 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:42.082 I/Vision  ( 4254): Checking for download completion for 241159 -- ocr
+12-24 15:12:42.498 I/Dialer  ( 4208): VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@f5598c2
+12-24 15:12:42.500 I/Dialer  ( 4208): PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, [e2f7d48dd2b5ca523e7313cf4ba0f6ea830b6281], UserHandle{0} already migrated
+12-24 15:12:42.509 I/Dialer  ( 4208): VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-24 15:12:42.509 I/Dialer  ( 4208): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-24 15:12:42.515 I/Dialer  ( 4208): TelephonyMangerCompat.setVisualVoicemailSmsFilterSettings - using TelephonyManager
+12-24 15:12:42.516 I/Dialer  ( 4208): TelephonyMangerCompat.sendVisualVoicemailSms - using TelephonyManager
+12-24 15:12:43.002 I/PixelTest( 7250): OK SSH terminal: rozmiar, zmiana rozmiaru, przekierowanie portu, wykrycie hasła, ponowne łączenie, wyjście
+12-24 15:12:43.887 W/zygote64( 7250): No such thread id for suspend: 21
+12-24 15:12:43.896 I/PixelTest( 7250): OK SSH tmux: sesja wznowiona po rozłączeniu
+12-24 15:12:44.111 I/PixelTest( 7250): OK SSH błędy: zamknięty port, zła nazwa, złe hasło — czytelne komunikaty
+12-24 15:12:44.113 I/TestRunner( 7250): finished: realServer(com.pixelwidget.SshDeviceTest)
+12-24 15:12:44.115 I/TestRunner( 7250): started: typingInTerminal(com.pixelwidget.SshDeviceTest)
+12-24 15:12:44.125 I/ActivityManager( 3831): START u0 {act=android.intent.action.VIEW flg=0x30008000 cmp=com.pixelwidget/.ui.ssh.SshTermActivity (has extras)} from uid 10077
+12-24 15:12:44.131 I/UiDevice( 7250): Creating a new instance, old instance exists: false
+12-24 15:12:44.158 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: PRE_ON_CREATE
+12-24 15:12:44.169 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:44.226 D/EGL_emulation( 6789): eglMakeCurrent: 0x78e951e655a0: ver 3 0 (tinfo 0x78e951e0d5c0)
+12-24 15:12:44.245 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:44.259 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: CREATED
+12-24 15:12:44.260 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: STARTED
+12-24 15:12:44.270 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: RESUMED
+12-24 15:12:44.294 E/SurfaceFlinger( 3778): ro.sf.lcd_density must be defined as a build property
+12-24 15:12:44.295 D/OpenGLRenderer( 7250): HWUI GL Pipeline
+12-24 15:12:44.313 D/UiDevice( 7250): Setting accessibility service flags: 65618
+12-24 15:12:44.348 D/        ( 7250): HostConnection::get() New Host Connection established 0x78e95bc31d60, tid 7296
+12-24 15:12:44.348 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:44.349 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:44.350 I/OpenGLRenderer( 7250): Initialized EGL, version 1.4
+12-24 15:12:44.350 D/OpenGLRenderer( 7250): Swap behavior 1
+12-24 15:12:44.351 D/EGL_emulation( 7250): eglCreateContext: 0x78e95bca6200: maj 3 min 0 rcv 3
+12-24 15:12:44.352 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:44.358 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:44.410 D/SurfaceFlinger( 3778): duplicate layer name: changing com.pixelwidget/com.pixelwidget.ui.ssh.SshTermActivity to com.pixelwidget/com.pixelwidget.ui.ssh.SshTermActivity#1
+12-24 15:12:44.411 I/zygote64( 7250): Do partial code cache collection, code=115KB, data=122KB
+12-24 15:12:44.411 I/zygote64( 7250): After code cache collection, code=115KB, data=122KB
+12-24 15:12:44.411 I/zygote64( 7250): Increasing code cache capacity to 512KB
+12-24 15:12:44.411 I/zygote64( 7250): JIT allocated 71KB for compiled code of void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:12:44.411 I/zygote64( 7250): Compiler allocated 8MB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:12:44.425 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 5738496
+12-24 15:12:44.435 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:12:44.438 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 5738496
+12-24 15:12:44.454 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:44.464 I/zygote64( 7250): Do full code cache collection, code=247KB, data=186KB
+12-24 15:12:44.464 I/zygote64( 7250): After code cache collection, code=142KB, data=69KB
+12-24 15:12:44.820 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:45.098 I/ActivityManager( 3831): Displayed com.pixelwidget/.ui.ssh.SshTermActivity: +967ms
+12-24 15:12:45.099 I/Choreographer( 7250): Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-24 15:12:45.101 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:45.137 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:45.169 D/ProfileInstaller( 7250): Installing profile for com.pixelwidget
+12-24 15:12:45.187 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:45.366 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QUfam\E.*'].
+12-24 15:12:45.676 I/zygote64( 3940): Do partial code cache collection, code=243KB, data=154KB
+12-24 15:12:45.676 I/zygote64( 3940): After code cache collection, code=243KB, data=154KB
+12-24 15:12:45.676 I/zygote64( 3940): Increasing code cache capacity to 1024KB
+12-24 15:12:45.694 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:45.695 D/        ( 7241): HostConnection::get() New Host Connection established 0x714b5c031be0, tid 7249
+12-24 15:12:45.858 D/UiDevice( 7250): Retrieving node with selector: BySelector [TEXT='.*\QUfam\E.*'].
+12-24 15:12:45.873 I/GestureController( 7250): can't find MotionEvent#setDisplayId(int)
+12-24 15:12:45.873 I/GestureController( 7250): java.lang.NoSuchMethodException: setDisplayId [int]
+12-24 15:12:45.873 I/GestureController( 7250): 	at java.lang.Class.getMethod(Class.java:2068)
+12-24 15:12:45.873 I/GestureController( 7250): 	at java.lang.Class.getMethod(Class.java:1690)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.uiautomator.GestureController.<clinit>(GestureController.java:57)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.uiautomator.GestureController.getInstance(GestureController.java:81)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.uiautomator.UiObject2.<init>(UiObject2.java:95)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.uiautomator.UiObject2.create(UiObject2.java:114)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.uiautomator.UiDevice.findObject(UiDevice.java:159)
+12-24 15:12:45.873 I/GestureController( 7250): 	at com.pixelwidget.Device.tap(Device.kt:47)
+12-24 15:12:45.873 I/GestureController( 7250): 	at com.pixelwidget.SshDeviceTest.typingInTerminal(SshDeviceTest.kt:49)
+12-24 15:12:45.873 I/GestureController( 7250): 	at java.lang.reflect.Method.invoke(Native Method)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.model.FrameworkMethod$1.runReflectiveCall(FrameworkMethod.java:59)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.internal.runners.model.ReflectiveCallable.run(ReflectiveCallable.java:12)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.model.FrameworkMethod.invokeExplosively(FrameworkMethod.java:56)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.internal.runners.statements.InvokeMethod.evaluate(InvokeMethod.java:17)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.internal.runner.junit4.statement.RunBefores.evaluate(RunBefores.java:80)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.internal.runner.junit4.statement.RunAfters.evaluate(RunAfters.java:61)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.BlockJUnit4ClassRunner$1.evaluate(BlockJUnit4ClassRunner.java:100)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.runLeaf(ParentRunner.java:366)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:103)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.BlockJUnit4ClassRunner.runChild(BlockJUnit4ClassRunner.java:63)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.ext.junit.runners.AndroidJUnit4.run(AndroidJUnit4.java:162)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.Suite.runChild(Suite.java:128)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.Suite.runChild(Suite.java:27)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$4.run(ParentRunner.java:331)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$1.schedule(ParentRunner.java:79)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.runChildren(ParentRunner.java:329)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.access$100(ParentRunner.java:66)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$2.evaluate(ParentRunner.java:293)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner$3.evaluate(ParentRunner.java:306)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runners.ParentRunner.run(ParentRunner.java:413)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:137)
+12-24 15:12:45.873 I/GestureController( 7250): 	at org.junit.runner.JUnitCore.run(JUnitCore.java:115)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:68)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.internal.runner.TestExecutor.execute(TestExecutor.java:59)
+12-24 15:12:45.873 I/GestureController( 7250): 	at androidx.test.runner.AndroidJUnitRunner.onStart(AndroidJUnitRunner.java:463)
+12-24 15:12:45.873 I/GestureController( 7250): 	at android.app.Instrumentation$InstrumentationThread.run(Instrumentation.java:2074)
+12-24 15:12:45.875 D/UiObject2( 7250): Clicking on (821, 1525).
+12-24 15:12:45.902 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:45.914 I/AudioTrack( 3831): AUDIO_OUTPUT_FLAG_FAST successful; frameCount 4512 -> 4512
+12-24 15:12:45.917 W/SchedulingPolicyService( 1494): SchedulingPolicyService died
+12-24 15:12:46.036 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:46.124 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:46.796 D/UiDevice( 7250): Clicking on (540, 780).
+12-24 15:12:46.918 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:46.927 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:12:46.931 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:12:46.937 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:12:46.965 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:47.127 W/InputConnectionWrapper( 3925): Fixing selection indices to 0, 0
+12-24 15:12:48.146 E/TaskPersister( 3831): File error accessing recents directory (directory doesn't exist?).
+12-24 15:12:48.404 D/UiDevice( 7250): Executing shell command: dumpsys input_method
+12-24 15:12:48.454 I/PixelTest( 7250): OK klawiatura po dotknięciu terminala
+12-24 15:12:48.455 D/UiDevice( 7250): Executing shell command: input text echo%spisze_$((40+2))
+12-24 15:12:48.556 D/AndroidRuntime( 7323): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:48.581 W/app_process( 7323): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:48.591 D/AndroidRuntime( 7323): Calling main entry com.android.commands.input.Input
+12-24 15:12:48.593 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.595 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.596 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_C, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.597 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_C, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.598 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_H, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.599 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_H, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.600 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.601 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.602 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SPACE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.603 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SPACE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.604 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_P, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.605 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_P, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.606 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_I, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.607 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_I, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.609 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_S, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.611 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_S, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.612 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_Z, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.618 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_Z, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.625 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.627 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.629 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.641 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MINUS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.688 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MINUS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.697 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.708 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.744 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_4, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.820 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_4, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.823 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.830 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.834 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.836 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.840 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.871 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.943 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:48.986 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.000 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.010 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_4, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.012 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_4, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.016 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.050 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.051 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.054 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_EQUALS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.055 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_EQUALS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.056 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.057 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_2, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.119 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_2, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.184 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.240 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.241 I/zygote64( 7250): Do partial code cache collection, code=251KB, data=156KB
+12-24 15:12:49.242 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.242 I/zygote64( 7250): After code cache collection, code=250KB, data=156KB
+12-24 15:12:49.242 I/zygote64( 7250): Increasing code cache capacity to 1024KB
+12-24 15:12:49.277 W/audio_hw_generic( 1385): Not supplying enough data to HAL, expected position 307590 , only wrote 154800
+12-24 15:12:49.279 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.290 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.377 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.386 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.387 I/Input   ( 7323): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=237670, downTime=237670, deviceId=-1, source=0x101 }
+12-24 15:12:49.388 D/AndroidRuntime( 7323): Shutting down VM
+12-24 15:12:49.422 D/UiDevice( 7250): Executing shell command: input keyevent 66
+12-24 15:12:49.617 D/AndroidRuntime( 7342): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:49.642 W/app_process( 7342): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:49.651 D/AndroidRuntime( 7342): Calling main entry com.android.commands.input.Input
+12-24 15:12:49.652 I/Input   ( 7342): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=238729, downTime=238729, deviceId=-1, source=0x101 }
+12-24 15:12:49.657 I/Input   ( 7342): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=238729, downTime=238729, deviceId=-1, source=0x101 }
+12-24 15:12:49.660 D/AndroidRuntime( 7342): Shutting down VM
+12-24 15:12:49.990 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:49.991 D/        ( 7241): HostConnection::get() New Host Connection established 0x714b5243f300, tid 7248
+12-24 15:12:50.048 D/        ( 7241): HostConnection::get() New Host Connection established 0x714b5243f480, tid 7244
+12-24 15:12:50.142 D/UiDevice( 7250): Setting orientation to left.
+12-24 15:12:50.145 D/UiDevice( 7250): Waiting 2000ms for Condition[displayRotation=1, displayId=0].
+12-24 15:12:50.146 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:50.167 W/LocalDisplayAdapter( 3831): Unable to find color mode 0, ignoring request.
+12-24 15:12:50.201 I/ActivityManager( 3831): Config changes=480 {1.0 310mcc260mnc [pl_PL] ldltr sw392dp w802dp h368dp 440dpi nrml long land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 2208, 1080) s.7}
+12-24 15:12:50.209 I/InputReader( 3831): Reconfiguring input devices.  changes=0x00000004
+12-24 15:12:50.209 I/InputReader( 3831): Device reconfigured: id=0, name='qwerty2', size 1080x2340, orientation 1, mode 1, display id 0
+12-24 15:12:50.209 I/InputReader( 3831): Reconfiguring input devices.  changes=0x00000004
+12-24 15:12:50.209 I/InputReader( 3831): Reconfiguring input devices.  changes=0x00000004
+12-24 15:12:50.212 I/ActivityManager( 3831): Override config changes=480 {1.0 310mcc260mnc [pl_PL] ldltr sw392dp w802dp h368dp 440dpi nrml long land finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 2208, 1080) s.7} for displayId=0
+12-24 15:12:50.246 W/Looper  ( 3831): Dispatch took 103ms on android.ui, h=Handler (com.android.server.policy.PhoneWindowManager$PolicyHandler) {a1bd4b3} cb=android.database.ContentObserver$NotificationRunnable@e1a4a70 msg=0
+12-24 15:12:50.270 I/zygote64( 3925): Deoptimizing int jf.a(java.lang.Object, int) due to JIT same target
+12-24 15:12:50.270 I/zygote64( 3925): Deoptimizing int jf.a(java.lang.Object) due to JIT same target
+12-24 15:12:50.332 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:50.338 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:50.347 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:50.382 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:50.383 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:50.421 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:50.424 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 8957952
+12-24 15:12:50.424 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:50.449 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:50.453 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:50.459 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:50.503 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:50.507 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 8957952
+12-24 15:12:50.606 W/InputConnectionWrapper( 3925): Fixing selection indices to 0, 0
+12-24 15:12:50.618 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:50.682 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 618496
+12-24 15:12:50.703 I/zygote64( 3925): Deoptimizing bgx bgz.a() due to JIT inline cache
+12-24 15:12:50.705 D/StatusBar( 3940): disable<e i a s b h r c s q >
+12-24 15:12:50.740 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:50.796 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 618496
+12-24 15:12:50.861 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 8957952
+12-24 15:12:50.882 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 618496
+12-24 15:12:50.892 I/WindowManager( 3831): Screen frozen for +748ms due to Window{68db7d6 u0 StatusBar}
+12-24 15:12:50.970 I/zygote64( 3925): Deoptimizing void cht.a(android.os.Parcel, android.util.SparseArray, int, com.google.android.apps.inputmethod.libs.framework.core.metadata.ParcelUtil$IParcelWriter) due to JIT inline cache
+12-24 15:12:50.980 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#1
+12-24 15:12:51.034 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#1
+12-24 15:12:51.090 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#2
+12-24 15:12:51.094 W/zygote64( 3831): Long monitor contention with owner android.anim (3873) at void com.android.server.wm.WindowSurfacePlacer.lambda$-com_android_server_wm_WindowSurfacePlacer_5337()(WindowSurfacePlacer.java:107) waiters=0 in void com.android.server.wm.WindowManagerService.finishDrawingWindow(com.android.server.wm.Session, android.view.IWindow) for 191ms
+12-24 15:12:51.099 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:51.127 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#0) in layer parent (no-parent).
+12-24 15:12:51.127 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#1) in layer parent (no-parent).
+12-24 15:12:51.127 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#1) in layer parent (no-parent).
+12-24 15:12:51.127 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#2) in layer parent (no-parent).
+12-24 15:12:52.085 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:52.086 I/Vision  ( 4254): Checking for download completion for 251163 -- ocr
+12-24 15:12:52.415 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:52.567 D/UiDevice( 7250): Executing shell command: input text echo%spo_$((50+5))
+12-24 15:12:52.665 D/AndroidRuntime( 7359): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:52.697 W/app_process( 7359): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:52.712 D/AndroidRuntime( 7359): Calling main entry com.android.commands.input.Input
+12-24 15:12:52.713 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.723 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_E, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.732 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_C, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.736 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_C, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.742 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_H, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.746 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_H, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.750 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.752 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.756 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SPACE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.757 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SPACE, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.758 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_P, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.758 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_P, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.762 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.764 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_O, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.764 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.789 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_MINUS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.790 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_MINUS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.791 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.793 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.795 I/zygote64( 7250): Compiler allocated 6MB to compile void android.view.ViewRootImpl.performTraversals()
+12-24 15:12:52.795 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_4, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.795 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_4, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.797 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.841 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.847 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.851 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.851 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.852 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.854 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.935 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_9, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:52.987 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.043 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_5, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.045 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_5, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.051 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.054 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.114 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.117 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_EQUALS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.119 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_EQUALS, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.119 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.125 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_5, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.154 I/zygote64( 3831): Explicit concurrent copying GC freed 47264(2MB) AllocSpace objects, 7(144KB) LOS objects, 39% free, 9MB/15MB, paused 303us total 55.998ms
+12-24 15:12:53.177 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_5, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.185 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.201 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.239 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.244 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.298 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.304 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.368 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_0, scanCode=0, metaState=META_SHIFT_ON|META_SHIFT_LEFT_ON, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.371 I/Input   ( 7359): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_SHIFT_LEFT, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=241790, downTime=241790, deviceId=-1, source=0x101 }
+12-24 15:12:53.426 D/AndroidRuntime( 7359): Shutting down VM
+12-24 15:12:53.440 D/UiDevice( 7250): Executing shell command: input keyevent 66
+12-24 15:12:53.490 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 15:12:53.490 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 15:12:53.616 D/AndroidRuntime( 7369): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:53.640 W/app_process( 7369): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:53.651 D/AndroidRuntime( 7369): Calling main entry com.android.commands.input.Input
+12-24 15:12:53.651 I/Input   ( 7369): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=242728, downTime=242728, deviceId=-1, source=0x101 }
+12-24 15:12:53.655 I/Input   ( 7369): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=242728, downTime=242728, deviceId=-1, source=0x101 }
+12-24 15:12:53.658 D/AndroidRuntime( 7369): Shutting down VM
+12-24 15:12:53.675 D/UiDevice( 7250): Setting orientation to natural.
+12-24 15:12:53.679 D/UiDevice( 7250): Waiting 2000ms for Condition[displayRotation=0, displayId=0].
+12-24 15:12:53.679 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:53.714 W/LocalDisplayAdapter( 3831): Unable to find color mode 0, ignoring request.
+12-24 15:12:53.755 I/InputReader( 3831): Reconfiguring input devices.  changes=0x00000004
+12-24 15:12:53.755 I/InputReader( 3831): Device reconfigured: id=0, name='qwerty2', size 1080x2340, orientation 0, mode 1, display id 0
+12-24 15:12:53.756 I/ActivityManager( 3831): Config changes=480 {1.0 310mcc260mnc [pl_PL] ldltr sw392dp w392dp h778dp 440dpi nrml long port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 2208) s.8}
+12-24 15:12:53.756 I/ActivityManager( 3831): Override config changes=480 {1.0 310mcc260mnc [pl_PL] ldltr sw392dp w392dp h778dp 440dpi nrml long port finger -keyb/v/h -nav/h appBounds=Rect(0, 0 - 1080, 2208) s.8} for displayId=0
+12-24 15:12:53.779 I/zygote64( 3925): Do full code cache collection, code=507KB, data=294KB
+12-24 15:12:53.788 I/zygote64( 3925): After code cache collection, code=464KB, data=257KB
+12-24 15:12:53.815 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:53.817 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:53.861 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:53.867 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:53.901 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:53.907 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:53.915 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:53.938 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:53.973 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 573440
+12-24 15:12:53.994 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:54.032 W/InputConnectionWrapper( 3925): Fixing selection indices to 0, 0
+12-24 15:12:54.034 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 286720
+12-24 15:12:54.039 D/StatusBar( 3940): disable<e i a s b h r c s q >
+12-24 15:12:54.047 I/zygote64( 3925): Deoptimizing android.os.Parcelable[] cht.a(android.os.Parcel, android.os.Parcelable$Creator) due to JIT inline cache
+12-24 15:12:54.081 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:54.082 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:54.093 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:12:54.098 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 286720
+12-24 15:12:54.166 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 286720
+12-24 15:12:54.167 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:54.211 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:54.230 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:12:54.262 I/WindowManager( 3831): Screen frozen for +584ms due to Window{96a4fb6 u0 InputMethod}
+12-24 15:12:54.304 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:12:54.374 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#1
+12-24 15:12:54.416 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#2
+12-24 15:12:54.459 D/SurfaceFlinger( 3778): duplicate layer name: changing BlackSurface to BlackSurface#3
+12-24 15:12:54.494 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#0) in layer parent (no-parent).
+12-24 15:12:54.495 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#1) in layer parent (no-parent).
+12-24 15:12:54.495 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#2) in layer parent (no-parent).
+12-24 15:12:54.495 E/SurfaceFlinger( 3778): Failed to find layer (BlackSurface#3) in layer parent (no-parent).
+12-24 15:12:54.761 D/UiDevice( 7250): Unfreezing rotation.
+12-24 15:12:55.563 D/UiDevice( 7250): Pressing home button.
+12-24 15:12:55.566 I/ActivityManager( 3831): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 1000
+12-24 15:12:55.569 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: PAUSED
+12-24 15:12:55.577 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:12:55.580 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.582 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.583 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: STOPPED
+12-24 15:12:55.586 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.618 D/SurfaceFlinger( 3778): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-24 15:12:55.626 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.648 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 2 lines
+12-24 15:12:55.649 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.686 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:12:55.687 D/EGL_emulation( 4532): eglMakeCurrent: 0xda756520: ver 3 0 (tinfo 0xd8a7eb80)
+12-24 15:12:55.701 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.752 W/SessionLifecycleManager( 4532): Handover failed. Creating new session controller.
+12-24 15:12:55.756 I/OptInState( 4532): There is a new client and it does not support opt-in. Dropping request.
+12-24 15:12:55.794 W/LocationOracle( 4532): No location history returned by ContextManager
+12-24 15:12:55.794 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.796 I/MicroDetectionWorker( 4532): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-24 15:12:55.796 I/MicroDetectionWorker( 4532): #startMicroDetector [speakerMode: 0]
+12-24 15:12:55.797 I/AudioController( 4532): Using mInputStreamFactoryBuilder
+12-24 15:12:55.806 I/MicroRecognitionRunner( 4532): Starting detection.
+12-24 15:12:55.806 I/MicrophoneInputStream( 4532): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@568a01a
+12-24 15:12:55.816 I/MicroDetectionWorker( 4532): onReady
+12-24 15:12:55.818 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:12:55.822 I/MicrophoneInputStream( 4532): mic_started com.google.android.apps.gsa.staticplugins.aa.c@568a01a
+12-24 15:12:55.823 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.824 E/ActivityThread( 4532): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-24 15:12:55.824 I/MicroDetectionWorker( 4532): onReady
+12-24 15:12:55.830 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:12:55.830 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:12:55.831 W/SpeechLevelGenerator( 4532): Really low audio levels detected. The audio input may have issues.
+12-24 15:12:55.838 I/MicrophoneInputStream( 4532): mic_close com.google.android.apps.gsa.staticplugins.aa.c@568a01a
+12-24 15:12:55.839 I/MicroRecognitionRunner( 4532): Detection finished
+12-24 15:12:55.839 W/ErrorReporter( 4532): reportError [type: 211, code: 524300]: Error reading from input stream
+12-24 15:12:55.839 I/MicroRecognitionRunner( 4532): Stopping hotword detection.
+12-24 15:12:55.839 W/ErrorProcessor( 4532): onFatalError, processing error from engine(4)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at java.io.InputStream.read(InputStream.java:101)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-24 15:12:55.839 W/ErrorProcessor( 4532): 	... 9 more
+12-24 15:12:55.839 I/AudioController( 4532): internalShutdown
+12-24 15:12:55.842 I/AudioFlinger( 1494): AudioFlinger's thread 0xe5783280 tid=7386 ready to run
+12-24 15:12:55.846 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.849 I/GnssLocationProvider( 3831): WakeLock acquired by sendMessage(SET_REQUEST, 0, com.android.server.location.GnssLocationProvider$GpsRequest@92b46b6)
+12-24 15:12:55.859 I/GnssLocationProvider( 3831): WakeLock released by handleMessage(SET_REQUEST, 0, com.android.server.location.GnssLocationProvider$GpsRequest@92b46b6)
+12-24 15:12:55.863 I/MicroDetector( 4532): Keeping mic open: false
+12-24 15:12:55.863 I/MicroDetectionWorker( 4532): #onError(false)
+12-24 15:12:55.864 I/DeviceStateChecker( 4532): DeviceStateChecker cancelled
+12-24 15:12:55.864 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:12:55.872 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:12:55.881 I/OpenGLRenderer( 3831): Initialized EGL, version 1.4
+12-24 15:12:55.881 D/OpenGLRenderer( 3831): Swap behavior 1
+12-24 15:12:55.885 D/EGL_emulation( 3831): eglCreateContext: 0x78e93fa49200: maj 3 min 0 rcv 3
+12-24 15:12:55.898 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:12:55.948 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:55.981 I/GeofencerStateMachine( 4166): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-24 15:12:55.982 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-24 15:12:55.982 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:55.984 I/GeofencerStateMachine( 4166): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-24 15:12:55.995 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:12:55.997 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.013 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:12:56.014 I/ctxmgr  ( 4166): [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-24 15:12:56.040 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.055 I/LogUtils( 4166): [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-24 15:12:56.056 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-24 15:12:56.062 E/BeaconBle( 4166): Missing BluetoothAdapter [CONTEXT service_id=111 ]
+12-24 15:12:56.063 I/BeaconBle( 4166): BLE 'KK+' software access layer enabled [CONTEXT service_id=111 ]
+12-24 15:12:56.064 I/Places  ( 4166): Converted 1 out of 1 WiFi scans
+12-24 15:12:56.066 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.067 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.067 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.068 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-24 15:12:56.069 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.071 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.074 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.075 I/PlacesLogger( 4166): [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+12-24 15:12:56.077 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.082 I/BeaconBle( 4166): Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-24 15:12:56.083 I/BeaconBle( 4166): Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-24 15:12:56.083 E/BeaconBle( 4166): Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-24 15:12:56.083 W/Places  ( 4166): BLE failure while scanning - code 5
+12-24 15:12:56.083 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.084 E/cklt    ( 4166): *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-24 15:12:56.084 E/cklt    ( 4166):     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-24 15:12:56.084 E/cklt    ( 4166): java.lang.RuntimeException: ManagedChannel allocation site
+12-24 15:12:56.084 E/cklt    ( 4166): 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:56.084 E/cklt    ( 4166): *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-24 15:12:56.084 E/cklt    ( 4166):     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-24 15:12:56.084 E/cklt    ( 4166): java.lang.RuntimeException: ManagedChannel allocation site
+12-24 15:12:56.084 E/cklt    ( 4166): 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.084 E/cklt    ( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:56.085 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:12:56.108 W/Conscrypt( 4166): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-24 15:12:56.108 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:12:56.108 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.136 W/Conscrypt( 4166): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-24 15:12:56.136 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:12:56.136 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.247 W/LogUtils( 4166): [Places]: ?: getPlaceInfos (SLS) failure
+12-24 15:12:56.247 W/LogUtils( 4166): ckdr: NOT_FOUND: Requested entity was not found.
+12-24 15:12:56.247 W/LogUtils( 4166): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.247 W/LogUtils( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:56.247 W/LogUtils( 4166): 
+12-24 15:12:56.247 W/LogUtils( 4166): [CONTEXT service_id=253 ]
+12-24 15:12:56.251 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.271 W/LogUtils( 4166): [Places]: ?: Failed to download inference model weights SLS
+12-24 15:12:56.271 W/LogUtils( 4166): ckdr: NOT_FOUND: Requested entity was not found.
+12-24 15:12:56.271 W/LogUtils( 4166): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:12:56.271 W/LogUtils( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:56.271 W/LogUtils( 4166): 
+12-24 15:12:56.271 W/LogUtils( 4166): [CONTEXT service_id=253 ]
+12-24 15:12:56.271 W/PlacesLogger( 4166): [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-24 15:12:56.272 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.273 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:12:56.499 I/zygote64( 3831): Explicit concurrent copying GC freed 2898(148KB) AllocSpace objects, 0(0B) LOS objects, 40% free, 8MB/14MB, paused 124us total 33.808ms
+12-24 15:12:57.322 I/ActivityManager( 3831): START u0 {act=android.intent.action.VIEW flg=0x30008000 cmp=com.pixelwidget/.ui.ssh.SshTermActivity (has extras)} from uid 10077
+12-24 15:12:57.323 W/ActivityManager( 3831): Activity start request from 10077 stopped
+12-24 15:12:58.123 I/PixelTest( 7250): OK terminal: klawiatura, obrót, powrót do sesji
+12-24 15:12:58.124 I/TestRunner( 7250): finished: typingInTerminal(com.pixelwidget.SshDeviceTest)
+12-24 15:12:58.126 I/TestRunner( 7250): started: vaultUsesAndroidKeystore(com.pixelwidget.SshDeviceTest)
+12-24 15:12:58.127 I/MonitoringInstr( 7250): Finishing activity: com.pixelwidget.ui.ssh.SshTermActivity@92ac76
+12-24 15:12:58.129 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshTermActivity@92ac76 in: DESTROYED
+12-24 15:12:58.149 I/PixelTest( 7250): OK sejf haseł: Android Keystore
+12-24 15:12:58.150 I/TestRunner( 7250): finished: vaultUsesAndroidKeystore(com.pixelwidget.SshDeviceTest)
+12-24 15:12:58.151 I/TestRunner( 7250): started: screenLockGuardsSsh(com.pixelwidget.SshDeviceTest)
+12-24 15:12:58.154 D/UiDevice( 7250): Executing shell command: locksettings set-pin 1234
+12-24 15:12:58.232 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 2527232
+12-24 15:12:58.240 D/        ( 3940): HostConnection::get() New Host Connection established 0x78e94f46fd40, tid 3957
+12-24 15:12:58.276 D/AndroidRuntime( 7400): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:12:58.301 W/app_process( 7400): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:12:58.311 D/AndroidRuntime( 7400): Calling main entry com.android.commands.locksettings.LockSettingsCmd
+12-24 15:12:58.317 D/PermissionCache( 1524): checking android.permission.ACCESS_KEYGUARD_SECURE_STORAGE for uid=1000 => granted (436 us)
+12-24 15:12:58.317 E/GoldfishGatekeeper( 1390): called enroll with gate keeper 0x71c7ad22d118 device 0x71c7ad13c108
+12-24 15:12:58.353 E/GoldfishGatekeeper( 1390): called verify with gate keeper 0x71c7ad22d118 device 0x71c7ad13c108
+12-24 15:12:58.397 I/chatty  ( 1390): uid=1000(system) gatekeeper@1.0- identical 1 line
+12-24 15:12:58.397 D/CryptdConnector( 3831): SND -> {10 cryptfs add_user_key_auth 0 0 [scrubbed] [scrubbed]}
+12-24 15:12:58.398 D/vold    ( 1341): e4crypt_add_user_key_auth 0 serial=0 token_present=1
+12-24 15:12:58.398 D/CryptdConnector( 3831): RCV <- {200 10 Command succeeded}
+12-24 15:12:58.398 D/CryptdConnector( 3831): SND -> {11 cryptfs fixate_newest_user_key_auth 0}
+12-24 15:12:58.398 D/vold    ( 1341): e4crypt_fixate_newest_user_key_auth 0
+12-24 15:12:58.398 D/CryptdConnector( 3831): RCV <- {200 11 Command succeeded}
+12-24 15:12:58.398 E/GoldfishGatekeeper( 1390): called verify with gate keeper 0x71c7ad22d118 device 0x71c7ad13c108
+12-24 15:12:58.399 I/keystore( 1500): calling unlock when already unlocked, ignoring.
+12-24 15:12:58.399 I/LockSettingsService( 3831): Unlocking user 0 with token length 69
+12-24 15:12:58.399 D/LockSettingsService( 3831): unlockUser finished
+12-24 15:12:58.399 W/ActivityManager( 3831): Expected user 0 in state RUNNING_LOCKED but was in state RUNNING_UNLOCKED
+12-24 15:12:58.401 I/keystore( 1500): del USRPKEY_profile_key_name_encrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del USRSKEY_profile_key_name_encrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del USRCERT_profile_key_name_encrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del CACERT_profile_key_name_encrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del USRPKEY_profile_key_name_decrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del USRSKEY_profile_key_name_decrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del USRCERT_profile_key_name_decrypt_0 1000
+12-24 15:12:58.401 I/keystore( 1500): del CACERT_profile_key_name_decrypt_0 1000
+12-24 15:12:58.414 D/CryptdConnector( 3831): SND -> {12 cryptfs changepw pin [scrubbed]}
+12-24 15:12:58.415 D/AndroidRuntime( 7400): Shutting down VM
+12-24 15:12:58.422 D/VoldCryptCmdListener( 1341): cryptfs changepw pin {}
+12-24 15:12:58.423 I/Cryptfs ( 1341): Using scrypt for cryptfs KDF
+12-24 15:12:58.432 I/ActivityManager( 3831): START u0 {flg=0x10008000 cmp=com.pixelwidget/.ui.ssh.SshActivity} from uid 10077
+12-24 15:12:58.432 W/ActivityManager( 3831): Activity start request from 10077 stopped
+12-24 15:12:58.437 E/BluetoothAdapter( 4166): Bluetooth binder is null
+12-24 15:12:58.438 E/BluetoothAdapter( 4166): Bluetooth binder is null
+12-24 15:12:58.446 I/TrustAgent( 4166): TAG: TrustAgent. [OnbodyLure] start lure [CONTEXT service_id=84 ]
+12-24 15:12:58.454 I/TrustAgent( 4166): TAG: TrustAgent. [PlaceTrustletChimeraService] Trusted Places isSupported: true [CONTEXT service_id=84 ]
+12-24 15:12:58.458 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] isEnabledByGservices - false [CONTEXT service_id=84 ]
+12-24 15:12:58.458 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] #isSupported false [CONTEXT service_id=84 ]
+12-24 15:12:58.460 E/BluetoothAdapter( 4166): Bluetooth binder is null
+12-24 15:12:58.460 I/chatty  ( 4166): uid=10014(u0_a14) com.google.android.gms.persistent identical 1 line
+12-24 15:12:58.460 E/BluetoothAdapter( 4166): Bluetooth binder is null
+12-24 15:12:58.460 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: Bluetooth [CONTEXT service_id=84 ]
+12-24 15:12:58.461 E/BluetoothAdapter( 4166): Bluetooth binder is null
+12-24 15:12:58.461 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: Connectionless-BLE [CONTEXT service_id=84 ]
+12-24 15:12:58.469 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: PhonePosition [CONTEXT service_id=84 ]
+12-24 15:12:58.469 I/TrustAgent( 4166): TAG: TrustAgent. [PlaceTrustletChimeraService] Trusted Places isSupported: true [CONTEXT service_id=84 ]
+12-24 15:12:58.469 I/TrustAgent( 4166): TAG: TrustAgent. [PlaceTrustletChimeraService] Trusted Places isSupported: true [CONTEXT service_id=84 ]
+12-24 15:12:58.472 I/TrustAgent( 4166): TAG: TrustAgent.Tracker. [NearbyAlertTracker] startTracking [CONTEXT service_id=84 ]
+12-24 15:12:58.474 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: Place [CONTEXT service_id=84 ]
+12-24 15:12:58.475 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] isEnabledByGservices - false [CONTEXT service_id=84 ]
+12-24 15:12:58.475 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] #isSupported false [CONTEXT service_id=84 ]
+12-24 15:12:58.475 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] Migrating shared preference. [CONTEXT service_id=84 ]
+12-24 15:12:58.481 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] Voice trustlet is disabled by user [CONTEXT service_id=84 ]
+12-24 15:12:58.481 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] isEnabledByGservices - false [CONTEXT service_id=84 ]
+12-24 15:12:58.481 I/TrustAgent( 4166): TAG: TrustAgent. [VoiceUnlockTrustletChimeraService] #isSupported false [CONTEXT service_id=84 ]
+12-24 15:12:58.481 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: Voiceunlock [CONTEXT service_id=84 ]
+12-24 15:12:58.483 I/TrustAgent( 4166): TAG: TrustAgent. [TrustletManager] registerTrustlet: Face [CONTEXT service_id=84 ]
+12-24 15:12:58.492 I/TrustAgent( 4166): TAG: TrustAgent. [OnbodyUtils] isTrustAgentOn: true [CONTEXT service_id=84 ]
+12-24 15:12:58.492 I/TrustAgent( 4166): TAG: TrustAgent. [OnbodyUtils] isTrustAgentOn: true [CONTEXT service_id=84 ]
+12-24 15:12:58.506 I/TrustAgent( 4166): TAG: TrustAgent. [PlaceLure] onTrackerReady [CONTEXT service_id=84 ]
+12-24 15:12:58.506 I/TrustAgent( 4166): TAG: TrustAgent.Tracker. [NearbyAlertTracker] requestNearbyAlerts(awge@56a6b48) [CONTEXT service_id=84 ]
+12-24 15:12:58.506 I/TrustAgent( 4166): TAG: TrustAgent.Tracker. [NearbyAlertTracker] The place id list is empty. [CONTEXT service_id=84 ]
+12-24 15:12:58.506 I/TrustAgent( 4166): TAG: TrustAgent.Tracker. [NearbyAlertTracker] requestNearbyAlerts(com.google.android.gms.trustlet.place.internal.PlaceTrustletChimeraService@9dbc7cf) [CONTEXT service_id=84 ]
+12-24 15:12:58.506 I/TrustAgent( 4166): TAG: TrustAgent.Tracker. [NearbyAlertTracker] The place id list is empty. [CONTEXT service_id=84 ]
+12-24 15:12:58.727 D/CryptdConnector( 3831): RCV <- {200 12 0}
+12-24 15:12:59.935 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:00.017 D/hwcomposer( 1392): hw_composer sent 50 syncs in 60s
+12-24 15:13:00.433 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QSzybkie połączenie\E.*'].
+12-24 15:13:00.577 W/WindowManager( 3831): Failed looking up window callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5704 com.android.server.wm.WindowManagerService.relayoutWindow:1903 com.android.server.wm.Session.relayout:232 
+12-24 15:13:00.595 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: PRE_ON_CREATE
+12-24 15:13:00.597 W/WindowManager( 3831): Failed looking up window callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5704 com.android.server.wm.WindowManagerService.removeWindow:1687 com.android.server.wm.Session.remove:216 
+12-24 15:13:00.632 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:00.710 E/ContentStoreEUAS( 4532): Failed to commit the deferred actions
+12-24 15:13:00.729 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:13:00.746 D/EGL_emulation( 4532): eglMakeCurrent: 0xda756520: ver 3 0 (tinfo 0xd8a7eb80)
+12-24 15:13:00.772 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: CREATED
+12-24 15:13:00.772 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: STARTED
+12-24 15:13:00.779 I/ActivityManager( 3831): START u0 {act=android.app.action.CONFIRM_DEVICE_CREDENTIAL pkg=com.android.settings cmp=com.android.settings/.ConfirmDeviceCredentialActivity (has extras)} from uid 10077
+12-24 15:13:00.790 W/UiDevice( 7250): Skipping null root node for window: AccessibilityWindowInfo[title=Pixel Launcherid=92, type=TYPE_APPLICATION, layer=21010, bounds=Rect(0, 0 - 1080, 2340), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]
+12-24 15:13:00.804 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QDodaj swój\E.*'].
+12-24 15:13:00.806 W/UiDevice( 7250): Active window root not found.
+12-24 15:13:00.809 W/UiDevice( 7250): Skipping null root node for window: AccessibilityWindowInfo[title=Pixel Launcherid=92, type=TYPE_APPLICATION, layer=21010, bounds=Rect(0, 0 - 1080, 2340), focused=true, active=true, pictureInPicture=false, hasParent=false, isAnchored=false, hasChildren=false]
+12-24 15:13:00.810 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: RESUMED
+12-24 15:13:00.811 D/UiDevice( 7250): Pressing back button.
+12-24 15:13:00.812 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: PAUSED
+12-24 15:13:00.823 I/ActivityManager( 3831): Start proc 7419:com.android.settings/1000 for activity com.android.settings/.ConfirmDeviceCredentialActivity
+12-24 15:13:00.832 W/zygote64( 7419): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:13:00.844 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:00.845 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:00.846 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:00.856 W/ViewRootImpl[SshActivity]( 7250): Dropping event due to no window focus: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=249889, downTime=249889, deviceId=-1, source=0x101 }
+12-24 15:13:00.856 W/ViewRootImpl[SshActivity]( 7250): Cancelling event due to no window focus: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x20, repeatCount=0, eventTime=249932, downTime=249889, deviceId=-1, source=0x101 }
+12-24 15:13:00.857 I/chatty  ( 7250): uid=10077(u0_a77) com.pixelwidget identical 7 lines
+12-24 15:13:00.857 W/ViewRootImpl[SshActivity]( 7250): Cancelling event due to no window focus: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x20, repeatCount=0, eventTime=249932, downTime=249889, deviceId=-1, source=0x101 }
+12-24 15:13:00.859 D/AutofillManagerService( 3831): onBackKeyPressed()
+12-24 15:13:00.876 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:00.890 I/zygote64( 7250): JIT allocated 53KB for compiled code of void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:13:00.890 I/zygote64( 7250): Compiler allocated 4MB to compile void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:13:00.916 I/ActivityManager( 3831): START u0 {flg=0x2000000 cmp=com.android.settings/.ConfirmLockPassword (has extras)} from uid 1000
+12-24 15:13:01.004 W/TileUtils( 7419): Found com.android.settings.backup.BackupSettingsActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-24 15:13:01.009 E/SurfaceFlinger( 3778): ro.sf.lcd_density must be defined as a build property
+12-24 15:13:01.009 D/OpenGLRenderer( 7419): HWUI GL Pipeline
+12-24 15:13:01.022 I/IndexDatabaseHelper( 7419): Bootstrapped database
+12-24 15:13:01.032 I/IndexDatabaseHelper( 7419): Using schema version: 117
+12-24 15:13:01.032 D/        ( 7419): HostConnection::get() New Host Connection established 0x78e951e39300, tid 7438
+12-24 15:13:01.033 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:01.034 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:01.034 I/OpenGLRenderer( 7419): Initialized EGL, version 1.4
+12-24 15:13:01.034 D/OpenGLRenderer( 7419): Swap behavior 1
+12-24 15:13:01.035 I/IndexDatabaseHelper( 7419): Index is fine
+12-24 15:13:01.036 D/EGL_emulation( 7419): eglCreateContext: 0x78e951e44a40: maj 3 min 0 rcv 3
+12-24 15:13:01.036 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:01.037 D/EGL_emulation( 7419): eglMakeCurrent: 0x78e951e44a40: ver 3 0 (tinfo 0x78e951e0d6e0)
+12-24 15:13:01.040 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 4 millis
+12-24 15:13:01.041 W/ViewRootImpl[ConfirmLockPassword]( 7419): Cancelling event due to no window focus: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x20, repeatCount=0, eventTime=249889, downTime=249889, deviceId=-1, source=0x101 }
+12-24 15:13:01.041 I/chatty  ( 7419): uid=1000(system) com.android.settings identical 7 lines
+12-24 15:13:01.041 W/ViewRootImpl[ConfirmLockPassword]( 7419): Cancelling event due to no window focus: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_BACK, scanCode=0, metaState=0, flags=0x20, repeatCount=0, eventTime=249889, downTime=249889, deviceId=-1, source=0x101 }
+12-24 15:13:01.068 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 22 millis
+12-24 15:13:01.074 D/EGL_emulation( 7419): eglMakeCurrent: 0x78e951e44a40: ver 3 0 (tinfo 0x78e951e0d6e0)
+12-24 15:13:01.077 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 2 millis
+12-24 15:13:01.084 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 6 millis
+12-24 15:13:01.108 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 15 millis
+12-24 15:13:01.138 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 21 millis
+12-24 15:13:01.158 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 4 millis
+12-24 15:13:01.169 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.169 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.169 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.169 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.170 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.170 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.170 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.170 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.170 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.170 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.170 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.170 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.171 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.171 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.171 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.171 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.171 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.171 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.172 V/NFC     ( 7419): this device does not have NFC support
+12-24 15:13:01.175 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.175 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.175 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.175 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.176 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.176 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.176 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.176 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): No service published for: wifip2p
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): android.os.ServiceManager$ServiceNotFoundException: No service published for: wifip2p
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:75)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$47.createService(SystemServiceRegistry.java:547)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$47.createService(SystemServiceRegistry.java:545)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$StaticServiceFetcher.getService(SystemServiceRegistry.java:953)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:880)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:1651)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.view.ContextThemeWrapper.getSystemService(ContextThemeWrapper.java:171)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.app.Activity.getSystemService(Activity.java:5893)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at com.android.settings.wfd.WifiDisplaySettings.isAvailable(WifiDisplaySettings.java:216)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity.doUpdateTilesList(SettingsActivity.java:849)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity.-wrap0(Unknown Source:0)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity$6.run(SettingsActivity.java:779)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:245)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:01.177 E/SystemServiceRegistry( 7419): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:01.179 D/PackageManager( 3831): Ephemeral installer not found with new action; try old one
+12-24 15:13:01.179 D/PackageManager( 3831): Clear ephemeral installer activity
+12-24 15:13:01.180 W/TileUtils( 7419): Found com.android.settings.backup.BackupSettingsActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-24 15:13:01.183 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 15:13:01.183 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 15:13:01.222 I/ActivityManager( 3831): Displayed com.android.settings/.ConfirmLockPassword: +286ms (total +640ms)
+12-24 15:13:01.254 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:01.280 W/SurfaceFlinger( 3778): couldn't log to binary event log: overflow.
+12-24 15:13:01.286 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: STOPPED
+12-24 15:13:01.364 I/PBSessionCacheImpl( 4532): Deleted sessionId[155420205230] from persistence.
+12-24 15:13:01.372 W/SearchService( 4532): Abort, client detached.
+12-24 15:13:02.063 D/UiDevice( 7250): Pressing back button.
+12-24 15:13:02.065 D/AutofillManagerService( 3831): onBackKeyPressed()
+12-24 15:13:02.094 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:13:02.096 I/Vision  ( 4254): Checking for download completion for 261172 -- ocr
+12-24 15:13:02.124 W/ChimeraConfigurator( 4254): Error syncing flags: qoq: COMMIT_TIMEOUT
+12-24 15:13:02.124 I/ChmraDebugLogger( 4254): [79] COMMIT_TIMEOUT
+12-24 15:13:02.125 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:02.125 I/ChmraDebugLogger( 4254): [52] null
+12-24 15:13:02.126 W/ChimeraConfigService( 4254): Retry attempt was throttled.
+12-24 15:13:02.138 D/SurfaceFlinger( 3778): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-24 15:13:02.139 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:02.173 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 3 lines
+12-24 15:13:02.181 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:02.182 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:13:02.195 D/EGL_emulation( 4532): eglMakeCurrent: 0xda756520: ver 3 0 (tinfo 0xd8a7eb80)
+12-24 15:13:02.197 E/BitmapFactory( 3831): Unable to decode stream: java.io.FileNotFoundException: /data/system_ce/0/recent_images/17_activity_icon_1798125180916.png (No such file or directory)
+12-24 15:13:02.228 W/SessionLifecycleManager( 4532): Handover failed. Creating new session controller.
+12-24 15:13:02.272 D/EGL_emulation( 7419): eglMakeCurrent: 0x78e951e44a40: ver 3 0 (tinfo 0x78e951e0d6e0)
+12-24 15:13:02.279 I/OpenGLRenderer( 3831): Initialized EGL, version 1.4
+12-24 15:13:02.279 D/OpenGLRenderer( 3831): Swap behavior 1
+12-24 15:13:02.288 D/EGL_emulation( 3831): eglCreateContext: 0x78e93fa49200: maj 3 min 0 rcv 3
+12-24 15:13:02.298 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:13:02.328 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:02.331 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:13:02.446 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:02.450 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:13:02.455 E/BufferItemConsumer( 3831): [unnamed-3831-17] Failed to release buffer: Unknown error -1 (1)
+12-24 15:13:02.457 W/zygote64( 3831): Long monitor contention with owner android.anim (3873) at void com.android.server.wm.WindowSurfacePlacer.lambda$-com_android_server_wm_WindowSurfacePlacer_5337()(WindowSurfacePlacer.java:107) waiters=1 in boolean com.android.server.wm.WindowManagerService.containsShowWhenLockedWindow(android.os.IBinder) for 227ms
+12-24 15:13:02.457 W/zygote64( 3831): Long monitor contention with owner android.anim (3873) at void com.android.server.wm.WindowSurfacePlacer.lambda$-com_android_server_wm_WindowSurfacePlacer_5337()(WindowSurfacePlacer.java:107) waiters=3 in int com.android.server.wm.WindowManagerService.relayoutWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, int, int, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.util.MergedConfiguration, android.view.Surface) for 165ms
+12-24 15:13:02.460 W/zygote64( 3831): Long monitor contention with owner Binder:3831_8 (4480) at void com.android.server.am.ActivityManagerService.activityIdle(android.os.IBinder, android.content.res.Configuration, boolean)(ActivityManagerService.java:7033) waiters=0 in int com.android.server.am.ActivityManagerService.getLastResumedActivityUserId() for 223ms
+12-24 15:13:02.463 I/MicroDetectionWorker( 4532): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-24 15:13:02.463 I/MicroDetectionWorker( 4532): #startMicroDetector [speakerMode: 0]
+12-24 15:13:02.463 I/AudioController( 4532): Using mInputStreamFactoryBuilder
+12-24 15:13:02.470 I/MicroDetectionWorker( 4532): onReady
+12-24 15:13:02.475 I/MicroRecognitionRunner( 4532): Starting detection.
+12-24 15:13:02.476 I/MicrophoneInputStream( 4532): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@fa77006
+12-24 15:13:02.479 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@d0d19ff in: DESTROYED
+12-24 15:13:02.480 I/AudioFlinger( 1494): AudioFlinger's thread 0xe5583c80 tid=7452 ready to run
+12-24 15:13:02.482 I/MicrophoneInputStream( 4532): mic_started com.google.android.apps.gsa.staticplugins.aa.c@fa77006
+12-24 15:13:02.482 E/ActivityThread( 4532): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-24 15:13:02.482 I/MicroDetectionWorker( 4532): onReady
+12-24 15:13:02.484 I/MicrophoneInputStream( 4532): mic_close com.google.android.apps.gsa.staticplugins.aa.c@fa77006
+12-24 15:13:02.488 I/MicroRecognitionRunner( 4532): Detection finished
+12-24 15:13:02.488 W/ErrorReporter( 4532): reportError [type: 211, code: 524300]: Error reading from input stream
+12-24 15:13:02.488 I/MicroRecognitionRunner( 4532): Stopping hotword detection.
+12-24 15:13:02.488 W/ErrorProcessor( 4532): onFatalError, processing error from engine(4)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at java.io.InputStream.read(InputStream.java:101)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-24 15:13:02.488 W/ErrorProcessor( 4532): 	... 9 more
+12-24 15:13:02.489 I/AudioController( 4532): internalShutdown
+12-24 15:13:02.489 I/MicroDetector( 4532): Keeping mic open: false
+12-24 15:13:02.489 I/MicroDetectionWorker( 4532): #onError(false)
+12-24 15:13:02.489 I/DeviceStateChecker( 4532): DeviceStateChecker cancelled
+12-24 15:13:02.677 W/OpenGLRenderer( 4494): Incorrectly called buildLayer on View: ShortcutAndWidgetContainer, destroying layer...
+12-24 15:13:03.066 W/InteractionController( 7250): Timed out waiting 1000ms for command and events.
+12-24 15:13:03.458 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 15:13:03.458 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 15:13:03.767 I/ActivityManager( 3831): START u0 {flg=0x10008000 cmp=com.pixelwidget/.ui.ssh.SshActivity} from uid 10077
+12-24 15:13:03.802 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: PRE_ON_CREATE
+12-24 15:13:03.815 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:03.839 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: CREATED
+12-24 15:13:03.839 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: STARTED
+12-24 15:13:03.863 I/ActivityManager( 3831): START u0 {act=android.app.action.CONFIRM_DEVICE_CREDENTIAL pkg=com.android.settings cmp=com.android.settings/.ConfirmDeviceCredentialActivity (has extras)} from uid 10077
+12-24 15:13:03.878 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:13:03.879 D/EGL_emulation( 4532): eglMakeCurrent: 0xda756520: ver 3 0 (tinfo 0xd8a7eb80)
+12-24 15:13:03.905 E/ContentStoreEUAS( 4532): Failed to commit the deferred actions
+12-24 15:13:03.910 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: RESUMED
+12-24 15:13:03.917 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: PAUSED
+12-24 15:13:03.928 I/ActivityManager( 3831): START u0 {flg=0x2000000 cmp=com.android.settings/.ConfirmLockPassword (has extras)} from uid 1000
+12-24 15:13:03.942 I/zygote64( 7250): Do full code cache collection, code=504KB, data=312KB
+12-24 15:13:03.942 I/zygote64( 7250): After code cache collection, code=481KB, data=260KB
+12-24 15:13:03.976 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:03.983 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:04.010 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:04.011 W/TileUtils( 7419): Found com.android.settings.backup.BackupSettingsActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-24 15:13:04.026 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:04.044 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 17 millis
+12-24 15:13:04.058 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:04.065 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:04.069 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:04.082 D/EGL_emulation( 7419): eglMakeCurrent: 0x78e951e44a40: ver 3 0 (tinfo 0x78e951e0d6e0)
+12-24 15:13:04.094 D/DatabaseIndexingManager( 7419): Indexing locale 'pl_PL' took 7 millis
+12-24 15:13:04.163 I/ActivityManager( 3831): Displayed com.android.settings/.ConfirmLockPassword: +230ms (total +389ms)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): No service published for: wifip2p
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): android.os.ServiceManager$ServiceNotFoundException: No service published for: wifip2p
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.os.ServiceManager.getServiceOrThrow(ServiceManager.java:75)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$47.createService(SystemServiceRegistry.java:547)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$47.createService(SystemServiceRegistry.java:545)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry$StaticServiceFetcher.getService(SystemServiceRegistry.java:953)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.SystemServiceRegistry.getSystemService(SystemServiceRegistry.java:880)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.ContextImpl.getSystemService(ContextImpl.java:1651)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.view.ContextThemeWrapper.getSystemService(ContextThemeWrapper.java:171)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.app.Activity.getSystemService(Activity.java:5893)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at com.android.settings.wfd.WifiDisplaySettings.isAvailable(WifiDisplaySettings.java:216)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity.doUpdateTilesList(SettingsActivity.java:849)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity.-wrap0(Unknown Source:0)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at com.android.settings.SettingsActivity$6.run(SettingsActivity.java:779)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at android.os.AsyncTask$SerialExecutor$1.run(AsyncTask.java:245)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:04.163 E/SystemServiceRegistry( 7419): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:04.176 W/TileUtils( 7419): Found com.android.settings.backup.BackupSettingsActivity for intent Intent { act=com.android.settings.action.SETTINGS pkg=com.android.settings } missing metadata com.android.settings.category
+12-24 15:13:04.180 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:04.182 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 15:13:04.182 W/BroadcastQueue( 3831): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 15:13:04.248 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: STOPPED
+12-24 15:13:04.271 W/SurfaceFlinger( 3778): couldn't log to binary event log: overflow.
+12-24 15:13:04.350 I/PBSessionCacheImpl( 4532): Deleted sessionId[155420205231] from persistence.
+12-24 15:13:04.356 W/SearchService( 4532): Abort, client detached.
+12-24 15:13:05.816 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:05.817 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:05.820 I/LogUtils( 4166): [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-24 15:13:05.821 I/BeaconBle( 4166): Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-24 15:13:05.821 I/BeaconBle( 4166): Scan canceled successfully. [CONTEXT service_id=111 ]
+12-24 15:13:05.822 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-24 15:13:05.827 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:05.827 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:05.828 I/GeofencerStateMachine( 4166): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-24 15:13:06.271 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QDodaj swój\E.*'].
+12-24 15:13:06.277 I/zygote64( 7419): Do partial code cache collection, code=26KB, data=23KB
+12-24 15:13:06.277 I/zygote64( 7419): After code cache collection, code=26KB, data=23KB
+12-24 15:13:06.277 I/zygote64( 7419): Increasing code cache capacity to 128KB
+12-24 15:13:07.784 W/SurfaceFlinger( 3778): FB is protected: PERMISSION_DENIED
+12-24 15:13:07.785 D/UiDevice( 7250): Dumping window hierarchy to .
+12-24 15:13:07.793 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1160b; boundsInParent: Rect(0, 0 - 1080, 688); boundsInScreen: Rect(0, 0 - 1080, 66); packageName: com.android.systemui; className: android.view.View; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.systemui:id/heads_up_scrim; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.795 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@13f56; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(798, 9 - 798, 9); packageName: com.android.systemui; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.systemui:id/wifi_inout; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.795 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@92a8; boundsInParent: Rect(0, 0 - 51, 47); boundsInScreen: Rect(798, 9 - 849, 56); packageName: com.android.systemui; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.systemui:id/wifi_signal_dark; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.795 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@13413; boundsInParent: Rect(0, 0 - 0, 47); boundsInScreen: Rect(798, 9 - 798, 56); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.796 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@9a2a; boundsInParent: Rect(0, 0 - 47, 47); boundsInScreen: Rect(849, 9 - 896, 56); packageName: com.android.systemui; className: android.widget.ImageView; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.systemui:id/mobile_signal_dark; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.797 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@146d8; boundsInParent: Rect(0, 0 - 0, 47); boundsInScreen: Rect(849, 9 - 849, 56); packageName: com.android.systemui; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.800 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@cb06; boundsInParent: Rect(0, 0 - 1080, 0); boundsInScreen: Rect(0, 66 - 1080, 66); packageName: com.android.settings; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.settings:id/content_header_container; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.801 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@bfc3; boundsInParent: Rect(0, 0 - 0, 849); boundsInScreen: Rect(540, 1359 - 540, 2208); packageName: com.android.settings; className: android.widget.TextView; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: com.android.settings:id/errorText; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.801 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a93d; boundsInParent: Rect(0, 0 - 1080, 66); boundsInScreen: Rect(0, 0 - 1080, 66); packageName: com.android.settings; className: android.view.View; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: android:id/statusBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.801 I/AccessibilityNodeInfoDumper( 7250): Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@a57c; boundsInParent: Rect(0, 0 - 1080, 132); boundsInScreen: Rect(0, 2208 - 1080, 2340); packageName: com.android.settings; className: android.view.View; text: null; error: null; maxTextLength: -1; contentDescription: null; viewIdResName: android:id/navigationBarBackground; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-24 15:13:07.806 I/PixelTest( 7250): PIN: 15:13 | com.android.settings | android:id/content | com.android.settings:id/drawer_layout | com.android.settings:id/content_parent | com.android.settings:id/content_frame | com.android.settings:id/main_content | com.android.settings:id/topLayout | Klient SSH | com.android.settings:id/headerText | Potwierdź, że to Ty | com.android.settings:id/detailsText | ANULUJ | com.android.settings:id/cancelButton | com.android.settings:id/password_entry | com.android.settings:id/background_image
+12-24 15:13:07.808 D/UiDevice( 7250): Waiting 5000ms for SearchCondition[findObject=BySelector [CLASS='\Qandroid.widget.EditText\E']].
+12-24 15:13:07.808 D/UiDevice( 7250): Retrieving node with selector: BySelector [CLASS='\Qandroid.widget.EditText\E'].
+12-24 15:13:07.815 D/UiObject2( 7250): Clicking on (540, 1301).
+12-24 15:13:07.874 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:13:07.884 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:13:07.896 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:07.906 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 9826304
+12-24 15:13:07.992 W/InputConnectionWrapper( 3925): Fixing selection indices to 0, 0
+12-24 15:13:08.000 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:13:08.136 D/UiDevice( 7250): Executing shell command: input text 1234
+12-24 15:13:08.241 D/AndroidRuntime( 7459): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:13:08.266 W/app_process( 7459): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:13:08.275 D/AndroidRuntime( 7459): Calling main entry com.android.commands.input.Input
+12-24 15:13:08.282 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_1, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.283 I/zygote64( 3925): Deoptimizing boolean com.google.android.apps.inputmethod.libs.framework.core.InputBundle.a(int, android.view.KeyEvent) due to JIT inline cache
+12-24 15:13:08.286 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_1, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.287 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_2, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.288 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_2, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.288 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_3, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.289 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_3, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.289 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_4, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.290 I/Input   ( 7459): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_4, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257359, downTime=257359, deviceId=-1, source=0x101 }
+12-24 15:13:08.291 D/AndroidRuntime( 7459): Shutting down VM
+12-24 15:13:08.467 I/boot-pipe( 1399): done populating /dev/random
+12-24 15:13:08.599 D/UiDevice( 7250): Executing shell command: input keyevent 66
+12-24 15:13:08.712 D/AndroidRuntime( 7469): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:13:08.737 W/app_process( 7469): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:13:08.747 D/AndroidRuntime( 7469): Calling main entry com.android.commands.input.Input
+12-24 15:13:08.747 I/Input   ( 7469): injectKeyEvent: KeyEvent { action=ACTION_DOWN, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257825, downTime=257825, deviceId=-1, source=0x101 }
+12-24 15:13:08.749 E/GoldfishGatekeeper( 1390): called verify with gate keeper 0x71c7ad22d118 device 0x71c7ad13c108
+12-24 15:13:08.749 I/Input   ( 7469): injectKeyEvent: KeyEvent { action=ACTION_UP, keyCode=KEYCODE_ENTER, scanCode=0, metaState=0, flags=0x0, repeatCount=0, eventTime=257825, downTime=257825, deviceId=-1, source=0x101 }
+12-24 15:13:08.750 D/AndroidRuntime( 7469): Shutting down VM
+12-24 15:13:08.750 I/keystore( 1500): calling unlock when already unlocked, ignoring.
+12-24 15:13:08.750 I/LockSettingsService( 3831): Unlocking user 0 with token length 69
+12-24 15:13:08.751 D/LockSettingsService( 3831): unlockUser finished
+12-24 15:13:08.751 W/ActivityManager( 3831): Expected user 0 in state RUNNING_LOCKED but was in state RUNNING_UNLOCKED
+12-24 15:13:08.753 W/app_process( 7469): Thread attaching while runtime is shutting down: Binder:7469_1
+12-24 15:13:08.753 I/AndroidRuntime( 7469): NOTE: attach of thread 'Binder:7469_1' failed
+12-24 15:13:08.758 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QDodaj swój\E.*'].
+12-24 15:13:08.835 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: RESTARTED
+12-24 15:13:08.835 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: STARTED
+12-24 15:13:08.841 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: RESUMED
+12-24 15:13:08.896 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:08.916 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:08.922 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:08.953 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:08.991 D/EGL_emulation( 7419): eglMakeCurrent: 0x78e951e44a40: ver 3 0 (tinfo 0x78e951e0d6e0)
+12-24 15:13:09.035 D/UiDevice( 7250): Searching for node with selector: BySelector [TEXT='.*\QDodaj swój\E.*'].
+12-24 15:13:09.052 D/EGL_emulation( 3925): eglMakeCurrent: 0x78e94162e680: ver 3 0 (tinfo 0x78e941639740)
+12-24 15:13:09.061 E/SurfaceFlinger( 3778): Failed to find layer (com.android.settings/com.android.settings.ConfirmLockPassword#0) in layer parent (no-parent).
+12-24 15:13:09.358 I/EventLogSendingHelper( 4532): Sending log events.
+12-24 15:13:09.624 I/zygote64( 7250): Do partial code cache collection, code=502KB, data=292KB
+12-24 15:13:09.624 I/zygote64( 7250): After code cache collection, code=502KB, data=292KB
+12-24 15:13:09.624 I/zygote64( 7250): Increasing code cache capacity to 2MB
+12-24 15:13:09.637 I/PixelTest( 7250): OK blokada SSH: anulowanie nie odblokowuje, PIN odblokowuje
+12-24 15:13:09.638 D/UiDevice( 7250): Executing shell command: locksettings clear --old 1234
+12-24 15:13:09.735 D/AndroidRuntime( 7480): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:13:09.760 W/app_process( 7480): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:13:09.770 D/AndroidRuntime( 7480): Calling main entry com.android.commands.locksettings.LockSettingsCmd
+12-24 15:13:09.772 E/GoldfishGatekeeper( 1390): called verify with gate keeper 0x71c7ad22d118 device 0x71c7ad13c108
+12-24 15:13:09.772 I/keystore( 1500): calling unlock when already unlocked, ignoring.
+12-24 15:13:09.773 I/LockSettingsService( 3831): Unlocking user 0 with token length 69
+12-24 15:13:09.773 D/LockSettingsService( 3831): unlockUser finished
+12-24 15:13:09.773 W/ActivityManager( 3831): Expected user 0 in state RUNNING_LOCKED but was in state RUNNING_UNLOCKED
+12-24 15:13:09.775 D/CryptdConnector( 3831): SND -> {13 cryptfs add_user_key_auth 0 0 [scrubbed] [scrubbed]}
+12-24 15:13:09.776 D/vold    ( 1341): e4crypt_add_user_key_auth 0 serial=0 token_present=0
+12-24 15:13:09.776 D/CryptdConnector( 3831): RCV <- {200 13 Command succeeded}
+12-24 15:13:09.779 I/keystore( 1500): Secure lockscreen for user 0 removed, deleting encrypted entries
+12-24 15:13:09.780 D/CryptdConnector( 3831): SND -> {14 cryptfs fixate_newest_user_key_auth 0}
+12-24 15:13:09.780 D/vold    ( 1341): e4crypt_fixate_newest_user_key_auth 0
+12-24 15:13:09.780 D/CryptdConnector( 3831): RCV <- {200 14 Command succeeded}
+12-24 15:13:09.783 I/keystore( 1500): del USRPKEY_profile_key_name_encrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del USRSKEY_profile_key_name_encrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del USRCERT_profile_key_name_encrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del CACERT_profile_key_name_encrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del USRPKEY_profile_key_name_decrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del USRSKEY_profile_key_name_decrypt_0 1000
+12-24 15:13:09.783 I/keystore( 1500): del USRCERT_profile_key_name_decrypt_0 1000
+12-24 15:13:09.784 I/keystore( 1500): del CACERT_profile_key_name_decrypt_0 1000
+12-24 15:13:09.786 D/AndroidRuntime( 7480): Shutting down VM
+12-24 15:13:09.790 D/CryptdConnector( 3831): SND -> {15 cryptfs changepw default [scrubbed]}
+12-24 15:13:09.790 D/VoldCryptCmdListener( 1341): cryptfs changepw default {}
+12-24 15:13:09.790 I/Cryptfs ( 1341): Using scrypt for cryptfs KDF
+12-24 15:13:09.798 I/TrustAgent( 4166): TAG: TrustAgent. [OnbodyLure] destroy [CONTEXT service_id=84 ]
+12-24 15:13:09.798 I/TrustAgent( 4166): TAG: TrustAgent. [OnbodyLure] stop lure [CONTEXT service_id=84 ]
+12-24 15:13:09.798 W/TrustAgent( 4166): TAG: TrustAgent. [AbstractTrustletService] Trustlet Place attempted to change trust state when canProvideTrust state is false (ignored). [CONTEXT service_id=84 ]
+12-24 15:13:09.798 I/TrustAgent( 4166): TAG: TrustAgent. [PlaceLure] destroy [CONTEXT service_id=84 ]
+12-24 15:13:09.807 D/EGL_emulation( 3940): eglMakeCurrent: 0x78e94f5674e0: ver 3 0 (tinfo 0x78e94f553b40)
+12-24 15:13:09.807 I/TestRunner( 7250): finished: screenLockGuardsSsh(com.pixelwidget.SshDeviceTest)
+12-24 15:13:09.809 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:09.809 I/MonitoringInstr( 7250): Finishing activity: com.pixelwidget.ui.ssh.SshActivity@6d850e1
+12-24 15:13:09.812 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: PAUSED
+12-24 15:13:09.861 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:09.872 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:09.881 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:13:09.889 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:09.895 D/SurfaceFlinger( 3778): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-24 15:13:09.896 D/EGL_emulation( 4532): eglMakeCurrent: 0xda756520: ver 3 0 (tinfo 0xd8a7eb80)
+12-24 15:13:09.899 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:09.914 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:09.916 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:09.931 I/zygote  ( 4532): Deoptimizing void com.google.android.apps.gsa.search.core.state.qa.<init>(com.google.android.libraries.c.a, com.google.android.apps.gsa.search.core.config.GsaConfigFlags, com.google.common.collect.dk, b.a, b.a, java.util.BitSet) due to JIT inline cache
+12-24 15:13:09.932 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:09.949 W/SessionLifecycleManager( 4532): Handover failed. Creating new session controller.
+12-24 15:13:09.954 I/OptInState( 4532): There is a new client and it does not support opt-in. Dropping request.
+12-24 15:13:09.958 I/zygote  ( 4532): Do full code cache collection, code=504KB, data=350KB
+12-24 15:13:09.958 D/EGL_emulation( 4494): eglMakeCurrent: 0x78e94f634d20: ver 3 0 (tinfo 0x78e942e49440)
+12-24 15:13:09.959 I/zygote  ( 4532): After code cache collection, code=494KB, data=305KB
+12-24 15:13:09.966 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:09.982 W/LocationOracle( 4532): No location history returned by ContextManager
+12-24 15:13:09.990 I/MicroDetectionWorker( 4532): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-24 15:13:09.990 I/MicroDetectionWorker( 4532): #startMicroDetector [speakerMode: 0]
+12-24 15:13:09.990 I/AudioController( 4532): Using mInputStreamFactoryBuilder
+12-24 15:13:09.991 I/MicroDetectionWorker( 4532): onReady
+12-24 15:13:09.995 I/MicroRecognitionRunner( 4532): Starting detection.
+12-24 15:13:09.995 I/MicrophoneInputStream( 4532): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@86455eb
+12-24 15:13:10.001 I/AudioFlinger( 1494): AudioFlinger's thread 0xe5403180 tid=7500 ready to run
+12-24 15:13:10.004 I/MicrophoneInputStream( 4532): mic_started com.google.android.apps.gsa.staticplugins.aa.c@86455eb
+12-24 15:13:10.005 E/ActivityThread( 4532): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-24 15:13:10.007 I/MicrophoneInputStream( 4532): mic_close com.google.android.apps.gsa.staticplugins.aa.c@86455eb
+12-24 15:13:10.008 I/MicroRecognitionRunner( 4532): Detection finished
+12-24 15:13:10.008 W/ErrorReporter( 4532): reportError [type: 211, code: 524300]: Error reading from input stream
+12-24 15:13:10.008 I/MicroRecognitionRunner( 4532): Stopping hotword detection.
+12-24 15:13:10.015 W/ErrorProcessor( 4532): onFatalError, processing error from engine(4)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at java.io.InputStream.read(InputStream.java:101)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-24 15:13:10.015 W/ErrorProcessor( 4532): 	... 9 more
+12-24 15:13:10.015 I/AudioController( 4532): internalShutdown
+12-24 15:13:10.016 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:10.018 D/EGL_emulation( 7250): eglMakeCurrent: 0x78e95bca6200: ver 3 0 (tinfo 0x78e94f297260)
+12-24 15:13:10.023 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:13:10.030 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.046 I/MicroDetectionWorker( 4532): onReady
+12-24 15:13:10.046 I/MicroDetector( 4532): Keeping mic open: false
+12-24 15:13:10.046 I/MicroDetectionWorker( 4532): #onError(false)
+12-24 15:13:10.049 I/DeviceStateChecker( 4532): DeviceStateChecker cancelled
+12-24 15:13:10.067 I/MonitoringInstr( 7250): Unstopped activity count: 1
+12-24 15:13:10.077 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-24 15:13:10.080 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.081 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.082 I/GeofencerStateMachine( 4166): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-24 15:13:10.084 I/GeofencerStateMachine( 4166): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-24 15:13:10.097 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: STOPPED
+12-24 15:13:10.098 D/LifecycleMonitor( 7250): Lifecycle status change: com.pixelwidget.ui.ssh.SshActivity@6d850e1 in: DESTROYED
+12-24 15:13:10.117 I/TestRunner( 7250): run finished: 4 tests, 0 failed, 0 ignored
+12-24 15:13:10.121 I/OpenGLRenderer( 3831): Initialized EGL, version 1.4
+12-24 15:13:10.121 D/OpenGLRenderer( 3831): Swap behavior 1
+12-24 15:13:10.122 W/WindowManager( 3831): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@e3aca86
+12-24 15:13:10.124 D/EGL_emulation( 3831): eglCreateContext: 0x78e93fa49200: maj 3 min 0 rcv 3
+12-24 15:13:10.124 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: finished inst
+12-24 15:13:10.124 I/ActivityManager( 3831): Killing 7250:com.pixelwidget/u0a77 (adj 0): stop com.pixelwidget
+12-24 15:13:10.126 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:13:10.132 W/Binder  ( 3831): Outgoing transactions from this process must be FLAG_ONEWAY
+12-24 15:13:10.132 W/Binder  ( 3831): java.lang.Throwable
+12-24 15:13:10.132 W/Binder  ( 3831): 	at android.os.BinderProxy.transact(Binder.java:736)
+12-24 15:13:10.132 W/Binder  ( 3831): 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:160)
+12-24 15:13:10.132 W/Binder  ( 3831): 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+12-24 15:13:10.133 D/AndroidRuntime( 7241): Shutting down VM
+12-24 15:13:10.154 I/zygote  ( 4532): Background concurrent copying GC freed 7192(511KB) AllocSpace objects, 1(68KB) LOS objects, 49% free, 4MB/9MB, paused 52us total 158.199ms
+12-24 15:13:10.174 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.175 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.175 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.194 W/ActivityManager( 3831): setHasOverlayUi called on unknown pid: 7250
+12-24 15:13:10.203 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:13:10.215 I/ctxmgr  ( 4166): [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-24 15:13:10.218 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:13:10.220 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.227 W/Conscrypt( 4166): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-24 15:13:10.227 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:13:10.227 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.230 I/LogUtils( 4166): [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-24 15:13:10.230 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-24 15:13:10.243 I/BeaconBle( 4166): Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-24 15:13:10.243 I/Places  ( 4166): Converted 1 out of 1 WiFi scans
+12-24 15:13:10.244 I/BeaconBle( 4166): Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-24 15:13:10.246 E/BeaconBle( 4166): Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-24 15:13:10.247 I/PlacesLogger( 4166): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-24 15:13:10.247 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.247 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.251 W/Places  ( 4166): BLE failure while scanning - code 5
+12-24 15:13:10.256 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.260 W/Conscrypt( 4166): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-24 15:13:10.260 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-24 15:13:10.260 W/Conscrypt( 4166): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.264 I/PlacesLogger( 4166): [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+12-24 15:13:10.266 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.266 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.283 E/PlaceStateUpdater( 4532): Received no places
+12-24 15:13:10.363 W/LogUtils( 4166): [Places]: ?: Failed to download inference model weights SLS
+12-24 15:13:10.363 W/LogUtils( 4166): ckdr: NOT_FOUND: Requested entity was not found.
+12-24 15:13:10.363 W/LogUtils( 4166): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.363 W/LogUtils( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:10.363 W/LogUtils( 4166): 
+12-24 15:13:10.363 W/LogUtils( 4166): [CONTEXT service_id=253 ]
+12-24 15:13:10.363 W/PlacesLogger( 4166): [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-24 15:13:10.363 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.364 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-24 15:13:10.367 W/LogUtils( 4166): [Places]: ?: getPlaceInfos (SLS) failure
+12-24 15:13:10.367 W/LogUtils( 4166): ckdr: NOT_FOUND: Requested entity was not found.
+12-24 15:13:10.367 W/LogUtils( 4166): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:13:10.367 W/LogUtils( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:13:10.367 W/LogUtils( 4166): 
+12-24 15:13:10.367 W/LogUtils( 4166): [CONTEXT service_id=253 ]
+12-24 15:13:10.369 I/LogUtils( 4166): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]

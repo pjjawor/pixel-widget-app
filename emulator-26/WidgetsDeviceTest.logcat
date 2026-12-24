@@ -1,0 +1,573 @@
+--------- beginning of main
+12-24 15:10:49.610 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:49.747 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@734ddcd in: PAUSED
+12-24 15:10:49.761 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: PRE_ON_CREATE
+12-24 15:10:49.769 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:49.770 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: CREATED
+12-24 15:10:49.770 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: STARTED
+12-24 15:10:49.774 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: RESUMED
+12-24 15:10:49.810 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:49.811 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:10:49.812 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:49.816 D/EGL_emulation( 6676): eglMakeCurrent: 0x78e9420b5e40: ver 3 0 (tinfo 0x78e9420c33c0)
+12-24 15:10:49.868 I/ActivityManager( 3831): Displayed com.pixelwidget/.SettingsActivity: +119ms
+12-24 15:10:49.940 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@734ddcd in: STOPPED
+12-24 15:10:49.940 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@734ddcd in: DESTROYED
+12-24 15:10:50.650 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:50.766 I/TestRunner( 6676): finished: settingsPages(com.pixelwidget.ScreensDeviceTest)
+12-24 15:10:50.767 I/MonitoringInstr( 6676): Finishing activity: com.pixelwidget.ui.settings.SettingsActivity@2182573
+12-24 15:10:50.771 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: PAUSED
+12-24 15:10:50.783 I/MonitoringInstr( 6676): Unstopped activity count: 1
+12-24 15:10:50.809 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:50.810 I/chatty  ( 1391): uid=1000(system) allocator@2.0-s identical 1 line
+12-24 15:10:50.810 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:50.833 I/MonitoringInstr( 6676): Unstopped activity count: 1
+12-24 15:10:50.833 D/EGL_emulation( 6789): eglMakeCurrent: 0x78e951e655a0: ver 3 0 (tinfo 0x78e951e0d5c0)
+12-24 15:10:50.884 I/MonitoringInstr( 6676): Unstopped activity count: 1
+12-24 15:10:50.908 D/EGL_emulation( 6676): eglMakeCurrent: 0x78e9420b5e40: ver 3 0 (tinfo 0x78e9420c33c0)
+12-24 15:10:50.911 D/gralloc_ranchu( 1391): gralloc_alloc: Creating ashmem region of size 10108928
+12-24 15:10:50.934 I/MonitoringInstr( 6676): Unstopped activity count: 1
+12-24 15:10:50.968 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: STOPPED
+12-24 15:10:50.969 D/LifecycleMonitor( 6676): Lifecycle status change: com.pixelwidget.ui.settings.SettingsActivity@2182573 in: DESTROYED
+12-24 15:10:50.981 I/OpenGLRenderer( 3831): Initialized EGL, version 1.4
+12-24 15:10:50.983 D/OpenGLRenderer( 3831): Swap behavior 1
+12-24 15:10:50.985 I/TestRunner( 6676): run finished: 2 tests, 0 failed, 0 ignored
+12-24 15:10:50.993 W/Binder  ( 3831): Outgoing transactions from this process must be FLAG_ONEWAY
+12-24 15:10:50.993 W/Binder  ( 3831): java.lang.Throwable
+12-24 15:10:50.993 W/Binder  ( 3831): 	at android.os.BinderProxy.transact(Binder.java:736)
+12-24 15:10:50.993 W/Binder  ( 3831): 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:160)
+12-24 15:10:50.993 W/Binder  ( 3831): 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+12-24 15:10:50.995 D/EGL_emulation( 3831): eglCreateContext: 0x78e93fa49200: maj 3 min 0 rcv 3
+12-24 15:10:50.995 D/AndroidRuntime( 6657): Shutting down VM
+12-24 15:10:51.009 D/EGL_emulation( 3831): eglMakeCurrent: 0x78e93fa49200: ver 3 0 (tinfo 0x78e936aa17c0)
+12-24 15:10:52.017 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:10:52.017 I/Vision  ( 4254): Checking for download completion for 131094 -- ocr
+--------- beginning of system
+12-24 15:10:54.155 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: from pid 7070
+12-24 15:10:54.160 D/CarrierSvcBindHelper( 4026): No carrier app for: 0
+12-24 15:10:54.260 D/AndroidRuntime( 7074): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:10:54.286 W/app_process( 7074): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:10:54.296 D/AndroidRuntime( 7074): Calling main entry com.android.commands.am.Am
+12-24 15:10:54.297 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: start instr
+12-24 15:10:54.302 I/zygote64( 7083): Late-enabling -Xcheck:jni
+12-24 15:10:54.306 W/zygote64( 7083): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:10:54.308 I/ActivityManager( 3831): Start proc 7083:com.pixelwidget/u0a77 for added application com.pixelwidget
+12-24 15:10:54.323 W/System  ( 7083): ClassLoader referenced unknown path: 
+12-24 15:10:54.326 I/AndroidJUnitRunner( 7083): newApplication com.pixelwidget.App
+12-24 15:10:54.329 D/WM-WrkMgrInitializer( 7083): Initializing WorkManager with default configuration.
+12-24 15:10:54.333 D/WM-PackageManagerHelper( 7083): Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-24 15:10:54.333 D/WM-Schedulers( 7083): Created SystemJobScheduler and enabled SystemJobService
+12-24 15:10:54.334 I/AndroidJUnitRunner( 7083): onCreate Bundle[mParcelledData.dataSize=196]
+12-24 15:10:54.335 D/AndroidJUnitRunner( 7083): Use the raw file system for managing file I/O.
+12-24 15:10:54.338 V/TestEventClient( 7083): No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+12-24 15:10:54.342 D/hwcomposer( 1392): hw_composer sent 326 syncs in 60s
+12-24 15:10:54.343 D/AndroidJUnitRunner( 7083): onStart is called.
+12-24 15:10:54.356 I/TestRunner( 7083): run started: 1 tests
+12-24 15:10:54.356 I/TestRunner( 7083): started: everyWidgetShowsUp(com.pixelwidget.WidgetsDeviceTest)
+12-24 15:10:54.360 I/UiDevice( 7083): Creating a new instance, old instance exists: false
+12-24 15:10:54.368 D/UiDevice( 7083): Setting accessibility service flags: 65618
+12-24 15:10:54.370 D/UiDevice( 7083): Executing shell command: appwidget grantbind --package com.pixelwidget --user 0
+12-24 15:10:54.466 D/AndroidRuntime( 7105): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 15:10:54.492 W/app_process( 7105): Unexpected CPU variant for X86 using defaults: x86_64
+12-24 15:10:54.503 D/AndroidRuntime( 7105): Calling main entry com.android.commands.appwidget.AppWidget
+12-24 15:10:54.504 D/AndroidRuntime( 7105): Shutting down VM
+12-24 15:10:54.506 W/app_process( 7105): Thread attaching while runtime is shutting down: Binder:7105_1
+12-24 15:10:54.506 I/AndroidRuntime( 7105): NOTE: attach of thread 'Binder:7105_1' failed
+12-24 15:10:54.551 I/CameraManagerGlobal( 7083): Connecting to camera service
+12-24 15:10:54.570 W/System  ( 7083): ClassLoader referenced unknown path: 
+12-24 15:10:54.615 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=14, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:10:54.616 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=14, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:10:54.616 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=14, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:10:54.616 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=14, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:10:54.643 W/com.android.systemui( 3940): type=1400 audit(0.0:50): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:10:54.643 W/BroadcastQueue( 3831): Permission Denial: broadcasting Intent { act=android.intent.action.BATTERY_CHANGED flg=0x60000010 (has extras) } from null (pid=-1, uid=-1) requires com.pixelwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION due to registered receiver BroadcastFilter{16edcbc u0 ReceiverList{db150af 7083 com.pixelwidget/10077/u0 remote:8f4208e}}
+12-24 15:10:54.646 E/BluetoothAdapter( 7083): Bluetooth binder is null
+12-24 15:10:54.673 I/chatty  ( 3940): uid=10028(u0_a28) com.android.systemui expire 16 lines
+12-24 15:10:54.673 W/com.android.systemui( 3940): type=1400 audit(0.0:67): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:10:54.673 I/zygote64( 7083): Rejecting re-init on previously-failed class java.lang.Class<com.pixelwidget.system.recording.CallRec$$ExternalSyntheticLambda0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/media/AudioManager$OnModeChangedListener;
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.media.AudioManager$OnModeChangedListener" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk", zip file "/data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk"],nativeLibraryDirectories=[/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/lib/x86_64, /data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk!/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk!/lib/x86_64, /system/lib64, /vendor/lib64]]
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): 
+12-24 15:10:54.673 I/zygote64( 7083): Rejecting re-init on previously-failed class java.lang.Class<com.pixelwidget.system.recording.CallRec$$ExternalSyntheticLambda0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/media/AudioManager$OnModeChangedListener;
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.media.AudioManager$OnModeChangedListener" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk", zip file "/data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk"],nativeLibraryDirectories=[/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/lib/x86_64, /data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk!/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk!/lib/x86_64, /system/lib64, /vendor/lib64]]
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): 
+12-24 15:10:54.673 I/zygote64( 7083): Rejecting re-init on previously-failed class java.lang.Class<com.pixelwidget.system.recording.CallRec$$ExternalSyntheticLambda0>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/media/AudioManager$OnModeChangedListener;
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.media.AudioManager$OnModeChangedListener" on path: DexPathList[[zip file "/system/framework/android.test.runner.jar", zip file "/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk", zip file "/data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk"],nativeLibraryDirectories=[/data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/lib/x86_64, /data/app/com.pixelwidget.test-wUFbDFe_aAAVUZfoEJQbZw==/base.apk!/lib/x86_64, /data/app/com.pixelwidget-nYIDeJgsqKoSemowjG9k2g==/base.apk!/lib/x86_64, /system/lib64, /vendor/lib64]]
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.pixelwidget.system.KeepAliveService.onCreate() (KeepAliveService.kt:78)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.handleCreateService(android.app.ActivityThread$CreateServiceData) (ActivityThread.java:3404)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.-wrap4(android.app.ActivityThread, android.app.ActivityThread$CreateServiceData) (ActivityThread.java:-1)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1683)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.os.Looper.loop() (Looper.java:164)
+12-24 15:10:54.673 I/zygote64( 7083):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-24 15:10:54.673 I/zygote64( 7083):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-24 15:10:54.673 I/zygote64( 7083):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-24 15:10:54.673 I/zygote64( 7083): 
+12-24 15:10:54.745 I/zygote64( 7083): Do partial code cache collection, code=28KB, data=29KB
+12-24 15:10:54.747 D/NetworkSecurityConfig( 7083): No Network Security Config specified, using platform default
+12-24 15:10:54.754 I/zygote64( 7083): After code cache collection, code=25KB, data=28KB
+12-24 15:10:54.754 I/zygote64( 7083): Increasing code cache capacity to 128KB
+12-24 15:10:54.770 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=177cf9be-316d-4bb6-82a7-ebf4934b0b28, generation=0)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): Work [ id=177cf9be-316d-4bb6-82a7-ebf4934b0b28, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:10:54.771 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:10:54.844 I/zygote64( 7083): Do partial code cache collection, code=52KB, data=53KB
+12-24 15:10:54.844 I/zygote64( 7083): After code cache collection, code=49KB, data=52KB
+12-24 15:10:54.844 I/zygote64( 7083): Increasing code cache capacity to 256KB
+12-24 15:10:55.002 I/zygote64( 7083): Do full code cache collection, code=124KB, data=94KB
+12-24 15:10:55.003 D/WificondControl( 3831): Scan result ready event
+12-24 15:10:55.003 I/zygote64( 7083): After code cache collection, code=112KB, data=69KB
+12-24 15:10:55.103 I/zygote64( 7083): Do partial code cache collection, code=124KB, data=75KB
+12-24 15:10:55.103 I/zygote64( 7083): After code cache collection, code=121KB, data=74KB
+12-24 15:10:55.103 I/zygote64( 7083): Increasing code cache capacity to 512KB
+12-24 15:10:55.590 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=e46b25a9-1c50-4d2f-a29e-da4d91081bd0, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:10:55.787 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=89f8c65a-e2c8-41a9-bcd5-2e228325f699, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:10:55.803 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=14, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:10:57.129 I/PixelTest( 7083): OK widget WidgetProvider 495x193, kolorów 279
+12-24 15:10:59.624 D/ProfileInstaller( 7083): Installing profile for com.pixelwidget
+12-24 15:10:59.631 W/ChimeraConfigurator( 4254): Error syncing flags: qoq: COMMIT_TIMEOUT
+12-24 15:10:59.631 I/ChmraDebugLogger( 4254): [79] COMMIT_TIMEOUT
+12-24 15:10:59.633 I/ChmraDebugLogger( 4254): [52] null
+12-24 15:10:59.634 W/ChimeraConfigService( 4254): Retry attempt was throttled.
+12-24 15:10:59.712 I/PixelTest( 7083): OK widget WidgetProvider 1045x550, kolorów 1596
+12-24 15:11:00.786 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:00.786 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:02.017 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:02.017 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:02.019 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:02.020 I/Vision  ( 4254): Checking for download completion for 141097 -- ocr
+12-24 15:11:02.028 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:02.028 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:02.374 I/PixelTest( 7083): OK widget WidgetProvider 1045x1265, kolorów 1551
+12-24 15:11:02.376 I/ActivityManager( 3831): Killing 6172:com.google.android.videos/u0a71 (adj 906): empty #17
+12-24 15:11:02.401 I/zygote64( 7083): Do full code cache collection, code=223KB, data=183KB
+12-24 15:11:02.402 I/zygote64( 7083): After code cache collection, code=223KB, data=149KB
+12-24 15:11:02.424 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:02.424 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:02.474 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=ca960260-6407-403f-bff2-d52e2389d664, generation=0)
+12-24 15:11:02.488 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=16, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:02.489 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=16, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:02.489 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=16, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:02.489 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=16, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:02.555 I/zygote64( 7083): Do partial code cache collection, code=250KB, data=180KB
+12-24 15:11:02.556 I/zygote64( 7083): After code cache collection, code=246KB, data=180KB
+12-24 15:11:02.556 I/zygote64( 7083): Increasing code cache capacity to 1024KB
+12-24 15:11:02.577 I/zygote64( 7083): JIT allocated 68KB for compiled code of void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:02.577 I/zygote64( 7083): Compiler allocated 4MB to compile void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:04.965 I/PixelTest( 7083): OK widget ClockMochiWidgetProvider 688x303, kolorów 1088
+12-24 15:11:04.997 I/zygote64( 7083): JIT allocated 53KB for compiled code of void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:04.997 I/zygote64( 7083): Compiler allocated 4MB to compile void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:05.684 W/OkHttpClient( 7083): A connection to https://pl.wikipedia.org/ was leaked. Did you forget to close a response body?
+12-24 15:11:05.685 I/chatty  ( 7083): uid=10077(u0_a77) com.pixelwidget identical 1 line
+12-24 15:11:05.685 W/OkHttpClient( 7083): A connection to https://pl.wikipedia.org/ was leaked. Did you forget to close a response body?
+12-24 15:11:07.371 I/zygote64( 7083): Do full code cache collection, code=498KB, data=302KB
+12-24 15:11:07.372 I/zygote64( 7083): After code cache collection, code=420KB, data=249KB
+12-24 15:11:07.552 I/PixelTest( 7083): OK widget ClockMochiWidgetProvider 1045x550, kolorów 2516
+12-24 15:11:08.466 I/boot-pipe( 1399): done populating /dev/random
+12-24 15:11:09.471 E/FirebaseInstanceId( 6221): Token retrieval failed: INVALID_SENDER
+12-24 15:11:09.484 I/ChimeraConfigurator( 4254): Starting update, reason: 1 urgentFeatures: 
+12-24 15:11:09.486 I/TelephonySpam( 4254): TelephonySpamChimeraService - Running Telephony Spam Chimera Service
+12-24 15:11:09.494 I/ChmraDebugLogger( 4254): [52] null
+12-24 15:11:09.504 I/ChimeraConfigService( 4254): Scheduling checkin for one-off execution between [3300,43200] seconds from now (1798125069504)
+12-24 15:11:09.509 I/ChimeraConfigService( 4254): Scheduling checkin every 43200 seconds, with flex of 1800 seconds
+12-24 15:11:09.589 W/OkHttpClient( 7083): A connection to https://epoznan.pl/ was leaked. Did you forget to close a response body?
+12-24 15:11:10.226 I/PixelTest( 7083): OK widget ClockMochiWidgetProvider 1045x1265, kolorów 2893
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): Work [ id=52863361-7e9d-494a-b669-68b65d194a96, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:10.336 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:10.341 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=16, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:10.343 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=57d3834f-a418-4f5d-9392-934f02e18664, generation=0)
+12-24 15:11:10.358 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:10.359 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:10.359 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:10.359 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:10.375 I/zygote64( 7083): Do partial code cache collection, code=502KB, data=339KB
+12-24 15:11:10.376 I/zygote64( 7083): After code cache collection, code=502KB, data=339KB
+12-24 15:11:10.376 I/zygote64( 7083): Increasing code cache capacity to 2MB
+12-24 15:11:10.399 I/zygote64( 7083): JIT allocated 71KB for compiled code of void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:10.399 I/zygote64( 7083): Compiler allocated 8MB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-24 15:11:11.300 W/OkHttpClient( 7083): A connection to https://epoznan.pl/ was leaked. Did you forget to close a response body?
+12-24 15:11:12.022 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:12.022 I/Vision  ( 4254): Exceeded maximum feature download tries for ocr
+12-24 15:11:12.022 W/Vision  ( 4254): Request of optional module download of ocr failed.
+12-24 15:11:12.022 I/Vision  ( 4254): Checking for download completion for 151099 -- ocr
+12-24 15:11:12.823 I/PixelTest( 7083): OK widget PanelWidgetProvider 688x990, kolorów 1714
+12-24 15:11:14.083 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=f824eb40-2dbe-498f-a0ea-937175e3c287, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:11:14.090 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=17, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:14.126 I/zygote64( 7083): Compiler allocated 5MB to compile java.util.List com.pixelwidget.domain.WeatherFacts.build(com.pixelwidget.data.weather.Weather, boolean, long)
+12-24 15:11:14.407 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:14.407 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:15.395 I/PixelTest( 7083): OK widget PanelWidgetProvider 1045x550, kolorów 961
+12-24 15:11:18.041 I/PixelTest( 7083): OK widget PanelWidgetProvider 1045x1265, kolorów 1159
+12-24 15:11:18.102 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=4e0e9455-d97d-481d-a418-df8ebcdd7797, generation=0)
+12-24 15:11:18.111 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:18.113 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:18.113 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:18.113 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:20.578 I/PixelTest( 7083): OK widget MochiWidgetProvider 303x303, kolorów 1247
+12-24 15:11:20.587 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:20.587 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:20.597 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:20.597 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:20.607 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:20.607 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:22.026 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:22.028 I/Vision  ( 4254): Checking for download completion for 161105 -- ocr
+12-24 15:11:22.028 I/ChimeraConfigurator( 4254): Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-24 15:11:22.034 I/zygote64( 4254): Compiler allocated 4MB to compile boolean ssf.a(android.content.Context, java.io.File)
+12-24 15:11:23.149 I/PixelTest( 7083): OK widget MochiWidgetProvider 1045x550, kolorów 1583
+12-24 15:11:25.790 I/PixelTest( 7083): OK widget MochiWidgetProvider 1045x1265, kolorów 2108
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): Work [ id=1701dd91-d4da-4098-94fe-20b61869c661, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:25.848 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:25.873 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=18, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:25.876 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=9cdaf1ef-836f-4fa8-b681-e0fa632ba8a2, generation=0)
+12-24 15:11:25.886 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:25.889 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:25.889 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:25.889 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:28.342 I/PixelTest( 7083): OK widget WeatherWidgetProvider 688x303, kolorów 1269
+12-24 15:11:29.822 I/ActivityManager( 3831): Killing 6221:com.google.android.youtube/u0a76 (adj 906): empty #17
+12-24 15:11:29.864 D/ConnectivityService( 3831): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=10, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND] ], android.os.BinderProxy@628bf55)
+12-24 15:11:29.867 E/ConnectivityService( 3831): RemoteException caught trying to send a callback msg for NetworkRequest [ LISTEN id=10, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND] ]
+12-24 15:11:30.919 I/PixelTest( 7083): OK widget WeatherWidgetProvider 1045x550, kolorów 649
+12-24 15:11:32.034 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:32.035 I/Vision  ( 4254): Checking for download completion for 171112 -- ocr
+12-24 15:11:32.452 I/Dialer  ( 4208): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_STATUS_SMS_TIME_OUT
+12-24 15:11:32.452 I/Dialer  ( 4208): RetryPolicy - discarding deferred status: configuration_state=4
+12-24 15:11:32.453 I/Dialer  ( 4208): VvmTaskExecutor - no more tasks, stopping service if no task are added in 5000 millis
+12-24 15:11:32.454 I/Dialer  ( 4208): VvmTaskReceiver - task received
+12-24 15:11:32.454 I/Dialer  ( 4208): VvmTaskReceiver - TaskExecutor already running
+12-24 15:11:32.455 I/Dialer  ( 4208): Task.createTask - create task:com.android.voicemail.impl.ActivationTask
+12-24 15:11:32.455 I/Dialer  ( 4208): RetryPolicy - retry #2 for com.android.voicemail.impl.ActivationTask@c63a8d1 queued, executing in 5000
+12-24 15:11:32.455 I/Dialer  ( 4208): VvmTaskExecutor - com.android.voicemail.impl.ActivationTask@c63a8d1 added
+12-24 15:11:32.455 I/Dialer  ( 4208): VvmTaskExecutor - minimal wait time:5000
+12-24 15:11:32.455 I/Dialer  ( 4208): VvmTaskExecutor - sleep for 5000 millis
+12-24 15:11:33.572 I/PixelTest( 7083): OK widget WeatherWidgetProvider 1045x1265, kolorów 2605
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): Work [ id=e1ca5573-b863-4df8-94ce-d64021b4a57a, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:33.632 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:33.651 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=19, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:33.655 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=92d0a45c-0078-41da-8de1-05198bd653ae, generation=0)
+12-24 15:11:33.669 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:33.671 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:33.671 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:33.671 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:36.148 I/PixelTest( 7083): OK widget DayWidgetProvider 688x688, kolorów 1748
+12-24 15:11:37.460 I/Dialer  ( 4208): VvmTaskExecutor - executing task com.android.voicemail.impl.ActivationTask@c63a8d1
+12-24 15:11:37.463 I/Dialer  ( 4208): PreOMigrationHandler - ComponentInfo{com.android.phone/com.android.services.telephony.TelephonyConnectionService}, [e2f7d48dd2b5ca523e7313cf4ba0f6ea830b6281], UserHandle{0} already migrated
+12-24 15:11:37.471 I/Dialer  ( 4208): VvmActivationTask - VVM content provider configured - vvm_type_cvvm
+12-24 15:11:37.472 I/Dialer  ( 4208): OmtpVvmCarrierCfgHlpr - OmtpEvent:CONFIG_ACTIVATING
+12-24 15:11:37.481 I/Dialer  ( 4208): TelephonyMangerCompat.setVisualVoicemailSmsFilterSettings - using TelephonyManager
+12-24 15:11:37.482 I/Dialer  ( 4208): TelephonyMangerCompat.sendVisualVoicemailSms - using TelephonyManager
+12-24 15:11:38.712 I/PixelTest( 7083): OK widget DayWidgetProvider 1045x550, kolorów 679
+12-24 15:11:40.995 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:11:40.995 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:11:41.020 I/zygote64( 5736): Do partial code cache collection, code=56KB, data=47KB
+12-24 15:11:41.020 I/zygote64( 5736): After code cache collection, code=55KB, data=47KB
+12-24 15:11:41.020 I/zygote64( 5736): Increasing code cache capacity to 256KB
+12-24 15:11:41.109 W/GLSUser ( 4166): [AppCertManager] Failed to get security token.
+12-24 15:11:41.109 W/GLSUser ( 4166): java.io.IOException: Invalid scope
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at adiw.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):23)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at adiw.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):18)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at adiw.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):11)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at hwy.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):17)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at hww.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):45)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at hwr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at hwu.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at gbi.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.109 W/GLSUser ( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:41.168 W/GLSUser ( 4166): [AppCertManager] IOException while requesting key: 
+12-24 15:11:41.168 W/GLSUser ( 4166): java.io.IOException: Invalid device key response.
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at hwy.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):49)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at hww.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):45)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at hwr.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at hwu.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):10)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at gbi.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-24 15:11:41.168 W/GLSUser ( 4166): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:41.356 I/PixelTest( 7083): OK widget DayWidgetProvider 1045x1265, kolorów 1012
+12-24 15:11:41.421 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=20, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): Work [ id=bb6a38bf-3674-4856-b9d1-caefe5c84bdb, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:41.423 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:41.430 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=0bffb0cb-28d8-4876-b749-1f644f760a1f, generation=0)
+12-24 15:11:41.443 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:41.444 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:41.444 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:41.444 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:42.037 E/WorkerRegistryImpl( 4532): getWorker() is called after WorkerRegistry disposal.
+12-24 15:11:42.037 E/WorkerRegistryImpl( 4532): getWorker() is called after WorkerRegistry disposal.
+12-24 15:11:42.041 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:42.042 I/Vision  ( 4254): Checking for download completion for 181119 -- ocr
+12-24 15:11:43.364 E/BatteryStatsService( 3831): modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-24 15:11:43.924 I/PixelTest( 7083): OK widget WeekWidgetProvider 688x495, kolorów 1059
+12-24 15:11:46.496 I/PixelTest( 7083): OK widget WeekWidgetProvider 1045x550, kolorów 406
+12-24 15:11:49.141 I/PixelTest( 7083): OK widget WeekWidgetProvider 1045x1265, kolorów 406
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): Work [ id=b6d83e78-810e-4961-880a-df4e89b5029d, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:49.208 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:49.211 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=21, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:49.213 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=c9b15935-f46a-47ef-a53d-fc4cabf98f6b, generation=0)
+12-24 15:11:49.231 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:49.232 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:49.232 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:49.232 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:51.708 I/PixelTest( 7083): OK widget TasksWidgetProvider 688x495, kolorów 674
+12-24 15:11:52.044 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:11:52.045 I/Vision  ( 4254): Checking for download completion for 191122 -- ocr
+12-24 15:11:54.272 I/PixelTest( 7083): OK widget TasksWidgetProvider 1045x550, kolorów 320
+12-24 15:11:56.910 I/PixelTest( 7083): OK widget TasksWidgetProvider 1045x1265, kolorów 320
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): Work [ id=9a05567d-eadd-4494-b80c-856110dcc28d, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:11:56.959 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:11:56.984 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=22, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:56.987 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=71219c5b-e6fd-4c30-9ad3-06135078e77b, generation=0)
+12-24 15:11:56.991 I/zygote64( 7083): Compiler allocated 5MB to compile boolean android.app.IApplicationThread$Stub.onTransact(int, android.os.Parcel, android.os.Parcel, int)
+12-24 15:11:56.993 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:56.994 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:56.994 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:56.994 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:56.994 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=23, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:11:56.999 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:11:56.999 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:56.999 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:56.999 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:11:59.445 I/PixelTest( 7083): OK widget BatteryWidgetProvider 303x303, kolorów 375
+12-24 15:12:00.005 D/hwcomposer( 1392): hw_composer sent 12 syncs in 66s
+12-24 15:12:01.356 I/zygote64( 7083): Do full code cache collection, code=1008KB, data=720KB
+12-24 15:12:01.357 I/zygote64( 7083): After code cache collection, code=990KB, data=622KB
+12-24 15:12:02.035 W/ChimeraConfigurator( 4254): Error syncing flags: qoq: COMMIT_TIMEOUT
+12-24 15:12:02.035 I/ChmraDebugLogger( 4254): [79] COMMIT_TIMEOUT
+12-24 15:12:02.036 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:02.036 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:02.036 I/ChmraDebugLogger( 4254): [52] null
+12-24 15:12:02.036 W/ChimeraConfigService( 4254): Retry attempt was throttled.
+12-24 15:12:02.040 I/PixelTest( 7083): OK widget BatteryWidgetProvider 1045x550, kolorów 566
+12-24 15:12:02.057 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:02.057 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:02.063 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:02.063 I/Vision  ( 4254): Checking for download completion for 201140 -- ocr
+12-24 15:12:04.689 I/PixelTest( 7083): OK widget BatteryWidgetProvider 1045x1265, kolorów 1136
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): Work [ id=de4d6a08-e2ef-45bc-98f3-79daa2b1f270, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:04.749 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:04.767 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=24, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:12:04.769 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=7ffd1690-a720-4257-882a-234c791fae73, generation=0)
+12-24 15:12:04.775 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:12:04.776 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:04.776 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:04.776 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:05.464 E/BatteryStatsService( 3831): modem info is invalid: ModemActivityInfo{ mTimestamp=0 mSleepTimeMs=0 mIdleTimeMs=0 mTxTimeMs[]=[0, 0, 0, 0, 0] mRxTimeMs=0 mEnergyUsed=0}
+12-24 15:12:07.235 I/PixelTest( 7083): OK widget MusicWidgetProvider 688x154, kolorów 507
+12-24 15:12:08.466 I/boot-pipe( 1399): done populating /dev/random
+12-24 15:12:09.800 I/PixelTest( 7083): OK widget MusicWidgetProvider 1045x550, kolorów 224
+12-24 15:12:09.809 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:09.809 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:12.064 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:12.065 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:12.067 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:12.067 I/Vision  ( 4254): Exceeded maximum feature download tries for ocr
+12-24 15:12:12.067 W/Vision  ( 4254): Request of optional module download of ocr failed.
+12-24 15:12:12.068 I/Vision  ( 4254): Checking for download completion for 211144 -- ocr
+12-24 15:12:12.444 I/PixelTest( 7083): OK widget MusicWidgetProvider 1045x1265, kolorów 738
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): Work [ id=a7a2e60f-f432-4d70-a972-58840932b0ce, tags={ com.pixelwidget.WeatherWorker } ] was cancelled
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): java.util.concurrent.CancellationException: Task was cancelled.
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.cancellationExceptionWithCause(AbstractFuture.java:1183)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.getDoneValue(AbstractFuture.java:513)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.futures.AbstractFuture.get(AbstractFuture.java:474)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.WorkerWrapper$2.run(WorkerWrapper.java:316)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at androidx.work.impl.utils.SerialExecutorImpl$Task.run(SerialExecutorImpl.java:96)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-24 15:12:12.503 I/WM-WorkerWrapper( 7083): 	at java.lang.Thread.run(Thread.java:764)
+12-24 15:12:12.505 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=25, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:12:12.508 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=de8678d0-7822-4743-a7f8-24e824364bdb, generation=0)
+12-24 15:12:12.514 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:12:12.514 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:12.514 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:12.515 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:14.737 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=b2c30085-4300-40dd-a0b3-bbcb0bdeffda, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:12:14.749 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=26, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:12:14.980 I/PixelTest( 7083): OK widget TilesWidgetProvider 688x154, kolorów 123
+12-24 15:12:15.053 D/WificondControl( 3831): Scan result ready event
+12-24 15:12:17.567 I/PixelTest( 7083): OK widget TilesWidgetProvider 1045x550, kolorów 698
+12-24 15:12:17.571 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:17.571 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:17.585 E/memtrack( 3831): Couldn't load memtrack module
+12-24 15:12:17.585 W/android.os.Debug( 3831): failed to get memory consumption info: -1
+12-24 15:12:17.593 I/zygote64( 7083): Do partial code cache collection, code=1006KB, data=672KB
+12-24 15:12:17.593 I/zygote64( 7083): After code cache collection, code=1006KB, data=672KB
+12-24 15:12:17.593 I/zygote64( 7083): Increasing code cache capacity to 3MB
+12-24 15:12:20.211 I/PixelTest( 7083): OK widget TilesWidgetProvider 1045x1265, kolorów 3474
+12-24 15:12:22.072 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:22.074 I/Vision  ( 4254): Checking for download completion for 221151 -- ocr
+12-24 15:12:22.075 I/ChimeraConfigurator( 4254): Starting update, reason: 4 urgentFeatures: vision.ocr:-1
+12-24 15:12:22.736 I/PixelTest( 7083): OK widget GuardWidgetProvider 154x154, kolorów 421
+12-24 15:12:25.308 I/PixelTest( 7083): OK widget GuardWidgetProvider 1045x550, kolorów 2094
+12-24 15:12:27.967 I/PixelTest( 7083): OK widget GuardWidgetProvider 1045x1265, kolorów 1620
+12-24 15:12:28.011 W/BroadcastQueue( 3831): Permission Denial: broadcasting Intent { act=android.intent.action.BATTERY_CHANGED flg=0x60000010 (has extras) } from null (pid=-1, uid=-1) requires com.pixelwidget.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION due to registered receiver BroadcastFilter{678e4a2 u0 ReceiverList{91c906d 7083 com.pixelwidget/10077/u0 remote:215b084}}
+12-24 15:12:28.035 D/ConnectivityService( 3831): requestNetwork for uid/pid:10077/7083 NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ]
+12-24 15:12:28.023 W/com.android.systemui( 3940): type=1400 audit(0.0:68): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:12:28.035 D/WIFI_UT ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:28.035 D/WIFI    ( 3831): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:28.035 D/PhoneSwitcherNetworkRequstListener( 4026): got request NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] with score 60
+12-24 15:12:28.023 W/com.android.systemui( 3940): type=1400 audit(0.0:69): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:12:28.043 I/chatty  ( 3940): uid=10028(u0_a28) com.android.systemui identical 12 lines
+12-24 15:12:28.043 W/com.android.systemui( 3940): type=1400 audit(0.0:82): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:12:28.058 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=bc25c7bf-1275-4ccc-87ba-04e58606abcb, generation=0)
+12-24 15:12:28.053 W/com.android.systemui( 3940): type=1400 audit(0.0:83): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:12:28.053 I/chatty  ( 3940): uid=10028(u0_a28) com.android.systemui identical 1 line
+12-24 15:12:28.053 W/com.android.systemui( 3940): type=1400 audit(0.0:85): avc: granted { getattr } for comm=496E666C6174657254687265616420 path="/" dev="rootfs" ino=2 scontext=u:r:platform_app:s0:c512,c768 tcontext=u:object_r:rootfs:s0 tclass=dir
+12-24 15:12:28.072 W/WM-Processor( 7083): Didn't find WorkSpec for id WorkGenerationalId(workSpecId=bc25c7bf-1275-4ccc-87ba-04e58606abcb, generation=0)
+12-24 15:12:28.075 I/zygote64( 3940): Do full code cache collection, code=250KB, data=172KB
+12-24 15:12:28.076 I/zygote64( 3940): After code cache collection, code=240KB, data=146KB
+12-24 15:12:28.250 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=2403da53-e499-4af7-ad81-8e30d2907863, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:12:28.438 I/WM-WorkerWrapper( 7083): Worker result SUCCESS for Work [ id=00240ca1-c35b-4c8e-8ec6-10c209f47a0f, tags={ com.pixelwidget.WeatherWorker } ]
+12-24 15:12:28.445 D/ConnectivityService( 3831): releasing NetworkRequest [ TRACK_DEFAULT id=27, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VPN] ] (CALLBACK_RELEASED)
+12-24 15:12:30.508 I/PixelTest( 7083): OK widget TileWidgetProvider 154x154, kolorów 5
+12-24 15:12:32.077 I/Vision  ( 4254): Requesting optional module download of ocr.
+12-24 15:12:32.078 I/Vision  ( 4254): Checking for download completion for 231155 -- ocr
+12-24 15:12:33.075 I/PixelTest( 7083): OK widget TileWidgetProvider 1045x550, kolorów 698
+12-24 15:12:35.752 I/PixelTest( 7083): OK widget TileWidgetProvider 1045x1265, kolorów 3474
+12-24 15:12:35.759 I/TestRunner( 7083): finished: everyWidgetShowsUp(com.pixelwidget.WidgetsDeviceTest)
+12-24 15:12:35.762 I/TestRunner( 7083): run finished: 1 tests, 0 failed, 0 ignored
+12-24 15:12:35.764 W/WindowManager( 3831): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@5607092
+12-24 15:12:35.767 I/ActivityManager( 3831): Force stopping com.pixelwidget appid=10077 user=0: finished inst
+12-24 15:12:35.767 I/ActivityManager( 3831): Killing 7083:com.pixelwidget/u0a77 (adj 0): stop com.pixelwidget
+12-24 15:12:35.767 W/ActivityManager( 3831): Scheduling restart of crashed service com.pixelwidget/.system.KeepAliveService in 1000ms
+12-24 15:12:35.767 W/Binder  ( 3831): Outgoing transactions from this process must be FLAG_ONEWAY
+12-24 15:12:35.767 W/Binder  ( 3831): java.lang.Throwable
+12-24 15:12:35.767 W/Binder  ( 3831): 	at android.os.BinderProxy.transact(Binder.java:736)
+12-24 15:12:35.767 W/Binder  ( 3831): 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:160)
+12-24 15:12:35.767 W/Binder  ( 3831): 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+12-24 15:12:35.768 D/AndroidRuntime( 7074): Shutting down VM
+12-24 15:12:35.770 I/ActivityManager( 3831):   Force stopping service ServiceRecord{8a2543 u0 com.pixelwidget/.system.KeepAliveService}
+12-24 15:12:35.774 W/app_process( 7074): Thread attaching while runtime is shutting down: Binder:7074_3
+12-24 15:12:35.774 I/AndroidRuntime( 7074): NOTE: attach of thread 'Binder:7074_3' failed

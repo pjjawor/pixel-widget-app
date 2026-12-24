@@ -1,0 +1,8 @@
+Android 8.0.0 (API 26)
+OK aktualizacja: ustawienia zostały (2 plików)
+start aplikacji: TotalTime:1008
+OK ScreensDeviceTest: OK (2 tests)
+OK WidgetsDeviceTest: OK (1 test)
+OK SshDeviceTest: OK (4 tests)
+OK LiveDeviceTest: OK (4 tests)
+WYNIK: wszystko działa

@@ -1,0 +1,8 @@
+Android 14 (API 34)
+OK aktualizacja: ustawienia zostały (2 plików)
+start aplikacji: TotalTime:4576
+OK ScreensDeviceTest: OK (2 tests)
+OK WidgetsDeviceTest: OK (1 test)
+OK SshDeviceTest: OK (4 tests)
+OK LiveDeviceTest: OK (4 tests)
+WYNIK: wszystko działa

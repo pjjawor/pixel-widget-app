@@ -1,0 +1,261 @@
+OK   Pogoda widgetu: 7.4°C, Deszcz, godzin 13, dni 5, AQI 21
+OK   Szczegóły pogody: godzin 72, dni 16, trend 46, powietrze 48
+OK   Inne miejsca: Gniezno 6.3°, Zakopane 1.9°
+OK   Ciekawostki (Wikipedia): 3 nowe: Riken
+OK   Tego dnia (Wikipedia): 42 wydarzeń, np. 24 grudnia 1943
+OK   Wiadomości (RSS): 1 źródeł, 30 nagłówków: Trzy akcje TOPR w Tatrach tuż przed Wigilią. Ratownicy apelu
+OK   Poznań: Google News: Poznań: 109: Lech Poznań ma nowego trenera. Tego nikt się nie spodziewał
+OK   Poznań: epoznan.pl: 20: Prawdziwy pokemon w poznańskim zoo? Poznajcie bolitę południ
+OK   Poznań: Radio Poznań: 100: „Nikt o nich nie pamięta”. Poruszający apel dyrektora poznań
+OK   Poznań: Głos Wielkopolski: 14: Gdy śliczna panda syna kołysała... Tak dzieci przekręcają ko
+OK   Kursy walut (NBP): € 4,44 zł ▲ · $ 4,15 zł ▲ · £ 5,30 zł ▲ · CHF 4,80 zł ▲
+OK   Imieniny: Adam, Adamina, Adela, Ewa, Ewelina, Grzegorz
+OK   Dziś: Teraz 7°, słaby deszcz. Dziś od 4° do 8°. | Pada — weź parasol. | Ciepła kurtka i szalik, najlepiej z kapturem. | Dziś Wigilia — duże sklepy zamknięte. | Dziś Wigilia — dzień wolny. | Jasno do 15:42 — jeszcze 37 min. | Powietrze jest dobre. Możesz wietrzyć. | Imieniny: Adam, Adamina, Adela, Ewa, Ewelina, Grzegorz.
+OK   RSS rmf (RMF24): 50: Trzy akcje TOPR w Tatrach tuż przed Wigilią. Ratownicy apelują
+     czytnik OK 2013 zn., opis 0 zn.: https://www.rmf24.pl/regiony/zakopane/news-trzy-akcje-topr-w-tatrach-tuz-przed-wigilia-ratownicy-apeluj,nIdn,1031652
+        W przeddzień Wigilii ratownicy TOPR trzykrotnie ruszali na pomoc turystom w Tatrach. Trudne, zimowe warunki uniemożliwił
+     czytnik OK 2724 zn., opis 0 zn.: https://www.rmf24.pl/fakty/swiat/news-zginal-w-wybuchu-samochodu-pod-teheranem-sledztwo-laczy-go-z,nIdn,1031650
+        Reza Shahrabi Farahani zginął w niedzielę w eksplozji samochodu w Safadaszcie, na zachód od Teheranu. Irańskie władze wi
+     czytnik OK 1377 zn., opis 0 zn.: https://www.rmf24.pl/fakty/sport/news-richarlison-opuszcza-tottenham-brazylijczyk-ma-nowy-klub,nIdn,1031651
+        Richarlison, dotychczasowy napastnik Tottenhamu Hotspur, przenosi się do Trabzonsporu. Brazylijczyk podpisał kontrakt do
+FAIL RSS polsat (Polsat News): Connect timed out
+OK   RSS tvn24 (TVN24): 60: Świątek i Sabalenka rozbawiły wszystkich. "Wciąż dochodzę do siebie"
+     https://eurosport.tvn24.pl/tenis/iga-swiatek-i-aryna-sabalenka-na-konferencji-pelnej-smiechu.-polka-wspomniala-o-nagraniu-sprzed-lat_sto23367464/story.shtml: com.pixelwidget.core.Http$StatusException: HTTP 403
+     BRAK TREŚCI 0 zn., opis 311 zn.: https://eurosport.tvn24.pl/tenis/iga-swiatek-i-aryna-sabalenka-na-konferencji-pelnej-smiechu.-polka-wspomniala-o-nagraniu-sprzed-lat_sto23367464/story.shtml
+        
+     czytnik OK 5852 zn., opis 248 zn.: https://tvn24.pl/tvnwarszawa/srodmiescie/warszawa-dworzec-gdanski-ghelamco-sprzedaje-udzialy-st9403989
+        Po kilkunastu latach przygotowań do budowy nowego Dworca Gdańskiego szykują się zmiany w gronie inwestorów. Firma Ghelam
+     czytnik OK 3498 zn., opis 350 zn.: https://tvn24.pl/biznes/ze-swiata/korea-poludniowa-rozwod-szefa-sk-group-roh-soh-yeong-dostanie-944-mld-wonow-po-decyzji-sadu-najwyzszego-st9404938
+        Spór o finanse i własność przedsiębiorstw, nazywany przez lokalne media "rozwodem stulecia", od lat budził ogromne zaint
+OK   RSS interia (Interia Wydarzenia): 50: Były oficer CIA wskazuje na jednostkę od "mokrej roboty". Ostrzega Pol
+     czytnik OK 5020 zn., opis 360 zn.: https://wydarzenia.interia.pl/zagranica/news-byly-oficer-cia-wskazuje-na-jednostke-gru-od-mokrej-roboty-o,nId,23592646
+        W skrócie  • Za wybuchem w serbskiej fabryce w Bariczu prawdopodobnie stoi jednostka 29155 GRU, zajmująca się sabotażem 
+     czytnik OK 2688 zn., opis 247 zn.: https://wydarzenia.interia.pl/zagranica/news-swiety-mikolaj-mknie-dookola-swiata-radary-pokazuja-gdzie-do,nId,23592615
+        W skrócie  • Podróż Świętego Mikołaja z Bieguna Północnego można śledzić na żywo dzięki radarom Flightradar24 oraz wojsk
+     czytnik OK 3865 zn., opis 346 zn.: https://wydarzenia.interia.pl/zagranica/news-finlandia-odnalazla-szczatki-zestrzelonego-obiektu-nowe-info,nId,23592608
+        W skrócie  • Fińskie służby odnalazły szczątki drona lub pocisku rakietowego, który został zestrzelony w środę nad teryt
+OK   RSS bankier (Bankier.pl (gospodarka)): 37: Romans Jensena Huanga na celowniku wywiadu USA. Singapur stawia zarzut
+     czytnik OK 1998 zn., opis 278 zn.: https://www.bankier.pl/wiadomosc/romans-jensena-huanga-na-celowniku-wywiadu-usa-singapur-stawia-zarzuty-firmie-megaspeed-9243904.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        Wobec singapurskiej firmy Megaspeed, podejrzewanej o nielegalne dostarczanie Chinom zaawansowanych chipów amerykańskiego
+     czytnik OK 1736 zn., opis 323 zn.: https://www.bankier.pl/wiadomosc/holenderski-sad-uderza-w-okulary-mety-gigantowi-grozi-potezna-kara-9243906.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        Holenderski sąd nakazał w czwartek amerykańskiemu koncernowi Meta natychmiastowe wstrzymanie sprzedaży inteligentnych ok
+     czytnik OK 12535 zn., opis 414 zn.: https://www.bankier.pl/wiadomosc/europejska-motoryzacja-po-zderzeniu-czolowym-chiny-i-cla-zatopily-akcje-producentow-aut-9243823.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        Rok 2026 zapisze się w historii europejskiej motoryzacji jako moment bolesnego zderzenia z nową rzeczywistością. Choć sz
+OK   RSS spidersweb (Spider's Web (technologia)): 50: Technik SpaceX prosił o wolne na wizyty u lekarza. "Syna zmuszano do p
+     czytnik OK 4930 zn., opis 0 zn.: https://spidersweb.pl/2026/12/spacex-pozew-smierc-pracownika-80-godzin-pracy.html
+        Matka 24-letniego Elijaha Dale’a Barclaya złożyła pozew federalny przeciwko SpaceX. Jej zatrudniony przy montażu silnikó
+     czytnik OK 3243 zn., opis 0 zn.: https://spidersweb.pl/2026/12/wyciek-danych-klientow-pyszne-pl.html
+        Zamówienie pizzy czy hamburgera przez internet wydaje się jedną z najbardziej niewinnych czynności, jakie wykonujemy za 
+     czytnik OK 6539 zn., opis 0 zn.: https://spidersweb.pl/2026/12/rezygnacja-z-subskrypcji-korzysci-felieton.html
+        Jakiś czas temu skusiła mnie promocja na subskrypcję. Pierwsze cztery miesiące oferowane były w atrakcyjnej cenie, potem
+OK   RSS antyweb (Antyweb (technologia)): 100: Pudełko z grą to dziś tylko plastikowy klucz. Nic dziwnego, że gracze 
+     czytnik OK 6617 zn., opis 115 zn.: https://antyweb.pl/pudelko-z-gra-to-dzis-tylko-plastikowy-klucz-nic-dziwnego-ze-gracze-wybieraja-cyfre
+        Jako gracz z wieloletnim stażem z przykrością patrzę na zanikanie pudełkowych wydań nowych produkcji. Dlaczego, mimo ros
+     czytnik OK 3318 zn., opis 167 zn.: https://antyweb.pl/nowa-funkcja-chatgpt-moze-cie-slono-kosztowac-uwazaj-gdzie-z-niej-korzystasz
+        Tim Sweeney, szef Epic Games, nie kryje swojego entuzjazmu wobec wykorzystywania sztucznej inteligencji przy tworzeniu g
+     czytnik OK 3666 zn., opis 149 zn.: https://antyweb.pl/od-lutego-sam-wymienisz-baterie-jest-jeden-powazny-haczyk
+        Już od 18 lutego 2027 roku zaczną obowiązywać nowe przepisy unijnego rozporządzenia dotyczącego akumulatorów w urządzeni
+OK   RSS niebezpiecznik (Niebezpiecznik (bezpieczeństwo)): 15: Co można znaleźć w Twojej infrastrukturze, zanim Ty to zauważysz?
+     czytnik OK 4368 zn., opis 1500 zn.: https://niebezpiecznik.pl/post/co-mozna-znalezc-w-twojej-infrastrukturze-zanim-ty-to-zauwazysz/
+        Podatności w oprogramowaniu, błędne konfiguracje czy hasła, które trafiły do wycieku. Każdy z tych elementów może zostać
+     czytnik OK 13284 zn., opis 1495 zn.: https://niebezpiecznik.pl/post/zostal-ci-budzet-szkoleniowy-do-wydania-na-2026-nie-pozwol-mu-przepasc-kup-vouchery-niebezpiecznika/
+        Koniec roku zbliża się wielkimi krokami, jeśli na Twoim koncie firmowym wciąż leżą pieniądze przeznaczone na szkolenia, 
+     czytnik OK 7793 zn., opis 1493 zn.: https://niebezpiecznik.pl/post/atak-na-1password-to-cenna-lekcja-ale-wnioski-z-niej-sa-inne-niz-sadzicie/
+        Czy po ataku na 1Password warto używać menedżera haseł? TAK, natomiast warto uważać na LinkedIna, hardkodowane sekrety o
+OK   RSS nauka (Nauka w Polsce): 10: Arystoteles
+     czytnik OK 1850 zn., opis 121 zn.: https://naukawpolsce.pl/node/28317
+        Szanowny Czytelniku, Zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) z dnia 27 kwietnia 2016 r. w sprawie
+     czytnik OK 3889 zn., opis 97 zn.: https://naukawpolsce.pl/aktualnosci/news%2C116600%2Copenai-oglosilo-ze-rozwiazalo-kolejny-problem-milenijny.html
+        Firma OpenAI poinformowała, że opracowana przez nią sztuczna inteligencja udowodniła hipotezę Bircha i Swinnertona-Dyera
+     czytnik OK 5794 zn., opis 133 zn.: https://naukawpolsce.pl/aktualnosci/news%2C116577%2Cjezykoznawczyni-swieta-nie-musza-byc-pojedynkiem-na-riposty-zyczenia
+        Przy świątecznym stole spotykają się osoby z różnych środowisk, o odmiennych doświadczeniach, wrażliwości i pokoleniowyc
+OK   RSS sportowefakty (WP SportoweFakty): 30: Świątek – Paolini: transmisja i stream za darmo. Gdzie oglądać w TV i 
+     czytnik OK 2582 zn., opis 212 zn.: https://sportowefakty.wp.pl/bukmacherzy/1290821/swiatek-paolini-transmisja-i-stream-za-darmo-gdzie-ogladac-w-tv-i-online
+        Iga Świątek wraca na kort w świątecznym turnieju The Six w Korei Południowej. W ćwierćfinale Polka zmierzy się z Jasmine
+     czytnik OK 1338 zn., opis 202 zn.: https://sportowefakty.wp.pl/zuzel/1290868/zuzel-sezon-pelen-skrajnosci-te-liczby-najlepiej-to-obrazuja
+        Warto zacząć od znikomego atutu własnego toru. Rzeszowianie na swoim obiekcie wygrali zaledwie 37,5% spotkań, zdobywając
+     czytnik OK 1586 zn., opis 193 zn.: https://sportowefakty.wp.pl/tenis/1290939/znana-tenisistka-zaapelowala-w-wigilie-troche-mniej-nienawisci
+        W czwartek (24 grudnia) na profilu Pauli Badosy na platformie X pojawił się obszerny wpis. Hiszpanka nie ograniczyła się
+OK   RSS google (Google News – Polska): 30: Zełenski chce dłuższego rozejmu. Kreml odpowiada
+OK   RSS google_tech (Google News – technologia): 63: Oświadczenie SpaceX, narracja Muska się burzy. "Ukraińcy od początku m
+OK   RSS google_sci (Google News – nauka): 66: Otylia Ejsmont przełamywała tabu schizofrenii. Jej śmierć poruszyła se
+     lista paczek https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/: [20261226_20261226.zip, 20261225_20261225.zip, 20261223_20261224.zip, 20261221_20261222.zip, 20261215_20261223.zip], na dziś: [20261223_20261224.zip], linki: [https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/, https://www.ztm.poznan.pl/otwarte-dane/gtfs-rt/, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261226_20261226.zip, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261225_20261225.zip, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261223_20261224.zip]
+     lista paczek https://www.ztm.poznan.pl/pl/dla-deweloperow/index: com.pixelwidget.core.Http$StatusException: HTTP 404
+     lista paczek https://www.ztm.poznan.pl/pl/dla-deweloperow: com.pixelwidget.core.Http$StatusException: HTTP 404
+     lista paczek https://www.ztm.poznan.pl/otwarte-dane/: [], na dziś: [], linki: [https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/, https://www.ztm.poznan.pl/otwarte-dane/gtfs-rt/]
+OK   ZTM rozkład: pobrany i przeczytany w 4 s, przystanków: 3246
+OK   ZTM wyszukiwanie: Rondo Kaponiera: RKAP01 kier. Wichrowa / Kiekrz PKM / Ogrody (219) | RKAP02 kier. Poznań Główny / Łużycka / Garbary PKM (148, 159, 163, 169, 177, 212, 219, 222) | RKAP05 kier. Poznań Główny (148, 159, 168, 216, 219, 226) | RKAP06 kier. Poznań Główny / Port Lotniczy Ławica / Strzeszyn PKM (148, 159, 168, 216, 219, 226) | RKAP45 kier. Górczyn PKM / Starołęka PKM / Unii Lubelskiej (12, 14, 201) | RKAP46 kier. Os. Sobieskiego (12, 14, 201) | RKAP71 kier. Unii Lubelskiej / Franowo / Junikowo (3, 4, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 218, 222, 223, 224) | RKAP72 kier. Os. Sobieskiego / Ogrody / Piątkowska (3, 4, 8, 9, 10, 11, 15, 16, 18, 212, 213, 214, 215, 216, 218, 222, 223, 224, 226) | RKAP73 kier. Unii Lubelskiej / Starołęka PKM / Piątkowska (3, 9, 10, 13, 15, 18, 24, 163, 169, 201) | RKAP74 kier. Junikowo / Ogrody / Górczyn PKM (3, 4, 9, 10, 13, 15, 18, 24, 163, 169, 201)
+OK   ZTM indeks: kursów przez przystanek: 3381 (1 s)
+OK   ZTM na żywo: kursów: 142, pojazdów: 142, pasuje do rozkładu: 60
+     id z rozkładu: [1_6303841^N+, 1_6303843^N+, 1_6303845^N+], id na żywo: [4_6293989^+, 4_6294031^+, 4_6291492^#]
+OK   ZTM odjazdy: 12, na żywo: 12, z pozycją pojazdu: 12
+     [diag] teraz lokalnie: 16:6
+     [diag] dzień 20261224 (back=0): kursów aktywnych 1038, odjazdów z przystanku 1383, max godz. 24, po 24:00: 19, 0–4: 151
+        10 Franowo 16:05 serwis=4
+        18 Franowo 16:05 serwis=4
+        201 Os. Sobieskiego 16:05 serwis=4
+        201 Unii Lubelskiej 16:04 serwis=4
+        226 Poznań Główny 16:08 serwis=4
+        13 Franowo 16:09 serwis=4
+     [diag] dzień 20261223 (back=1): kursów aktywnych 2343, odjazdów z przystanku 2822, max godz. 30, po 24:00: 38, 0–4: 15
+        214 Radojewo 30:00 serwis=1
+        214 Junikowo 29:59 serwis=1
+        214 Junikowo 29:00 serwis=1
+        214 Radojewo 29:00 serwis=1
+        223 Kacza 28:30 serwis=1
+        214 Radojewo 28:00 serwis=1
+     [diag] serwisy: 1:[20261223]…20261223, 4:[20261224]…20261224
+     13 → Franowo: 3 min (+1 min) [na żywo] · 1 przyst., 983 m
+        rozkład[11:750@16:05 12:85@16:07 13:1768@16:09 14:1704@16:11] sched=15:09 rt[delay=null 12: aD=56 aT=null dD=null dT=null] veh[seq=12 stop= st=2 ts=15:05:58]
+     226 → Poznań Główny: 4 min (+3 min) [na żywo] · 5 przyst., 2008 m
+        rozkład[54:64@16:06 55:2051@16:07 56:803@16:08 57:811@16:09] sched=15:08 rt[delay=null 51: aD=171 aT=null dD=null dT=null] veh[seq=51 stop= st=2 ts=15:05:55]
+     201 → Unii Lubelskiej: 5 min [na żywo] · 3 przyst., 885 m
+        rozkład[9:89@16:08 10:87@16:10 11:1768@16:12 12:1704@16:14] sched=15:12 rt[delay=null 8: aD=13 aT=null dD=null dT=null] veh[seq=8 stop= st=2 ts=15:05:55]
+     201 → Os. Sobieskiego: 6 min (+1 min) [na żywo] · 3 przyst., 1625 m
+        rozkład[21:88@16:08 22:1681@16:10 23:3283@16:12 24:1683@16:13] sched=15:12 rt[delay=null 20: aD=48 aT=null dD=null dT=null] veh[seq=20 stop= st=2 ts=15:05:55]
+     201 → Os. Sobieskiego: 6 min (-1 min) [na żywo] · 4 przyst., 1234 m
+        rozkład[19:174@16:11 20:1705@16:12 21:1767@16:14 22:86@16:16] sched=15:14 rt[delay=null 17: aD=-54 aT=null dD=null dT=null] veh[seq=17 stop= st=2 ts=15:05:58]
+     226 → Poznań Główny: 7 min [na żywo] · 1 przyst., 447 m
+        rozkład[0:810@16:13 1:802@16:14 2:1770@16:15] sched=15:14 rt[delay=null 0: aD=-423 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=15:05:58]
+     201 → Unii Lubelskiej: 8 min [na żywo] · 5 przyst., 5585 m
+        rozkład[5:15@16:10 6:1682@16:13 7:3282@16:14 8:1680@16:16] sched=15:14 rt[delay=null 2: aD=37 aT=null dD=null dT=null] veh[seq=2 stop= st=2 ts=15:05:58]
+     226 → Poznań Główny: 8 min [na żywo] · 2 przyst., 641 m
+        rozkład[0:810@16:13 1:802@16:14 2:1770@16:15 3:4@16:16] sched=15:15 rt[delay=null 0: aD=-423 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=15:05:58]
+     14 → Franowo: 9 min [na żywo] · 7 przyst., 6356 m
+        rozkład[5:15@16:12 6:1682@16:15 7:3282@16:16 8:1680@16:18] sched=15:16 rt[delay=null 0: aD=-1 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=15:05:58]
+     3 → Głogowska/Hetmańska: 10 min [na żywo] · 6 przyst., 2331 m
+        rozkład[17:174@16:13 18:1705@16:14 19:1767@16:16 20:86@16:18] sched=15:16 rt[delay=null 13: aD=32 aT=null dD=null dT=null] veh[seq=13 stop= st=2 ts=15:05:58]
+     9 → Franowo: 10 min [na żywo] · 6 przyst., 2608 m
+        rozkład[4:1688@16:14 5:1690@16:15 6:1768@16:17 7:1686@16:19] sched=15:17 rt[delay=null 0: aD=-77 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=15:05:50]
+     201 → Os. Sobieskiego: 13 min (-1 min) [na żywo] · 8 przyst., 2867 m
+        rozkład[23:88@16:17 24:1681@16:19 25:3283@16:21 26:1683@16:22] sched=15:21 rt[delay=null 17: aD=-54 aT=null dD=null dT=null] veh[seq=17 stop= st=2 ts=15:05:58]
+OK   ZTM sieć: przystanków 3246, wzorców 1050, kursów 14699, postojów 355051, przejść 15894, plik 3765 kB, wczytanie 19 ms
+     Rondo Kaponiera → Os. Sobieskiego
+       optymalne (83 ms): 6 wyn.
+         16:12→16:22 (10 min, przes. 0): [201] Rondo Kaponiera 16:12→Os. Sobieskiego 16:22
+         16:21→16:31 (10 min, przes. 0): [201] Rondo Kaponiera 16:21→Os. Sobieskiego 16:31
+         16:31→16:41 (10 min, przes. 0): [201] Rondo Kaponiera 16:31→Os. Sobieskiego 16:41
+       tylko tramwaje (36 ms): 6 wyn.
+         16:12→16:22 (10 min, przes. 0): [201] Rondo Kaponiera 16:12→Os. Sobieskiego 16:22
+         16:21→16:31 (10 min, przes. 0): [201] Rondo Kaponiera 16:21→Os. Sobieskiego 16:31
+         16:31→16:41 (10 min, przes. 0): [201] Rondo Kaponiera 16:31→Os. Sobieskiego 16:41
+       tylko autobusy (38 ms): 6 wyn.
+         16:30→16:55 (25 min, przes. 0): [218] Rondo Kaponiera 16:30→Os. Sobieskiego 16:55
+         17:00→17:25 (25 min, przes. 0): [218] Rondo Kaponiera 17:00→Os. Sobieskiego 17:25
+         17:30→17:55 (25 min, przes. 0): [218] Rondo Kaponiera 17:30→Os. Sobieskiego 17:55
+       bez przesiadek (9 ms): 6 wyn.
+         16:12→16:22 (10 min, przes. 0): [201] Rondo Kaponiera 16:12→Os. Sobieskiego 16:22
+         16:21→16:31 (10 min, przes. 0): [201] Rondo Kaponiera 16:21→Os. Sobieskiego 16:31
+         16:31→16:41 (10 min, przes. 0): [201] Rondo Kaponiera 16:31→Os. Sobieskiego 16:41
+       mało przesiadek (27 ms): 6 wyn.
+         16:12→16:22 (10 min, przes. 0): [201] Rondo Kaponiera 16:12→Os. Sobieskiego 16:22
+         16:21→16:31 (10 min, przes. 0): [201] Rondo Kaponiera 16:21→Os. Sobieskiego 16:31
+         16:31→16:41 (10 min, przes. 0): [201] Rondo Kaponiera 16:31→Os. Sobieskiego 16:41
+       przyjazd do +60 min (33 ms): 5 wyn.
+         16:12→16:22 (10 min, przes. 0): [201] Rondo Kaponiera 16:12→Os. Sobieskiego 16:22
+         16:21→16:31 (10 min, przes. 0): [201] Rondo Kaponiera 16:21→Os. Sobieskiego 16:31
+         16:31→16:41 (10 min, przes. 0): [201] Rondo Kaponiera 16:31→Os. Sobieskiego 16:41
+     Poznań Główny → Franowo
+       optymalne (31 ms): 6 wyn.
+         16:09→16:30 (21 min, przes. 0): [18] Poznań Główny 16:09→Franowo 16:30
+         16:16→16:37 (21 min, przes. 0): [6] Poznań Główny 16:16→Franowo 16:37
+         16:20→16:46 (26 min, przes. 0): [9] Poznań Główny 16:20→Franowo 16:46
+       tylko tramwaje (17 ms): 5 wyn.
+         16:09→16:30 (21 min, przes. 0): [18] Poznań Główny 16:09→Franowo 16:30
+         16:16→16:37 (21 min, przes. 0): [6] Poznań Główny 16:16→Franowo 16:37
+         16:20→16:46 (26 min, przes. 0): [9] Poznań Główny 16:20→Franowo 16:46
+       tylko autobusy (37 ms): 6 wyn.
+         16:34→16:58 (24 min, przes. 0): [222] Poznań Główny 16:34→Franowo 16:58
+         17:04→17:28 (24 min, przes. 0): [212] Poznań Główny 17:04→Franowo 17:28
+         17:34→17:58 (24 min, przes. 0): [222] Poznań Główny 17:34→Franowo 17:58
+       bez przesiadek (10 ms): 6 wyn.
+         16:09→16:30 (21 min, przes. 0): [18] Poznań Główny 16:09→Franowo 16:30
+         16:16→16:37 (21 min, przes. 0): [6] Poznań Główny 16:16→Franowo 16:37
+         16:20→16:46 (26 min, przes. 0): [9] Poznań Główny 16:20→Franowo 16:46
+       mało przesiadek (31 ms): 6 wyn.
+         16:09→16:30 (21 min, przes. 0): [18] Poznań Główny 16:09→Franowo 16:30
+         16:16→16:37 (21 min, przes. 0): [6] Poznań Główny 16:16→Franowo 16:37
+         16:20→16:46 (26 min, przes. 0): [9] Poznań Główny 16:20→Franowo 16:46
+       przyjazd do +60 min (32 ms): 5 wyn.
+         16:09→16:30 (21 min, przes. 0): [18] Poznań Główny 16:09→Franowo 16:30
+         16:16→16:37 (21 min, przes. 0): [6] Poznań Główny 16:16→Franowo 16:37
+         16:20→16:46 (26 min, przes. 0): [9] Poznań Główny 16:20→Franowo 16:46
+     Rondo Rataje → Ławica
+       optymalne (36 ms): 5 wyn.
+         16:08→17:01 (53 min, przes. 1): [222] Rondo Rataje 16:08→Port Lotniczy Ławica 16:53  [222] Port Lotniczy Ławica 16:56→Ławica 17:01
+         17:08→18:01 (53 min, przes. 1): [222] Rondo Rataje 17:08→Port Lotniczy Ławica 17:53  [222] Port Lotniczy Ławica 17:56→Ławica 18:01
+         18:08→19:01 (53 min, przes. 1): [222] Rondo Rataje 18:08→Port Lotniczy Ławica 18:53  [222] Port Lotniczy Ławica 18:56→Ławica 19:01
+       tylko tramwaje (2 ms): 0 wyn.
+       tylko autobusy (25 ms): 5 wyn.
+         16:08→17:01 (53 min, przes. 1): [222] Rondo Rataje 16:08→Port Lotniczy Ławica 16:53  [222] Port Lotniczy Ławica 16:56→Ławica 17:01
+         17:08→18:01 (53 min, przes. 1): [222] Rondo Rataje 17:08→Port Lotniczy Ławica 17:53  [222] Port Lotniczy Ławica 17:56→Ławica 18:01
+         18:08→19:01 (53 min, przes. 1): [222] Rondo Rataje 18:08→Port Lotniczy Ławica 18:53  [222] Port Lotniczy Ławica 18:56→Ławica 19:01
+       bez przesiadek (1 ms): 0 wyn.
+       mało przesiadek (39 ms): 5 wyn.
+         16:08→17:15 (67 min, przes. 1): [222] Rondo Rataje 16:08→Szpitalna 16:37  🚶5 [729] Szpitalna 17:04→Ławica 17:15
+         17:08→19:01 (113 min, przes. 1): [222] Rondo Rataje 17:08→Port Lotniczy Ławica 17:53  [222] Port Lotniczy Ławica 18:56→Ławica 19:01
+         18:08→19:23 (75 min, przes. 1): [222] Rondo Rataje 18:08→Szpitalna 18:37  🚶5 [729] Szpitalna 19:13→Ławica 19:23
+       przyjazd do +60 min (76 ms): 1 wyn.
+         16:08→17:01 (53 min, przes. 1): [222] Rondo Rataje 16:08→Port Lotniczy Ławica 16:53  [222] Port Lotniczy Ławica 16:56→Ławica 17:01
+     Garbary PKM → Junikowo
+       optymalne (17 ms): 6 wyn.
+         16:13→16:48 (35 min, przes. 0): [224] Garbary PKM 16:13→Junikowo 16:48
+         16:43→17:18 (35 min, przes. 0): [214] Garbary PKM 16:43→Junikowo 17:18
+         17:13→17:48 (35 min, przes. 0): [224] Garbary PKM 17:13→Junikowo 17:48
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (11 ms): 6 wyn.
+         16:13→16:48 (35 min, przes. 0): [224] Garbary PKM 16:13→Junikowo 16:48
+         16:43→17:18 (35 min, przes. 0): [214] Garbary PKM 16:43→Junikowo 17:18
+         17:13→17:48 (35 min, przes. 0): [224] Garbary PKM 17:13→Junikowo 17:48
+       bez przesiadek (4 ms): 6 wyn.
+         16:13→16:48 (35 min, przes. 0): [224] Garbary PKM 16:13→Junikowo 16:48
+         16:43→17:18 (35 min, przes. 0): [214] Garbary PKM 16:43→Junikowo 17:18
+         17:13→17:48 (35 min, przes. 0): [224] Garbary PKM 17:13→Junikowo 17:48
+       mało przesiadek (17 ms): 6 wyn.
+         16:13→16:48 (35 min, przes. 0): [224] Garbary PKM 16:13→Junikowo 16:48
+         16:43→17:18 (35 min, przes. 0): [214] Garbary PKM 16:43→Junikowo 17:18
+         17:13→17:48 (35 min, przes. 0): [224] Garbary PKM 17:13→Junikowo 17:48
+       przyjazd do +60 min (27 ms): 1 wyn.
+         16:13→16:48 (35 min, przes. 0): [224] Garbary PKM 16:13→Junikowo 16:48
+OK   Planer połączeń: 24 zapytań, średnio 26 ms
+OK   W pobliżu: Rondo Kaponiera 53 m, Most Teatralny 170 m, Bałtyk 269 m, Zamek 282 m · odjazdy: 13→Franowo 3 min●, 226→Poznań Główny 4 min●, 201→Unii Lubelskiej 5 min●, 201→Os. Sobieskiego 6 min●, 14→Franowo 9 min●, 3→Głogowska/Hetmańska 10 min●
+OK   Adresy (Photon): Stary Browar (Pasaż), Półwiejska 42, Stare Miasto, Poznań (52.4024,16.9253) | Stary Browar (Atrium), Półwiejska 42, Stare Miasto, Poznań (52.4014,16.9279) | Bloch Optyk Stary Browar, Półwiejska 42, Stare Miasto, Poznań (52.4011,16.9277)
+       adres → przystanek: 16:18→16:51 (32 min, przes. 0): 🚶12 [201] Gwarna 16:31→Os. Sobieskiego 16:51 || 16:28→17:01 (32 min, przes. 0): 🚶12 [201] Gwarna 16:41→Os. Sobieskiego 17:01
+OK   Rozkład przystanku: Rondo Kaponiera, 216→Poznań Główny: 108 kursów, pierwszy 0:55
+OK   Podglądy Komunikacji: transit_plan/journey/nearby/stop/table/pick.png
+OK   Poznań: Google News: Poznań: 109: Lech Poznań ma nowego trenera. Tego nikt się nie spodziewał
+OK   Poznań: Google News: Wielkopolska: 100: Wielkopolska: Kurhan sprzed 4000 lat dostępny dla zwiedzając
+OK   Poznań: epoznan.pl: 20: Prawdziwy pokemon w poznańskim zoo? Poznajcie bolitę południ
+OK   Poznań: Radio Poznań: 100: „Nikt o nich nie pamięta”. Poruszający apel dyrektora poznań
+OK   Poznań: Głos Wielkopolski: 14: Gdy śliczna panda syna kołysała... Tak dzieci przekręcają ko
+OK   Poznań: TVP3 Poznań: 100: Marsz miał łączyć Wielkopolan. Zapowiedź przyjazdu Grzegorza
+OK   Poznań: poznan.pl (miasto): 100: Zarezerwuj wizytę w Urzędzie
+OK   Poznań: Poznań Nasze Miasto: 100: Nowy komunikat RSO (22.12.2026 11:50). Zobacz najważniejsze 
+OK   Poznań: tenPoznań: 19: Boszcz z Chrząblic i barszcz na króliku. Dwie zupy z Wielkop
+OK   Wiadomości z Poznania: 60 po scaleniu; najnowsze: Boszcz z Chrząblic i barszcz na króliku. Dwie zupy z Wielkopolski na l (tenPoznań)
+
+--- Mochi mówi (kolejne tematy) ---
+[facts] Ciekawostka: Riken: Riken pełna nazwa: Rikagaku Kenkyūjo – multidyscyplinarny japoński instytut badawczy, z główną siedzibą w Wakō w pobliżu Tokio.
+[history] 24 grudnia 1991: Dotychczasowy nuncjusz apostolski w Holandii Audrys Bačkis został mianowany arcybiskupem Wilna.
+[news] Wiadomości: Dorsz, panettone i wino z okienka. Smaki i uroki polsko-włoskich świąt we Florencji
+[poznan] Poznań: WIELKOPOLSKA - Magazyn informacyjny: Strażacy z wizytą u najmłodszych pacjentów ostrowskiego szpitala
+[rates] Kursy NBP: € 4,44 zł ▲ · $ 4,15 zł ▲ · £ 5,30 zł ▲ · CHF 4,80 zł ▲
+[mochi] Mochi: Jestem z Ciebie dumny ♥
+[weather] Ciekawostka: Najbliższe 3 dni bez deszczu.
+[events] Plan dnia: Dziś w kalendarzu już nic — luz ♥
+[phone] Bateria: Bateria 64%.
+[holidays] Kalendarz: Za 13 dni wolne: Trzech Króli.
+[facts] Ciekawostka: Kamienica Pod Złotą Trójcą Świętą we Wrocławiu: Kamienica Pod Złotą Trójcą Świętą we Wrocławiu: Kamienica Pod Złotą Trójcą Świętą lub Pod Trójcą Świętą, znana również jako Apteka pod Podwójnym Złotym Orłem – kamienica na wrocławskim rynku, na jego północnej pierzei zwanej Targiem Łakoci.
+[history] 24 grudnia 2011: Hamadi Dżebali został premierem Tunezji.
+[news] Wiadomości: UE żegna rosyjski gaz, USA liczą na miliardy. Belgijski terminal na celowniku
+[poznan] Poznań: Przemęcki Park Krajobrazowy. Wyspa Konwaliowa to najstarszy rezerwat parku, od 1957 roku
+
+Historia: 42, ciekawostki: 3, wiadomości: 30, kursy: € 4,44 zł ▲, $ 4,15 zł ▲, £ 5,30 zł ▲, CHF 4,80 zł ▲, imieniny: Adam, Adamina, Adela, Ewa, Ewelina, Grzegorz
+  • 24 grudnia 1943: Front wschodni: Armia Czerwona rozpoczęła operację dnieprowsko-karpacką.
+  • 24 grudnia 1818: W austriackim Oberndorf bei Salzburg podczas pasterki po raz pierwszy wykonano kolędę Cicha noc.
+  • Urodzeni 24 grudnia 1911: David McCleave, brytyjski bokser
+  • 24 grudnia 1991: Dotychczasowy nuncjusz apostolski w Holandii Audrys Bačkis został mianowany arcybiskupem Wilna.
+  • 24 grudnia 2011: Hamadi Dżebali został premierem Tunezji.
+  • Riken: Riken pełna nazwa: Rikagaku Kenkyūjo – multidyscyplinarny japoński instytut badawczy, z główną siedzibą w Wakō w pobliżu Tokio.
+  • Kamienica Pod Złotą Trójcą Świętą we Wrocławiu: Kamienica Pod Złotą Trójcą Świętą lub Pod Trójcą Świętą, znana również jako Apteka pod Podwójnym Złotym Orłem – kamienica na wrocławskim rynku, na jego północnej pierzei zwanej Targiem Łakoci.
+  • Mario Antonio Cargnello: Mario Antonio Cargnello – argentyński duchowny katolicki, arcybiskup Salta od 1999.
