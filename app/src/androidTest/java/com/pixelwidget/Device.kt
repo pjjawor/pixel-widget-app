@@ -42,5 +42,7 @@ object Device {
     /** Napisy i pola z ekranu, także zabezpieczonego przed zrzutem (np. okno PIN-u). */
     fun screenText(): String = java.io.ByteArrayOutputStream().also { ui.dumpWindowHierarchy(it) }.toString("UTF-8")
         .let { x -> Regex("(text|resource-id|package)=\"([^\"]+)\"").findAll(x).map { it.groupValues[2] }.filter { "systemui" !in it }.distinct().joinToString(" | ").take(600) }
+    /** Dotyka pierwszego pola tekstowego na ekranie, żeby pisanie z klawiatury trafiło do niego. */
+    fun focusField() { ui.wait(androidx.test.uiautomator.Until.findObject(By.clazz("android.widget.EditText")), 5000)?.click(); Thread.sleep(300) }
     fun tap(text: String) = ui.findObject(containing(text)).click()
 }

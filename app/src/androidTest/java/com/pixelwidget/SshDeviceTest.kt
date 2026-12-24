@@ -72,9 +72,9 @@ class SshDeviceTest {
             open(); assertFalse("anulowanie odblokowało SSH", Device.seen("Dodaj swój"))
             // okno PIN-u systemu bywa gotowe dopiero po chwili
             Device.waitFor("okno PIN-u") { Device.ui.currentPackageName != app.packageName }; Thread.sleep(1500); Device.shot("ssh_pin")
+            // po klawiszu Wstecz fokus bywa na „Anuluj” (Android 8) i Enter zamykał okno, dlatego najpierw dotykamy pola
+            Device.log("PIN: " + Device.screenText()); Device.focusField()
             Device.sh("input text 1234"); Thread.sleep(300); Device.sh("input keyevent 66")
-            Thread.sleep(2500)
-            if (!Device.seen("Dodaj swój")) { Device.log("PIN: " + Device.screenText()); Device.sh("input keyevent 66") }
             Device.waitFor("odblokowanie PIN-em") { Device.seen("Dodaj swój") }; Device.log("OK blokada SSH: anulowanie nie odblokowuje, PIN odblokowuje")
         } finally { Device.sh("locksettings clear --old 1234") }
     }

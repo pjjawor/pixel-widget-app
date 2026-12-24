@@ -25,7 +25,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @org.robolectric.annotation.Config(sdk = [34], qualifiers = "xxhdpi")
 class GamesTest {
-    private fun shot(v: View, w: Int, h: Int, name: String) {
+    private fun shot(v: View, w: Int, h: Int, name: String): Bitmap {
         v.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY))
         v.layout(0, 0, w, h)
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -36,6 +36,7 @@ class GamesTest {
         val colors = HashSet<Int>()
         for (y in 0 until h step 37) for (x in 0 until w step 29) colors += b.getPixel(x, y)
         assertTrue("$name: pusty ekran", colors.size > 4)
+        return b
     }
 
     private fun gameView(game: String?): View {
@@ -49,7 +50,9 @@ class GamesTest {
         shot(gameView(null), 1080, 2000, "games_menu.png")
         shot(gameView("pong1"), 1080, 2200, "games_pong_solo.png")
         shot(gameView("pong2"), 2200, 1080, "games_pong_duo.png")
-        shot(gameView("arkanoid"), 1080, 2200, "games_arkanoid.png")
+        val board = shot(gameView("arkanoid"), 1080, 2200, "games_arkanoid.png")
+        // bez przyspieszenia nie ma błysku: tło planszy zostaje ciemne
+        assertTrue("rozjaśnione tło", android.graphics.Color.luminance(board.getPixel(300, 900)) < 0.05f)
     }
 
     @Test fun scoresPersist() {

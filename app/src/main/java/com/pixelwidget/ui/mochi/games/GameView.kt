@@ -75,8 +75,8 @@ internal class GameView(ctx: Context, private val game: Game) : View(ctx), Chore
         px.canvas.drawColor(0xFF120D1A.toInt())
         for (x in 0 until game.width step 8) px.rect(x.toFloat(), 0f, 1f, h, 0xFF1C1428.toInt())
         for (y in 0 until game.height step 8) px.rect(0f, y.toFloat(), w, 1f, 0xFF1C1428.toInt())
-        val flash = ((game.flashUntil - now) * 60 / 900).toInt()
-        if (flash > 0) px.rect(0f, 0f, w, h, (accent and 0x00FFFFFF) or (flash.coerceAtMost(255) shl 24))
+        val left = (game.flashUntil - now).coerceIn(0L, FLASH_MS) // przycięte przed zamianą na Int, bo inaczej się przepełnia
+        if (left > 0) px.rect(0f, 0f, w, h, (accent and 0x00FFFFFF) or ((left * 60 / FLASH_MS).toInt() shl 24))
     }
 
     private fun message(c: Canvas, text: String, d: Float) {
@@ -106,5 +106,5 @@ internal class GameView(ctx: Context, private val game: Game) : View(ctx), Chore
         for (i in 0 until e.pointerCount) zones[e.getPointerId(i)]?.takeIf { it >= 0 }?.let { game.move(it, e.getX(i) / k, e.getY(i) / k) }
     }
 
-    private companion object { const val SHORT_SIDE = 96 }
+    private companion object { const val SHORT_SIDE = 96; const val FLASH_MS = 900L }
 }
