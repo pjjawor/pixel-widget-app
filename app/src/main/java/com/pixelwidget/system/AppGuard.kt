@@ -84,7 +84,6 @@ object AppGuard {
     // ---------- uprawnienia ----------
 
     fun canStartFromBackground(ctx: Context) = Build.VERSION.SDK_INT < 29 || Settings.canDrawOverlays(ctx)
-    fun notifAccess(ctx: Context) = NotificationAccess.declared(ctx) && NotificationAccess.allowed(ctx)
 
     /** Co jeszcze blokuje uruchamianie z tła (pusta lista = wszystko gotowe). */
     fun blockers(ctx: Context): List<String> {

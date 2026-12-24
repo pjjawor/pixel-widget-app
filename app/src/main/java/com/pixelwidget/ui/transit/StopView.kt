@@ -5,12 +5,10 @@ import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
 import com.pixelwidget.core.Format
-import com.pixelwidget.data.transit.DepartureBoard
 import com.pixelwidget.data.transit.Geo
 import com.pixelwidget.data.transit.Planner
 import com.pixelwidget.data.transit.ServiceDay
 import com.pixelwidget.data.transit.Timetable
-import com.pixelwidget.data.transit.TransitNet
 import com.pixelwidget.data.transit.Ztm
 import com.pixelwidget.ui.kit.Ui
 
@@ -114,16 +112,6 @@ class StopView(host: TransitActivity) : TransitPart(host) {
         }
     }
 
-    /** „za ile”: poniżej minuty co do sekundy, potem w minutach, a po godzinie — godzina odjazdu. */
-    /** Mapa na żywo z liniami i słupkami jednego z moich przystanków. */
-    private fun openMap(g: Ztm.Group) {
-        val lines = g.lines.ifEmpty {
-            val st = Timetable.stops(a)
-            g.stopIds.flatMap { id -> st[id]?.lines?.split(',', ' ')?.map { it.trim() } ?: emptyList() }.filter { it.isNotEmpty() }.distinct()
-        }
-        a.startActivity(VehicleMapActivity.intent(a, lines = lines, stops = g.stopIds))
-    }
-
     fun delayText(delay: Int?, live: Boolean): Pair<String, Int> {
         if (!live || delay == null) return "rozkład" to Ui.DIM
         val m = Math.round(delay / 60f)
@@ -132,25 +120,6 @@ class StopView(host: TransitActivity) : TransitPart(host) {
             m > 0 -> "● +$m min" to Ui.ORANGE
             else -> "● $m min" to Ui.GREEN
         }
-    }
-
-    private fun netDepRow(net: TransitNet, d: Planner.NetDep, now: Long, pre: String? = null): View {
-        val row = ui.hbox().apply {
-            setPadding(0, host.dp(7), 0, host.dp(7)); minimumHeight = host.dp(48); background = ui.touchBg(Color.TRANSPARENT, 10)
-            setOnClickListener { rideTrip = d.trip; ridePos = d.pos; rideBase = d.sched - net.depAt(d.trip, d.pos) * 1000L; rideBack = mode; host.go("ride") }
-        }
-        row.addView(ui.lineBadge(Planner.lineOf(net, d.pat), Planner.colorOf(net, d.pat), Planner.isTram(net, d.pat)))
-        val mid = ui.vbox().apply { setPadding(host.dp(10), 0, host.dp(6), 0) }
-        mid.addView(ui.text("→ " + net.patHead[d.pat], 15f, if (d.canceled) Ui.DIM else Ui.FG, lines = 1))
-        val sub = pre ?: DepartureBoard.netSub(net, d)
-        if (sub.isNotEmpty()) mid.addView(ui.text(sub, 12f, Ui.DIM, lines = 1))
-        row.addView(mid, ui.weight())
-        val right = ui.vbox().apply { gravity = Gravity.END }
-        right.addView(ui.text(host.waitText(d.time, now), 17f, if (d.live) Ui.GREEN else Ui.FG, true).apply { gravity = Gravity.END; host.countdown(this, d.time) })
-        val (dt, dc) = delayText(d.delay, d.live)
-        right.addView(ui.text(dt, 12f, dc).apply { gravity = Gravity.END })
-        row.addView(right)
-        return row
     }
 
     fun depRow(d: Ztm.Departure, now: Long, pre: String): View {

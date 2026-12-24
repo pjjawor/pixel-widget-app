@@ -41,7 +41,6 @@ class Ui(val a: Activity) {
 
     /** Biały albo ciemny tekst — ten z lepszym kontrastem do tła [bg] (np. żółte linie ZTM). */
     fun onColor(bg: Int) = Colors.onColor(bg)
-    fun dpf(v: Float) = v * a.resources.displayMetrics.density
 
     fun rounded(color: Int, r: Int, stroke: Int = 0) = GradientDrawable().apply {
         setColor(color); cornerRadius = dp(r).toFloat(); if (stroke != 0) setStroke(dp(1), stroke)

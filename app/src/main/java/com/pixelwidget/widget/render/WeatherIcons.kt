@@ -5,7 +5,6 @@ import android.graphics.Paint
 import android.graphics.Path
 import com.pixelwidget.data.weather.WeatherCodes
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Ikony pogody rysowane proceduralnie. Przy wyłączonym antyaliasingu na małej siatce wychodzi pixel art. */
@@ -173,5 +172,4 @@ object WeatherIcons {
     }
 
     fun round(v: Float): Float = v.roundToInt().toFloat()
-    fun minOf3(a: Float, b: Float, c: Float): Float = min(a, min(b, c))
 }

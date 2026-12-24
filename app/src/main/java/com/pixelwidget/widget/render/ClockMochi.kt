@@ -58,11 +58,6 @@ object ClockMochi {
         "top" to "Na górze, Mochi z prawej (szeroki dymek)",
         "top_left" to "Na górze, Mochi z lewej (szeroki dymek)",
     )
-    val STACKS = listOf(
-        "" to "Obok siebie",
-        "below" to "Pogoda pod zegarem",
-        "above" to "Pogoda nad zegarem",
-    )
     val ALIGNS = listOf("top" to "U góry", "center" to "Pośrodku", "bottom" to "Na dole")
 
     /** Gotowe układy (jednym dotknięciem): nazwa → ustawienia. */
@@ -77,7 +72,6 @@ object ClockMochi {
         LayoutPreset("Duży zegar, mała Mochi") { it.mochiPos = "bottom"; it.stack = "below"; it.clockAlign = "top"; it.mochiSize = 24; it.clockScale = 120 },
     )
     val BUBBLES = listOf("white" to "Dymek komiksowy (biały)", "theme" to "Dymek w kolorach motywu", "off" to "Bez dymka (sama Mochi)")
-
 
     fun render(ctx: Context, cfg: Config, snap: Snapshot, wPx: Int, hPx: Int, density: Float, nativeClock: Boolean, animate: Boolean): Out {
         val zoom = cfg.uiScale / 100f

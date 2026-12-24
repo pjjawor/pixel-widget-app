@@ -60,8 +60,6 @@ object WidgetMemory {
         te.apply()
     }
 
-    fun hasTemplate(ctx: Context, kind: WidgetKind) = tpl(ctx, kind).all.isNotEmpty()
-
     @Suppress("UNCHECKED_CAST")
     private fun put(e: SharedPreferences.Editor, k: String, v: Any?) {
         if (k.startsWith("size_")) return

@@ -21,7 +21,6 @@ import kotlin.math.roundToInt
  * logiczny = kilka pikseli ekranu, skalowane bez wygładzania), a napisy w pełnej rozdzielczości.
  */
 class Px(ctx: Context, val cfg: Config, val wPx: Int, val hPx: Int, val density: Float) {
-    val cfgCtx: Context = ctx
     val spec = Themes.byId(cfg.themeId)
     val pixel = spec.pixel
     val scale: Int = if (pixel) max(2, (spec.pixelDp * density).roundToInt()) else 1
@@ -191,11 +190,6 @@ class Px(ctx: Context, val cfg: Config, val wPx: Int, val hPx: Int, val density:
         (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t).toInt(),
     )
 
-    /** Rysuje bitmapę 1:1 w pikselach logicznych (np. klatka Mochi wtopiona w tło na starszych Androidach). */
-    fun drawLogical(b: Bitmap, x: Float, y: Float, w: Float, h: Float) {
-        c.drawBitmap(b, null, RectF(x, y, x + w, y + h), Paint().apply { isFilterBitmap = !pixel })
-    }
-
     /** Położenie natywnego TextClock (w pikselach bitmapy) dla tekstu o górze wersalików [top]. */
     fun clockPos(x: Float, top: Float, size: Float, big: Boolean): IntArray {
         val pp = paint(size, big)
@@ -281,9 +275,6 @@ class Px(ctx: Context, val cfg: Config, val wPx: Int, val hPx: Int, val density:
             }
         }
     }
-
-    fun spriteW(s: Sprite) = if (pixel) s.w.toFloat() else s.w * max(1f, dp(1.6f))
-    fun spriteH(s: Sprite) = if (pixel) s.h.toFloat() else s.h * max(1f, dp(1.6f))
 
     fun triangle(cx: Float, cy: Float, s: Float, dir: Int, color: Int) {
         // dir: 1 = w prawo, -1 = w lewo

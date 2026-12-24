@@ -114,8 +114,6 @@ object Calendars {
     fun openDay(ms: Long): Intent =
         Intent(Intent.ACTION_VIEW).setData(CalendarContract.CONTENT_URI.buildUpon().appendPath("time").appendPath(ms.toString()).build())
 
-    fun newEvent(): Intent = Intent(Intent.ACTION_INSERT).setData(CalendarContract.Events.CONTENT_URI)
-
     @Suppress("unused")
     private fun uri(s: String) = Uri.parse(s)
 

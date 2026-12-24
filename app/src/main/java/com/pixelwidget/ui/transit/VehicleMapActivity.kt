@@ -195,7 +195,7 @@ class VehicleMapActivity : Activity() {
                 n.tripId.forEachIndexed { i, id -> m[id] = i }
                 net = n; tripIdx = m
             }
-            runOnUiThread { if (!isFinishing) { icons.clear(); for (v in vehs.values) v.iconKey = ""; refreshMarkers(); updateInfo() } }
+            runOnUiThread { if (!isFinishing) { for (v in vehs.values) v.iconKey = ""; refreshMarkers(); updateInfo() } }
         }.start()
         // od razu to, co już mamy w pamięci
         if (LiveData.vehicles().isNotEmpty()) refreshMarkers()

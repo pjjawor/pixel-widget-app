@@ -104,10 +104,6 @@ object TaskRepo {
         SheetSync.saveNote(ctx, id, title, body)
     }
 
-    fun deleteLocalNote(ctx: Context, index: Int) {
-        SheetSync.list(ctx, "note").getOrNull(index)?.let { SheetSync.deleteNote(ctx, it.id) }
-    }
-
     /** Wysyła notatkę do Google Tasks (lista „Notatki”) w tle. */
     fun pushNoteToGoogle(ctx: Context, title: String, body: String) {
         Thread {

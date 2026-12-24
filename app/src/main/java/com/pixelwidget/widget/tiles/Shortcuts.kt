@@ -2,8 +2,6 @@ package com.pixelwidget.widget.tiles
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.Canvas
 import android.graphics.drawable.Drawable
 import android.provider.MediaStore
 import android.provider.Settings
@@ -63,16 +61,4 @@ object Shortcuts {
         }
     }
 
-    /** Ikona aplikacji zmniejszona do [n]×[n] (potem powiększana bez wygładzania = pixel art). */
-    fun pixelIcon(ctx: Context, spec: String, n: Int): Bitmap? {
-        val d = icon(ctx, spec) ?: return null
-        return try {
-            val big = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888)
-            d.setBounds(0, 0, 96, 96)
-            d.draw(Canvas(big))
-            Bitmap.createScaledBitmap(big, n, n, true)
-        } catch (_: Throwable) {
-            null
-        }
-    }
 }

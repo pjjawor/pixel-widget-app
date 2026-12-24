@@ -145,9 +145,6 @@ object Tiles {
         }
     }
 
-    /** Akcja wykonywana w tle (bez okna): latarka, karmienie, głaskanie. */
-    fun isBackground(action: String) = action == "torch" || action == "mochi:feed" || action == "mochi:pet"
-
     /** Ikona aplikacji dla kafelka z ikoną "app". */
     fun appIcon(ctx: Context, action: String): android.graphics.Bitmap? {
         val d = when (typeOf(action)) {

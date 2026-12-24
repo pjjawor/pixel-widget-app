@@ -51,13 +51,6 @@ class NetBuilder {
         tLen.set(tLen.size - 1, tLen.get(tLen.size - 1) + 1)
     }
 
-    /** Odrzuca ostatni rozpoczęty kurs (np. linia spoza rozkładu). */
-    fun dropLastTrip() {
-        val n = tLen.get(tLen.size - 1)
-        repeat(n) { sStop.removeLast(); sArr.removeLast(); sDep.removeLast(); sSeq.removeLast() }
-        tId.removeAt(tId.size - 1); tRoute.removeLast(); tService.removeLast(); tHead.removeAt(tHead.size - 1); tOff.removeLast(); tLen.removeLast()
-    }
-
     /**
      * Składa sieć: wzorce (linia + kolejność przystanków), kursy posortowane po odjeździe, indeks przystanek → wzorce,
      * przejścia piesze do [footM] m (czas: odległość × 1,25 / [walkSpeed]).
@@ -197,6 +190,5 @@ class IntList(cap: Int = 16) {
     fun add(v: Int) { if (size == a.size) a = a.copyOf(maxOf(16, size * 2)); a[size++] = v }
     fun get(i: Int) = a[i]
     fun set(i: Int, v: Int) { a[i] = v }
-    fun removeLast() { size-- }
     fun toArray(): IntArray = a.copyOf(size)
 }

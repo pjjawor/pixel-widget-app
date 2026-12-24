@@ -20,23 +20,6 @@ import kotlin.math.roundToInt
 
 /** Połączenie: karta na liście i szczegóły z krokami. */
 class JourneyView(host: TransitActivity) : TransitPart(host) {
-    private fun stopLabel(net: TransitNet, s: Int) = net.stopName[s]
-
-    /** Krótki pasek przebiegu podróży: 🚶4 › [12] › [162] › 🚶2 */
-    private fun legStrip(net: TransitNet, j: Journey): View {
-        val row = ui.hbox().apply { setPadding(0, host.dp(6), 0, host.dp(2)) }
-        var first = true
-        fun sep() { if (!first) row.addView(ui.text("›", 14f, Ui.DIM).apply { setPadding(host.dp(5), 0, host.dp(5), 0) }); first = false }
-        for (l in j.legs) when (l) {
-            is Leg.Walk -> {
-                val m = ((l.arr - l.dep) / 60.0).roundToInt()
-                if (m < 1 && j.legs.size > 1) continue
-                sep(); row.addView(ui.text("🚶$m", 14f, Ui.DIM))
-            }
-            is Leg.Ride -> { sep(); row.addView(ui.lineBadge(Planner.lineOf(net, l.pat), Planner.colorOf(net, l.pat), Planner.isTram(net, l.pat), 13f)) }
-        }
-        return row
-    }
 
     /** Kiedy wyjść: odjazd pierwszego pojazdu (na żywo) − marsz po prawdziwej trasie − zapas na wyjście. */
     private class Leave(val at: Long, val walkSec: Int, val routeM: Double?, val straightM: Double, val board: Long, val stop: Int, val exact: Boolean)

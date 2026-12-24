@@ -57,11 +57,6 @@ object NewsRepository {
     fun newsSource(ctx: Context): String = prefs(ctx).getString("newsSrc", "google")!!
     fun customRss(ctx: Context): String = prefs(ctx).getString("newsUrl", "")!!
     fun setCustomRss(ctx: Context, url: String) = prefs(ctx).edit().putString("newsUrl", if (url.isBlank()) "" else "https://" + url.trim().substringAfter("://")).putLong("at_news", 0L).apply()
-    fun setNewsSource(ctx: Context, id: String, url: String? = null) {
-        val e = prefs(ctx).edit().putString("newsSrc", id).putLong("at_news", 0L)
-        if (url != null) e.putString("newsUrl", url)
-        e.apply()
-    }
     // ---------- widget wiadomości ----------
 
     /** Ile linii na nagłówek (1–3). */

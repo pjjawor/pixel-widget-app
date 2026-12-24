@@ -27,7 +27,6 @@ object Planner {
         /** m/s — tempo użytkownika; profil „najszybsze” zakłada odrobinę żwawszy krok. */
         val walkSpeed get() = paceKmh / 3.6 * doubleArrayOf(1.05, 1.0, 0.95)[profile]
         val transferPenaltySec get() = intArrayOf(0, 240, 720)[profile]
-        val profileName get() = arrayOf("Najszybsze", "Optymalne", "Mało przesiadek")[profile]
     }
 
     private const val PREFS = "pixelwidget_planner"

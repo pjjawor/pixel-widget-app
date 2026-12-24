@@ -79,24 +79,12 @@ Dla pełnej niezawodności reszty:
 
 ## Budowanie
 
-- **GitHub Actions** buduje APK po każdym pushu na `main` i publikuje go w wydaniu `latest`. Test `PreviewTest` renderuje też podglądy wszystkich motywów (artefakt `theme-previews`).
+- **GitHub Actions** po każdym pushu na `main` buduje APK, uruchamia testy jednostkowe i testy na emulatorze (Android 8 i 14: aktualizacja ze starej wersji, każdy ekran, każdy widget, SSH) i dopiero gdy wszystko przejdzie, publikuje wydanie `latest`. Test `PreviewTest` renderuje też podglądy wszystkich motywów (artefakt `theme-previews`).
 - **Lokalnie:** otwórz projekt w Android Studio i uruchom `app`, albo `./gradlew assembleDebug`.
 
 ## Struktura
 
-| Plik | Rola |
-|---|---|
-| `Renderer.kt`, `Sprites.kt`, `WeatherIcons.kt` | widget zegara: rysowanie do bitmapy (siatka pikseli, sprite'y, ikony pogody) |
-| `PanelRenderer.kt` | pędzel `Px` oraz panel, widget Mochi i widget pogody; klatki animacji Mochi (`MochiFrames`) |
-| `Mochi.kt`, `BandData.kt` | Mochi: stan (głód, poziom), „mózg” (reakcje), rysowanie (port `draw_mochi`), baza kapel |
-| `Themes.kt`, `Fonts.kt`, `Config.kt` | motywy, czcionki, ustawienia (wygląd osobno dla każdego widgetu) |
-| `Data.kt`, `Extras.kt`, `MediaListener.kt`, `Locator.kt` | pogoda i powietrze, kalendarz, bateria, budzik, kroki, czas przed ekranem, latarka, muzyka, lokalizacja |
-| `WidgetKinds.kt`, `Updater.kt`, `Actions.kt` | rodzaje widgetów, składanie RemoteViews, akcje dotknięć, skróty, lista zadań |
-| `TickReceiver.kt`, `SystemReceiver.kt`, `WeatherWorker.kt`, `KeepAliveService.kt` | odświeżanie, start po restarcie, ochrona przed ubiciem |
-| `SettingsActivity.kt`, `TodoActivity.kt`, `ClockLauncherActivity.kt` | ustawienia z podglądem (animowany Mochi), lista zadań, aplikacja zegara |
-| `tools/gen_layouts.py` | generuje układy widgetów (po jednym na czcionkę natywnego zegara) |
-| `Term.kt`, `TermView.kt`, `Ssh*.kt` | klient SSH: emulator terminala, sesje, sejf na hasła, pliki |
-| `News*.kt`, `Article.kt`, `Today*.kt`, `WxUi.kt` | czytnik wiadomości, ekran „Dziś”, układ ekranu pogody |
+Kod jest podzielony na warstwy: `core` → `data` → `domain` → `nav` → `widget` / `system` → `ui`. Mapa pakietów, zasady i „gdzie co dopisać”: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md).
 
 ## Licencje czcionek
 

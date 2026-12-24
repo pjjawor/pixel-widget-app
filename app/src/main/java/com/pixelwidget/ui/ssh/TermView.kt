@@ -222,7 +222,6 @@ class TermView(ctx: Context) : View(ctx) {
     private var sel = false
     private var sx = 0; private var sy = 0L; private var ex = 0; private var ey = 0L
     private var drag = 0   // 1 = początek, 2 = koniec
-    val hasSelection get() = sel
 
     private fun absOf(y: Int, t: Term) = t.scrolled + y - scroll
     private fun selected(x: Int, y: Long): Boolean = sel && (y > sy || (y == sy && x >= sx)) && (y < ey || (y == ey && x <= ex))

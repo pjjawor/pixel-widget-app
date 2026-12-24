@@ -47,9 +47,6 @@ object CallRec {
         @Volatile var peer: String? = null
     }
 
-    /** Czy rozmowa z tą osobą ma się nagrać sama (wpis w trybie „auto”). */
-    fun alwaysRecord(ctx: Context, c: Call): Boolean = VoipCalls.listed(ctx, c)?.let { CallRecPrefs.entryMode(it) == "auto" } == true
-
     /** Proces pomocniczy potrzebny: tryb inny niż „tylko wybrane” albo lista wybranych niepusta. */
     fun needsEngine(ctx: Context) = CallEngine.paired(ctx) && (CallRecPrefs.mode(ctx) != "off" || CallRecPrefs.always(ctx).isNotEmpty())
 

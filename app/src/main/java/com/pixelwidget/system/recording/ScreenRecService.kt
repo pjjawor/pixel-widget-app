@@ -36,7 +36,6 @@ import com.pixelwidget.R
 import com.pixelwidget.core.Format
 import com.pixelwidget.core.Toaster
 import com.pixelwidget.data.recording.Transcriber
-import com.pixelwidget.nav.Screen
 import com.pixelwidget.system.KeepAliveService
 import kotlin.math.abs
 
@@ -228,25 +227,6 @@ class ScreenRecService : Service() {
 
     @Suppress("UNUSED_PARAMETER")
     private fun notif(text: String): Notification = KeepAliveService.build(this)
-
-    private fun oldNotif(text: String): Notification {
-        val open = PendingIntent.getActivity(this, 0, Screen.SCREEN_REC.intent(this), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
-        val b = Notification.Builder(this, CH)
-            .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle(text)
-            .setContentIntent(open)
-            .setOngoing(true)
-            .setCategory(Notification.CATEGORY_STATUS)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOnlyAlertOnce(true)
-        if (state == State.RECORDING) b.setContentText("Rozwiń: pauza / zakończ i zapisz")
-        if (state == State.RECORDING) b.setUsesChronometer(true).setWhen(System.currentTimeMillis() - elapsedMs()).setShowWhen(true)
-        if (state == State.RECORDING) b.addAction(Notification.Action.Builder(null, "Pauza", pi(ACTION_PAUSE, 1)).build())
-        if (state == State.PAUSED) b.addAction(Notification.Action.Builder(null, "Wznów", pi(ACTION_RESUME, 2)).build())
-        b.addAction(Notification.Action.Builder(null, if (state == State.COUNTDOWN) "Anuluj" else "Zakończ i zapisz", pi(ACTION_STOP, 3)).build())
-        if (state == State.PAUSED) b.setContentText("Dotknij „Wznów”, żeby kontynuować · " + Format.duration(elapsedMs()))
-        return b.build()
-    }
 
     private fun updateNotif(text: String) {
         try { getSystemService(NotificationManager::class.java).notify(KeepAliveService.SHARED_ID, notif(text)) } catch (_: Throwable) {}
