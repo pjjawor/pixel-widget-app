@@ -26,11 +26,12 @@ Pakiet może używać tylko tych, które są niżej na liście (`widget` i `syst
 | `data.news` | `NewsRepository`, `Rss`, `Article` (czytnik), `Wikipedia`, `DailyFacts`, `NewsSources` |
 | `data.settings` | `Config`, `Themes`, układ klocków, `Arrangement` (listy „włącz i ułóż”) |
 | `data.ssh`, `data.tasks`, `data.calendar`, `data.device`, `data.recording` | po jednym temacie |
+| `data.notif` | reguły powiadomień: `NotifEngine` (dopasowanie i decyzja, bez Androida), `NotifStore`, `NotifHistory` (baza poza kopiami) |
 | `domain` | `Today` + `TodayLines`, `WeatherFacts`; `domain.mochi`: `MochiMind` (co robi), `MochiTalk` + `MochiTopics` (co mówi) |
 | `nav` | `Screen`, `Nav`, `Extra` — niższe warstwy otwierają ekrany po nazwie, nie znając ich klas |
 | `widget` | `Updater` (kolejność prac), `WidgetViews` (RemoteViews), `WidgetSizes`, `WidgetTicker` |
 | `widget.render` | rysowanie; `render.blocks` — jeden plik na rodzinę klocków, `render.clock` — widget zegara |
-| `system` | `KeepAliveService`, `AppGuard` (strażnik), aktualizacje; `system.recording` — nagrywanie |
+| `system` | `KeepAliveService`, `AppGuard` (strażnik), aktualizacje; `system.recording` — nagrywanie; `system.notif` — `NotifRunner` wykonuje reguły dla powiadomień z `MediaListener` |
 | `ui.kit` | wspólne kontrolki: `Ui`, `Form`, okna wyboru |
 
 ## Jak zbudowany jest duży ekran
@@ -52,6 +53,7 @@ Pogoda, komunikacja i ustawienia mają tę samą budowę:
 | nową reakcję Mochi | funkcja w `MochiMind` i miejsce w kolejności w `decide()` |
 | nową kartę pogody | `WxUi.SECTIONS` + funkcja w jednej z klas `*Cards` |
 | nową grę | klasa pochodna `Game` |
+| nową akcję reguły powiadomień | pole w `NotifRule` + decyzja w `NotifEngine.decide` + wykonanie w `NotifRunner.act` + kontrolka w `RuleEditor` |
 | nowe źródło wiadomości | wiersz w `NewsSources` |
 | nowe pobieranie z sieci | repozytorium w `data`, przez `core.Http` |
 

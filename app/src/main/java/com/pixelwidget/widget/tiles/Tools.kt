@@ -46,6 +46,7 @@ object Tools {
         Tool("news", "Wiadomości", "newspaper", "Nagłówki z kraju i Poznania, czytanie bez reklam", "news"),
         Tool("ssh", "Klient SSH", "terminal", "Terminal, serwery, zapisane komendy, pliki (SFTP)", null),
         Tool("net", "Sieć", "lan", "Wi‑Fi i IP, ping, porty, DNS, skan sieci, Wake‑on‑LAN", null),
+        Tool("notif", "Reguły powiadomień", "notifications_active", "Własne dźwięki, ukrywanie, przypominanie, odpowiedzi, historia", null, beta = true),
         Tool("callrec", "Nagrywanie rozmów", "phone_in_talk", "Telefon, WhatsApp, Messenger — Ty i rozmówca", "callrec", beta = true),
         Tool("screenrec", "Nagrywanie ekranu", "videocam", "Obraz z dźwiękiem telefonu, mikrofonu albo obu", "screenrec", beta = true),
         Tool("recorder", "Dyktafon", "mic", "Notatki głosowe, znaczniki, zamiana na tekst po polsku", "recorder", beta = true),
@@ -72,6 +73,7 @@ object Tools {
             "recorder" -> Screen.DICT.intent(ctx)
             "net" -> Screen.NET.intent(ctx)
             "ssh" -> Screen.SSH.intent(ctx)
+            "notif" -> Screen.NOTIF_RULES.intent(ctx)
             "news" -> Screen.NEWS.intent(ctx)
             "today" -> Screen.TODAY.intent(ctx)
             else -> Screen.SETTINGS.intent(ctx).apply {
@@ -87,6 +89,7 @@ object Tools {
         if (id == "callrec") return Screen.CALL_REC.intent(ctx).putExtra("settings", true)
         if (id == "recorder") return Screen.DICT.intent(ctx).putExtra("settings", true)
         if (id == "ssh") return Screen.SSH.intent(ctx).putExtra("tab", 3)
+        if (id == "notif") return Screen.NOTIF_RULES.intent(ctx).putExtra("tab", 2)
         if (id == "today") return Screen.TODAY.intent(ctx).putExtra("edit", true)
         val p = byId(id)?.page ?: return null
         return Screen.SETTINGS.intent(ctx).putExtra("open", p).setAction(Intent.ACTION_VIEW)

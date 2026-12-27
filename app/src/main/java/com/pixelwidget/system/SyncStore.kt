@@ -59,6 +59,8 @@ object SyncStore {
         file == "pixelwidget_tools" || file == "pixelwidget_rec" -> Rule("tools", null)
         file == "pixelwidget_callrec" -> Rule("tools", Regex("^(mode|src_.*|format|split|bubble|keep|skip|always|autoText|gsm)$"))
         file == "pixelwidget_dict" -> Rule("tools", Regex("^(quality|format|autoText)$"))
+        // reguły i ustawienia; historia i stan (przypomnienia, odłożone) zostają na telefonie
+        file == "pixelwidget_notifrules" -> Rule("tools", Regex("^(rules|o_.*)$"))
         // serwery i komendy bez haseł i kluczy prywatnych (te są w sejfie, którego kopia nie obejmuje)
         file == "pixelwidget_ssh" -> Rule("tools", Regex("^(profiles|snippets|o_.*)$"))
         file == "pixelwidget_today" -> Rule("look", Regex("^(order|off_.*|counts)$"))

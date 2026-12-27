@@ -12,13 +12,14 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.pixelwidget.data.device.NotificationAccess
 import com.pixelwidget.system.AppGuard
+import com.pixelwidget.system.notif.NotifRunner
 import com.pixelwidget.system.recording.VoipCalls
 import com.pixelwidget.widget.Updater
 import com.pixelwidget.widget.WidgetTicker
 
 /**
  * Dostęp do powiadomień: odczyt odtwarzanej muzyki (tytuł, wykonawca, okładka), sterowanie nią
- * i liczba powiadomień. Dodatkowo system sam podnosi tę usługę po ubiciu procesu, więc widgety
+ * liczba powiadomień i reguły powiadomień ([NotifRunner]). Dodatkowo system sam podnosi tę usługę po ubiciu procesu, więc widgety
  * odżywają szybciej.
  */
 class MediaListener : NotificationListenerService() {
@@ -67,6 +68,7 @@ class MediaListener : NotificationListenerService() {
             watch(m.getActiveSessions(cn))
         } catch (_: Throwable) {
         }
+        try { NotifRunner.connected(this) } catch (_: Throwable) {}
         recount()
         WidgetTicker.ensureRunning(applicationContext)
     }
@@ -80,6 +82,8 @@ class MediaListener : NotificationListenerService() {
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         recount()
+        // reguły powiadomień: własne dźwięki, ukrywanie, przypominanie, historia
+        if (sbn != null) try { NotifRunner.posted(this, sbn) } catch (_: Throwable) {}
         if (sbn != null) try { AppGuard.notificationPosted(applicationContext, sbn) } catch (_: Throwable) {}
         // rozmowa w komunikatorze: nazwa rozmówcy z powiadomienia połączenia (do „Zawsze nagrywaj”)
         if (sbn != null && sbn.notification?.category == android.app.Notification.CATEGORY_CALL) try {
@@ -91,6 +95,7 @@ class MediaListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: android.service.notification.NotificationListenerService.RankingMap?, reason: Int) {
         super.onNotificationRemoved(sbn, rankingMap, reason)
+        if (sbn != null) try { NotifRunner.removed(this, sbn) } catch (_: Throwable) {}
         // strażnik aplikacji: zniknęło stałe powiadomienie pilnowanej aplikacji → mogła zostać ubita
         if (sbn != null) try { AppGuard.notificationGone(applicationContext, sbn, reason) } catch (_: Throwable) {}
     }

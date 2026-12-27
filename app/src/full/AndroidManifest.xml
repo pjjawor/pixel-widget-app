@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wersja „pełna”: dostęp do powiadomień (muzyka z każdego odtwarzacza, licznik powiadomień).
+<!-- Wersja „pełna”: dostęp do powiadomień (reguły powiadomień, muzyka z każdego odtwarzacza, licznik).
      Play Protect blokuje instalację spoza sklepu aplikacji z tym uprawnieniem, dlatego jest osobno. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>

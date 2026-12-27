@@ -44,6 +44,16 @@ Pozostałe:
 - **Dziś:** proste zdania zamiast tabelek (co ubrać, kiedy pada, najbliższy odjazd, czy w niedzielę otwarte sklepy, odliczania). Każdą informację można wyłączyć i przestawić; jest też klocek na widget.
 - **Pogoda:** karty i kafelki do włączenia, wyłączenia i ułożenia, większy tekst, pogoda w innych miejscach.
 
+### Reguły powiadomień (tylko wersja pełna)
+
+Narzędzia → **Reguły powiadomień**. Każda reguła ma warunki (aplikacja, osoba, słowa, dni i godziny) i to, co ma się stać. Działa pierwsza pasująca od góry.
+
+- **Dźwięk:** własny dźwięk i wibracja albo cisza; seria wiadomości z jednej rozmowy gra raz. Android odtwarza dźwięk aplikacji, zanim reguła go zobaczy, dlatego trzeba go **przejąć**: aplikację wyciszasz w systemie, a gra za nią Pixel Widget. Jeśli system go ubije, taka aplikacja milczy — ustaw autostart i baterię „Bez ograniczeń”.
+- **Ukrywanie, odkładanie na później, przypominanie**, dopóki powiadomienie nie zniknie.
+- **Automatyczna odpowiedź** przyciskiem „Odpowiedz” z powiadomienia; nie w grupach i nie częściej niż ustawisz. **Czytanie na głos**, domyślnie tylko na słuchawkach.
+- **Historia** z wyszukiwarką: co przyszło (także skasowane), która reguła zadziałała i dlaczego. Dotknięcie wpisu tworzy z niego regułę. Baza jest tylko w telefonie, poza kopiami zapasowymi.
+- Własne dźwięki, wibracje i czytanie respektują „Nie przeszkadzać”, wyciszenie telefonu i trwającą rozmowę.
+
 ### Ekran po lewej zamiast wiadomości i reklam (Xiaomi)
 
 Przytrzymaj puste miejsce na ekranie głównym → Ustawienia ekranu głównego → wyłącz „Ekran po lewej” / „App Vault” / „Kanał Google”. Potem dodaj nową stronę ekranu z lewej i połóż na niej **Panel z Mochi**, rozciągnięty na 4×5 albo 4×6.
@@ -59,7 +69,7 @@ Przytrzymaj puste miejsce na ekranie głównym → Ustawienia ekranu głównego 
 ## Instalacja
 
 1. Wejdź w **Releases** tego repozytorium, wybierz wydanie `latest` i pobierz **`PixelWidget.apk`**. Ta wersja instaluje się normalnie.
-   - `PixelWidget-pelna.apk` ma dodatkowo dostęp do powiadomień: tytuł i okładka z każdego odtwarzacza, licznik powiadomień. Play Protect blokuje instalację aplikacji spoza sklepu z tym uprawnieniem. Żeby ją zainstalować, wyłącz na chwilę Sklep Play → profil → Play Protect → ⚙ → „Skanuj aplikacje przy użyciu Play Protect”, zainstaluj i włącz z powrotem. Potem na Androidzie 13+: Informacje o aplikacji → ⋮ → „Zezwól na ustawienia z ograniczeniami”. Obie wersje instalują się na siebie.
+   - `PixelWidget-pelna.apk` ma dodatkowo dostęp do powiadomień: reguły powiadomień, tytuł i okładka z każdego odtwarzacza, licznik powiadomień. Play Protect blokuje instalację aplikacji spoza sklepu z tym uprawnieniem. Żeby ją zainstalować, wyłącz na chwilę Sklep Play → profil → Play Protect → ⚙ → „Skanuj aplikacje przy użyciu Play Protect”, zainstaluj i włącz z powrotem. Potem na Androidzie 13+: Informacje o aplikacji → ⋮ → „Zezwól na ustawienia z ograniczeniami”. Obie wersje instalują się na siebie.
 2. Zainstaluj APK. Android poprosi o zgodę na instalację z nieznanych źródeł.
 3. Przytrzymaj puste miejsce na ekranie głównym, wybierz **Widżety**, znajdź **Pixel Widget** i przeciągnij go na górę ekranu. Można go rozciągnąć.
 4. Ustawienia otworzysz z ikony aplikacji, trybikiem w rogu widgetu albo długim przytrzymaniem widgetu.
