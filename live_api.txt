@@ -1,0 +1,247 @@
+OK   Pogoda widgetu: 6.7°C, Pochmurno, godzin 13, dni 5, AQI 20
+OK   Szczegóły pogody: godzin 72, dni 16, trend 46, powietrze 48
+OK   Inne miejsca: Gniezno 6.1°, Zakopane 1.3°
+OK   Ciekawostki (Wikipedia): 3 nowe: Nor Kjurin
+OK   Tego dnia (Wikipedia): 42 wydarzeń, np. 27 grudnia 1956
+OK   Wiadomości (RSS): 1 źródeł, 30 nagłówków: Gierań-5 spadł koło Hrubieszowa. „Był wyposażony w głowicę b
+OK   Poznań: Google News: Poznań: 107: Poznań czeka kolejowa rewolucja. Za 12 miliardów
+OK   Poznań: epoznan.pl: 20: Tramwaje i autobusy staną dziś w całym Poznaniu. W pojazdach
+OK   Poznań: Radio Poznań: 100: Chcieli doprowadzić do skazania niewinnego człowieka. Sami u
+OK   Poznań: Głos Wielkopolski: 10: Prosty sposób na plamę z barszczu! Szybka reakcja może urato
+OK   Kursy walut (NBP): € 4,44 zł ▲ · $ 4,15 zł ▲ · £ 5,30 zł ▲ · CHF 4,80 zł ▲
+OK   Imieniny: Cezary, Jan, Radomysł
+OK   Dziś: Teraz 7°, pochmurno. Dziś od 3° do 8°. | Parasol niepotrzebny — najbliższe 12 godzin bez opadów. | Zimowa kurtka, czapka i rękawiczki. | Dziś duże sklepy są zamknięte. | Za 5 dni Nowy Rok — dzień wolny. | Najlepiej wyjść około 15:00: 7°, bez opadów. | Jasno do 15:44 — jeszcze 1 h 1 min. | Powietrze jest dobre. Możesz wietrzyć. | Imieniny: Cezary, Jan, Radomysł.
+OK   RSS rmf (RMF24): 50: Gierań-5 spadł koło Hrubieszowa. „Był wyposażony w głowicę bojową”
+     czytnik OK 2883 zn., opis 0 zn.: https://www.rmf24.pl/regiony/lublin/news-gieran-5-spadl-kolo-hrubieszowa-byl-wyposazony-w-glowice-boj,nIdn,1031853
+        Marcin Kozak przekazał, że prace w miejscu upadku drona w miejscowości Miętkie-Kolonia powoli zmierzają do końca.  Przys
+     czytnik OK 1369 zn., opis 0 zn.: https://www.rmf24.pl/regiony/news-alert-dla-czesci-podkarpacia-i-lubelszczyzny-odwolany,nIdn,1031850
+        RCB ostrzegało o trwającym ataku na Ukrainę. „Sytuacja jest monitorowana. Podniesiono gotowość Systemu Obrony Powietrzne
+     czytnik OK 2416 zn., opis 0 zn.: https://www.rmf24.pl/regiony/lublin/news-wycofanie-sie-lekarzy-z-dnia-na-dzien-oddzial-chirurgii-zawi,nIdn,1031847
+        W Tomaszowie Lubelskim SOR działa obecnie jako izba przyjęć. Pacjenci wymagający pilnej interwencji chirurgicznej są kie
+FAIL RSS polsat (Polsat News): Connect timed out
+FAIL RSS tvn24 (TVN24): HTTP 403
+OK   RSS interia (Interia Wydarzenia): 50: Śledczy wskazują, co spadło w Lubelskiem. Najnowsze ustalenia prokurat
+     czytnik OK 1747 zn., opis 346 zn.: https://wydarzenia.interia.pl/lubelskie/news-sledczy-wskazuja-co-spadlo-w-lubelskiem-najnowsze-ustalenia,nId,23593268
+        - Prokuratura podjęła czynności w ramach śledztwa w niezbędnym zakresie. Na miejsce udał się zespół dochodzeniowo-śledcz
+     czytnik OK 2418 zn., opis 268 zn.: https://wydarzenia.interia.pl/kraj/news-prezydent-czy-premier-nowy-sondaz-wskazuje-kogo-polacy-oceni,nId,23593251
+        W skrócie  • Prezydent Karol Nawrocki wyprzedza w sondażu Donalda Tuska, uzyskując 46,2 proc. wskazań przy 40,4 proc. dl
+     czytnik OK 3886 zn., opis 496 zn.: https://wydarzenia.interia.pl/lubelskie/news-upadek-drona-na-lubelszczyznie-nowe-informacje-od-wojewody,nId,23593239
+        W skrócie  • Rosyjski bezzałogowy statek powietrzny naruszył przestrzeń powietrzną Polski w sobotę wieczorem i spadł w m
+OK   RSS bankier (Bankier.pl (gospodarka)): 37: Czy wiatraki obniżają ceny działek? Przeanalizowano 46 tys. transakcji
+     czytnik OK 6869 zn., opis 302 zn.: https://www.bankier.pl/wiadomosc/czy-wiatraki-obnizaja-ceny-dzialek-przeanalizowano-46-tys-transakcji-9241470.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        W 2025 r. 18,7 proc. energii zużywanej w Polsce pochodziło ze źródeł odnawialnych – wynika z danych GUS. Jak powiedziała
+     czytnik OK 10634 zn., opis 225 zn.: https://www.bankier.pl/wiadomosc/nie-ma-miejsca-na-nowe-wydatki-budzetowe-ekonomisci-ostrzegaja-przed-kampania-wyborcza-w-2027-r-9244106.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        Większa konsumpcja wydatków zbrojeniowych w kraju, kontynuacja ożywienia inwestycyjnego oraz luźny policy mix są głównym
+     czytnik OK 8341 zn., opis 339 zn.: https://www.bankier.pl/wiadomosc/sektor-ai-i-geopolityka-oto-glowne-zagrozenia-dla-kursu-zlotego-w-2027-roku-9244100.html?utm_source=RSS&utm_medium=RSS&utm_campaign=Wiadomosci
+        Po roku deprecjacji, kolejny rok może być trudny dla złotego, a szczególnie pierwsze miesiące 2027 r. – uważają analityc
+OK   RSS spidersweb (Spider's Web (technologia)): 50: Kiedyś musiałeś kliknąć fałszywy link. Dziś nawet zakupy w znanym skle
+     czytnik OK 6054 zn., opis 0 zn.: https://spidersweb.pl/2026/12/agenci-ai-kradziez-danych-kart-platniczych.html
+        Sztuczna inteligencja nie tylko przyśpiesza pracę programistów czy innych specjalistów, ale niestety także cyberprzestęp
+     czytnik OK 5641 zn., opis 0 zn.: https://spidersweb.pl/2026/12/banki-agenci-ai-dostep-do-pieniedzy.html
+        Jako właściciel firmy bardzo chętnie powierzyłbym sztucznej inteligencji przygotowywanie zestawień finansowych, pilnowan
+     czytnik OK 5822 zn., opis 0 zn.: https://spidersweb.pl/2026/12/ryanair-reklama-polski.html
+        Latam Ryanairem na tyle regularnie, że gdyby przewoźnik prowadził program lojalnościowy, dawno odbierałbym darmowy bagaż
+OK   RSS antyweb (Antyweb (technologia)): 100: Nintendo nie zapomniało o kultowej konsoli. Inni producenci powinni br
+     czytnik OK 3280 zn., opis 147 zn.: https://antyweb.pl/nintendo-nie-zapomnialo-o-kultowej-konsoli-inni-producenci-powinni-brac-przyklad
+        Nintendo 3DS na rynku zadebiutowało w 2011. I choć wydaje się, że to dawno temu i o konsoli wszyscy już zapomnieli, Japo
+     czytnik OK 4076 zn., opis 97 zn.: https://antyweb.pl/elektroniczny-certyfikat-zastepujacy-ekuz-do-czego-sluzy-i-jak-zlozyc-wniosek-w-mojeikp
+        Co zrobić, gdy przed wyjazdem na wakacje zapomnimy o wyrobieniu sobie fizycznej karty EKUZ? Na ratunek przychodzi nam IK
+     czytnik OK 3166 zn., opis 197 zn.: https://antyweb.pl/w-wiedzmina-zagrasz-na-androidzie-ten-mod-jest-banalnie-prosty
+        W przypadku pierwszej odsłony przygód Geralta z Rivii można o emulatorze całkowicie zapomnieć. Niezależny deweloper ukry
+OK   RSS niebezpiecznik (Niebezpiecznik (bezpieczeństwo)): 15: Co można znaleźć w Twojej infrastrukturze, zanim Ty to zauważysz?
+     czytnik OK 4368 zn., opis 1500 zn.: https://niebezpiecznik.pl/post/co-mozna-znalezc-w-twojej-infrastrukturze-zanim-ty-to-zauwazysz/
+        Podatności w oprogramowaniu, błędne konfiguracje czy hasła, które trafiły do wycieku. Każdy z tych elementów może zostać
+     czytnik OK 13284 zn., opis 1495 zn.: https://niebezpiecznik.pl/post/zostal-ci-budzet-szkoleniowy-do-wydania-na-2026-nie-pozwol-mu-przepasc-kup-vouchery-niebezpiecznika/
+        Koniec roku zbliża się wielkimi krokami, jeśli na Twoim koncie firmowym wciąż leżą pieniądze przeznaczone na szkolenia, 
+     czytnik OK 7793 zn., opis 1493 zn.: https://niebezpiecznik.pl/post/atak-na-1password-to-cenna-lekcja-ale-wnioski-z-niej-sa-inne-niz-sadzicie/
+        Czy po ataku na 1Password warto używać menedżera haseł? TAK, natomiast warto uważać na LinkedIna, hardkodowane sekrety o
+OK   RSS nauka (Nauka w Polsce): 10: Arystoteles
+     czytnik OK 1850 zn., opis 121 zn.: https://naukawpolsce.pl/node/28317
+        Szanowny Czytelniku, Zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) z dnia 27 kwietnia 2016 r. w sprawie
+     czytnik OK 2992 zn., opis 114 zn.: https://naukawpolsce.pl/aktualnosci/news%2C116582%2Canaliza-dna-psow-moze-wyjasnic-roznice-w-osobowosciach-u-roznych-gatunkow
+        Naukowcy z Uniwersytetu Arizony w Tucson we współpracy z badaczami z trzech innych amerykańskich uczelni, nowozelandzkie
+     czytnik OK 3242 zn., opis 110 zn.: https://naukawpolsce.pl/aktualnosci/news%2C116546%2Cvr-i-techniki-relaksacyjne-pomagaja-dzieciom-w-przechodzeniu-zabiegow.html
+        Wirtualna rzeczywistość oraz towarzyszące jej ćwiczenia relaksacyjne mogą pomóc dzieciom lepiej znosić zabiegi wymagając
+OK   RSS sportowefakty (WP SportoweFakty): 30: Żyła nie zamierza się poddawać. "Całe życie w tym bagnie"
+     czytnik OK 1538 zn., opis 249 zn.: https://sportowefakty.wp.pl/skoki-narciarskie/1291145/zyla-nie-zamierza-sie-poddawac-cale-zycie-w-tym-bagnie
+        Piotr Żyła po raz 17. w karierze przystąpi do Turnieju Czterech Skoczni. 39-letni zawodnik nie zdobył jeszcze punktów w 
+     czytnik OK 1626 zn., opis 238 zn.: https://sportowefakty.wp.pl/siatkowka/1291149/rozne-nastroje-polakow-w-japonii-huber-blysnal-kurek-poza-skladem
+        Po nieco słabszym występie w poprzednim tygodniu Norbert Huber ponownie pokazał się z bardzo dobrej strony. Reprezentant
+     czytnik OK 1792 zn., opis 201 zn.: https://sportowefakty.wp.pl/koszykowka/1291146/hall-tylko-oklaskiwal-kolegow-mks-wzial-hit
+        Lider lepszy od wicelidera. To był pojedynek na absolutnym szczycie w PGE Basket Lidze toczony w niesamowitym tempie. I 
+OK   RSS google (Google News – Polska): 30: "Okropny strach" i powbijane szyby. Świadek włączał ozdoby świąteczne,
+OK   RSS google_tech (Google News – technologia): 42: "Ręce mi opadły". Generał o reakcji wojska na wtargnięcie drona do Pol
+OK   RSS google_sci (Google News – nauka): 70: Fascynująca tajemnica pamięci. Psycholog wyjaśnia, dlaczego mamy poczu
+     lista paczek https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/: [20261227_20261229.zip, 20261226_20261226.zip, 20261225_20261225.zip, 20261223_20261224.zip, 20261221_20261222.zip], na dziś: [20261227_20261229.zip], linki: [https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/, https://www.ztm.poznan.pl/otwarte-dane/gtfs-rt/, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261227_20261229.zip, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261226_20261226.zip, https://www.ztm.poznan.pl/pl/dla-deweloperow/getGTFSFile/?file=20261225_20261225.zip]
+     lista paczek https://www.ztm.poznan.pl/pl/dla-deweloperow/index: com.pixelwidget.core.Http$StatusException: HTTP 404
+     lista paczek https://www.ztm.poznan.pl/pl/dla-deweloperow: com.pixelwidget.core.Http$StatusException: HTTP 404
+     lista paczek https://www.ztm.poznan.pl/otwarte-dane/: [], na dziś: [], linki: [https://www.ztm.poznan.pl/otwarte-dane/gtfsfiles/, https://www.ztm.poznan.pl/otwarte-dane/gtfs-rt/]
+OK   ZTM rozkład: pobrany i przeczytany w 6 s, przystanków: 3259
+OK   ZTM wyszukiwanie: Rondo Kaponiera: RKAP01 kier. Wichrowa / Kiekrz PKM / Starzyny/Rynkowa (219, 258) | RKAP02 kier. Poznań Główny / Łużycka / Garbary PKM (148, 159, 163, 169, 177, 212, 219, 222, 258) | RKAP05 kier. Poznań Główny (148, 159, 168, 216, 219, 226, 258) | RKAP06 kier. Poznań Główny / Port Lotniczy Ławica / Strzeszyn PKM (148, 159, 168, 216, 219, 226, 258) | RKAP45 kier. Górczyn PKM / Starołęka PKM / Unii Lubelskiej (12, 14, 201) | RKAP46 kier. Os. Sobieskiego (12, 14, 201) | RKAP71 kier. Unii Lubelskiej / Franowo / Junikowo (3, 4, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 218, 222, 223, 224) | RKAP72 kier. Os. Sobieskiego / Piątkowska / Błażeja (3, 8, 9, 10, 11, 15, 18, 212, 213, 214, 215, 216, 218, 222, 223, 224, 226) | RKAP73 kier. Unii Lubelskiej / Starołęka PKM / Piątkowska (3, 9, 13, 15, 18, 24, 163, 169, 201) | RKAP74 kier. Junikowo / Ogrody / Górczyn PKM (9, 13, 15, 18, 24, 163, 169, 201)
+OK   ZTM indeks: kursów przez przystanek: 6242 (1 s)
+OK   ZTM na żywo: kursów: 290, pojazdów: 290, pasuje do rozkładu: 63
+     id z rozkładu: [1_6319884^N+, 1_6319886^N+, 1_6319888^N+], id na żywo: [4_6316911^N+, 4_6336874^+, 4_6315884^N+]
+OK   ZTM odjazdy: 12, na żywo: 12, z pozycją pojazdu: 12
+     [diag] teraz lokalnie: 15:43
+     [diag] dzień 20261227 (back=0): kursów aktywnych 1512, odjazdów z przystanku 1922, max godz. 29, po 24:00: 194, 0–4: 29
+        11 Unii Lubelskiej 15:42 serwis=4
+        15 Os. Sobieskiego 15:44 serwis=4
+        169 Łużycka 15:42 serwis=4
+        169 Łużycka 15:44 serwis=4
+        12 Starołęka PKM 15:41 serwis=4
+        168 Strzeszyn PKM 15:45 serwis=4
+     [diag] dzień 20261226 (back=1): kursów aktywnych 0, odjazdów z przystanku 0, max godz. null, po 24:00: 0, 0–4: 0
+     [diag] serwisy: 1:[20261229]…20261229, 4:[20261227]…20261227, 5:[20261228]…20261228
+     159 → Poznań Główny: teraz (-2 min) [na żywo] · 0 przyst., 120 m
+        rozkład[12:756@15:42 13:751@15:44 14:806@15:46 15:803@15:48] sched=14:46 rt[delay=null 14: aD=-131 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=14:43:25]
+     10 → Dębiec PKM: teraz (-2 min) [na żywo] · 1 przyst., 340 m
+        rozkład[14:8@15:43 15:1766@15:45 16:1769@15:46 17:86@15:48] sched=14:46 rt[delay=null 15: aD=-95 aT=null dD=null dT=null] veh[seq=15 stop= st=2 ts=14:43:25]
+     169 → Łużycka: teraz [na żywo] · 0 przyst., 121 m
+        rozkład[10:751@15:40 11:806@15:42 12:1768@15:44 13:801@15:46] sched=14:44 rt[delay=null 12: aD=37 aT=null dD=null dT=null] veh[seq=12 stop= st=2 ts=14:43:25]
+     11 → Unii Lubelskiej: teraz (+3 min) [na żywo] · 1 przyst., 269 m
+        rozkład[10:8@15:39 11:1766@15:41 12:1769@15:42 13:86@15:44] sched=14:42 rt[delay=null 11: aD=165 aT=null dD=null dT=null] veh[seq=11 stop= st=2 ts=14:43:25]
+     168 → Strzeszyn PKM: 1 min [na żywo] · 1 przyst., 448 m
+        rozkład[0:810@15:44 1:802@15:45 2:801@15:47] sched=14:45 rt[delay=null 0: aD=-42 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=14:43:20]
+     15 → Os. Sobieskiego: 1 min (+1 min) [na żywo] · 0 przyst., 221 m
+        rozkład[11:750@15:40 12:85@15:42 13:1770@15:44 14:5@15:45] sched=14:44 rt[delay=null 13: aD=87 aT=null dD=null dT=null] veh[seq=13 stop= st=2 ts=14:43:25]
+     159 → Poznań Główny: 1 min (-2 min) [na żywo] · 1 przyst., 366 m
+        rozkład[13:751@15:44 14:806@15:46 15:803@15:48 16:811@15:49] sched=14:48 rt[delay=null 14: aD=-131 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=14:43:25]
+     148 → Poznań Główny: 2 min [na żywo] · 1 przyst., 463 m
+        rozkład[0:810@15:45 1:802@15:46 2:84@15:50] sched=14:46 rt[delay=null 0: aD=-93 aT=null dD=null dT=null] veh[seq=0 stop= st=0 ts=14:43:25]
+     168 → Poznań Główny: 2 min (-1 min) [na żywo] · 0 przyst., 298 m
+        rozkład[19:1435@15:42 20:800@15:44 21:803@15:48 22:811@15:49] sched=14:48 rt[delay=null 21: aD=-70 aT=null dD=null dT=null] veh[seq=21 stop= st=2 ts=14:43:25]
+     18 → Ogrody: 4 min (-1 min) [na żywo] · 5 przyst., 2186 m
+        rozkład[17:1717@15:46 18:1687@15:47 19:1767@15:49 20:1691@15:50] sched=14:49 rt[delay=null 14: aD=-47 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=14:40:37]
+     169 → Os. Kopernika: 5 min [na żywo] · 2 przyst., 1207 m
+        rozkład[14:1435@15:46 15:800@15:48 16:1767@15:50 17:84@15:52] sched=14:50 rt[delay=null 14: aD=-36 aT=null dD=null dT=null] veh[seq=14 stop= st=2 ts=14:43:25]
+     14 → Os. Sobieskiego: 5 min [na żywo] · 4 przyst., 2362 m
+        rozkład[5:91@15:45 6:1681@15:47 7:3283@15:49 8:1683@15:50] sched=14:49 rt[delay=null 3: aD=32 aT=null dD=null dT=null] veh[seq=3 stop= st=2 ts=14:43:25]
+OK   ZTM sieć: przystanków 3259, wzorców 1077, kursów 30278, postojów 712250, przejść 16042, plik 6892 kB, wczytanie 19 ms
+     Rondo Kaponiera → Os. Sobieskiego
+       optymalne (68 ms): 6 wyn.
+         15:44→15:54 (10 min, przes. 0): [15] Rondo Kaponiera 15:44→Os. Sobieskiego 15:54
+         15:49→15:59 (10 min, przes. 0): [14] Rondo Kaponiera 15:49→Os. Sobieskiego 15:59
+         15:52→16:04 (12 min, przes. 1): [11] Rondo Kaponiera 15:52→Most Teatralny 15:53  [16] Most Teatralny 15:55→Os. Sobieskiego 16:04
+       tylko tramwaje (27 ms): 6 wyn.
+         15:44→15:54 (10 min, przes. 0): [15] Rondo Kaponiera 15:44→Os. Sobieskiego 15:54
+         15:49→15:59 (10 min, przes. 0): [14] Rondo Kaponiera 15:49→Os. Sobieskiego 15:59
+         15:52→16:04 (12 min, przes. 1): [11] Rondo Kaponiera 15:52→Most Teatralny 15:53  [16] Most Teatralny 15:55→Os. Sobieskiego 16:04
+       tylko autobusy (34 ms): 5 wyn.
+         15:45→16:19 (34 min, przes. 1): [168] Rondo Kaponiera 15:45→Słowiańska 15:57  🚶2 [190] Słowiańska 16:01→Os. Sobieskiego 16:19
+         15:50→16:22 (31 min, przes. 1): 🚶5 [171] Zamek 15:56→Połabska 16:11  🚶2 [174] Połabska 16:09→Os. Sobieskiego 16:22
+         16:04→16:39 (35 min, przes. 1): [169] Rondo Kaponiera 16:04→Ozimina 16:17  🚶1 [190] Ozimina 16:19→Os. Sobieskiego 16:39
+       bez przesiadek (9 ms): 6 wyn.
+         15:44→15:54 (10 min, przes. 0): [15] Rondo Kaponiera 15:44→Os. Sobieskiego 15:54
+         15:49→15:59 (10 min, przes. 0): [14] Rondo Kaponiera 15:49→Os. Sobieskiego 15:59
+         15:59→16:09 (10 min, przes. 0): [12] Rondo Kaponiera 15:59→Os. Sobieskiego 16:09
+       mało przesiadek (25 ms): 6 wyn.
+         15:44→15:54 (10 min, przes. 0): [15] Rondo Kaponiera 15:44→Os. Sobieskiego 15:54
+         15:49→15:59 (10 min, przes. 0): [14] Rondo Kaponiera 15:49→Os. Sobieskiego 15:59
+         15:59→16:09 (10 min, przes. 0): [12] Rondo Kaponiera 15:59→Os. Sobieskiego 16:09
+       przyjazd do +60 min (23 ms): 5 wyn.
+         16:09→16:19 (10 min, przes. 0): [14] Rondo Kaponiera 16:09→Os. Sobieskiego 16:19
+         16:12→16:24 (12 min, przes. 1): [11] Rondo Kaponiera 16:12→Most Teatralny 16:13  [16] Most Teatralny 16:15→Os. Sobieskiego 16:24
+         16:19→16:29 (10 min, przes. 0): [12] Rondo Kaponiera 16:19→Os. Sobieskiego 16:29
+     Poznań Główny → Franowo
+       optymalne (23 ms): 6 wyn.
+         15:55→16:16 (21 min, przes. 0): [18] Poznań Główny 15:55→Franowo 16:16
+         16:02→16:27 (25 min, przes. 1): [5] Poznań Główny 16:02→Święty Marcin 16:06  [16] Święty Marcin 16:10→Franowo 16:27
+         16:15→16:36 (21 min, przes. 0): [18] Poznań Główny 16:15→Franowo 16:36
+       tylko tramwaje (12 ms): 6 wyn.
+         15:55→16:16 (21 min, przes. 0): [18] Poznań Główny 15:55→Franowo 16:16
+         16:02→16:27 (25 min, przes. 1): [5] Poznań Główny 16:02→Święty Marcin 16:06  [16] Święty Marcin 16:10→Franowo 16:27
+         16:15→16:36 (21 min, przes. 0): [18] Poznań Główny 16:15→Franowo 16:36
+       tylko autobusy (20 ms): 4 wyn.
+         16:04→17:24 (80 min, przes. 2): [168] Poznań Główny 16:04→Aleje Solidarności 16:20  🚶1 [183] Aleje Solidarności 16:28→Rondo Śródka 16:44  [184] Rondo Śródka 17:03→Szwajcarska Centrum Handlowe 17:18  🚶7
+         16:12→17:36 (84 min, przes. 2): [171] Poznań Główny 16:12→Połabska 16:31  🚶7 [174] Wiktoria 16:49→Rondo Rataje 17:11  🚶2 [166] Rondo Rataje 17:16→Franowo 17:36
+         16:32→17:44 (72 min, przes. 2): [171] Poznań Główny 16:32→Wyłom 16:48  🚶5 [183] Aleje Solidarności 16:58→Rondo Śródka 17:14  [184] Rondo Śródka 17:23→Szwajcarska Centrum Handlowe 17:38  🚶7
+       bez przesiadek (6 ms): 6 wyn.
+         15:55→16:16 (21 min, przes. 0): [18] Poznań Główny 15:55→Franowo 16:16
+         16:15→16:36 (21 min, przes. 0): [18] Poznań Główny 16:15→Franowo 16:36
+         16:35→16:56 (21 min, przes. 0): [18] Poznań Główny 16:35→Franowo 16:56
+       mało przesiadek (22 ms): 5 wyn.
+         15:55→16:16 (21 min, przes. 0): [18] Poznań Główny 15:55→Franowo 16:16
+         16:15→16:36 (21 min, przes. 0): [18] Poznań Główny 16:15→Franowo 16:36
+         16:35→16:56 (21 min, przes. 0): [18] Poznań Główny 16:35→Franowo 16:56
+       przyjazd do +60 min (46 ms): 3 wyn.
+         15:55→16:16 (21 min, przes. 0): [18] Poznań Główny 15:55→Franowo 16:16
+         16:02→16:27 (25 min, przes. 1): [5] Poznań Główny 16:02→Święty Marcin 16:06  [16] Święty Marcin 16:10→Franowo 16:27
+         16:15→16:36 (21 min, przes. 0): [18] Poznań Główny 16:15→Franowo 16:36
+     Rondo Rataje → Ławica
+       optymalne (33 ms): 5 wyn.
+         15:52→16:38 (46 min, przes. 1): [6] Rondo Rataje 15:52→Bałtyk 16:03  [177] Bałtyk 16:16→Ławica 16:38
+         15:59→16:38 (39 min, przes. 1): [18] Rondo Rataje 15:59→Rondo Kaponiera 16:09  🚶4 [177] Bałtyk 16:16→Ławica 16:38
+         16:12→17:06 (54 min, przes. 1): [6] Rondo Rataje 16:12→Poznań Główny 16:19  🚶4 [148] Poznań Główny 16:25→Ławica 17:06
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (25 ms): 4 wyn.
+         15:48→17:06 (78 min, przes. 2): [174] Rondo Rataje 15:48→Garbary PKM 16:00  🚶2 [163] Garbary PKM 16:08→Rondo Kaponiera 16:19  🚶2 [148] Rondo Kaponiera 16:26→Ławica 17:06
+         16:08→17:08 (60 min, przes. 2): [174] Rondo Rataje 16:08→Garbary PKM 16:20  🚶2 [163] Garbary PKM 16:28→Bałtyk 16:41  [177] Bałtyk 16:46→Ławica 17:08
+         16:28→17:38 (70 min, przes. 2): [174] Rondo Rataje 16:28→Garbary PKM 16:40  🚶2 [163] Garbary PKM 16:48→Bałtyk 17:01  [177] Bałtyk 17:16→Ławica 17:38
+       bez przesiadek (1 ms): 0 wyn.
+       mało przesiadek (29 ms): 4 wyn.
+         15:52→16:38 (46 min, przes. 1): [6] Rondo Rataje 15:52→Bałtyk 16:03  [177] Bałtyk 16:16→Ławica 16:38
+         15:57→16:51 (54 min, przes. 1): [13] Rondo Rataje 15:57→Junikowo 16:29  🚶1 [177] Junikowo 16:40→Ławica 16:51
+         15:59→16:51 (52 min, przes. 2): [18] Rondo Rataje 15:59→Rondo Kaponiera 16:09  🚶2 [15] Rondo Kaponiera 16:16→Junikowo 16:34  🚶1 [177] Junikowo 16:40→Ławica 16:51
+       przyjazd do +60 min (118 ms): 2 wyn.
+         15:52→16:38 (46 min, przes. 1): [6] Rondo Rataje 15:52→Bałtyk 16:03  [177] Bałtyk 16:16→Ławica 16:38
+         15:59→16:38 (39 min, przes. 1): [18] Rondo Rataje 15:59→Rondo Kaponiera 16:09  🚶4 [177] Bałtyk 16:16→Ławica 16:38
+     Garbary PKM → Junikowo
+       optymalne (28 ms): 6 wyn.
+         15:50→16:29 (39 min, przes. 1): [190] Garbary PKM 15:50→Pl. Bernardyński 15:55  🚶1 [13] Pl. Bernardyński 16:02→Junikowo 16:29
+         15:51→16:34 (43 min, przes. 1): [190] Garbary PKM 15:51→Słowiańska 16:01  🚶1 [15] Słowiańska 16:11→Junikowo 16:34
+         15:56→16:46 (50 min, przes. 1): [603] Garbary PKM 15:56→Hetmańska Wiadukt 16:10  🚶1 [1] Hetmańska Wiadukt 16:22→Junikowo 16:46
+       tylko tramwaje (1 ms): 0 wyn.
+       tylko autobusy (21 ms): 6 wyn.
+         15:48→16:48 (60 min, przes. 1): [163] Garbary PKM 15:48→Bałtyk 16:01  [177] Bałtyk 16:16→Junikowo 16:48
+         16:28→17:18 (50 min, przes. 1): [163] Garbary PKM 16:28→Bałtyk 16:41  [177] Bałtyk 16:46→Junikowo 17:18
+         16:48→17:48 (60 min, przes. 1): [163] Garbary PKM 16:48→Bałtyk 17:01  [177] Bałtyk 17:16→Junikowo 17:48
+       bez przesiadek (0 ms): 0 wyn.
+       mało przesiadek (27 ms): 6 wyn.
+         15:50→16:29 (39 min, przes. 1): [190] Garbary PKM 15:50→Pl. Bernardyński 15:55  🚶1 [13] Pl. Bernardyński 16:02→Junikowo 16:29
+         15:51→16:34 (43 min, przes. 1): [190] Garbary PKM 15:51→Słowiańska 16:01  🚶1 [15] Słowiańska 16:11→Junikowo 16:34
+         15:56→16:46 (50 min, przes. 1): [603] Garbary PKM 15:56→Hetmańska Wiadukt 16:10  🚶1 [1] Hetmańska Wiadukt 16:22→Junikowo 16:46
+       przyjazd do +60 min (60 ms): 2 wyn.
+         15:50→16:29 (39 min, przes. 1): [190] Garbary PKM 15:50→Pl. Bernardyński 15:55  🚶1 [13] Pl. Bernardyński 16:02→Junikowo 16:29
+         15:51→16:34 (43 min, przes. 1): [190] Garbary PKM 15:51→Słowiańska 16:01  🚶1 [15] Słowiańska 16:11→Junikowo 16:34
+OK   Planer połączeń: 24 zapytań, średnio 27 ms
+OK   W pobliżu: Rondo Kaponiera 53 m, Most Teatralny 170 m, Bałtyk 269 m, Zamek 282 m · odjazdy: 159→Poznań Główny 0 min●, 10→Dębiec PKM 0 min●, 169→Łużycka 0 min●, 11→Unii Lubelskiej 0 min●, 168→Strzeszyn PKM 1 min●, 15→Os. Sobieskiego 1 min●
+OK   Adresy (Photon): Stary Browar (Pasaż), Półwiejska 42, Stare Miasto, Poznań (52.4024,16.9253) | Stary Browar (Atrium), Półwiejska 42, Stare Miasto, Poznań (52.4014,16.9279) | Bloch Optyk Stary Browar, Półwiejska 42, Stare Miasto, Poznań (52.4011,16.9277)
+       adres → przystanek: 15:51→16:19 (27 min, przes. 1): 🚶7 [92] Wierzbięcice 15:58→Dworzec Zachodni 16:01  🚶2 [14] Dworzec Zachodni 16:07→Os. Sobieskiego 16:19 || 15:58→16:24 (25 min, przes. 0): 🚶12 [16] Aleje Marcinkowskiego 16:10→Os. Sobieskiego 16:24
+OK   Rozkład przystanku: Rondo Kaponiera, 148→Poznań Główny: 153 kursów, pierwszy 6:06
+OK   Podglądy Komunikacji: transit_plan/journey/nearby/stop/table/pick.png
+WARN Poznań: Google News: Poznań: HTTP 429
+OK   Poznań: Google News: Wielkopolska: 100: Ponad 120 kolizji i nie tylko. Wielkopolska policja podsumow
+OK   Poznań: epoznan.pl: 20: Tramwaje i autobusy staną dziś w całym Poznaniu. W pojazdach
+OK   Poznań: Radio Poznań: 100: Chcieli doprowadzić do skazania niewinnego człowieka. Sami u
+OK   Poznań: Głos Wielkopolski: 10: Prosty sposób na plamę z barszczu! Szybka reakcja może urato
+OK   Poznań: TVP3 Poznań: 100: Tajemnicza śmierć 31-latka. W sprawie pojawiają się nowe wąt
+WARN Poznań: poznan.pl (miasto): HTTP 429
+OK   Poznań: Poznań Nasze Miasto: 100: Jak prezentuje się sytuacja smogowa w Poznaniu? Zobacz aktua
+OK   Poznań: tenPoznań: 19: Jak chronić zwierzęta przed stresem w czasie świąt i Sylwest
+OK   Wiadomości z Poznania: 60 po scaleniu; najnowsze: Tramwaje i autobusy staną dziś w całym Poznaniu. W pojazdach MPK wyemi (epoznan.pl)
+
+--- Mochi mówi (kolejne tematy) ---
+[holidays] Imieniny: Dziś imieniny: Cezary, Jan, Radomysł
+[facts] Ciekawostka: Clara Katharina Pollaczek: Clara Katharina Pollaczek, także Clara Pollaczek, Klara Katharina Pollaczek, Clara Loeb – austriacka pisarka, poetka, dramatopisarka i tłumaczka. Tworzyła pod pseudonimem „Bob” lub „Bob Béol”.
+[history] Urodzeni 27 grudnia 1771: William Johnson, amerykański prawnik
+[news] Wiadomości: „Wycofanie się lekarzy z dnia na dzień”. Oddział chirurgii zawieszony w Tomaszowie Lubelskim
+[poznan] Poznań: TVP Poznań: To wydarzenie przyciąga tłumy. Organizatorzy odsłaniają pierwsze karty
+[rates] Kursy NBP: € 4,44 zł ▲ · $ 4,15 zł ▲ · £ 5,30 zł ▲ · CHF 4,80 zł ▲
+[mochi] Mochi: Poziom 1! Głaskania: 0, posiłki: 0 ♥
+[hour] 15:00: Jest 15:00. Jeszcze trochę i fajrant ;)
+[events] Plan dnia: Dziś w kalendarzu już nic — luz ♥
+[phone] Bateria: Bateria 64%.
+[holidays] Kalendarz: Za 5 dni wolne: Nowy Rok.
+[facts] Ciekawostka: Nor Kjurin: Nor Kjurin – wieś w Armenii, w prowincji Ararat. W 2011 roku liczyła 865 mieszkańców.
+[history] 27 grudnia 1917: W Rosji ogłoszono dekret o nacjonalizacji banków.
+[news] Wiadomości: Nie żyje Lech Zagumny. Był trzykrotnym mistrzem Polski
+
+Historia: 42, ciekawostki: 3, wiadomości: 30, kursy: € 4,44 zł ▲, $ 4,15 zł ▲, £ 5,30 zł ▲, CHF 4,80 zł ▲, imieniny: Cezary, Jan, Radomysł
+  • 27 grudnia 1956: W Leningradzie odbyła się premiera baletu Spartakus z muzyką Arama Chaczaturiana.
+  • 27 grudnia 1972: Weszła w życie nowa konstytucja Korei Północnej.
+  • Urodzeni 27 grudnia 1757: Stefan (Stratimirović), serbski biskup prawosławny
+  • 27 grudnia 1927: Zawarto porozumienie o wymianie więźniów politycznych między Polską a ZSRR.
+  • 27 grudnia 1940: Premiera amerykańskiego melodramatu Kitty Foyle w reżyserii Sama Wooda.
+  • Nor Kjurin: Nor Kjurin – wieś w Armenii, w prowincji Ararat. W 2011 roku liczyła 865 mieszkańców.
+  • Wikinews: Wikinews – bazujący na modelu dziennikarstwa obywatelskiego serwis informacyjny działający w latach 2004–2026, projekt siostrzany Wikipedii.
+  • Clara Katharina Pollaczek: Clara Katharina Pollaczek, także Clara Pollaczek, Klara Katharina Pollaczek, Clara Loeb – austriacka pisarka, poetka, dramatopisarka i tłumaczka. Tworzyła pod pseudonimem „Bob” lub „Bob Béol”.

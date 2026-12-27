@@ -1,0 +1,18 @@
+Android 14 (API 34)
+OK aktualizacja: ustawienia zostały (2 plików)
+start aplikacji: TotalTime:3125
+OK ScreensDeviceTest: OK (2 tests)
+OK WidgetsDeviceTest: OK (1 test)
+OK SshDeviceTest: OK (4 tests)
+UWAGA LiveDeviceTest (nie blokuje)
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: Nie doczekano się: artykuł z Google News
+	at com.pixelwidget.Device.waitFor(Device.kt:37)
+	at com.pixelwidget.LiveDeviceTest.googleNewsLinkResolves(LiveDeviceTest.kt:28)
+
+INSTRUMENTATION_STATUS: stream=
+Error in googleNewsLinkResolves(com.pixelwidget.LiveDeviceTest):
+java.lang.AssertionError: Nie doczekano się: artykuł z Google News
+	at com.pixelwidget.Device.waitFor(Device.kt:37)
+	at com.pixelwidget.LiveDeviceTest.googleNewsLinkResolves(LiveDeviceTest.kt:28)
+OK NotifDeviceTest: OK (7 tests)
+WYNIK: wszystko działa

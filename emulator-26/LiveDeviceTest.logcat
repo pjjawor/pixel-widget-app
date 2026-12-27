@@ -1,0 +1,854 @@
+--------- beginning of system
+12-27 14:49:59.095 I/ActivityManager( 3811): Force stopping com.pixelwidget appid=10077 user=0: from pid 7514
+--------- beginning of main
+12-27 14:49:59.098 D/CarrierSvcBindHelper( 4025): No carrier app for: 0
+12-27 14:49:59.162 W/OpenGLRenderer( 4415): Incorrectly called buildLayer on View: ShortcutAndWidgetContainer, destroying layer...
+12-27 14:49:59.187 D/AndroidRuntime( 7518): >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-27 14:49:59.208 W/app_process( 7518): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:49:59.219 D/AndroidRuntime( 7518): Calling main entry com.android.commands.am.Am
+12-27 14:49:59.220 I/ActivityManager( 3811): Force stopping com.pixelwidget appid=10077 user=0: start instr
+12-27 14:49:59.223 I/ActivityManager( 3811): Start proc 7527:com.pixelwidget/u0a77 for added application com.pixelwidget
+12-27 14:49:59.225 I/zygote64( 7527): Late-enabling -Xcheck:jni
+12-27 14:49:59.230 W/zygote64( 7527): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:49:59.245 W/System  ( 7527): ClassLoader referenced unknown path: 
+12-27 14:49:59.247 I/AndroidJUnitRunner( 7527): newApplication com.pixelwidget.App
+12-27 14:49:59.249 D/WM-WrkMgrInitializer( 7527): Initializing WorkManager with default configuration.
+12-27 14:49:59.252 D/WM-PackageManagerHelper( 7527): Skipping component enablement for androidx.work.impl.background.systemjob.SystemJobService
+12-27 14:49:59.252 D/WM-Schedulers( 7527): Created SystemJobScheduler and enabled SystemJobService
+12-27 14:49:59.254 I/AndroidJUnitRunner( 7527): onCreate Bundle[mParcelledData.dataSize=192]
+12-27 14:49:59.254 D/AndroidJUnitRunner( 7527): Use the raw file system for managing file I/O.
+12-27 14:49:59.257 V/TestEventClient( 7527): No service name argument was given (testDiscoveryService, testRunEventService or orchestratorService)
+12-27 14:49:59.257 D/AndroidJUnitRunner( 7527): onStart is called.
+12-27 14:49:59.266 I/TestRunner( 7527): run started: 4 tests
+12-27 14:49:59.267 I/TestRunner( 7527): started: speechEngineIsVisible(com.pixelwidget.LiveDeviceTest)
+12-27 14:49:59.291 W/zygote  ( 7548): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:49:59.298 I/ActivityManager( 3811): Start proc 7548:com.google.android.tts/u0a51 for service com.google.android.tts/.service.GoogleTTSService
+12-27 14:49:59.298 I/TextToSpeech( 7527): Sucessfully bound to com.google.android.tts
+12-27 14:49:59.309 I/GAv4    ( 7548): Google Analytics 10.0.84 is starting up. To enable debug logging on a device run:
+12-27 14:49:59.309 I/GAv4    ( 7548):   adb shell setprop log.tag.GAv4 DEBUG
+12-27 14:49:59.309 I/GAv4    ( 7548):   adb logcat -s GAv4
+12-27 14:49:59.321 W/GAv4    ( 7548): CampaignTrackingReceiver is not registered, not exported or is disabled. Installation campaign tracking is not possible. See http://goo.gl/8Rd3yj for instructions.
+12-27 14:49:59.329 I/TTS     ( 7548): Cache cleared
+12-27 14:49:59.333 I/TTS     ( 7548): Creating Google TTS service, version 3.12.9
+12-27 14:49:59.333 I/TTS     ( 7548): Loading library tts_android
+12-27 14:49:59.347 D/CryptdConnector( 3811): SND -> {16 cryptfs getpwtype}
+12-27 14:49:59.347 D/VoldCryptCmdListener( 1345): cryptfs getpwtype
+12-27 14:49:59.348 D/CryptdConnector( 3811): RCV <- {213 16 default}
+12-27 14:49:59.447 I/TTS     ( 7548): Couldn't read preferred locale from settings.
+12-27 14:49:59.453 I/zygote  ( 7548): Do partial code cache collection, code=30KB, data=21KB
+12-27 14:49:59.454 I/zygote  ( 7548): After code cache collection, code=29KB, data=21KB
+12-27 14:49:59.454 I/zygote  ( 7548): Increasing code cache capacity to 128KB
+12-27 14:49:59.457 D/VoldConnector( 3811): SND -> {11 volume mkdirs /storage/emulated/0/Android/data/com.google.android.tts/files/download_cache/}
+12-27 14:49:59.457 D/VoldConnector( 3811): RCV <- {200 11 Command succeeded}
+12-27 14:49:59.468 I/TTS     ( 7548): Voice download for pl-pl-x-oda-lstm-embedded dispatched
+12-27 14:49:59.468 W/TTS     ( 7548): There is no local voice that can handle this request.
+12-27 14:49:59.468 W/TTS     ( 7548): Could not find voice for pl_PL
+12-27 14:49:59.468 I/TTS     ( 7548): Couldn't read preferred locale from settings.
+12-27 14:49:59.470 I/TextToSpeech( 7527): Connected to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-27 14:49:59.472 D/DownloadManager( 4476): [12] Starting
+12-27 14:49:59.473 I/TTS     ( 7548): Couldn't read preferred locale from settings.
+12-27 14:49:59.473 I/TTS     ( 7548): Couldn't read preferred locale from settings.
+12-27 14:49:59.473 I/TTS     ( 7548): For default lang pl-pl is name pl-PL-language (pl-pl-x-oda-server)
+12-27 14:49:59.474 I/TextToSpeech( 7527): Set up connection to ComponentInfo{com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+12-27 14:49:59.476 I/PixelTest( 7527): OK synteza mowy: stan 0, silniki [com.google.android.tts]
+12-27 14:49:59.479 I/TestRunner( 7527): finished: speechEngineIsVisible(com.pixelwidget.LiveDeviceTest)
+12-27 14:49:59.481 I/TestRunner( 7527): started: weatherLoads(com.pixelwidget.LiveDeviceTest)
+12-27 14:49:59.482 I/ActivityManager( 3811): START u0 {flg=0x10008000 cmp=com.pixelwidget/.ui.weather.WeatherActivity} from uid 10077
+12-27 14:49:59.485 D/NetworkSecurityConfig( 4476): No Network Security Config specified, using platform default
+12-27 14:49:59.491 I/UiDevice( 7527): Creating a new instance, old instance exists: false
+12-27 14:49:59.499 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: PRE_ON_CREATE
+12-27 14:49:59.526 I/zygote64( 3919): Deoptimizing void com.android.systemui.statusbar.ViewTransformationHelper.setVisible(boolean) due to JIT inline cache
+12-27 14:49:59.536 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:49:59.547 I/zygote64( 7527): Do partial code cache collection, code=30KB, data=19KB
+12-27 14:49:59.547 I/zygote64( 7527): After code cache collection, code=27KB, data=19KB
+12-27 14:49:59.547 I/zygote64( 7527): Increasing code cache capacity to 128KB
+12-27 14:49:59.571 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:49:59.573 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:49:59.590 E/ContentStoreEUAS( 4582): Failed to commit the deferred actions
+12-27 14:49:59.606 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 2527232
+12-27 14:49:59.618 D/        ( 3919): HostConnection::get() New Host Connection established 0x7da517ecfdc0, tid 4187
+12-27 14:49:59.669 I/zygote64( 7527): Do partial code cache collection, code=53KB, data=48KB
+12-27 14:49:59.669 I/zygote64( 7527): After code cache collection, code=48KB, data=47KB
+12-27 14:49:59.669 I/zygote64( 7527): Increasing code cache capacity to 256KB
+12-27 14:49:59.701 I/zygote64( 7527): Do full code cache collection, code=121KB, data=83KB
+12-27 14:49:59.701 I/zygote64( 7527): After code cache collection, code=76KB, data=53KB
+12-27 14:49:59.740 I/zygote64( 7527): Do partial code cache collection, code=98KB, data=109KB
+12-27 14:49:59.740 I/zygote64( 7527): After code cache collection, code=88KB, data=105KB
+12-27 14:49:59.740 I/zygote64( 7527): Increasing code cache capacity to 512KB
+12-27 14:49:59.740 I/zygote64( 7527): JIT allocated 71KB for compiled code of void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-27 14:49:59.740 I/zygote64( 7527): Compiler allocated 8MB to compile void android.widget.TextView.<init>(android.content.Context, android.util.AttributeSet, int, int)
+12-27 14:49:59.791 I/zygote64( 7527): Do full code cache collection, code=242KB, data=172KB
+12-27 14:49:59.791 I/zygote64( 7527): After code cache collection, code=194KB, data=117KB
+12-27 14:49:59.816 I/zygote64( 7527): Do partial code cache collection, code=201KB, data=142KB
+12-27 14:49:59.816 I/zygote64( 7527): After code cache collection, code=201KB, data=142KB
+12-27 14:49:59.816 I/zygote64( 7527): Increasing code cache capacity to 1024KB
+12-27 14:49:59.816 I/zygote64( 7527): Compiler allocated 4MB to compile void com.pixelwidget.ui.weather.TileCards.tiles(com.pixelwidget.data.weather.WxDetail, long)
+12-27 14:49:59.833 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: CREATED
+12-27 14:49:59.833 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: STARTED
+12-27 14:49:59.833 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: RESUMED
+12-27 14:49:59.837 E/SurfaceFlinger( 3758): ro.sf.lcd_density must be defined as a build property
+12-27 14:49:59.837 D/OpenGLRenderer( 7527): HWUI GL Pipeline
+12-27 14:49:59.861 D/UiDevice( 7527): Setting accessibility service flags: 65618
+12-27 14:49:59.872 W/DownloadManager( 4476): fallocate() not supported; falling back to ftruncate()
+12-27 14:49:59.916 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:49:59.921 D/        ( 7527): HostConnection::get() New Host Connection established 0x7da5268d2880, tid 7594
+12-27 14:49:59.922 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:49:59.923 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:49:59.940 I/OpenGLRenderer( 7527): Initialized EGL, version 1.4
+12-27 14:49:59.940 D/OpenGLRenderer( 7527): Swap behavior 1
+12-27 14:49:59.941 D/EGL_emulation( 7527): eglCreateContext: 0x7da51b059560: maj 3 min 0 rcv 3
+12-27 14:49:59.942 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:00.133 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:00.782 D/DownloadManager( 4476): [12] Finished with status SUCCESS
+12-27 14:50:00.797 I/TTS     ( 7548): Broadcast received, download complete
+12-27 14:50:00.797 I/TTS     ( 7548): Schedule processing voice download
+12-27 14:50:00.800 I/TTS     ( 7548): Start processing voice download 12
+12-27 14:50:00.874 I/TTS     ( 7548): Signature verification Success file:///storage/emulated/0/Android/data/com.google.android.tts/files/download_cache/pl-pl-x-oda_33.zip
+12-27 14:50:00.902 I/Choreographer( 7527): Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-27 14:50:00.905 I/ActivityManager( 3811): Displayed com.pixelwidget/.ui.weather.WeatherActivity: +1s404ms
+12-27 14:50:00.935 E/SurfaceFlinger( 3758): Failed to find layer (Splash Screen com.pixelwidget#0) in layer parent (no-parent).
+12-27 14:50:00.969 W/SurfaceFlinger( 3758): couldn't log to binary event log: overflow.
+12-27 14:50:01.053 I/PBSessionCacheImpl( 4582): Deleted sessionId[155422783459] from persistence.
+12-27 14:50:01.060 W/SearchService( 4582): Abort, client detached.
+12-27 14:50:01.104 V/DownloadManager( 4476): Deleting /storage/emulated/0/Android/data/com.google.android.tts/files/download_cache/pl-pl-x-oda_33.zip via provider delete
+12-27 14:50:01.106 D/MediaProvider( 4476): object removed 36
+12-27 14:50:01.128 E/TTS     ( 7548): Unparsable line in file with voice data checksums: voices-list.dev/signature.sf 7846532c8eb3d4d374813dae6d74638b
+12-27 14:50:01.128 E/TTS     ( 7548): Unparsable line in file with voice data checksums: voices-list.dev/voices-list-dsig.pb c1024b1416240bb24b316bac696f5cdb
+12-27 14:50:01.128 E/TTS     ( 7548): Unparsable line in file with voice data checksums: voices-list.rel/signature.sf 93ee1641133be6e6d8cb83934833cd8c
+12-27 14:50:01.128 E/TTS     ( 7548): Unparsable line in file with voice data checksums: voices-list.rel/voices-list-rsig.pb 8ad16260ab46941c146c4598d78862ee
+12-27 14:50:01.128 I/TTS     ( 7548): Checking integrity of voice: pl-pl-x-oda, revision: 33
+12-27 14:50:01.128 W/TTS     ( 7548): No checksums for voice: pl-pl-x-oda, revision: 33
+12-27 14:50:01.128 I/TTS     ( 7548): Cache cleared
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f080128
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f120dcc
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f080127
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f1203c5
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f080126
+12-27 14:50:01.742 W/ResourceType( 3811): No known package when getting value for resource number 0x7f12084e
+12-27 14:50:01.748 I/InputReader( 3811): Reconfiguring input devices.  changes=0x00000010
+12-27 14:50:01.757 D/CarrierSvcBindHelper( 4025): No carrier app for: 0
+12-27 14:50:01.758 D/ImsResolver( 4025): maybeAddedImsService, packageName: com.android.settings
+12-27 14:50:01.762 I/Fitness ( 4147): OnPackageChangedOperation got intent: Intent { act=android.intent.action.PACKAGE_CHANGED dat=package:com.android.settings flg=0x45000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) } [CONTEXT service_id=17 ]
+12-27 14:50:01.772 I/Fitness ( 4147): FitCleanupIntentOperation received Intent android.intent.action.PACKAGE_CHANGED [CONTEXT service_id=17 ]
+12-27 14:50:01.783 I/Telecom ( 3811): DefaultDialerCache: Refreshing default dialer for user 0: now com.google.android.dialer: DDC.oR@AIU
+12-27 14:50:01.801 I/Icing   ( 4637): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=AppsCorpus serviceId=36
+12-27 14:50:01.810 W/Icing   ( 4637): No valid account for uploading user actions
+12-27 14:50:01.830 I/Icing   ( 4637): IndexChimeraService.getServiceInterface callingPackage=com.google.android.gms componentName=null serviceId=30
+12-27 14:50:01.859 I/Icing   ( 4637): Usage reports ok 9, Failed Usage reports 0, indexed 0, rejected 0
+12-27 14:50:01.872 W/Icing   ( 4637): No valid account for uploading user actions
+12-27 14:50:01.876 I/Icing   ( 4637): Usage reports ok 0, Failed Usage reports 0, indexed 0, rejected 0
+12-27 14:50:02.863 I/Icing   ( 4637): Indexing com.google.android.gms-apps from com.google.android.gms
+12-27 14:50:02.868 I/Icing   ( 4637): Indexing done com.google.android.gms-apps
+12-27 14:50:02.877 I/Icing   ( 4637): Indexing com.google.android.gms-internal.3p:MobileApplication from com.google.android.gms
+12-27 14:50:02.886 I/Icing   ( 4637): Indexing done com.google.android.gms-internal.3p:MobileApplication
+12-27 14:50:04.397 D/ProfileInstaller( 7527): Installing profile for com.pixelwidget
+12-27 14:50:04.475 W/BroadcastQueue( 3811): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-27 14:50:04.475 W/BroadcastQueue( 3811): Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-27 14:50:06.062 I/EventLogSendingHelper( 4582): Sending log events.
+12-27 14:50:06.083 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:06.083 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:06.086 I/LogUtils( 4147): [Places]: ?: PlacesBleScanner stop() [CONTEXT service_id=253 ]
+12-27 14:50:06.086 I/BeaconBle( 4147): Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-27 14:50:06.087 I/BeaconBle( 4147): Scan canceled successfully. [CONTEXT service_id=111 ]
+12-27 14:50:06.090 I/PlacesLogger( 4147): [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-27 14:50:06.095 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:06.096 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:06.098 I/GeofencerStateMachine( 4147): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-27 14:50:06.758 E/memtrack( 3811): Couldn't load memtrack module
+12-27 14:50:06.758 W/android.os.Debug( 3811): failed to get memory consumption info: -1
+12-27 14:50:07.110 I/Vision  ( 4637): Requesting optional module download of ocr.
+12-27 14:50:07.110 I/Vision  ( 4637): Exceeded maximum feature download tries for ocr
+12-27 14:50:07.110 W/Vision  ( 4637): Request of optional module download of ocr failed.
+12-27 14:50:07.111 I/Vision  ( 4637): Checking for download completion for 267265 -- ocr
+12-27 14:50:07.876 I/boot-pipe( 1415): done populating /dev/random
+12-27 14:50:09.349 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.350 D/        ( 7518): HostConnection::get() New Host Connection established 0x77aef6631be0, tid 7526
+12-27 14:50:09.759 E/memtrack( 3811): Couldn't load memtrack module
+12-27 14:50:09.759 W/android.os.Debug( 3811): failed to get memory consumption info: -1
+12-27 14:50:09.782 D/UiDevice( 7527): Searching for node with selector: BySelector [TEXT='.*\Q°\E.*'].
+12-27 14:50:09.806 I/PixelTest( 7527): OK pogoda na żywo
+12-27 14:50:09.807 I/TestRunner( 7527): finished: weatherLoads(com.pixelwidget.LiveDeviceTest)
+12-27 14:50:09.808 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:09.808 I/MonitoringInstr( 7527): Finishing activity: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94
+12-27 14:50:09.809 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: PAUSED
+12-27 14:50:09.821 D/hwcomposer( 1396): hw_composer sent 90 syncs in 69s
+12-27 14:50:09.824 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.827 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 1 line
+12-27 14:50:09.827 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.839 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:50:09.856 D/SurfaceFlinger( 3758): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-27 14:50:09.858 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:09.859 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.861 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 1 line
+12-27 14:50:09.864 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.875 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:50:09.877 W/SessionLifecycleManager( 4582): Handover failed. Creating new session controller.
+12-27 14:50:09.879 I/OptInState( 4582): There is a new client and it does not support opt-in. Dropping request.
+12-27 14:50:09.896 W/LocationOracle( 4582): No location history returned by ContextManager
+12-27 14:50:09.902 I/MicroDetectionWorker( 4582): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-27 14:50:09.902 I/MicroDetectionWorker( 4582): #startMicroDetector [speakerMode: 0]
+12-27 14:50:09.903 I/AudioController( 4582): Using mInputStreamFactoryBuilder
+12-27 14:50:09.908 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:09.912 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:09.927 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:09.943 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:09.948 I/MicroRecognitionRunner( 4582): Starting detection.
+12-27 14:50:09.952 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: STOPPED
+12-27 14:50:09.952 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.weather.WeatherActivity@e4b1d94 in: DESTROYED
+12-27 14:50:09.959 I/MicrophoneInputStream( 4582): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@ace8c3f
+12-27 14:50:09.959 I/TestRunner( 7527): started: articleOpensInReader(com.pixelwidget.LiveDeviceTest)
+12-27 14:50:09.961 I/MicrophoneInputStream( 4582): mic_started com.google.android.apps.gsa.staticplugins.aa.c@ace8c3f
+12-27 14:50:09.962 E/ActivityThread( 4582): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-27 14:50:09.962 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:09.964 I/MicrophoneInputStream( 4582): mic_close com.google.android.apps.gsa.staticplugins.aa.c@ace8c3f
+12-27 14:50:09.964 D/NetworkSecurityConfig( 7527): No Network Security Config specified, using platform default
+12-27 14:50:09.966 I/MicroRecognitionRunner( 4582): Detection finished
+12-27 14:50:09.966 W/ErrorReporter( 4582): reportError [type: 211, code: 524300]: Error reading from input stream
+12-27 14:50:09.966 I/MicroRecognitionRunner( 4582): Stopping hotword detection.
+12-27 14:50:09.966 W/ErrorProcessor( 4582): onFatalError, processing error from engine(4)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at java.io.InputStream.read(InputStream.java:101)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-27 14:50:09.966 W/ErrorProcessor( 4582): 	... 9 more
+12-27 14:50:09.966 I/AudioController( 4582): internalShutdown
+12-27 14:50:09.976 I/AudioFlinger( 1495): AudioFlinger's thread 0xe6183cc0 tid=7630 ready to run
+12-27 14:50:09.977 I/MicroDetector( 4582): Keeping mic open: false
+12-27 14:50:09.977 I/DeviceStateChecker( 4582): DeviceStateChecker cancelled
+12-27 14:50:09.977 I/MicroDetectionWorker( 4582): #onError(false)
+12-27 14:50:09.986 I/zygote64( 7527): Do full code cache collection, code=504KB, data=367KB
+12-27 14:50:09.986 I/zygote64( 7527): After code cache collection, code=435KB, data=277KB
+12-27 14:50:09.991 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:09.999 I/GeofencerStateMachine( 4147): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-27 14:50:10.000 I/GeofencerStateMachine( 4147): removeGeofences: removeRequest=RemoveGeofencingRequest[REMOVE_BY_PENDING_INTENT pendingIntent=PendingIntent[creatorPackage=com.google.android.gms], packageName=com.google.android.gms]
+12-27 14:50:10.001 I/PlacesLogger( 4147): [PlaceInferenceEngine]: [anon] Changed inference mode: 0 [CONTEXT service_id=253 ]
+12-27 14:50:10.007 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.008 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.035 I/OpenGLRenderer( 3811): Initialized EGL, version 1.4
+12-27 14:50:10.035 D/OpenGLRenderer( 3811): Swap behavior 1
+12-27 14:50:10.042 D/EGL_emulation( 3811): eglCreateContext: 0x7da50820d500: maj 3 min 0 rcv 3
+12-27 14:50:10.049 D/EGL_emulation( 3811): eglMakeCurrent: 0x7da50820d500: ver 3 0 (tinfo 0x7da513816100)
+12-27 14:50:10.071 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.072 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.072 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.073 E/PlaceStateUpdater( 4582): Received no places
+12-27 14:50:10.080 E/cklt    ( 4147): *~*~*~ Channel {0} was not shutdown properly!!! ~*~*~*
+12-27 14:50:10.080 E/cklt    ( 4147):     Make sure to call shutdown()/shutdownNow() and wait until awaitTermination() returns true.
+12-27 14:50:10.080 E/cklt    ( 4147): java.lang.RuntimeException: ManagedChannel allocation site
+12-27 14:50:10.080 E/cklt    ( 4147): 	at ckls.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at cklt.<init>(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at ckfk.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):21)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):29)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):52)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.080 E/cklt    ( 4147): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:10.083 E/PlaceStateUpdater( 4582): Received no places
+12-27 14:50:10.085 I/ctxmgr  ( 4147): [ProducerStatusImpl] updateStateForNewContextData: inactive, contextName=7 [CONTEXT service_id=47 ]
+12-27 14:50:10.088 W/Conscrypt( 4147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 14:50:10.088 W/Conscrypt( 4147): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-27 14:50:10.088 W/Conscrypt( 4147): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.089 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.093 I/LogUtils( 4147): [Places]: ?: PlacesBleScanner start() with priority 2 [CONTEXT service_id=253 ]
+12-27 14:50:10.094 I/PlacesLogger( 4147): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-27 14:50:10.102 I/BeaconBle( 4147): Client requested scan, settings=BleSettings [scanMode=ZERO_POWER, callbackType=ALL_MATCHES, reportDelayMillis=0, 1 filters, 0 clients, callingClientName=Places] [CONTEXT service_id=111 ]
+12-27 14:50:10.102 I/BeaconBle( 4147): Scan : No clients left, canceling alarm. [CONTEXT service_id=111 ]
+12-27 14:50:10.102 E/BeaconBle( 4147): Scan couldn't start for Places [CONTEXT service_id=111 ]
+12-27 14:50:10.102 W/Places  ( 4147): BLE failure while scanning - code 5
+12-27 14:50:10.104 I/Places  ( 4147): Converted 0 out of 1 WiFi scans
+12-27 14:50:10.106 I/PlacesLogger( 4147): [PlaceInferenceEngine]: [anon] Changed inference mode: 1 [CONTEXT service_id=253 ]
+12-27 14:50:10.106 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.106 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.106 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.110 I/PlacesLogger( 4147): [PlaceInferenceEngine]: Too few candidate results: percentageOfMissingArea 100 [CONTEXT service_id=253 ]
+12-27 14:50:10.111 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.111 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.116 E/PlaceStateUpdater( 4582): Received no places
+12-27 14:50:10.118 W/Conscrypt( 4147): Could not set socket write timeout: java.net.SocketException: Socket closed
+12-27 14:50:10.118 W/Conscrypt( 4147): 	at com.google.android.gms.org.conscrypt.Platform.setSocketWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):2)
+12-27 14:50:10.118 W/Conscrypt( 4147): 	at com.google.android.gms.org.conscrypt.ConscryptFileDescriptorSocket.setSoWriteTimeout(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.142 W/LogUtils( 4147): [Places]: ?: Failed to download inference model weights SLS
+12-27 14:50:10.142 W/LogUtils( 4147): ckdr: NOT_FOUND: Requested entity was not found.
+12-27 14:50:10.142 W/LogUtils( 4147): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at bjxj.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.142 W/LogUtils( 4147): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:10.142 W/LogUtils( 4147): 
+12-27 14:50:10.142 W/LogUtils( 4147): [CONTEXT service_id=253 ]
+12-27 14:50:10.142 W/PlacesLogger( 4147): [PlaceInferenceEngine]: Failed to download model weights. Status code: 7 [CONTEXT service_id=253 ]
+12-27 14:50:10.142 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.143 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.144 W/LogUtils( 4147): [Places]: ?: getPlaceInfos (SLS) failure
+12-27 14:50:10.144 W/LogUtils( 4147): ckdr: NOT_FOUND: Requested entity was not found.
+12-27 14:50:10.144 W/LogUtils( 4147): 	at ckdq.c(:com.google.android.gms@202414023@20.24.14 (040800-319035315):3)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at sjo.a(:com.google.android.gms@202414023@20.24.14 (040800-319035315):57)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at bjxl.call(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at bjvu.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):1)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at soy.b(:com.google.android.gms@202414023@20.24.14 (040800-319035315):12)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at soy.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):7)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at sux.run(:com.google.android.gms@202414023@20.24.14 (040800-319035315):0)
+12-27 14:50:10.144 W/LogUtils( 4147): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:10.144 W/LogUtils( 4147): 
+12-27 14:50:10.144 W/LogUtils( 4147): [CONTEXT service_id=253 ]
+12-27 14:50:10.144 I/LogUtils( 4147): [Places]: ?: Couldn't find platform key file. [CONTEXT service_id=253 ]
+12-27 14:50:10.386 W/OpenGLRenderer( 4415): Incorrectly called buildLayer on View: ShortcutAndWidgetContainer, destroying layer...
+12-27 14:50:10.589 I/ActivityManager( 3811): START u0 {flg=0x10008000 cmp=com.pixelwidget/.ui.news.NewsActivity (has extras)} from uid 10077
+12-27 14:50:10.596 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: PRE_ON_CREATE
+12-27 14:50:10.618 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: CREATED
+12-27 14:50:10.618 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: STARTED
+12-27 14:50:10.618 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: RESUMED
+12-27 14:50:10.642 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:10.674 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 2 lines
+12-27 14:50:10.682 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:10.684 I/zygote64( 7527): Do partial code cache collection, code=502KB, data=333KB
+12-27 14:50:10.691 I/zygote64( 7527): After code cache collection, code=496KB, data=331KB
+12-27 14:50:10.691 I/zygote64( 7527): Increasing code cache capacity to 2MB
+12-27 14:50:10.711 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:10.714 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:50:10.723 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 2527232
+12-27 14:50:10.724 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:50:10.762 E/ContentStoreEUAS( 4582): Failed to commit the deferred actions
+12-27 14:50:10.814 I/ActivityManager( 3811): Displayed com.pixelwidget/.ui.news.NewsActivity: +221ms
+12-27 14:50:10.915 W/SurfaceFlinger( 3758): couldn't log to binary event log: overflow.
+12-27 14:50:10.983 I/PBSessionCacheImpl( 4582): Deleted sessionId[155422783571] from persistence.
+12-27 14:50:10.997 W/SearchService( 4582): Abort, client detached.
+12-27 14:50:11.114 W/zygote  ( 7642): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:50:11.121 I/ActivityManager( 3811): Start proc 7642:com.google.android.apps.photos/u0a66 for service com.google.android.apps.photos/com.google.android.libraries.social.mediamonitor.MediaMonitorJobSchedulerService
+12-27 14:50:11.135 I/zygote  ( 7642): Do partial code cache collection, code=0B, data=13KB
+12-27 14:50:11.135 I/zygote  ( 7642): After code cache collection, code=0B, data=13KB
+12-27 14:50:11.135 I/zygote  ( 7642): Increasing code cache capacity to 128KB
+12-27 14:50:11.156 D/CryptdConnector( 3811): SND -> {17 cryptfs getpwtype}
+12-27 14:50:11.156 D/VoldCryptCmdListener( 1345): cryptfs getpwtype
+12-27 14:50:11.156 D/CryptdConnector( 3811): RCV <- {213 17 default}
+12-27 14:50:11.593 D/UiDevice( 7527): Searching for node with selector: BySelector [TEXT='.*\Qmin czytania\E.*'].
+12-27 14:50:11.604 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.605 D/        ( 7518): HostConnection::get() New Host Connection established 0x77aeeca3a180, tid 7626
+12-27 14:50:11.625 D/        ( 7518): HostConnection::get() New Host Connection established 0x77aef6631d60, tid 7521
+12-27 14:50:11.704 I/PixelTest( 7527): OK czytnik: https://www.rmf24.pl/regiony/krakow/news-cyberatak-w-krakowie-urzad-miasta-zostal-odlaczony-od-intern,nIdn,1031854
+12-27 14:50:11.705 I/TestRunner( 7527): finished: articleOpensInReader(com.pixelwidget.LiveDeviceTest)
+12-27 14:50:11.707 I/MonitoringInstr( 7527): Finishing activity: com.pixelwidget.ui.news.NewsActivity@9585a
+12-27 14:50:11.708 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: PAUSED
+12-27 14:50:11.709 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:11.725 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.739 I/ActivityManager( 3811): Killing 6385:com.google.android.videos/u0a70 (adj 906): empty #17
+12-27 14:50:11.728 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 1 line
+12-27 14:50:11.730 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.744 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:50:11.749 D/SurfaceFlinger( 3758): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-27 14:50:11.752 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.759 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.759 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:11.759 W/SessionLifecycleManager( 4582): Handover failed. Creating new session controller.
+12-27 14:50:11.769 I/MicroDetectionWorker( 4582): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-27 14:50:11.769 I/MicroDetectionWorker( 4582): #startMicroDetector [speakerMode: 0]
+12-27 14:50:11.769 I/AudioController( 4582): Using mInputStreamFactoryBuilder
+12-27 14:50:11.770 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:11.771 I/MicroRecognitionRunner( 4582): Starting detection.
+12-27 14:50:11.771 I/MicrophoneInputStream( 4582): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@8f6d4e7
+12-27 14:50:11.772 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.773 I/AudioFlinger( 1495): AudioFlinger's thread 0xe6003580 tid=7676 ready to run
+12-27 14:50:11.775 I/zygote  ( 4582): Do partial code cache collection, code=502KB, data=336KB
+12-27 14:50:11.776 I/MicrophoneInputStream( 4582): mic_started com.google.android.apps.gsa.staticplugins.aa.c@8f6d4e7
+12-27 14:50:11.776 E/ActivityThread( 4582): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-27 14:50:11.777 I/MicrophoneInputStream( 4582): mic_close com.google.android.apps.gsa.staticplugins.aa.c@8f6d4e7
+12-27 14:50:11.778 I/zygote  ( 4582): After code cache collection, code=502KB, data=336KB
+12-27 14:50:11.778 I/zygote  ( 4582): Increasing code cache capacity to 2MB
+12-27 14:50:11.778 I/MicroRecognitionRunner( 4582): Detection finished
+12-27 14:50:11.778 W/ErrorReporter( 4582): reportError [type: 211, code: 524300]: Error reading from input stream
+12-27 14:50:11.779 I/MicroRecognitionRunner( 4582): Stopping hotword detection.
+12-27 14:50:11.779 W/ErrorProcessor( 4582): onFatalError, processing error from engine(4)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at java.io.InputStream.read(InputStream.java:101)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-27 14:50:11.779 W/ErrorProcessor( 4582): 	... 9 more
+12-27 14:50:11.779 I/AudioController( 4582): internalShutdown
+12-27 14:50:11.780 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:11.781 I/MicroDetector( 4582): Keeping mic open: false
+12-27 14:50:11.781 I/MicroDetectionWorker( 4582): #onError(false)
+12-27 14:50:11.784 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:50:11.784 I/DeviceStateChecker( 4582): DeviceStateChecker cancelled
+12-27 14:50:11.810 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:11.823 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:11.832 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:11.858 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: STOPPED
+12-27 14:50:11.859 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@9585a in: DESTROYED
+12-27 14:50:11.860 I/TestRunner( 7527): started: googleNewsLinkResolves(com.pixelwidget.LiveDeviceTest)
+12-27 14:50:11.926 I/OpenGLRenderer( 3811): Initialized EGL, version 1.4
+12-27 14:50:11.926 D/OpenGLRenderer( 3811): Swap behavior 1
+12-27 14:50:11.927 D/EGL_emulation( 3811): eglCreateContext: 0x7da50820d500: maj 3 min 0 rcv 3
+12-27 14:50:11.929 D/EGL_emulation( 3811): eglMakeCurrent: 0x7da50820d500: ver 3 0 (tinfo 0x7da513816100)
+12-27 14:50:12.050 I/ActivityManager( 3811): START u0 {flg=0x10008000 cmp=com.pixelwidget/.ui.news.NewsActivity (has extras)} from uid 10077
+12-27 14:50:12.056 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: PRE_ON_CREATE
+12-27 14:50:12.079 I/WebViewFactory( 7527): Loading com.android.chrome version 69.0.3497.100 (code 349710067)
+12-27 14:50:12.088 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:12.131 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:50:12.149 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:50:12.178 E/ContentStoreEUAS( 4582): Failed to commit the deferred actions
+12-27 14:50:12.179 I/zygote64( 7527): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.179 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.179 I/zygote64( 7527): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86_64, /system/app/Chrome/Chrome.apk!/lib/x86_64, /system/lib64, /vendor/lib64, /system/lib64, /vendor/lib64]]
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.179 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.179 I/zygote64( 7527): 
+12-27 14:50:12.179 I/zygote64( 7527): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.179 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.179 I/zygote64( 7527): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86_64, /system/app/Chrome/Chrome.apk!/lib/x86_64, /system/lib64, /vendor/lib64, /system/lib64, /vendor/lib64]]
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.179 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.179 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.179 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.179 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.179 I/zygote64( 7527): 
+12-27 14:50:12.179 I/zygote64( 7527): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.179 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.180 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.180 I/zygote64( 7527): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86_64, /system/app/Chrome/Chrome.apk!/lib/x86_64, /system/lib64, /vendor/lib64, /system/lib64, /vendor/lib64]]
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Class android.webkit.WebViewFactory.getProviderClass() (WebViewFactory.java:417)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebViewFactory.getProvider() (WebViewFactory.java:211)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebViewFactoryProvider android.webkit.WebView.getFactory() (WebView.java:2467)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.ensureProviderCreated() (WebView.java:2462)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.setOverScrollMode(int) (WebView.java:2527)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context) (View.java:4536)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.View.<init>(android.content.Context, android.util.AttributeSet, int, int) (View.java:4668)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.view.ViewGroup.<init>(android.content.Context, android.util.AttributeSet, int, int) (ViewGroup.java:597)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.widget.AbsoluteLayout.<init>(android.content.Context, android.util.AttributeSet, int, int) (AbsoluteLayout.java:55)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int, java.util.Map, boolean) (WebView.java:636)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int, int) (WebView.java:581)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet, int) (WebView.java:564)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context, android.util.AttributeSet) (WebView.java:551)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.webkit.WebView.<init>(android.content.Context) (WebView.java:541)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.webkit.WebView com.pixelwidget.ui.news.NewsActivity.newWeb(kotlin.jvm.functions.Function1) (NewsActivity.kt:250)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.resolve(java.lang.String, int, kotlin.jvm.functions.Function1) (NewsActivity.kt:268)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.open(com.pixelwidget.data.news.NewsItem) (NewsActivity.kt:172)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.take(android.content.Intent) (NewsActivity.kt:72)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.pixelwidget.ui.news.NewsActivity.onCreate(android.os.Bundle) (NewsActivity.kt:64)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.Activity.performCreate(android.os.Bundle) (Activity.java:6975)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.Instrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (Instrumentation.java:1213)
+12-27 14:50:12.180 I/zygote64( 7527):   at void androidx.test.runner.MonitoringInstrumentation.callActivityOnCreate(android.app.Activity, android.os.Bundle) (MonitoringInstrumentation.java:766)
+12-27 14:50:12.180 I/zygote64( 7527):   at android.app.Activity android.app.ActivityThread.performLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent) (ActivityThread.java:2770)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.handleLaunchActivity(android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:2892)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.-wrap11(android.app.ActivityThread, android.app.ActivityThread$ActivityClientRecord, android.content.Intent, java.lang.String) (ActivityThread.java:-1)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread$H.handleMessage(android.os.Message) (ActivityThread.java:1593)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:105)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.os.Looper.loop() (Looper.java:164)
+12-27 14:50:12.180 I/zygote64( 7527):   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6541)
+12-27 14:50:12.180 I/zygote64( 7527):   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.android.internal.os.Zygote$MethodAndArgsCaller.run() (Zygote.java:240)
+12-27 14:50:12.180 I/zygote64( 7527):   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:767)
+12-27 14:50:12.180 I/zygote64( 7527): 
+12-27 14:50:12.195 I/cr_LibraryLoader( 7527): Time to load native libraries: 1 ms (timestamps 2348-2349)
+12-27 14:50:12.208 I/chromium( 7527): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-27 14:50:12.208 I/cr_LibraryLoader( 7527): Expected native library version number "69.0.3497.100", actual native library version number "69.0.3497.100"
+12-27 14:50:12.209 E/cr_VariationsUtils( 7527): Failed reading seed file "/data/user/0/com.pixelwidget/app_webview/variations_seed_new": /data/user/0/com.pixelwidget/app_webview/variations_seed_new (No such file or directory)
+12-27 14:50:12.210 E/cr_VariationsUtils( 7527): Failed reading seed file "/data/user/0/com.pixelwidget/app_webview/variations_seed": /data/user/0/com.pixelwidget/app_webview/variations_seed (No such file or directory)
+12-27 14:50:12.211 W/cr_ChildProcLH( 7527): Create a new ChildConnectionAllocator with package name = com.android.chrome, sandboxed = true
+12-27 14:50:12.212 I/cr_BrowserStartup( 7527): Initializing chromium process, singleProcess=false
+12-27 14:50:12.214 W/ResourceType( 7527): Failure getting entry for 0x7f1204b0 (t=17 e=1200) (error -2147483647)
+12-27 14:50:12.221 W/zygote  ( 7686): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:50:12.222 I/ActivityManager( 3811): Start proc 7686:com.android.chrome:webview_service/u0a47 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+12-27 14:50:12.233 I/Zygote  ( 3811): Process: zygote socket webview_zygote opened, supported ABIS: x86_64,x86
+12-27 14:50:12.233 D/WebViewZygote( 3811): Preloading package /system/app/Chrome/Chrome.apk /system/app/Chrome/lib/x86:/system/app/Chrome/Chrome.apk!/lib/x86
+12-27 14:50:12.243 I/Zygote  ( 3811): Process: zygote socket webview_zygote opened, supported ABIS: x86_64,x86
+12-27 14:50:12.243 I/WebViewZygoteInit( 3989): Beginning package preload
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86, /system/app/Chrome/Chrome.apk!/lib/x86, /system/lib, /vendor/lib]]
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): 
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86, /system/app/Chrome/Chrome.apk!/lib/x86, /system/lib, /vendor/lib]]
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): 
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Rejecting re-init on previously-failed class java.lang.Class<uJ>: java.lang.NoClassDefFoundError: Failed resolution of: Landroid/webkit/TracingController;
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): Caused by: java.lang.ClassNotFoundException: Didn't find class "android.webkit.TracingController" on path: DexPathList[[zip file "/system/app/Chrome/Chrome.apk"],nativeLibraryDirectories=[/system/app/Chrome/lib/x86, /system/app/Chrome/Chrome.apk!/lib/x86, /system/lib, /vendor/lib]]
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:93)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.classForName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:-2)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class java.lang.Class.forName(java.lang.String, boolean, java.lang.ClassLoader) (Class.java:453)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at java.lang.Class android.webkit.WebViewFactory.getWebViewProviderClass(java.lang.ClassLoader) (WebViewFactory.java:150)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.WebViewZygoteInit$WebViewZygoteConnection.handlePreloadPackage(java.lang.String, java.lang.String, java.lang.String) (WebViewZygoteInit.java:92)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at boolean com.android.internal.os.ZygoteConnection.runOnce(com.android.internal.os.ZygoteServer) (ZygoteConnection.java:179)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.ZygoteServer.runSelectLoop(java.lang.String) (ZygoteServer.java:164)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989):   at void com.android.internal.os.WebViewZygoteInit.main(java.lang.String[]) (WebViewZygoteInit.java:118)
+12-27 14:50:12.247 I//system/bin/webview_zygote32( 3989): 
+12-27 14:50:12.251 I/WebViewZygoteInit( 3989): Package preload done
+12-27 14:50:12.258 E//system/bin/webview_zygote32( 7705): failed to make and chown /acct/uid_99000: Permission denied
+12-27 14:50:12.258 E/Zygote  ( 7705): createProcessGroup(99000, 0) failed: Permission denied
+12-27 14:50:12.259 W//system/bin/webview_zygote32( 7705): Unexpected CPU variant for X86 using defaults: x86_64
+12-27 14:50:12.261 I/SamplingProfilerIntegration( 7705): Profiling disabled.
+12-27 14:50:12.264 I/ActivityManager( 3811): Start proc 7705:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.pixelwidget/org.chromium.content.app.SandboxedProcessService0
+12-27 14:50:12.285 E/asset   ( 7730): setgid: Operation not permitted
+12-27 14:50:12.291 I/cr_ChildProcessService( 7705): Creating new ChildProcessService pid=7705
+12-27 14:50:12.295 D/        ( 7527): HostConnection::get() New Host Connection established 0x7da518d53160, tid 7735
+12-27 14:50:12.296 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: CREATED
+12-27 14:50:12.296 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: STARTED
+12-27 14:50:12.296 D/EGL_emulation( 7527): eglCreateContext: 0x7da518f05c00: maj 3 min 0 rcv 3
+12-27 14:50:12.297 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da518f05c00: ver 3 0 (tinfo 0x7da516512600)
+12-27 14:50:12.297 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: RESUMED
+12-27 14:50:12.299 E/BluetoothAdapter( 7527): Bluetooth binder is null
+12-27 14:50:12.312 I/ActivityManager( 3811): Killing 5158:com.google.android.configupdater/u0a5 (adj 906): empty #17
+12-27 14:50:12.316 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:12.318 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 1 line
+12-27 14:50:12.318 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:12.323 W/acm     ( 7686): copyMemory is missing from platform - proto runtime falling back to safer methods.
+12-27 14:50:12.326 I/VideoCapabilities( 7527): Unsupported profile 4 for video/mp4v-es
+12-27 14:50:12.333 W/cr_MediaCodecUtil( 7527): HW encoder for video/avc is not available on this device.
+12-27 14:50:12.333 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:12.337 I/cr_LibraryLoader( 7705): Time to load native libraries: 0 ms (timestamps 2472-2472)
+12-27 14:50:12.337 I/chromium( 7705): [INFO:library_loader_hooks.cc(36)] Chromium logging enabled: level = 0, default verbosity = 0
+12-27 14:50:12.337 I/cr_LibraryLoader( 7705): Expected native library version number "69.0.3497.100", actual native library version number "69.0.3497.100"
+12-27 14:50:12.382 I/ActivityManager( 3811): Displayed com.pixelwidget/.ui.news.NewsActivity: +329ms
+12-27 14:50:12.390 W/cr_CrashFileManager( 7527): /data/user/0/com.pixelwidget/cache/WebView/Crash Reports does not exist or is not a directory
+12-27 14:50:12.392 W/OpenGLRenderer( 4415): Incorrectly called buildLayer on View: ShortcutAndWidgetContainer, destroying layer...
+12-27 14:50:12.420 D/EGL_emulation( 7527): eglCreateContext: 0x7da516617440: maj 3 min 0 rcv 3
+12-27 14:50:12.421 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da516617440: ver 3 0 (tinfo 0x7da516512600)
+12-27 14:50:12.433 W/SurfaceFlinger( 3758): couldn't log to binary event log: overflow.
+12-27 14:50:12.511 I/PBSessionCacheImpl( 4582): Deleted sessionId[155422783572] from persistence.
+12-27 14:50:12.516 W/SearchService( 4582): Abort, client detached.
+12-27 14:50:12.540 I/chromium( 7527): [INFO:CONSOLE(0)] "Unrecognized Content-Security-Policy directive 'require-trusted-types-for'.
+12-27 14:50:12.540 I/chromium( 7527): ", source: https://news.google.com/rss/articles/CBMisgFBVV95cUxNV09rT25rUmpjNkl5ZFo3bS1zMkJrWVZqV2JzMUlzQnV5S0Vxb09qVkQ5Wm14TlVLVnBoY1ZtejNORHhFQ0pmX0c2eFFaNDl2QU9XY3BEUUcySWhzMFlFWHUwcGxWNXVoQzhWZWFYYTAxLXY0NktYaFhQMzJkRUQ1VU04ZUlndVlIMnNOM2lhY0FHY01nbTBBcVR5bVRjTWpfUEhpbnFDV0o0S3RMNEJVNk5B?oc=5&hl=pl&gl=PL&ceid=PL:pl (0)
+12-27 14:50:12.659 I/chromium( 7527): [INFO:CONSOLE(341)] "%c%s", source: /_/mss/boq-dots/_/js/k=boq-dots.DotsSplashUi_default_ms.pl.vA__ZodCSCc.2018.O/am=GAIFAAAAAAAA0AQQCQ/d=1/excm=_b,_tp,syndicationarticleview/ed=1/dg=0/wt=2/ujg=1/rs=ALs0n2NyClANxQA03PTM-BYKW7KoGtqH0A/dti=1/m=_b,_tp (341)
+12-27 14:50:13.411 I/ActivityManager( 3811): Process com.android.chrome:sandboxed_process0 (pid 7705) has died: cch  CACC
+12-27 14:50:13.411 W/ActivityManager( 3811): Scheduling restart of crashed service com.pixelwidget/org.chromium.content.app.SandboxedProcessService0 in 1000ms
+12-27 14:50:12.659 I/chromium( 7527): [INFO:CONSOLE(341)] "%c%s", source: /_/mss/boq-dots/_/js/k=boq-dots.DotsSplashUi_default_ms.pl.vA__ZodCSCc.2018.O/am=GAIFAAAAAAAA0AQQCQ/d=1/excm=_b,_tp,syndicationarticleview/ed=1/dg=0/wt=2/ujg=1/rs=ALs0n2NyClANxQA03PTM-BYKW7KoGtqH0A/dti=1/m=_b,_tp (341)
+12-27 14:50:13.411 W/zygote64( 3811): failed to open /acct/uid_99000/pid_7705/cgroup.procs: No such file or directory
+12-27 14:50:13.412 E/KernelCpuSpeedReader( 3811): Failed to read cpu-freq: /sys/devices/system/cpu/cpu0/cpufreq/stats/time_in_state (No such file or directory)
+12-27 14:50:13.412 E/KernelUidCpuFreqTimeReader( 3811): Failed to read /proc/uid_time_in_state: java.io.FileNotFoundException: /proc/uid_time_in_state (No such file or directory)
+12-27 14:50:13.419 W/cr_ChildProcessConn( 7527): onServiceDisconnected (crash or killed by oom): pid=7705
+12-27 14:50:13.420 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da516617440: ver 3 0 (tinfo 0x7da516512600)
+12-27 14:50:13.911 D/UiDevice( 7527): Searching for node with selector: BySelector [TEXT='.*\Qmin czytania\E.*'].
+12-27 14:50:14.511 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.615 I/PixelTest( 7527): OK Google News: https://news.google.com/rss/articles/CBMisgFBVV95cUxNV09rT25rUmpjNkl5ZFo3bS1zMkJ
+12-27 14:50:14.615 I/TestRunner( 7527): finished: googleNewsLinkResolves(com.pixelwidget.LiveDeviceTest)
+12-27 14:50:14.616 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:14.617 I/MonitoringInstr( 7527): Finishing activity: com.pixelwidget.ui.news.NewsActivity@b49964
+12-27 14:50:14.618 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: PAUSED
+12-27 14:50:14.629 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.644 I/chatty  ( 1395): uid=1000(system) allocator@2.0-s identical 1 line
+12-27 14:50:14.646 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.656 D/SurfaceFlinger( 3758): duplicate layer name: changing com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity to com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity#1
+12-27 14:50:14.658 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.658 D/EGL_emulation( 4582): eglMakeCurrent: 0xd9685a80: ver 3 0 (tinfo 0xd9683660)
+12-27 14:50:14.659 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.659 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.667 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:14.676 W/SessionLifecycleManager( 4582): Handover failed. Creating new session controller.
+12-27 14:50:14.684 I/MicroDetectionWorker( 4582): #updateMicroDetector [detectionMode: [mDetectionMode: [1]]]
+12-27 14:50:14.684 I/MicroDetectionWorker( 4582): #startMicroDetector [speakerMode: 0]
+12-27 14:50:14.684 I/AudioController( 4582): Using mInputStreamFactoryBuilder
+12-27 14:50:14.685 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:14.686 D/EGL_emulation( 4415): eglMakeCurrent: 0x7da52ae754a0: ver 3 0 (tinfo 0x7da52ae0d920)
+12-27 14:50:14.692 I/MicroRecognitionRunner( 4582): Starting detection.
+12-27 14:50:14.692 I/MicrophoneInputStream( 4582): mic_starting com.google.android.apps.gsa.staticplugins.aa.c@30281f2
+12-27 14:50:14.694 I/MicrophoneInputStream( 4582): mic_started com.google.android.apps.gsa.staticplugins.aa.c@30281f2
+12-27 14:50:14.694 E/ActivityThread( 4582): Failed to find provider info for com.google.android.apps.gsa.testing.ui.audio.recorded
+12-27 14:50:14.695 I/MicroDetectionWorker( 4582): onReady
+12-27 14:50:14.696 I/MicrophoneInputStream( 4582): mic_close com.google.android.apps.gsa.staticplugins.aa.c@30281f2
+12-27 14:50:14.696 I/MicroRecognitionRunner( 4582): Detection finished
+12-27 14:50:14.696 W/ErrorReporter( 4582): reportError [type: 211, code: 524300]: Error reading from input stream
+12-27 14:50:14.696 I/MicroRecognitionRunner( 4582): Stopping hotword detection.
+12-27 14:50:14.697 W/ErrorProcessor( 4582): onFatalError, processing error from engine(4)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): com.google.android.apps.gsa.shared.speech.b.g: Error reading from input stream
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.a.a(SourceFile:28)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.staticplugins.recognizer.j.b.run(SourceFile:15)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:457)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ax.run(SourceFile:14)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.bl.run(SourceFile:4)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1162)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:636)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.lang.Thread.run(Thread.java:764)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.shared.util.concurrent.a.ai.run(SourceFile:6)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): Caused by: com.google.android.apps.gsa.shared.exception.GsaIOException: Error code: 393238 | Buffer overflow, no available space.
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.Tee.f(SourceFile:103)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.au.read(SourceFile:2)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at java.io.InputStream.read(InputStream.java:101)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.ao.run(SourceFile:18)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	at com.google.android.apps.gsa.speech.audio.an.run(SourceFile:2)
+12-27 14:50:14.697 W/ErrorProcessor( 4582): 	... 9 more
+12-27 14:50:14.697 I/AudioController( 4582): internalShutdown
+12-27 14:50:14.697 I/AudioFlinger( 1495): AudioFlinger's thread 0xe5e83dc0 tid=7770 ready to run
+12-27 14:50:14.698 I/MicroDetector( 4582): Keeping mic open: false
+12-27 14:50:14.698 I/MicroDetectionWorker( 4582): #onError(false)
+12-27 14:50:14.698 I/DeviceStateChecker( 4582): DeviceStateChecker cancelled
+12-27 14:50:14.717 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:14.735 D/EGL_emulation( 7527): eglMakeCurrent: 0x7da51b059560: ver 3 0 (tinfo 0x7da52697f060)
+12-27 14:50:14.752 D/gralloc_ranchu( 1395): gralloc_alloc: Creating ashmem region of size 10108928
+12-27 14:50:14.767 I/MonitoringInstr( 7527): Unstopped activity count: 1
+12-27 14:50:14.779 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: STOPPED
+12-27 14:50:14.779 D/LifecycleMonitor( 7527): Lifecycle status change: com.pixelwidget.ui.news.NewsActivity@b49964 in: DESTROYED
+12-27 14:50:14.808 I/OpenGLRenderer( 3811): Initialized EGL, version 1.4
+12-27 14:50:14.808 D/OpenGLRenderer( 3811): Swap behavior 1
+12-27 14:50:14.812 D/EGL_emulation( 3811): eglCreateContext: 0x7da50820d500: maj 3 min 0 rcv 3
+12-27 14:50:14.818 I/TestRunner( 7527): run finished: 4 tests, 0 failed, 0 ignored
+12-27 14:50:14.822 D/EGL_emulation( 3811): eglMakeCurrent: 0x7da50820d500: ver 3 0 (tinfo 0x7da513816100)
+12-27 14:50:14.822 W/WindowManager( 3811): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@4674de1
+12-27 14:50:14.824 I/ActivityManager( 3811): Force stopping com.pixelwidget appid=10077 user=0: finished inst
+12-27 14:50:14.824 I/ActivityManager( 3811): Killing 7527:com.pixelwidget/u0a77 (adj 0): stop com.pixelwidget
+12-27 14:50:14.826 W/Binder  ( 3811): Outgoing transactions from this process must be FLAG_ONEWAY
+12-27 14:50:14.826 W/Binder  ( 3811): java.lang.Throwable
+12-27 14:50:14.826 W/Binder  ( 3811): 	at android.os.BinderProxy.transact(Binder.java:736)
+12-27 14:50:14.826 W/Binder  ( 3811): 	at android.app.IInstrumentationWatcher$Stub$Proxy.instrumentationFinished(IInstrumentationWatcher.java:160)
+12-27 14:50:14.826 W/Binder  ( 3811): 	at com.android.server.am.InstrumentationReporter$MyThread.run(InstrumentationReporter.java:86)
+12-27 14:50:14.826 D/AndroidRuntime( 7518): Shutting down VM
+12-27 14:50:14.884 D/ConnectivityService( 3811): ConnectivityService NetworkRequestInfo binderDied(NetworkRequest [ LISTEN id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND] ], android.os.BinderProxy@3d9966c)
+12-27 14:50:14.890 W/ActivityManager( 3811): setHasOverlayUi called on unknown pid: 7527
+12-27 14:50:14.890 E/ConnectivityService( 3811): RemoteException caught trying to send a callback msg for NetworkRequest [ LISTEN id=33, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&FOREGROUND] ]

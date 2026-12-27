@@ -1,0 +1,86 @@
+ekran SettingsActivity…
+ekran ScreenRecActivity…
+ekran CallRecActivity…
+ekran DictActivity…
+ekran NetActivity…
+ekran SshActivity…
+ekran SshTermActivity…
+ekran SshFilesActivity…
+ekran SshRunActivity…
+ekran NotifActivity…
+ekran NewsActivity…
+ekran TodayActivity…
+ekran ClockLauncherActivity…
+ekran LayoutEditorActivity…
+ekran TransitActivity…
+ekran MochiGamesActivity…
+ekran VehicleMapActivity…
+ekran TalkActivity…
+ekran WeatherActivity…
+ekran NoteActivity…
+ekran MochiRoomActivity…
+ekran TodoActivity…
+ekran GuardLaunchActivity…
+OK widget WidgetProvider 495x193, kolorów 818
+OK widget WidgetProvider 1045x550, kolorów 2885
+OK widget WidgetProvider 1045x1265, kolorów 2868
+OK widget ClockMochiWidgetProvider 688x303, kolorów 1896
+OK widget ClockMochiWidgetProvider 1045x550, kolorów 4244
+OK widget ClockMochiWidgetProvider 1045x1265, kolorów 4625
+OK widget PanelWidgetProvider 688x990, kolorów 3012
+OK widget PanelWidgetProvider 1045x550, kolorów 1296
+OK widget PanelWidgetProvider 1045x1265, kolorów 2315
+OK widget MochiWidgetProvider 303x303, kolorów 1857
+OK widget MochiWidgetProvider 1045x550, kolorów 2646
+OK widget MochiWidgetProvider 1045x1265, kolorów 3416
+OK widget WeatherWidgetProvider 688x303, kolorów 1599
+OK widget WeatherWidgetProvider 1045x550, kolorów 665
+OK widget WeatherWidgetProvider 1045x1265, kolorów 3529
+OK widget DayWidgetProvider 688x688, kolorów 2020
+OK widget DayWidgetProvider 1045x550, kolorów 393
+OK widget DayWidgetProvider 1045x1265, kolorów 720
+OK widget WeekWidgetProvider 688x495, kolorów 1344
+OK widget WeekWidgetProvider 1045x550, kolorów 396
+OK widget WeekWidgetProvider 1045x1265, kolorów 396
+OK widget TasksWidgetProvider 688x495, kolorów 998
+OK widget TasksWidgetProvider 1045x550, kolorów 321
+OK widget TasksWidgetProvider 1045x1265, kolorów 321
+OK widget BatteryWidgetProvider 303x303, kolorów 516
+OK widget BatteryWidgetProvider 1045x550, kolorów 272
+OK widget BatteryWidgetProvider 1045x1265, kolorów 1268
+OK widget MusicWidgetProvider 688x154, kolorów 702
+OK widget MusicWidgetProvider 1045x550, kolorów 228
+OK widget MusicWidgetProvider 1045x1265, kolorów 1131
+OK widget TilesWidgetProvider 688x154, kolorów 260
+OK widget TilesWidgetProvider 1045x550, kolorów 393
+OK widget TilesWidgetProvider 1045x1265, kolorów 3970
+OK widget GuardWidgetProvider 154x154, kolorów 402
+OK widget GuardWidgetProvider 1045x550, kolorów 2052
+OK widget GuardWidgetProvider 1045x1265, kolorów 1389
+OK widget TileWidgetProvider 154x154, kolorów 5
+OK widget TileWidgetProvider 1045x550, kolorów 393
+OK widget TileWidgetProvider 1045x1265, kolorów 3970
+OK SSH logowanie hasłem, szyfr aes128-gcm@openssh.c…, klucz ssh-ed25519
+OK SSH stan: runnervmee2he, Ubuntu 26.04.1 LTS, działa 6 min, CPU 43%, RAM 34%, dysk 45%
+OK SSH SFTP: zapis, odczyt, zmiana nazwy, 2 MB w obie strony, usuwanie folderu
+OK SSH klucz Ed25519: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK SSH klucz RSA 4096: wygenerowany, zainstalowany, logowanie bez hasła, import
+OK SSH terminal: rozmiar, zmiana rozmiaru, przekierowanie portu, wykrycie hasła, ponowne łączenie, wyjście
+OK SSH tmux: sesja wznowiona po rozłączeniu
+OK SSH błędy: zamknięty port, zła nazwa, złe hasło — czytelne komunikaty
+OK klawiatura po dotknięciu terminala
+OK terminal: klawiatura, obrót, powrót do sesji
+OK sejf haseł: Android Keystore
+PIN: Klient SSH | Aby kontynuować, użyj rozpoznawania twarzy lub odcisku palca | Potwierdź, że to Ty | com.google.android.inputmethod.latin | android:id/content | android:id/parentPanel | android:id/inputArea | com.google.android.inputmethod.latin:id/0_resource_name_obfuscated | com.google.android.inputmethod.latin:id/keyboard_holder | com.google.android.inputmethod.latin:id/key_pos_number_line1_1 |   | com.google.android.inputmethod.latin:id/key_pos_number_line1_2 | ABC | com.google.android.inputmethod.latin:id/key_pos_number_line1_3 | DEF | com.google.android.inputmethod.latin:id/key_pos_number_l
+OK blokada SSH: anulowanie nie odblokowuje, PIN odblokowuje
+OK synteza mowy: stan 0, silniki [com.google.android.tts]
+OK pogoda na żywo
+OK czytnik: https://www.rmf24.pl/regiony/krakow/news-cyberatak-w-krakowie-urzad-miasta-zostal-odlaczony-od-intern,nIdn,1031854
+OK reguły: od powiadomienia w historii do działającej reguły
+OK reguły: przypomnienie z budzika, kończy się po przeczytaniu
+OK reguły: „Nie przeszkadzać” wycisza
+OK reguły: automatyczna odpowiedź dochodzi, tylko raz
+OK reguły: odłożone wróciło po 60 s i zostało
+OK reguły: ukrywanie i nagłówek grupy
+dźwięk: własny dźwięk · aplikacja zagrała też swój dźwięk — wycisz ją w systemie
+OK reguły: powtórki, serie, własne wiadomości
