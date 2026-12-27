@@ -146,7 +146,7 @@ jobs:
 
   previews:
     needs: [unit, emulator, live]
-    if: always() && github.ref == 'refs/heads/main'
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
