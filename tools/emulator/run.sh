@@ -59,6 +59,16 @@ run WidgetsDeviceTest 1
 run SshDeviceTest 1
 run LiveDeviceTest 0
 
+# --- wersja pełna: reguły powiadomień na prawdziwych powiadomieniach (instaluje się na wierzch zwykłej) ---
+FULL="$(dirname "$NEW")/PixelWidget-pelna.apk"
+if [ -s "$FULL" ] && adb install -r -g "$FULL" 2>&1 | grep -q Success; then
+  L=$PKG/$PKG.MediaListener
+  adb shell cmd notification allow_listener $L >/dev/null 2>&1
+  # Android 8.0 nie ma tego polecenia
+  [[ "$(adb shell settings get secure enabled_notification_listeners)" == *$PKG* ]] || adb shell settings put secure enabled_notification_listeners $L
+  sleep 2; run NotifDeviceTest 1
+else say "BŁĄD: nie da się zainstalować wersji pełnej"; FAIL=1; fi
+
 adb pull "/sdcard/Android/data/$PKG/files/emulator" "$OUT/zrzuty" >/dev/null 2>&1
 cat "$OUT/zrzuty/wyniki.txt" 2>/dev/null
 if [ $FAIL = 0 ]; then say "WYNIK: wszystko działa"; else say "WYNIK: są błędy"; fi

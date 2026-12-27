@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import com.pixelwidget.core.Text
 import com.pixelwidget.data.news.NewsRepository
+import com.pixelwidget.data.notif.NotifStore
 import com.pixelwidget.data.settings.Config
 import com.pixelwidget.data.settings.Themes
 import com.pixelwidget.data.settings.Widgets
@@ -94,6 +95,8 @@ class SettingsHub(host: SettingsHost, private val parts: SettingsParts) : Settin
         Entry("bt", "Dane w widgetach", "🎧", "Baterie Bluetooth", "słuchawki zegarek bateria",
             { null }) { parts.bluetooth.bluetoothSection(it) },
 
+        Entry("notif_s", "Narzędzia", "🔔", "Reguły powiadomień", "dźwięk whatsapp wycisz ukryj reklamy historia przypomnienie odpowiedź czytanie buzzkill",
+            { val o = NotifStore.opts(a); val n = NotifStore.rules(a).count { it.on }; if (!o.on) "wyłączone" else "włączone · reguły: $n" }, open = parts.tools.toolSettings("notif")),
         Entry("callrec_s", "Narzędzia", "📞", "Nagrywanie rozmów", "rozmowy telefon whatsapp messenger osoby lista wifi restart transkrypcja",
             { "eksperymentalne · " + callRecValue() }, open = parts.tools.toolSettings("callrec")),
         Entry("screenrec_s", "Narzędzia", "🎬", "Nagrywanie ekranu", "dźwięk mikrofon jakość rozdzielczość skróty powiadomienie wideorozmowa",
@@ -137,6 +140,7 @@ class SettingsHub(host: SettingsHost, private val parts: SettingsParts) : Settin
         Deep("Tryb niezawodny", "background", "powiadomienie usługa"),
         Deep("Uprawnienie do lokalizacji", "perms"), Deep("Uprawnienie do kalendarza", "perms"), Deep("Dostęp do powiadomień", "perms", "muzyka media"),
         Deep("Moduły Pixel Widget", "guard", "widgety usługi"), Deep("Raport błędów widgetów", "guard"),
+        Deep("Historia powiadomień", "notif_s", "skasowane usunięte wiadomości"), Deep("Własny dźwięk dla osoby", "notif_s", "kontakt dzwonek"),
         Deep("Lista osób do nagrywania", "callrec_s", "kontakty numery wybrane"), Deep("Wi‑Fi po restarcie", "callrec_s", "debugowanie połączenie"),
         Deep("Tryb nagrywania rozmów", "callrec_s", "pytaj automatycznie"), Deep("Diagnostyka nagrywania", "callrec_s", "test"),
         Deep("Skróty w powiadomieniu", "screenrec_s", "pauza stop"), Deep("Dźwięk nagrania ekranu", "screenrec_s", "mikrofon wideorozmowa"),

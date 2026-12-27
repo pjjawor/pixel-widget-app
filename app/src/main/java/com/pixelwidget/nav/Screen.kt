@@ -29,6 +29,7 @@ enum class Screen(cls: String) {
     SCREEN_REC("ui.recording.ScreenRecActivity"),
     DICT("ui.recording.DictActivity"),
     NET("ui.net.NetActivity"),
+    NOTIF_RULES("ui.notif.NotifActivity"),
     GUARD_LAUNCH("ui.guard.GuardLaunchActivity"),
     ;
 

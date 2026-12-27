@@ -308,6 +308,10 @@
         <activity android:name=".ui.ssh.SshFilesActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Pliki SSH" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ui.ssh.SshRunActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Komenda SSH" />
 
+        <!-- reguły powiadomień: lista, edytor, historia; budzik przypomnień -->
+        <activity android:name=".ui.notif.NotifActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Reguły powiadomień" android:windowSoftInputMode="adjustResize" />
+        <receiver android:name=".system.notif.NotifAlarmReceiver" android:exported="false" />
+
         <!-- wiadomości i „Dziś” -->
         <activity android:name=".ui.news.NewsActivity" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden" android:exported="false" android:label="Wiadomości" />
         <activity android:name=".ui.today.TodayActivity" android:exported="false" android:label="Dziś" />

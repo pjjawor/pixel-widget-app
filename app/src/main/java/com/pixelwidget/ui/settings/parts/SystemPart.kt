@@ -70,7 +70,7 @@ class SystemPart(host: SettingsHost) : SettingsPart(host) {
             ask(Manifest.permission.ACCESS_COARSE_LOCATION, SettingsHost.REQ_LOC)
         })
         if (NotificationAccess.declared(a)) {
-            root.addView(button(check(NotificationAccess.allowed(a)) + "Dostęp do powiadomień (muzyka, licznik powiadomień)") {
+            root.addView(button(check(NotificationAccess.allowed(a)) + "Dostęp do powiadomień (muzyka, licznik, reguły powiadomień)") {
                 try { a.startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) } catch (_: Throwable) { openAppInfo() }
             })
             root.addView(note("Dzięki temu panel pokazuje tytuł i okładkę z każdego odtwarzacza, a Mochi rozpoznaje ponad 1000 kapel rock/metal. Na Xiaomi pomaga też w działaniu w tle. Na Androidzie 13+ najpierw: Informacje o aplikacji → ⋮ → „Zezwól na ustawienia z ograniczeniami”."))
