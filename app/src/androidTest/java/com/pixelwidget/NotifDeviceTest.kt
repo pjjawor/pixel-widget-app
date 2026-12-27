@@ -49,7 +49,9 @@ class NotifDeviceTest {
     @After fun stop() { nm.cancelAll(); NotifRunner.includeOwn = false; NotifStore.setRules(app, emptyList()); NotifStore.saveOpts(app, NotifOpts()); NotifRunner.schedule(app) }
 
     private fun b(title: String, text: String) = Notification.Builder(app, "test").setSmallIcon(R.drawable.ic_notification).setContentTitle(title).setContentText(text)
-    private fun visible(id: Int) = nm.activeNotifications.any { it.id == id }
+    /** Co jest na pasku: pytamy jako słuchacz, bo NotificationManager.activeNotifications zwraca aplikacji także jej odłożone powiadomienia. */
+    private fun visible(id: Int) = NotificationAccess.instance!!.activeNotifications.any { it.packageName == app.packageName && it.id == id }
+    private fun snoozed(id: Int) = NotificationAccess.instance!!.snoozedNotifications.any { it.packageName == app.packageName && it.id == id }
     private fun rows(): List<NotifHistory.Row> { NotifRunner.flush(); return hist.search() }
     private fun outcome(what: String, ms: Long = 10_000, ok: (NotifHistory.Row) -> Boolean) { Device.waitFor(what, ms) { rows().any(ok) } }
 
@@ -92,8 +94,8 @@ class NotifDeviceTest {
 
     @Test fun snoozeReturnsOnce() {
         NotifStore.save(app, NotifRule("s", words = "później", snooze = 1))
-        nm.notify(8, b("Zadanie", "na później").build()); Device.waitFor("odłożenie") { !visible(8) }; val t = System.currentTimeMillis(); outcome("wpis o odłożeniu") { "odłożone" in it.outcome }
-        Device.waitFor("powrót", 150_000) { visible(8) }; val s = (System.currentTimeMillis() - t) / 1000; assertTrue("wróciło po $s s", s >= 50)
+        nm.notify(8, b("Zadanie", "na później").build()); Device.waitFor("odłożenie") { snoozed(8) && !visible(8) }; val t = System.currentTimeMillis(); outcome("wpis o odłożeniu") { "odłożone" in it.outcome }
+        Device.waitFor("powrót", 150_000) { visible(8) && !snoozed(8) }; val s = (System.currentTimeMillis() - t) / 1000; assertTrue("wróciło po $s s", s >= 50)
         outcome("wpis o powrocie") { "wróciło z odłożenia" in it.outcome }; Thread.sleep(2500); assertTrue("nie odkłada w kółko", visible(8)); Device.log("OK reguły: odłożone wróciło po $s s i zostało")
     }
 
